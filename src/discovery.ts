@@ -9,6 +9,7 @@ import { redactError, redactText } from '../lib/redaction.js';
 import { isKillSwitchActive } from '../lib/security.js';
 import { cancelJob, completeJob, createJob, failJob, getJob, heartbeatJob } from './jobs.js';
 import { McpStdioClient } from './mcp-client.js';
+import { resolveMcpCapability } from './mcp-registry.js';
 
 const querySchema = z.string().trim().min(1).max(200).refine((query) => !query.includes('\0'));
 export const discoveryInput = z.object({ query: querySchema, runAt: z.iso.datetime({ offset: true }).optional() });
@@ -138,9 +139,10 @@ async function writeDiscoveryCursor(workspaceId: string, query: string, cursor: 
  * caller maps those to the provider failure classes.
  */
 async function searchViaMcp(serverPath: string, query: string, cursor?: string): Promise<unknown> {
+  const capability = resolveMcpCapability('api_anything', MCP_TOOL, { DISCOVERY_MCP_SERVER: serverPath });
   const client = await McpStdioClient.connect({
-    command: process.execPath,
-    args: [serverPath],
+    command: capability.command,
+    args: capability.args,
     env: childEnv(),
     connectTimeoutMs: 10_000,
   });
