@@ -1481,19 +1481,15 @@ export async function processPublishingJob(
     const payload = claimed.payload as any;
     const accountKey = String(payload?.accountKey ?? payload?.binding?.accountKey ?? '').trim();
     if (accountKey) {
-      const account: any = await tx.publishingAccount.findFirst({
-        where: { workspaceId, platform, accountKey, status: 'ACTIVE' },
-        select: { id: true },
-      });
-      if (!account) {
-        await failJob(
-          jobId,
-          { error: 'ACCOUNT_DISABLED', retryable: false },
-          { workspaceId, leaseId: claimed.leaseId, workerId },
-          tx,
-        ).catch(() => undefined);
-        return { ok: false, code: 'ACCOUNT_DISABLED' };
-      }
+      // The current credential store has no account-specific OAuth binding.
+      // Never use a platform-wide token for a named publishing target.
+      await failJob(
+        jobId,
+        { error: 'ACCOUNT_CREDENTIAL_BINDING_REQUIRED', retryable: false },
+        { workspaceId, leaseId: claimed.leaseId, workerId },
+        tx,
+      ).catch(() => undefined);
+      return { ok: false, code: 'ACCOUNT_CREDENTIAL_BINDING_REQUIRED' };
     }
     return { ok: true };
   });
