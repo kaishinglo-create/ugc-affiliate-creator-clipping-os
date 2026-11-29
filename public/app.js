@@ -453,7 +453,7 @@ function youtube() {
 function phaseg() {
   const out = state.data.phasegOutput ? '<pre class="panel" id="phaseg-result">'+esc(JSON.stringify(state.data.phasegOutput,null,2))+'</pre>' : '<div class="panel" id="phaseg-result">No Phase G request run yet.</div>';
   const form = '<section class="panel"><h2>Phase G Studio</h2><p class="sub">Live YouTube routes fail closed with YOUTUBE_NOT_CONFIGURED until a server-side API key is configured. All other actions use real backend endpoints.</p>'+
-  '<p class="sub">Rights: release/pipeline actions require explicit confirmation for the selected file. This is an operator assertion, not independent proof of rights. Auto clip ranking sends no highlights and returns an empty ranking; use Clipping Studio highlights for real ranking.</p>'+
+  '<p class="sub">Rights: release/pipeline actions require explicit confirmation for the selected file. This is an operator assertion, not as proof of verified rights. Auto clip ranking sends no highlights and returns an empty ranking; use Clipping Studio highlights for real ranking.</p>'+
   '<div class="field-grid"><div class="field full"><label>Discovery query</label><input id="phaseg-query" value="creator workflow"></div>'+
   '<div class="field"><button class="btn primary" data-action="phaseg-youtube">YouTube search</button></div>'+
   '<div class="field"><button class="btn" data-action="phaseg-trending">Trending (DE)</button></div>'+
