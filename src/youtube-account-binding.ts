@@ -4,7 +4,7 @@ import { encryptCredential } from './api-integration-center/crypto.js';
 import { verifyYouTubeAccountIdentity } from './youtube-account-identity.js';
 
 export async function bindYouTubeAccountToken(workspaceId: string, accountId: string, actor: string, token: {accessToken:string;refreshToken:string;expiresAt:string|null;scopes:string[]}, fetchImpl:typeof fetch=fetch) {
-  const account=await withWorkspaceTransaction(workspaceId,tx=>tx.publishingAccount.findFirst({where:{workspaceId,id:accountId,platform:'youtube',status:'ACTIVE'},include:{credential:{select:{iv:true}}}}));
+  const account=await withWorkspaceTransaction<{accountKey:string;updatedAt:Date;credential:{iv:string}|null}|null>(workspaceId,tx=>tx.publishingAccount.findFirst({where:{workspaceId,id:accountId,platform:'youtube',status:'ACTIVE'},include:{credential:{select:{iv:true}}}}));
   if(!account)throw new Error('ACCOUNT_NOT_ACTIVE');
   if(!token.refreshToken)throw new Error('ACCOUNT_REFRESH_TOKEN_REQUIRED');
   const channelId=await verifyYouTubeAccountIdentity(token.accessToken,account.accountKey,fetchImpl);
