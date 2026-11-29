@@ -37,3 +37,14 @@ Basis a13b5222dfb2cc4ffb56efbadd118f44ee83e0fa.
 - Disconnect löscht lokale Credentials und setzt Status zurück, kein externer Token-Revoke sichtbar; mögliche ENV-Fallbacks separat prüfen.
 - public/app.js: Detail, Test, Refresh, Toggle, Disconnect, OAuth-Redirect und Credential-Save Handler vorhanden. Browserausführung nicht erfolgt. Publishing-Account-Formular separat vorhanden.
 - Zusätzlich Phase-G-UI setzt rightsStatus: AUTHORIZED und source.mp4 als Fallback im Pipeline-Aufruf. Backend-Freigabe und tatsächliche Rechteprüfung untersuchen; keine ungeprüfte Rechtebestätigung als Standard.
+
+
+## Vertiefung: Frontend und Fehlertransparenz
+Basis bf4a50fc765dbbc0e1602be9132da3d809e0e598, public/app.js (1616 Zeilen).
+- 15 registrierte Views (Overview, Product Radar, Creators, Campaigns, Script Studio, Clipping Studio, YouTube Intelligence, Phase G Studio, Content Factory, Publishing Calendar, Analytics & Revenue, Agent Control, Integrations, API Integration Center, Agent Browser). Frühere Schätzung 16 korrigiert.
+- 59 eindeutige statische data-action-Literale; dynamische Button-Helper und Browserausführung nicht vollständig erfasst. Kein Beweis funktionierender Buttons allein durch statische Zuordnung.
+- loadAgentsData: Fehler von incidents/recoveries/improvements/sandboxes werden zu leeren Listen; loadAnalyticsData analog bei content-posts/affiliate-links. Unbekannt muss von tatsächlich leer unterschieden werden. Auch null-Fallbacks auf klare Fehleranzeige prüfen.
+- Phase G erklärt bereits im UI, dass AUTHORIZED eine Operator-Behauptung und kein Rechte-Nachweis ist. Trotzdem wird der Wert automatisch bei Release/Pipeline gesendet; explizite Bestätigung und Backend-Gates prüfen.
+- Auto-Clip-Ranking sendet leere Highlights; UI benennt die Einschränkung. Keine echte automatische Ranking-Funktion in diesem konkreten UI-Pfad nachgewiesen.
+- Provider-Karten markieren fehlende Live-Adapter als not implemented. Kein globaler Nachweis der Mock-Freiheit.
+- Korrekturkandidaten: Fehlerzustände pro Datenquelle, Rechtebestätigung, echte Highlight-Eingabe, vollständige Browser-Aktionsmatrix und Workspace-Wechsel-Race-Tests.
