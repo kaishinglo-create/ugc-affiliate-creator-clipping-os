@@ -2,7 +2,7 @@ import 'dotenv/config';
 import { describe, it, expect } from 'vitest';
 import { buildServer } from '../src/index.js';
 import { prisma, withWorkspaceTransaction } from '../lib/db.js';
-import { storeAccountCredential, readAccountCredential } from '../src/publishing-account-credentials.js';
+import { storeAccountCredential, readAccountCredential, disconnectAccountCredential, accountCredentialStatus } from '../src/publishing-account-credentials.js';
 
 describe('account credential isolation', () => {
   it('isolates two accounts and two workspaces and rejects inactive accounts', async () => {
@@ -24,6 +24,12 @@ describe('account credential isolation', () => {
       expect(await readAccountCredential(a, accounts[0].id)).toEqual({refreshToken:'test-token-one'});
       expect(await readAccountCredential(a, accounts[1].id)).toEqual({refreshToken:'test-token-two'});
       expect(await readAccountCredential(b, accounts[0].id)).toBeNull();
+      expect(await accountCredentialStatus(b, accounts[0].id)).toBeNull();
+      expect(await disconnectAccountCredential(b, accounts[0].id)).toEqual({removed:false,providerRevoked:false});
+      expect(await accountCredentialStatus(a, accounts[0].id)).toEqual({configured:true,active:true,expiresAt:null,expired:false,identityVerified:false});
+      expect(await disconnectAccountCredential(a, accounts[1].id)).toEqual({removed:true,providerRevoked:false});
+      expect(await disconnectAccountCredential(a, accounts[1].id)).toEqual({removed:false,providerRevoked:false});
+      expect(await readAccountCredential(a, accounts[1].id)).toBeNull();
       await expect(storeAccountCredential(b, accounts[0].id, {refreshToken:'foreign'})).rejects.toThrow('ACCOUNT_NOT_ACTIVE');
       await withWorkspaceTransaction(a, async tx => {
         const row = await tx.publishingAccountCredential.findUnique({where:{accountId:accounts[0].id}});
