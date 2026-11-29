@@ -32,7 +32,7 @@ describe('MCP management API',()=>{
     expect(res.json().connectors[0]).not.toHaveProperty('command');
     expect(res.json().connectors[0]).not.toHaveProperty('args');
    }
-   const events=await withWorkspaceTransaction(ids[0],tx=>tx.auditEvent.findMany({where:{workspaceId:ids[0],type:'mcp_connector_policy_changed'}}));
+   const events=await withWorkspaceTransaction<{data:unknown}[]>(ids[0],tx=>tx.auditEvent.findMany({where:{workspaceId:ids[0],type:'mcp_connector_policy_changed'}}));
    expect(events).toHaveLength(1);
    expect(events[0].data).toMatchObject({connectorId:'api_anything',enabled:false});
    expect((await app.inject({method:'PATCH',url:toggle,headers:headers[0],payload:{enabled:true}})).statusCode).toBe(200);
