@@ -1,5 +1,5 @@
 import {describe,it,expect,vi} from 'vitest';
-import {publishingTokenStrategy,type LivePublishingRequest} from '../src/publishing-adapters.js';
+import {publishingTokenStrategy,executeLivePublishing,type LivePublishingRequest} from '../src/publishing-adapters.js';
 
 describe('account-specific publishing token strategy',()=>{
   it('uses only named credential and refuses cross-account refresh on 401',async()=>{
@@ -23,4 +23,22 @@ describe('account-specific publishing token strategy',()=>{
     expect(()=>publishingTokenStrategy({platform:'tiktok',accountAccessToken:'bad\nname'} as LivePublishingRequest,legacyRefresh)).toThrow();
     expect(legacyRefresh).not.toHaveBeenCalled();
   });
+  it('refuses cross-origin provider redirects before leaking a named bearer',async()=>{
+    const fetchMock=vi.fn(async(_input:any,init:any)=>{
+      expect(init.headers.Authorization).toBe('Bearer scoped-named-token');
+      return new Response('',{status:307,headers:{Location:'https://attacker.example.com/token'}});
+    });
+    const result=await executeLivePublishing({
+      platform:'tiktok',workspaceId:'w',jobId:'job',idempotencyKey:'key',
+      options:{mediaUrl:'https://cdn.example.com/clip.mp4',title:'Clip'},
+      env:{},accountAccessToken:'scoped-named-token'
+    },{
+      fetch:fetchMock as any,
+      lookup:async()=>[{address:'93.184.216.34',family:4}],
+      timeoutMs:2000
+    });
+    expect(result).toMatchObject({ok:false,code:'SSRF_BLOCKED'});
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
 });
