@@ -1762,7 +1762,7 @@ app.delete('/api/publishing/accounts/:id/credential', async (req, reply) => {
   const id = String((req.params as any).id);
   const { disconnectAccountCredential, accountCredentialStatus } = await import('./publishing-account-credentials.js');
   if (!await accountCredentialStatus(ctx.workspaceId, id)) return reply.code(404).send({ error: 'ACCOUNT_NOT_FOUND' });
-  const result = await disconnectAccountCredential(ctx.workspaceId, id);
+  const result = await disconnectAccountCredential(ctx.workspaceId, id, ctx.userId);
   return { ...result, scope: 'LOCAL_ONLY' };
 });
 
