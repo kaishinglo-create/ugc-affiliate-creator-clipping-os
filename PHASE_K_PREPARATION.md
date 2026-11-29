@@ -1,0 +1,26 @@
+# Phase K — Production Acceptance
+
+Status: Vorbereitung, keine produktive Aktivierung.
+Basis: 19673fbcba610159246bda6f2a6377b0adac332d. Phase J Post-Merge-CI 46238996882 SUCCESS.
+
+## Arbeitspakete und Abnahmekriterien
+
+| Paket | Umfang | Nachweis |
+|---|---|---|
+| K.1 | Funktionsinventar, Architektur, UI, API, DB, Agenten, Platzhalter | Pfadbasierte Matrix implemented/partial/missing, reproduzierbare Tests |
+| K.2 | Account-Onboarding, OAuth, Token-Verschlüsselung, API/MCP-Connectoren | RLS, Rollen, Refresh/Revoke, fehlende Credentials ehrlich anzeigen |
+| K.3 | UGC Affiliate, Clipping, Creator Revenue getrennt | Jeweils vollständige E2E-Kette; externe Live-Nachweise separat |
+| K.4 | Autonomie, Recovery, Improvement | Budgets, Freigaben, Sandbox, Kill-Switch, Rollback und Audit |
+| K.5 | Dauerbetrieb, Last, Crash-Recovery | Isolierter Soak-Test, Ressourcenmessung, Restore und dokumentierte RPO/RTO |
+| K.6 | Security, Datenschutz, Governance | Auth/RLS, Secret-Scan, Datenlöschung, Bedrohungsmodell |
+| K.7 | Free-only Betrieb | Keine bezahlten Fallbacks, Rate-Limits, Ressourcenlimits, externe Quoten unbekannt falls nicht messbar |
+| K.8 | Gesamtabnahme und Betriebshandbuch | CI, qa:full, offene Blocker, reproduzierbare Start-/Stop-/Restore-Anleitung |
+
+## Reihenfolge
+K.1 beginnt mit einem ausschließlich lesenden Inventar. Keine Behauptung über ungeprüfte Funktionen. K.2 folgt erst nach dokumentiertem Ist-Stand. Externe Konten nicht verbinden und keine Live-Veröffentlichung auslösen ohne gesonderte Freigabe.
+
+## Governance
+STOP nicht entfernen, Controller/Supervisor nicht starten, kein Deployment, keine kostenpflichtigen Dienste. Testdaten nur in isolierten Testumgebungen; keine Mock-Daten als echte Betriebsdaten darstellen. Produktionsfreigabe getrennt von technischer Abnahme.
+
+## Übernommene Blocker
+Produktiver Dauerbetrieb, Restore realer Betriebsdaten, externe Provider-Quoten, automatische Alert-Zustellung und lokale Betriebsprüfung bleiben offen. Statische Patch-Prüfung ist kein Nachweis autonomer Codeausführung.
