@@ -15,3 +15,14 @@ Basis 322f3b824f3d7fc9e89606af3d0230981aeffe35. Lesende Prüfung des GitHub-Baum
 
 ## Nächste Prüfung
 OAuth service und crypto, Prisma-Modelle, API-Routen, UI-Handler und MCP-Transport einzeln abgleichen. Danach pro Geschäftsbereich Datenfluss und Fehlerpfade prüfen. Testdatei-Existenz ist kein Testnachweis. Keine Vollständigkeitsquote aus Dateinamen ableiten.
+
+
+## Vertiefung: OAuth, Credential Store und MCP
+
+Quellen: src/api-integration-center/service.ts, crypto.ts, src/mcp-client.ts.
+- OAuth: zufälliger State, SHA-256-State-Hash, signiertes Cookie, Workspace-Bindung, PKCE sofern Provider konfiguriert, einmalige State-Nutzung und Token-Exchange im Code sichtbar. Refresh und verschlüsselte Persistenz vorhanden. Providerseitiger Widerruf nicht nachgewiesen; lokale Disconnect-Funktion vorhanden.
+- Credential Store: AES-256-GCM, 12-Byte-IV, Workspace/Provider als AAD, fehlender Schlüssel und Manipulation fail-closed. Schlüsseldateirechte und Rotation noch prüfen; unkeyed SHA-256-Fingerprint des Payloads als potenzielles Offline-Guessing-Risiko bewerten.
+- MCP: echter stdio JSON-RPC-Transport mit initialize, tools/list, tools/call und Request-Timeout. Risiken: optionales env erbt standardmäßig Elternumgebung; fehlgeschlagener initialize-Handshake ohne explizites Cleanup; stderr und RPC-Fehlertexte können sensible Daten transportieren; readline ohne sichtbare Zeilenlängenbegrenzung. Aufrufstellen und tatsächliche Exposition noch prüfen.
+- Keine externen Konten verbunden, keine Token gelesen, keine Live-Calls ausgeführt. Befunde sind statisch, keine Exploit- oder Live-Verifikation.
+
+K.2-Kandidaten: MCP-Prozesslebenszyklus, explizite minimale Umgebung, Fehlerredaktion, begrenzte Nachrichten; Credential-Key-Rotation und sichere Fingerprints; Disconnect-Semantik und OAuth-End-to-End.
