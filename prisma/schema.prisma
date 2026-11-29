@@ -1004,6 +1004,7 @@ model ApiIntegrationEvent {
 }
 
 model OAuthAuthorization {
+  publishingAccountId String?
   id            String    @id @default(cuid())
   stateHash     String    @unique
   workspaceId   String
