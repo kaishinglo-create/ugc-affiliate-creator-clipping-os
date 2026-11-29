@@ -1,5 +1,13 @@
 # STATE
 
+## Phase J — Health-/Incident-Monitor (2026-11-29)
+
+- Basis ist GitHub-main `ebc621d`. Der Monitor ist explizit startbar und prüft einen gewählten Workspace.
+- 19/19 fokussierte Tests bestanden. Separater Smoke-Test mit PostgreSQL und App-Rolle: drei Vorfälle mit drei Audit-Einträgen, bei aktivem Kill-Switch jeweils null.
+- Im anschließenden Arbeitspaket wurden geplante Selbstheilungsfenster über Planungs-API und Monitor integriert. Migration 20261129010000 in isoliertem PostgreSQL angewendet. 20/20 fokussierte Tests bestanden, darunter Fenstergrenzen und parallele Ausführung. Typecheck, Lint und Build erfolgreich.
+- Arbeitspaket 3 verbindet Backlog, statische Patch-Prüfung im temporären Git-Index und menschliche Übernahme. Migration 20261129020000 im Test-PostgreSQL angewendet. 21/21 fokussierte Tests grün.
+- Die Phase-J-Arbeitspakete 4–6 und die Gesamtabnahme sind offen.
+
 ## Phase I — lokale Implementierung abgeschlossen (2026-11-28)
 
 - Branch `feature/phase-i-self-healing-self-improving`, Baseline `main` `5c41045`.

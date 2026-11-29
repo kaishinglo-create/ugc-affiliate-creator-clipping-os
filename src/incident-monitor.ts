@@ -9,6 +9,7 @@ import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { withWorkspaceTransaction } from '../lib/db.js';
+import { isKillSwitchActive } from '../lib/security.js';
 import { writeAuditEvent } from '../lib/audit.js';
 import { prisma } from '../lib/db.js';
 
@@ -113,9 +114,11 @@ export async function recordIncident(input: {
   severity: Severity;
   evidence: Record<string, unknown>;
   actor?: string | null;
+  respectKillSwitch?: boolean;
 }): Promise<{ incident: any; deduplicated: boolean }> {
   const fingerprint = fingerprintOf(input.kind, input.evidence);
   return withWorkspaceTransaction(input.workspaceId, async (tx: any) => {
+    if (input.respectKillSwitch && await isKillSwitchActive(input.workspaceId, tx)) throw new Error('KILL_SWITCH_ACTIVE');
     const open: any = await tx.incident.findFirst({
       where: { workspaceId: input.workspaceId, fingerprint, status: 'open' },
     });

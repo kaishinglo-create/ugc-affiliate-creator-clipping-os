@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "tsx watch src/index.ts",
+    "monitor:health": "bash scripts/health-monitor.sh",
     "services": "bash scripts/services.sh",
     "dev:stop": "bash scripts/services.sh stop ugc",
     "dev:status": "bash scripts/services.sh status",

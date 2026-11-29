@@ -23,13 +23,14 @@ export async function refreshImprovements(input: {
 }): Promise<{ created: number; examined: number; tasks: any[] }> {
   const report = await collectSelfImprovement(input.workspaceId, { now: input.now ?? new Date() });
   return withWorkspaceTransaction(input.workspaceId, async (tx: any) => {
+    await tx.$queryRaw`SELECT id FROM "Workspace" WHERE id = ${input.workspaceId} FOR UPDATE`;
     let created = 0;
     for (const suggestion of report.suggestions) {
       const title = String((suggestion as any).title ?? (suggestion as any).summary ?? '').slice(0, 300);
       if (!title) continue;
       const evidence = (suggestion as any).evidence ?? (suggestion as any);
       const existing: any = await tx.improvementTask.findFirst({
-        where: { workspaceId: input.workspaceId, title, status: { in: ['proposed', 'prioritized', 'in_sandbox'] } },
+        where: { workspaceId: input.workspaceId, title, status: { in: ['proposed', 'prioritized', 'in_sandbox', 'awaiting_human', 'accepted_for_handoff', 'review_rejected'] } },
       });
       if (existing) continue;
       const risk = String((suggestion as any).risk ?? 'low');
@@ -59,6 +60,7 @@ export async function refreshImprovements(input: {
     }
     const tasks = await tx.improvementTask.findMany({
       where: { workspaceId: input.workspaceId },
+      omit: { reviewJson: true },
       orderBy: [{ priorityScore: 'desc' }, { createdAt: 'desc' }],
       take: 100,
     });
@@ -68,6 +70,7 @@ export async function refreshImprovements(input: {
 
 export async function listImprovements(workspaceId: string, status?: string, take = 100): Promise<any[]> {
   return withWorkspaceTransaction<any[]>(workspaceId, (tx: any) => tx.improvementTask.findMany({
+    omit: { reviewJson: true },
     where: { workspaceId, ...(status ? { status } : {}) },
     orderBy: [{ priorityScore: 'desc' }, { createdAt: 'desc' }],
     take: Math.min(500, Math.max(1, take)),

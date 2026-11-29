@@ -1106,12 +1106,15 @@ model RecoveryRun {
   approvalId  String?
   result      Json?
   rollback    Json?
+  windowStart DateTime?
+  windowEnd   DateTime?
   startedAt   DateTime?
   finishedAt  DateTime?
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
   workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
 
+  @@index([workspaceId, status, windowEnd])
   @@index([workspaceId, incidentId])
   @@index([workspaceId, status])
 }
@@ -1126,6 +1129,7 @@ model ImprovementTask {
   risk          String   @default("low")
   effort        String   @default("small")
   status        String   @default("proposed")
+  reviewJson    Json?
   beforeJson    Json?
   afterJson     Json?
   createdAt     DateTime @default(now())

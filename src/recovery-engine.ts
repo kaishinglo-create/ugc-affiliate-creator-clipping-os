@@ -5,6 +5,8 @@
  * -> Audit -> Rollback. Only actions owned by this application are permitted;
  * foreign processes and foreign database transactions are never terminated.
  */
+import { existsSync } from 'node:fs';
+import { z } from 'zod';
 import { withWorkspaceTransaction } from '../lib/db.js';
 import { writeAuditEvent } from '../lib/audit.js';
 import { isKillSwitchActive } from '../lib/security.js';
@@ -58,11 +60,32 @@ export function diagnoseIncidentKind(kind: string, _evidence: Record<string, unk
   }
 }
 
+const windowSchema = z.object({
+  start: z.iso.datetime({ offset: true }),
+  end: z.iso.datetime({ offset: true }),
+}).strict();
+
+function parseWindow(value: unknown) {
+  if (value === undefined) return {};
+  const parsed = windowSchema.safeParse(value);
+  if (!parsed.success) throw invalid('INVALID_RECOVERY_WINDOW');
+  const windowStart = new Date(parsed.data.start);
+  const windowEnd = new Date(parsed.data.end);
+  if (!(windowEnd > windowStart) || windowEnd.getTime() <= Date.now()) throw invalid('INVALID_RECOVERY_WINDOW');
+  return { windowStart, windowEnd };
+}
+
+export function recoveryStopped() {
+  return existsSync('docs/completion/controller/STOP') || existsSync('docs/completion/CONTROLLER_STOP_REQUESTED');
+}
+
 export async function planRecovery(input: {
   workspaceId: string;
   incidentId: string;
   actor: string | null;
+  window?: unknown;
 }): Promise<any> {
+  const window = parseWindow(input.window);
   return withWorkspaceTransaction(input.workspaceId, async (tx: any) => {
     const incident: any = await tx.incident.findFirst({
       where: { id: input.incidentId, workspaceId: input.workspaceId },
@@ -78,13 +101,13 @@ export async function planRecovery(input: {
       rollback: { type: diagnosis.action === 'report_only' ? 'none' : 'job_lease_snapshot', note: 'Snapshot before mutation.' },
     };
     const run: any = await tx.recoveryRun.create({
-      data: { workspaceId: input.workspaceId, incidentId: incident.id, status: 'planned', plan },
+      data: { workspaceId: input.workspaceId, incidentId: incident.id, status: 'planned', plan, ...window },
     });
     await tx.incident.update({ where: { id: incident.id }, data: { status: 'planned', diagnosis } });
     await writeAuditEvent({
       tx, workspaceId: input.workspaceId, userId: input.actor, runId: null,
       type: 'recovery_planned', actor: input.actor ?? 'planner',
-      data: { recoveryRunId: run.id, incidentId: incident.id, action: plan.action },
+      data: { recoveryRunId: run.id, incidentId: incident.id, action: plan.action, ...window },
     });
     return run;
   });
@@ -96,6 +119,7 @@ export async function approveRecovery(input: {
   actor: string;
 }): Promise<any> {
   return withWorkspaceTransaction(input.workspaceId, async (tx: any) => {
+    await tx.$queryRaw`SELECT id FROM "Workspace" WHERE id = ${input.workspaceId} FOR UPDATE`;
     const run: any = await tx.recoveryRun.findFirst({
       where: { id: input.recoveryRunId, workspaceId: input.workspaceId },
     });
@@ -129,10 +153,10 @@ async function executePlan(tx: any, workspaceId: string, plan: RecoveryPlan): Pr
     return { result: { action: 'report_only', mutations: 0 }, snapshot: { action: 'none' } };
   }
   if (plan.action === 'clear_stale_lease') {
-    const stale: any[] = await tx.job.findMany({
-      where: { workspaceId, status: 'RUNNING', leaseExpiresAt: { lt: new Date() } },
-      select: { id: true, leaseId: true, leaseOwner: true, status: true },
-    });
+    const stale: any[] = await tx.$queryRaw`
+      SELECT id, status, "leaseId", "leaseOwner", "leaseExpiresAt", "heartbeatAt" FROM "Job"
+      WHERE "workspaceId" = ${workspaceId} AND status = 'RUNNING'
+        AND "leaseExpiresAt" < (CURRENT_TIMESTAMP AT TIME ZONE 'UTC') ORDER BY id FOR UPDATE SKIP LOCKED`;
     const snapshot = { leases: stale };
     if (stale.length) {
       await tx.job.updateMany({
@@ -142,10 +166,10 @@ async function executePlan(tx: any, workspaceId: string, plan: RecoveryPlan): Pr
     }
     return { result: { action: plan.action, recovered: stale.length }, snapshot };
   }
-  const due: any[] = await tx.job.findMany({
-    where: { workspaceId, status: 'RETRY_WAIT', runAt: { lte: new Date() } },
-    select: { id: true, status: true, runAt: true },
-  });
+  const due: any[] = await tx.$queryRaw`
+    SELECT id, status, "runAt" FROM "Job"
+    WHERE "workspaceId" = ${workspaceId} AND status = 'RETRY_WAIT'
+      AND "runAt" <= (CURRENT_TIMESTAMP AT TIME ZONE 'UTC') ORDER BY id FOR UPDATE SKIP LOCKED`;
   if (due.length) {
     await tx.job.updateMany({
       where: { id: { in: due.map((job) => job.id) }, workspaceId },
@@ -161,8 +185,9 @@ export async function executeRecovery(input: {
   actor: string | null;
   now?: Date;
 }): Promise<any> {
-  const now = input.now ?? new Date();
   const out = await withWorkspaceTransaction(input.workspaceId, async (tx: any) => {
+    await tx.$queryRaw`SELECT id FROM "Workspace" WHERE id = ${input.workspaceId} FOR UPDATE`;
+    const now = input.now ?? new Date();
     if (await isKillSwitchActive(input.workspaceId, tx)) throw invalid('KILL_SWITCH_ACTIVE', 409);
     const run: any = await tx.recoveryRun.findFirst({
       where: { id: input.recoveryRunId, workspaceId: input.workspaceId },
@@ -193,44 +218,52 @@ export async function executeRecovery(input: {
     if (!incident) throw invalid('INCIDENT_NOT_FOUND', 404);
     const plan = run.plan as RecoveryPlan;
     if (plan.incidentId !== incident.id) throw invalid('PLAN_MISMATCH', 409);
-    const started: any = await tx.recoveryRun.update({
-      where: { id: run.id }, data: { status: 'executing', startedAt: now },
-    });
-    return { run: started, plan, incident };
+    if (run.windowStart) {
+      if (recoveryStopped()) throw invalid('RECOVERY_STOPPED', 409);
+      if (now < run.windowStart || now >= run.windowEnd) throw invalid('OUTSIDE_RECOVERY_WINDOW', 409);
+    }
+    // Keep the job mutation, rollback snapshot and audit in one transaction.
+    await tx.$executeRawUnsafe('SAVEPOINT recovery_action');
+    try {
+      const { result, snapshot } = await executePlan(tx, input.workspaceId, plan);
+      const updated = await tx.recoveryRun.update({
+        where: { id: run.id },
+        data: { status: 'succeeded', startedAt: now, finishedAt: new Date(), result, rollback: snapshot },
+      });
+      await writeAuditEvent({
+        tx, workspaceId: input.workspaceId, userId: input.actor, runId: null,
+        type: 'recovery_executed', actor: input.actor ?? 'recovery',
+        data: { recoveryRunId: run.id, incidentId: incident.id, action: plan.action, verified: true },
+      });
+      return { updated };
+    } catch (error) {
+      await tx.$executeRawUnsafe('ROLLBACK TO SAVEPOINT recovery_action');
+      await tx.recoveryRun.update({
+        where: { id: run.id },
+        data: { status: 'failed', startedAt: now, finishedAt: new Date(), result: { error: String(error) } },
+      });
+      await writeAuditEvent({ tx, workspaceId: input.workspaceId, userId: input.actor, runId: null,
+        type: 'recovery_failed', actor: input.actor ?? 'recovery', data: { recoveryRunId: run.id } });
+      return { error };
+    }
   });
+  if ('error' in out) throw out.error;
+  return out.updated;
+}
 
-  let execution: { result: Record<string, unknown>; snapshot: Record<string, unknown> };
-  try {
-    execution = await withWorkspaceTransaction(input.workspaceId, (tx: any) =>
-      executePlan(tx, input.workspaceId, out.plan));
-  } catch (error) {
-    await withWorkspaceTransaction(input.workspaceId, async (tx: any) => {
-      await tx.recoveryRun.update({ where: { id: out.run.id }, data: { status: 'failed', finishedAt: new Date(), result: { error: String((error as Error)?.message ?? 'RECOVERY_FAILED') } } });
-      await writeAuditEvent({ tx, workspaceId: input.workspaceId, userId: input.actor, runId: null, type: 'recovery_failed', actor: input.actor ?? 'recovery', data: { recoveryRunId: out.run.id } });
-    });
-    throw error;
-  }
-
-  const verified = out.plan.action === 'report_only'
-    ? true
-    : execution.result.recovered !== undefined || execution.result.promoted !== undefined;
-  return withWorkspaceTransaction(input.workspaceId, async (tx: any) => {
-    const updated: any = await tx.recoveryRun.update({
-      where: { id: out.run.id },
-      data: {
-        status: verified ? 'succeeded' : 'failed',
-        finishedAt: new Date(),
-        result: execution.result,
-        rollback: execution.snapshot,
-      },
-    });
-    await writeAuditEvent({
-      tx, workspaceId: input.workspaceId, userId: input.actor, runId: null,
-      type: 'recovery_executed', actor: input.actor ?? 'recovery',
-      data: { recoveryRunId: out.run.id, incidentId: out.incident.id, action: out.plan.action, verified },
-    });
-    return updated;
-  });
+/** Dispatch at most one approved run per monitor tick, earliest closing window first. */
+export async function dispatchRecoveryWindow(workspaceId: string) {
+  if (recoveryStopped()) return null;
+  const rows = await withWorkspaceTransaction<{ id: string }[]>(workspaceId, tx => tx.$queryRaw`
+    SELECT r.id FROM "RecoveryRun" r JOIN "Approval" a ON a.id = r."approvalId"
+    WHERE r."workspaceId" = ${workspaceId} AND a."workspaceId" = r."workspaceId"
+      AND r.status = 'approved' AND a.status = 'approved' AND a."revokedAt" IS NULL
+      AND a."entityType" = 'recovery_run' AND a."entityId" = r.id
+      AND (a."expiresAt" IS NULL OR a."expiresAt" > (CURRENT_TIMESTAMP AT TIME ZONE 'UTC'))
+      AND r."windowStart" <= (CURRENT_TIMESTAMP AT TIME ZONE 'UTC') AND r."windowEnd" > (CURRENT_TIMESTAMP AT TIME ZONE 'UTC')
+    ORDER BY r."windowEnd", r.id LIMIT 1`);
+  if (!rows.length) return null;
+  return executeRecovery({ workspaceId, recoveryRunId: rows[0].id, actor: null });
 }
 
 /** Mark interrupted executions as unresolved instead of leaving them RUNNING. */
@@ -275,7 +308,8 @@ export async function rollbackRecovery(workspaceId: string, recoveryRunId: strin
       for (const lease of snapshot.leases) {
         await tx.job.updateMany({
           where: { id: lease.id, workspaceId },
-          data: { status: lease.status, leaseId: lease.leaseId, leaseOwner: lease.leaseOwner },
+          data: { status: lease.status, leaseId: lease.leaseId, leaseOwner: lease.leaseOwner,
+            leaseExpiresAt: lease.leaseExpiresAt, heartbeatAt: lease.heartbeatAt },
         });
       }
     }
