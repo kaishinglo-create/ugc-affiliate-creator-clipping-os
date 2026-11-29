@@ -1,4 +1,4 @@
-import { mkdir, writeFile, readdir, unlink } from 'node:fs/promises';
+import { mkdir, writeFile, readdir, unlink, lstat, rename } from 'node:fs/promises';
 import { join } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { spawn } from 'node:child_process';
@@ -18,9 +18,15 @@ export function alerts(report) {
 }
 export async function persist(dir, report) {
   await mkdir(dir,{recursive:true,mode:0o700});
+  const info = await lstat(dir);
+  if (!info.isDirectory() || (info.mode & 0o077) !== 0 || (process.getuid && info.uid !== process.getuid())) throw new Error('HISTORY_DIR_NOT_PRIVATE');
   const filename = new Date().toISOString().replaceAll(':','-')+'-'+randomUUID()+'.json';
   const record = {report,alerts:alerts(report)};
-  await writeFile(join(dir,filename),JSON.stringify(record),{flag:'wx',mode:0o600});
+  const temporary = join(dir, '.'+filename+'.tmp');
+  try {
+    await writeFile(temporary,JSON.stringify(record),{flag:'wx',mode:0o600});
+    await rename(temporary,join(dir,filename));
+  } finally { await unlink(temporary).catch(()=>{}); }
   const files=(await readdir(dir)).filter(n=>/^\d{4}-\d{2}-\d{2}T[\d.-]+Z-[a-f0-9-]{36}\.json$/.test(n)).sort();
   for(const old of files.slice(0,-288)) await unlink(join(dir,old));
   return record.alerts;
