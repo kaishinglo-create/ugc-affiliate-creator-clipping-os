@@ -596,7 +596,7 @@ function analytics() {
 function phaseJHistoryPanel() {
   const h = state.data.operationsHistory;
   const start = '<section class="panel" data-testid="phase-j-history"><h2>Operational history</h2>';
-  if (!state.data.operations || state.data.operations.workspaceId !== state.workspaceId || !h || !h.available || !h.samples.length) return start+'<p>No measured history available.</p></section>';
+  if (!state.data.operations || state.data.operations.workspaceId !== state.workspaceId || !h || h.workspaceId !== state.workspaceId || !h.available || !h.samples.length) return start+'<p>No measured history available.</p></section>';
   const samples = h.samples.slice(-288);
   const max = Math.max(1,...samples.flatMap(s=>[s.queued,s.deadLetter,s.criticalOpen]));
   const series = ['queued','deadLetter','criticalOpen'].map((key,i)=>{
