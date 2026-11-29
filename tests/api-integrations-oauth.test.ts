@@ -195,6 +195,21 @@ describe('phase F oauth lifecycle security', () => {
     expect(JSON.stringify(refresh.body)).not.toContain('oauth-secret-value');
   });
 
+  it('allows only one concurrent callback to exchange an authorization code', async () => {
+    const ws = await signup(app, 'oauth-concurrent');
+    workspaces.push(ws.workspaceId);
+    await prepare(ws);
+    const started = await app.inject({ method: 'GET', url: '/api/api-integrations/oauth/youtube_google/start', headers: ws.headers });
+    const request = {
+      method: 'GET',
+      url: '/api/api-integrations/oauth/youtube_google/callback?state=' + started.json().state + '&code=concurrent-code',
+      headers: { cookie: cookiePair(ws.cookie) + '; ' + cookiePair(started.headers['set-cookie']) },
+    };
+    const results = await Promise.all([app.inject(request), app.inject(request)]);
+    expect(results.map(r => r.statusCode).sort()).toEqual([200, 403]);
+    expect(tokenCalls).toHaveLength(1);
+  });
+
   it('uses the documented TikTok web parameters and tokens never appear in responses', async () => {
     const ws = await signup(app, 'oauth-tiktok-web');
     workspaces.push(ws.workspaceId);
