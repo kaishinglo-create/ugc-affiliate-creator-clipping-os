@@ -1,12 +1,21 @@
 # STATE
 
+## Phase J — technische Repository-Abnahme (2026-11-29)
+
+- Arbeitspakete J.1–J.6 in PR #35–47 integriert; Referenz-Merge `dccdbe853e95a4de7c71f1304ee01b90032736f4`.
+- Finaler PR #47: CI 46238308923 und Monitoring 46238308901 SUCCESS; Typecheck, Build, Tests, ESLint und Playwright erfolgreich. Isolierter Restore: CI 46234596516 SUCCESS.
+- Status: **PHASE_J_TECHNICAL_ACCEPTANCE_COMPLETE**, **PHASE_J_OPERATIONAL_VERIFICATION_PENDING**. Keine Produktionsfreigabe.
+- Offen: produktiver 24/7-Nachweis, tatsächlicher Betriebsdaten-Restore, externe Provider-Quoten, automatische Alert-Zustellung und lokale Betriebsprüfung. Workspace-Inventar explizit.
+- Kein Controller-/Supervisor-Neustart, kein Deployment/Publishing, keine STOP-Aufhebung durch diese PRs. Phase K nicht gestartet.
+- Nachweise: `PHASE_J_ACCEPTANCE_REPORT.md`.
+
 ## Phase J — Health-/Incident-Monitor (2026-11-29)
 
 - Basis ist GitHub-main `ebc621d`. Der Monitor ist explizit startbar und prüft einen gewählten Workspace.
 - 19/19 fokussierte Tests bestanden. Separater Smoke-Test mit PostgreSQL und App-Rolle: drei Vorfälle mit drei Audit-Einträgen, bei aktivem Kill-Switch jeweils null.
 - Im anschließenden Arbeitspaket wurden geplante Selbstheilungsfenster über Planungs-API und Monitor integriert. Migration 20261129010000 in isoliertem PostgreSQL angewendet. 20/20 fokussierte Tests bestanden, darunter Fenstergrenzen und parallele Ausführung. Typecheck, Lint und Build erfolgreich.
 - Arbeitspaket 3 verbindet Backlog, statische Patch-Prüfung im temporären Git-Index und menschliche Übernahme. Migration 20261129020000 im Test-PostgreSQL angewendet. 21/21 fokussierte Tests grün.
-- Die Phase-J-Arbeitspakete 4–6 und die Gesamtabnahme sind offen.
+- Historischer Zwischenstand: Arbeitspakete 4–6 waren zu diesem Zeitpunkt offen; siehe aktuellen Status oben.
 
 ## Phase I — lokale Implementierung abgeschlossen (2026-11-28)
 
