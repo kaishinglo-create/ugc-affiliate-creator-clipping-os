@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { createReadStream } from 'node:fs';
 import { withWorkspaceTransaction } from '../lib/db.js';
+import { accountCredentialMetadata } from './publishing-account-credentials.js';
 import { workspaceMediaPath } from './media-workspace.js';
 import { writeAuditEvent } from '../lib/audit.js';
 import { redactText } from '../lib/redaction.js';
@@ -899,9 +900,9 @@ export async function upsertPublishingAccount(input: {
 
 export async function listPublishingAccounts(workspaceId: string): Promise<any[]> {
   const rows = await withWorkspaceTransaction(workspaceId, (tx) =>
-    tx.publishingAccount.findMany({ where: { workspaceId }, include: { credential: { select: { expiresAt: true } } }, orderBy: [{ platform: 'asc' }, { accountKey: 'asc' }] })
+    tx.publishingAccount.findMany({ where: { workspaceId }, include: { credential: true }, orderBy: [{ platform: 'asc' }, { accountKey: 'asc' }] })
   ) as any[];
-  return (rows ?? []).map(row => ({ ...publicAccount(row), credentialConfigured: Boolean(row.credential), credentialExpiresAt: row.credential?.expiresAt ?? null, identityVerified: false }));
+  return (rows ?? []).map(row => ({ ...publicAccount(row), ...accountCredentialMetadata(workspaceId,row) }));
 }
 
 export async function setPublishingAccountStatus(
