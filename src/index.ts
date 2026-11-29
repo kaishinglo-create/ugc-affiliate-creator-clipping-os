@@ -3097,7 +3097,7 @@ app.post('/api/recoveries/:id/plan', async (req, reply) => {
   if (!ctx || !requireOperatorRole(ctx, reply)) return;
   const { planRecovery } = await import('./recovery-engine.js');
   try {
-    return { recovery: await planRecovery({ workspaceId: ctx.workspaceId, incidentId: String((req.params as any)?.id ?? ''), actor: ctx.userId }) };
+    return { recovery: await planRecovery({ workspaceId: ctx.workspaceId, incidentId: String((req.params as any)?.id ?? ''), actor: ctx.userId, window: (req.body as any)?.window }) };
   } catch (error: any) {
     return reply.code(error?.statusCode ?? 400).send({ error: String(error?.message ?? 'INVALID_INPUT') });
   }
@@ -3137,6 +3137,29 @@ app.post('/api/improvements/refresh', async (req, reply) => {
   if (!ctx || !requireOperatorRole(ctx, reply)) return;
   const { refreshImprovements } = await import('./improvement-engine.js');
   return refreshImprovements({ workspaceId: ctx.workspaceId, actor: ctx.userId });
+});
+
+app.post('/api/improvements/:id/review', async (req, reply) => {
+  const ctx = await requireAuthWorkspace(req, reply);
+  if (!ctx || !requireOperatorRole(ctx, reply)) return;
+  const parsed = z.union([
+    z.object({ patch: z.string().min(1).max(128 * 1024) }).strict(),
+    z.object({ digest: z.string().regex(/^[0-9a-f]{64}$/), accept: z.boolean() }).strict(),
+  ]).safeParse(req.body);
+  if (!parsed.success) return reply.code(400).send({ error: 'INVALID_REVIEW_REQUEST' });
+  const { improvementReview } = await import('./improvement-review.js');
+  return improvementReview(ctx.workspaceId, String((req.params as any).id), ctx.userId, parsed.data);
+});
+
+app.get('/api/improvements/:id/review', async (req, reply) => {
+  const ctx = await requireAuthWorkspace(req, reply);
+  if (!ctx || !requireOperatorRole(ctx, reply)) return;
+  const task = await withWorkspaceTransaction(ctx.workspaceId, tx => tx.improvementTask.findFirst({
+    where: { id: String((req.params as any).id), workspaceId: ctx.workspaceId },
+    select: { status: true, reviewJson: true },
+  }));
+  if (!task) return reply.code(404).send({ error: 'IMPROVEMENT_NOT_FOUND' });
+  return task;
 });
 
 app.get('/api/system/sandbox', async (req, reply) => {

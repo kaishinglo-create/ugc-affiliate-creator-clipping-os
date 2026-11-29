@@ -606,7 +606,7 @@ function phaseIHealthPanel() {
   const rec = h5Table("Recovery Queue & History", "h5i-recoveries", ["Recovery","Incident","Status","Action"],
     recoveries.map((r)=>'<tr><td>'+esc(r.id)+'</td><td>'+esc(r.incidentId)+'</td><td>'+tag(r.status)+'</td><td>'+esc(r.plan&&r.plan.action||"—")+'</td></tr>'));
   const imp = h5Table("Improvement Backlog", "h5i-improvements", ["Title","Score","Risk","Status"],
-    improvements.map((t)=>'<tr><td>'+esc(t.title)+'</td><td>'+esc(t.priorityScore)+'</td><td>'+tag(t.risk)+'</td><td>'+tag(t.status)+'</td></tr>'));
+    improvements.map((t)=>'<tr><td><button class="btn" data-action="improvement-open" data-id="'+esc(t.id)+'">'+esc(t.title)+'</button></td><td>'+esc(t.priorityScore)+'</td><td>'+tag(t.risk)+'</td><td>'+tag(t.status)+'</td></tr>'));
   const sb = h5Table("Coding-Agent Sandboxes", "h5i-sandboxes", ["ID","Status","Review","Approved by"],
     sandboxes.map((s)=>'<tr><td>'+esc(s.id)+'</td><td>'+tag(s.status)+'</td><td>'+esc(s.reviewJson?(s.reviewJson.approved?"approved":"rejected"):"—")+'</td><td>'+esc(s.approvedBy||"—")+'</td></tr>'));
   return stats + inc + rec + imp + sb;
@@ -1099,6 +1099,51 @@ async function wireEvents() {
     if (!a) return;
     const name = a.dataset.action;
     try {
+      if (name.startsWith("improvement-")) {
+        const id = a.dataset.id;
+        const url = "/api/improvements/" + encodeURIComponent(id) + "/review";
+        const workspace = state.workspaceId;
+        let task;
+        if (name === "improvement-open" || name === "improvement-download") {
+          task = await api(url);
+          if (workspace !== state.workspaceId) return;
+          if (name === "improvement-download") {
+            if (task.status !== "accepted_for_handoff") throw new Error("Freigabe erforderlich");
+            const link = document.createElement("a");
+            const blob = URL.createObjectURL(new Blob([task.reviewJson.patch], { type: "text/x-diff" }));
+            link.href = blob;
+            link.download = "improvement-" + task.reviewJson.digest.slice(0, 12) + ".patch";
+            link.click();
+            setTimeout(() => URL.revokeObjectURL(blob), 1000);
+            return;
+          }
+        } else {
+          const payload = name === "improvement-submit" ? { patch: $("#improvement-patch").value }
+            : { digest: a.dataset.digest, accept: name === "improvement-accept" };
+          const result = await api(url, { method: "POST", body: JSON.stringify(payload) });
+          if (workspace !== state.workspaceId) return;
+          task = { status: result.status, reviewJson: result.review };
+          await loadView(state.view);
+        }
+        if (workspace !== state.workspaceId) return;
+        const review = task.reviewJson;
+        const attrs = ' data-id="'+esc(id)+'"';
+        let html = '<h2>Patch-Review</h2><p>'+esc(task.status)+'</p>';
+        if (review) html += '<p>Statisch geprüft gegen '+esc(review.base)+'</p><pre>'+esc(review.patch)+'</pre>';
+        if (task.status === "accepted_for_handoff") html += '<button class="btn" data-action="improvement-download"'+attrs+'>Patch herunterladen</button>';
+        if (task.status === "awaiting_human") {
+          const decision = attrs+' data-digest="'+esc(review.digest)+'"';
+          html += '<button class="btn" data-action="improvement-accept"'+decision+'>Zur Übernahme freigeben</button> '+
+            '<button class="btn" data-action="improvement-reject"'+decision+'>Ablehnen</button>';
+        }
+        if (["proposed","prioritized","review_rejected","awaiting_human"].includes(task.status)) {
+          html += '<label>Git-Diff<textarea id="improvement-patch" rows="8"></textarea></label>'+
+            '<button class="btn" data-action="improvement-submit"'+attrs+'>Patch prüfen</button>';
+        }
+        $("#modal-body").innerHTML = html;
+        if (!$("#modal").open) $("#modal").showModal();
+        return;
+      }
       if (name === "refresh") { await loadView(state.view); return; }
       if (name && name.startsWith("phaseg-")) {
         const query = (document.getElementById("phaseg-query") || {}).value || "creator workflow";

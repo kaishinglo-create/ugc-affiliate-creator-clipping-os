@@ -4,7 +4,7 @@ import { afterAll, describe, expect, it, vi } from 'vitest';
 import { buildServer } from '../src/index.js';
 import { prisma, withWorkspaceTransaction } from '../lib/db.js';
 import { inspectFreeze, recordIncident, listIncidents, diagnoseIncident, resolveIncident, higherSeverity } from '../src/incident-monitor.js';
-import { diagnoseIncidentKind, planRecovery, approveRecovery, executeRecovery, rollbackRecovery } from '../src/recovery-engine.js';
+import { dispatchRecoveryWindow, diagnoseIncidentKind, planRecovery, approveRecovery, executeRecovery, rollbackRecovery } from '../src/recovery-engine.js';
 import { refreshImprovements, listImprovements, recordImprovementMetric } from '../src/improvement-engine.js';
 import { sandboxEnabled, proposePatch, reviewSandbox } from '../src/coding-agent.js';
 import { phaseIAgentContext } from '../src/phase-i-agent-context.js';
@@ -98,6 +98,30 @@ describe('Phase I approval-gated recovery', () => {
     expect(api.json().recoveries).toHaveLength(1);
   });
 
+  it('schedules a window through the API and dispatches an approved run exactly once', async () => {
+    const { workspaceId, headers } = await workspace();
+    const { incident } = await recordIncident({ workspaceId, kind: 'due_retry_wait', severity: 'warning', evidence: {} });
+    const url = `/api/recoveries/${incident.id}/plan`;
+    const start = new Date(Date.now() - 60_000).toISOString();
+    const end = new Date(Date.now() + 60_000).toISOString();
+    expect((await app.inject({ method: 'POST', url, headers, payload: { window: { start: end, end: start } } })).statusCode).toBe(400);
+    const response = await app.inject({ method: 'POST', url, headers, payload: { window: { start, end } } });
+    expect(response.statusCode).toBe(200);
+    const run = response.json().recovery;
+    expect(run.windowStart).toBe(start);
+    expect(await dispatchRecoveryWindow(workspaceId)).toBeNull();
+    expect((await app.inject({ method: 'POST', url: `/api/recoveries/${run.id}/approve`, headers })).statusCode).toBe(200);
+    for (const now of [new Date(Date.parse(start) - 1), new Date(end)]) {
+      await expect(executeRecovery({ workspaceId, recoveryRunId: run.id, actor: null, now })).rejects.toThrow('OUTSIDE_RECOVERY_WINDOW');
+    }
+    await Promise.allSettled([dispatchRecoveryWindow(workspaceId), dispatchRecoveryWindow(workspaceId)]);
+    const audits = await withWorkspaceTransaction(workspaceId, tx => tx.auditEvent.findMany({
+      where: { workspaceId, type: 'recovery_executed' },
+    }));
+    expect(audits).toHaveLength(1);
+    expect(await dispatchRecoveryWindow(workspaceId)).toBeNull();
+  });
+
   it('rolls back an own-job recovery with a snapshot', async () => {
     const { workspaceId } = await workspace();
     const incident = await recordIncident({ workspaceId, kind: 'due_retry_wait', severity: 'warning', evidence: { job: 'x' } });
@@ -132,6 +156,31 @@ describe('Phase I improvements, sandbox and agent context', () => {
     const api = await app.inject({ method: 'GET', url: '/api/improvements', headers });
     expect(api.statusCode).toBe(200);
     expect(first.examined).toBeGreaterThanOrEqual(0);
+  });
+
+  it('binds the human handoff to a reviewed patch and isolates it from other workspaces', async () => {
+    vi.stubEnv('PHASE_I_SANDBOX_ENABLED', '1');
+    const { workspaceId, headers } = await workspace();
+    const other = await workspace();
+    const task = await withWorkspaceTransaction<any>(workspaceId, tx => tx.improvementTask.create({
+      data: { workspaceId, title: 'Review handoff', evidence: { source: 'test' } },
+    }));
+    const url = `/api/improvements/${task.id}/review`;
+    const post = (payload: object) => app.inject({ method: 'POST', url, headers, payload });
+    const patch = (path: string, value: string) => `diff --git a/${path} b/${path}\nnew file mode 100644\n--- /dev/null\n+++ b/${path}\n@@ -0,0 +1 @@\n+${value}\n`;
+    expect((await post({ patch: patch('scripts/new.ts', 'blocked') })).statusCode).toBe(403);
+    const first = await post({ patch: patch('src/review-example.ts', 'export const example = 1;') });
+    expect(first.statusCode).toBe(200);
+    const next = await post({ patch: patch('src/review-example.ts', 'export const example = 2;') });
+    expect(next.statusCode).toBe(200);
+    expect((await post({ digest: first.json().review.digest, accept: true })).statusCode).toBe(409);
+    expect((await app.inject({ method: 'GET', url, headers: other.headers })).statusCode).toBe(404);
+    const decision = { digest: next.json().review.digest, accept: true };
+    expect((await post(decision)).json().status).toBe('accepted_for_handoff');
+    expect((await post(decision)).json().review.patch).toContain('example = 2');
+    expect(await withWorkspaceTransaction(workspaceId, tx => tx.auditEvent.count({
+      where: { workspaceId, type: 'improvement_accepted_for_handoff' },
+    }))).toBe(1);
   });
 
   it('fails closed for sandbox actions without the explicit opt-in', async () => {
