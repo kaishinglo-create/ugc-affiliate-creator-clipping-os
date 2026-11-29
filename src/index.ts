@@ -1772,8 +1772,8 @@ app.post('/api/publishing/accounts/:id/revoke', {config:{rateLimit:{max:5,timeWi
   if(!ctx || !requireOperatorRole(ctx,reply))return;
   if((req.body as any)?.confirm!==true)return reply.code(400).send({error:'REVOCATION_CONFIRMATION_REQUIRED'});
   try {
-    const {revokeYouTubeAccount}=await import('./api-integration-center/service.js');
-    return await revokeYouTubeAccount(ctx.workspaceId,String((req.params as any).id),ctx.userId);
+    const {revokePublishingAccount}=await import('./api-integration-center/service.js');
+    return await revokePublishingAccount(ctx.workspaceId,String((req.params as any).id),ctx.userId);
   } catch {return reply.code(409).send({error:'ACCOUNT_REVOCATION_FAILED'});}
 });
 
