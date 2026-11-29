@@ -204,6 +204,7 @@ export type PublishingCredentialResolution = {
   blocked: boolean;
   env: Record<string, string>;
   rowId: string | null;
+  revision?: string;
 };
 
 const PUBLISHING_PROVIDER_KEYS: Record<string, string> = {
@@ -250,6 +251,7 @@ export async function persistPublishingTokenRefresh(
   workspaceId: string,
   platform: string,
   tokens: PublishingTokenRefresh,
+  expectedRevision?: string,
 ): Promise<void> {
   const providerKey = PUBLISHING_PROVIDER_KEYS[platform];
   if (!providerKey) return;
@@ -257,7 +259,8 @@ export async function persistPublishingTokenRefresh(
     const row: any = await tx.apiCredential.findUnique({
       where: { workspaceId_providerKey: { workspaceId, providerKey } },
     });
-    if (!row) return;
+    if (!expectedRevision) return;
+    if (!row || row.iv !== expectedRevision) throw new Error('CREDENTIAL_CHANGED_DURING_REFRESH');
     let payload: Record<string, unknown>;
     try {
       payload = decryptCredential(row, workspaceId, providerKey) as Record<string, unknown>;
@@ -309,6 +312,8 @@ export async function resolvePublishingCredentials(
     const row: any = await tx.apiCredential.findUnique({
       where: { workspaceId_providerKey: { workspaceId, providerKey } },
     });
+    const connection = await tx.apiConnection.findUnique({ where: { workspaceId_providerKey: { workspaceId, providerKey } } });
+    if (connection?.enabled === false || (connection && !row)) return { row, payload: null, blocked: true };
     if (!row) return { row: null as any | null, payload: null as Record<string, unknown> | null, blocked: false };
     try {
       return { row, payload: decryptCredential(row, workspaceId, providerKey) as Record<string, unknown>, blocked: false };
@@ -326,7 +331,7 @@ export async function resolvePublishingCredentials(
       const value = resolved.payload?.[payloadKey];
       if (typeof value === 'string' && value.trim()) env[envKey] = value.trim();
     }
-    return { source: 'workspace', blocked: false, env, rowId: resolved.row.id };
+    return { source: 'workspace', blocked: false, env, rowId: resolved.row.id, revision: resolved.row.iv };
   }
 
   const env: Record<string, string> = {};

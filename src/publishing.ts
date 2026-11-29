@@ -311,9 +311,9 @@ export async function listPublishingAdapters(workspaceId: string): Promise<Publi
 async function livePublishingCredentials(
   workspaceId: string,
   platform: PublishingPlatform,
-): Promise<{ env: Record<string, string>; blocked: boolean; source: string }> {
+): Promise<{ env: Record<string, string>; blocked: boolean; source: string; revision?: string }> {
   const resolved = await resolvePublishingCredentials(workspaceId, platform);
-  return { env: resolved.env, blocked: resolved.blocked, source: resolved.source };
+  return { env: resolved.env, blocked: resolved.blocked, source: resolved.source, revision: resolved.revision };
 }
 
 function adapterStateForCredentials(
@@ -1528,7 +1528,7 @@ export async function processPublishingJob(
         workspaceId, jobId, progress as unknown as Record<string, unknown>,
         { leaseId: claimed.leaseId, workerId },
       ),
-      onTokenRefresh: (tokens) => persistPublishingTokenRefresh(workspaceId, platform, tokens),
+      onTokenRefresh: (tokens) => persistPublishingTokenRefresh(workspaceId, platform, tokens, credentialStates[platform].revision),
       onProviderUsage: (usage) => {
         // Never record a provider value that was not acknowledged by the API.
         if (!usage.confirmed) return Promise.resolve();
