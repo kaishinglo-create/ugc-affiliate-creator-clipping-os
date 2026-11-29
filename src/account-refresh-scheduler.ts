@@ -23,7 +23,7 @@ export async function runAccountRefreshScan(workspaceId: string) {
       const attempts = await tx.auditEvent.count({where:{workspaceId,type:'account_refresh_reserved',createdAt:{gte:since}}});
       if(attempts>=48) return null;
       const rows = await tx.publishingAccountCredential.findMany({
-        where:{workspaceId,expiresAt:{lte:new Date(now.getTime()+600000)},account:{platform:'youtube',status:'ACTIVE'}},
+        where:{workspaceId,expiresAt:{lte:new Date(now.getTime()+600000)},account:{platform:'youtube',status:'ACTIVE'},AND:[{OR:[{refreshLeaseUntil:null},{refreshLeaseUntil:{lte:now}}]},{OR:[{nextRefreshAt:null},{nextRefreshAt:{lte:now}}]}]},
         orderBy:{expiresAt:'asc'},take:50,select:{accountId:true}
       });
       for(const row of rows){
