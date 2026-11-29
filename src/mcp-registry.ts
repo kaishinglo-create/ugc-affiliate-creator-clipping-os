@@ -27,3 +27,9 @@ export function listMcpConnectorMetadata(env:NodeJS.ProcessEnv=process.env){
     connectivity:'UNVERIFIED' as const,
   }));
 }
+
+/** Existing discovery deployments remain enabled unless explicitly disabled. Malformed stored policy denies. */
+export function mcpDiscoveryPolicyEnabled(row: {value:unknown}|null|undefined):boolean{
+  return row == null || (typeof row.value === 'object' && row.value !== null && (row.value as {enabled?:unknown}).enabled === true);
+}
+export const MCP_DISCOVERY_POLICY_KEY='mcp.api_anything.enabled';
