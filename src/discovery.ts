@@ -13,6 +13,8 @@ import { resolveMcpCapability, mcpDiscoveryPolicyEnabled, MCP_DISCOVERY_POLICY_K
 
 import { discoveryJobPrincipalAllowed } from './mcp-agent-policy.js';
 
+import { withIsolatedMcpEnvironment } from './mcp-child-env.js';
+
 const querySchema = z.string().trim().min(1).max(200).refine((query) => !query.includes('\0'));
 export const discoveryInput = z.object({ query: querySchema, runAt: z.iso.datetime({ offset: true }).optional() });
 export const discoveryScheduleInput = z.object({
@@ -75,8 +77,7 @@ function toolSupportsCursor(tool: { name: string; inputSchema?: unknown }): bool
     typeof schema.properties === 'object' && 'cursor' in schema.properties);
 }
 
-const childEnv = () => Object.fromEntries(Object.entries(process.env).filter(([name]) =>
-  ['PATH', 'HOME', 'TMPDIR', 'HTTP_PROXY', 'HTTPS_PROXY', 'NO_PROXY', 'NODE_USE_ENV_PROXY', 'NODE_EXTRA_CA_CERTS'].includes(name)));
+
 
 /** Absolute path of the MCP server to connect to over stdio. */
 export function discoveryServerPath() {
@@ -142,10 +143,11 @@ async function writeDiscoveryCursor(workspaceId: string, query: string, cursor: 
  */
 async function searchViaMcp(serverPath: string, query: string, cursor?: string): Promise<unknown> {
   const capability = resolveMcpCapability('api_anything', MCP_TOOL, { DISCOVERY_MCP_SERVER: serverPath });
+  return withIsolatedMcpEnvironment(async env => {
   const client = await McpStdioClient.connect({
     command: capability.command,
     args: capability.args,
-    env: childEnv(),
+    env,
     connectTimeoutMs: 10_000,
   });
   try {
@@ -164,6 +166,7 @@ async function searchViaMcp(serverPath: string, query: string, cursor?: string):
   } finally {
     client.close();
   }
+  });
 }
 
 export async function enqueueDiscovery(workspaceId: string, input: z.infer<typeof discoveryInput>) {
@@ -342,9 +345,9 @@ export async function executeDiscovery(workspaceId: string, job: { id: string; l
         const args = [client!, '--', query.data.query];
         if (query.data.cursor) args.push('--cursor', query.data.cursor);
         args.push('--worker');
-        const { stdout } = await runClient(process.execPath, args, {
-          timeout: 38_000, maxBuffer: 128 * 1024, env: childEnv(),
-        });
+        const { stdout } = await withIsolatedMcpEnvironment(env => runClient(process.execPath, args, {
+          timeout: 38_000, maxBuffer: 128 * 1024, env,
+        }));
         try {
           result = JSON.parse(stdout);
         } catch {
