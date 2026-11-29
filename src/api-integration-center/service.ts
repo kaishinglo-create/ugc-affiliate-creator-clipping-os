@@ -275,10 +275,11 @@ export async function persistPublishingTokenRefresh(
     const expiresAt = Number.isFinite(tokens.expiresIn) && Number(tokens.expiresIn) > 0
       ? new Date(Date.now() + Number(tokens.expiresIn) * 1000)
       : null;
-    await tx.apiCredential.update({
-      where: { id: row.id },
+    const updated = await tx.apiCredential.updateMany({
+      where: { id: row.id, workspaceId, providerKey, ciphertext: row.ciphertext, iv: row.iv, tag: row.tag },
       data: { ...encrypted, ...(expiresAt ? { expiresAt } : {}) },
     });
+    if (updated.count !== 1) throw new Error('CREDENTIAL_CHANGED_DURING_REFRESH');
     const connection: any = await tx.apiConnection.findUnique({
       where: { workspaceId_providerKey: { workspaceId, providerKey } },
     });
@@ -616,10 +617,11 @@ export async function refreshConnection(workspaceId: string, providerKey: string
   resolved.payload.expiresAt = token.expiresAt;
   const encrypted = encryptCredential(resolved.payload, workspaceId, providerKey);
   await withWorkspaceTransaction(workspaceId, async (tx) => {
-    await tx.apiCredential.update({
-      where: { id: resolved.row.id },
+    const updated = await tx.apiCredential.updateMany({
+      where: { id: resolved.row.id, workspaceId, providerKey, ciphertext: resolved.row.ciphertext, iv: resolved.row.iv, tag: resolved.row.tag },
       data: { ...encrypted, expiresAt: token.expiresAt ? new Date(token.expiresAt) : null },
     });
+    if (updated.count !== 1) throw new Error('CREDENTIAL_CHANGED_DURING_REFRESH');
     await tx.apiConnection.upsert({
       where: { workspaceId_providerKey: { workspaceId, providerKey } },
       create: { workspaceId, providerKey, status: 'CONFIGURED', credentialId: resolved.row.id, tokenExpiresAt: token.expiresAt ? new Date(token.expiresAt) : null, grantedScopes: token.scopes },
