@@ -281,11 +281,13 @@ async function loadView(view) {
       case "analytics": await loadAnalyticsData(); break;
       case "integrations": state.data.integrations = (await api("/api/integrations")).integrations || []; break;
       case "api-integrations": {
-        const [center, health] = await Promise.all([
+        const [center, health, mcp] = await Promise.all([
           api("/api/api-integrations"),
-          api("/api/api-integrations/health").catch(()=>null)
+          api("/api/api-integrations/health").catch(()=>null),
+          api("/api/mcp/connectors").catch(()=>null)
         ]);
         state.data.apiIntegrations = center.providers || [];
+        state.data.mcpConnectors = mcp ? mcp.connectors : null;
         state.data.apiIntegrationHealth = health;
         state.data.apiIntegrationDetail = null;
         break;
@@ -1014,6 +1016,16 @@ function apiIntegrationDetailPanel() {
     '<h3>History</h3><div class="table-wrap"><table class="table"><thead><tr><th>Time</th><th>Event</th><th>Outcome</th><th>Error</th></tr></thead><tbody>'+(history||'<tr><td colspan="4">No events yet.</td></tr>')+'</tbody></table></div></section>';
 }
 
+function mcpConnectorPanel() {
+  const connectors = state.data.mcpConnectors;
+  if (!Array.isArray(connectors)) return '<section class="panel"><h3>MCP connectors</h3><p>Connector status unavailable.</p></section>';
+  return '<section class="panel"><h3>MCP connectors</h3><p>Configuration and workspace policy only. Connectivity is not verified.</p>'+
+    (connectors.length ? connectors.map(c=>'<article class="card"><h3>'+esc(c.id)+'</h3>'+
+      '<p>'+esc(c.configured?'Configured':'Not configured')+' · '+esc(c.enabled?'Enabled':'Disabled')+' · '+esc(c.connectivity)+'</p>'+
+      '<p>Tools: '+esc((c.tools||[]).join(', '))+' · '+esc(c.readOnly?'Read only':'Write capable')+' · Daily limit: '+esc(String(c.dailyLimit))+'</p>'+
+      '<button class="btn" data-action="mcp-connector-toggle" data-id="'+esc(c.id)+'">'+(c.enabled?'Disable':'Enable')+'</button></article>').join(''):'<p>No registered connectors.</p>')+'</section>';
+}
+
 function apiIntegrationCenter() {
   const providers = state.data.apiIntegrations || [];
   const health = state.data.apiIntegrationHealth || {};
@@ -1041,6 +1053,7 @@ function apiIntegrationCenter() {
       stat('Credential store', health.credentialStoreAvailable?'ready':'unavailable', 'separate master key', '🔐')+
     '</div>'+
     '<div class="notice">CONNECTED is shown only after a successful official API call or verified local adapter. Missing credentials are never simulated.</div>'+
+    mcpConnectorPanel()+
     apiIntegrationDetailPanel()+
     '<div class="cards">'+cards+'</div>'+loadingBlock();
 }
@@ -1204,6 +1217,13 @@ async function wireEvents() {
         else throw new Error("UNKNOWN_PHASEG_ACTION");
         state.data.phasegOutput = res;
         render();
+        return;
+      }
+      if (name === "mcp-connector-toggle") {
+        const connector = (state.data.mcpConnectors||[]).find(c=>c.id===a.dataset.id);
+        if (!connector) throw new Error("CONNECTOR_NOT_FOUND");
+        await api("/api/mcp/connectors/"+encodeURIComponent(connector.id)+"/enabled",{method:"PATCH",body:JSON.stringify({enabled:!connector.enabled})});
+        await loadView("api-integrations");
         return;
       }
       if (name && name.startsWith("api-integration-")) {
