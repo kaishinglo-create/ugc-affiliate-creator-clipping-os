@@ -30,6 +30,15 @@ describe('account credential isolation', () => {
       expect(await accountCredentialStatus(b, accounts[0].id)).toBeNull();
       expect(await disconnectAccountCredential(b, accounts[0].id)).toEqual({removed:false,providerRevoked:false});
       expect(await accountCredentialStatus(a, accounts[0].id)).toEqual({configured:true,active:true,expiresAt:null,expired:false,identityVerified:false});
+      await storeAccountCredential(a, accounts[0].id, {refreshToken:'test-token-one',identityVerified:true,channelId:'one'},new Date(Date.now()+3600000));
+      const listing = await app.inject({method:'GET',url:'/api/publishing/accounts',headers:headers[0]});
+      expect(listing.statusCode).toBe(200);
+      const listed = listing.json().accounts.find((row:any)=>row.id===accounts[0].id);
+      expect(listed).toMatchObject({credentialConfigured:true,credentialReadable:true,identityVerified:true,refreshInProgress:false});
+      expect(listing.body).not.toContain('test-token-one');
+      expect(listing.body).not.toContain('ciphertext');
+      const foreign = await app.inject({method:'GET',url:'/api/publishing/accounts',headers:headers[1]});
+      expect(foreign.json().accounts).toEqual([]);
       const url = '/api/publishing/accounts/'+accounts[1].id+'/credential';
       expect((await app.inject({method:'DELETE',url})).statusCode).toBe(401);
       expect((await app.inject({method:'DELETE',url,headers:headers[1]})).statusCode).toBe(404);

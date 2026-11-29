@@ -3931,6 +3931,10 @@ app.get('/api/api-integrations/oauth/:provider/callback', async (req, reply) => 
   try {
     const result = await completeApiIntegrationOAuth(workspaceId, provider, state, code, cookiePart ? cookiePart.slice(cookieName.length + 1) : null, session.userId);
     if (!result) return reply.code(400).send({ error: 'OAUTH_NOT_SUPPORTED' });
+    reply.header('Cache-Control', 'no-store');
+    if ('account' in result && String(req.headers.accept ?? '').includes('text/html')) {
+      return reply.redirect('/', 303);
+    }
     return { provider, status: result.connection.status, tokenExpiresAt: result.connection.tokenExpiresAt, ...('account' in result ? {account:result.account} : {}) };
   } catch (error) {
     return apiIntegrationError(reply, error);
