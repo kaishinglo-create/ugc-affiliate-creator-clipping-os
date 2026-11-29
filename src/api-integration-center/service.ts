@@ -853,3 +853,24 @@ export async function refreshYouTubeAccount(workspaceId:string, accountId:string
   });
   return {accountId,tokenExpiresAt:token.expiresAt,identityVerified:true};
 }
+
+/** Explicit operator request; Google revocation can invalidate related grants. */
+export async function revokeYouTubeAccount(workspaceId:string,accountId:string,actor:string) {
+  const row=await withWorkspaceTransaction<any>(workspaceId,tx=>tx.publishingAccountCredential.findFirst({where:{workspaceId,accountId,account:{platform:'youtube'}}}));
+  if(!row)throw new Error('ACCOUNT_CREDENTIAL_NOT_FOUND');
+  const payload=decryptCredential(row,workspaceId,'publishing-account:'+accountId);
+  if(payload.identityVerified!==true || !payload.refreshToken)throw new Error('ACCOUNT_IDENTITY_NOT_VERIFIED');
+  // Disable local use before external side effect. Never delete a replacement credential.
+  await withWorkspaceTransaction(workspaceId,async tx=>{
+    const removed=await tx.publishingAccountCredential.deleteMany({where:{workspaceId,accountId,iv:row.iv}});
+    if(removed.count!==1)throw new Error('ACCOUNT_CREDENTIAL_CHANGED');
+    await writeAuditEvent({workspaceId,userId:actor,actor,type:'youtube_account_revocation_requested',data:{accountId},tx});
+  });
+  let providerRevoked=false;
+  try {
+    const response=await (probeContext().fetchImpl??fetch)('https://oauth2.googleapis.com/revoke',{method:'POST',headers:{'content-type':'application/x-www-form-urlencoded'},body:new URLSearchParams({token:String(payload.refreshToken)}),redirect:'error',signal:AbortSignal.timeout(10000)});
+    providerRevoked=response.ok;
+  } catch { /* local access stays disabled */ }
+  await withWorkspaceTransaction(workspaceId,tx=>writeAuditEvent({workspaceId,userId:actor,actor,type:'youtube_account_revocation_result',data:{accountId,providerRevoked},tx}));
+  return {accountId,removed:true,providerRevoked};
+}
