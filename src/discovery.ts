@@ -145,7 +145,7 @@ async function writeDiscoveryCursor(workspaceId: string, query: string, cursor: 
  * tool is exposed, and invoke it. Throws on transport or tool failures; the
  * caller maps those to the provider failure classes.
  */
-async function searchViaMcp(serverPath: string, query: string, cursor?: string): Promise<unknown> {
+async function searchViaMcp(serverPath: string, query: string, cursor: string | undefined, permitted: () => Promise<boolean>): Promise<unknown> {
   const capability = resolveMcpCapability('api_anything', MCP_TOOL, { DISCOVERY_MCP_SERVER: serverPath });
   return withIsolatedMcpEnvironment(async env => {
   const client = await McpStdioClient.connect({
@@ -160,6 +160,7 @@ async function searchViaMcp(serverPath: string, query: string, cursor?: string):
     // Only send a cursor when the tool advertises it; legacy peers never see
     // an unsupported argument.
     const args = cursor && toolSupportsCursor(tool) ? { query, cursor } : { query };
+    if (!(await permitted())) throw new Error('MCP_EXECUTION_PERMISSION_LOST');
     const result = await client.callTool(MCP_TOOL, args, 30_000);
     if (result.isError) throw new Error('MCP_TOOL_ERROR');
     if (result.structuredContent !== undefined) return result.structuredContent;
@@ -332,16 +333,16 @@ export async function executeDiscovery(workspaceId: string, job: { id: string; l
   }, Math.max(1000, Math.floor(leaseTtlMs / 3)));
   timer.unref();
   try {
-    const permitted=await withWorkspaceTransaction(workspaceId,async tx=>{
+    const permitted=()=>withWorkspaceTransaction(workspaceId,async tx=>{
       if(!(await fence(tx)) || await isKillSwitchActive(workspaceId,tx))return false;
       const policy=await tx.operationalPolicy.findUnique({where:{workspaceId_key:{workspaceId,key:MCP_DISCOVERY_POLICY_KEY}}});
       return mcpDiscoveryPolicyEnabled(policy) && await discoveryJobPrincipalAllowed(tx,workspaceId,job.id);
     });
-    if(!permitted)return await fail('MCP_EXECUTION_PERMISSION_LOST');
+    if(!(await permitted()))return await fail('MCP_EXECUTION_PERMISSION_LOST');
     let result: unknown;
     try {
       if (server) {
-        result = await searchViaMcp(server, query.data.query, query.data.cursor);
+        result = await searchViaMcp(server, query.data.query, query.data.cursor, permitted);
       } else {
         // `--` makes the query positional for CLIs that parse options; a query
         // like `--help` must never be interpreted as a client flag.
@@ -360,6 +361,7 @@ export async function executeDiscovery(workspaceId: string, job: { id: string; l
         }
       }
     } catch (error) {
+      if(error instanceof Error && error.message==='MCP_EXECUTION_PERMISSION_LOST')return await fail('MCP_EXECUTION_PERMISSION_LOST');
       const diagnostic = discoveryTransportDiagnostic(error);
       const errorText = diagnostic.message ? `${diagnostic.class}: ${diagnostic.message}` : diagnostic.class;
       return await fail(errorText, true, diagnostic);
