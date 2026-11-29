@@ -39,6 +39,7 @@ import {
   completeOAuth as completeApiIntegrationOAuth,
   getHealthSummary as getApiIntegrationHealth,
   ensureApiIntegrationDepartment,
+  readApiIntegrationDepartment,
   oauthCookieName,
   readOAuthCookie,
 } from './api-integration-center/service.js';
@@ -3845,7 +3846,7 @@ app.get('/api/api-integrations/health', async (req, reply) => {
 app.get('/api/api-integrations/departments', async (req, reply) => {
   const ctx = await requireAuthWorkspace(req, reply);
   if (!ctx) return;
-  return ensureApiIntegrationDepartment(ctx.workspaceId);
+  return readApiIntegrationDepartment(ctx.workspaceId);
 });
 
 app.post('/api/api-integrations/departments/seed', { config: { rateLimit: { max: 20, timeWindow: '1 minute' } } }, async (req, reply) => {
