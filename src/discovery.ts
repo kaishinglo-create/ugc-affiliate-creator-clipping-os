@@ -9,7 +9,7 @@ import { redactError, redactText } from '../lib/redaction.js';
 import { isKillSwitchActive } from '../lib/security.js';
 import { cancelJob, completeJob, createJob, failJob, getJob, heartbeatJob } from './jobs.js';
 import { McpStdioClient } from './mcp-client.js';
-import { resolveMcpCapability } from './mcp-registry.js';
+import { resolveMcpCapability, mcpDiscoveryPolicyEnabled, MCP_DISCOVERY_POLICY_KEY } from './mcp-registry.js';
 
 const querySchema = z.string().trim().min(1).max(200).refine((query) => !query.includes('\0'));
 export const discoveryInput = z.object({ query: querySchema, runAt: z.iso.datetime({ offset: true }).optional() });
@@ -306,11 +306,14 @@ export async function executeDiscovery(workspaceId: string, job: { id: string; l
       await cancelJob(job.id, { ...lease, reason: 'KILL_SWITCH_ACTIVE' }, tx);
       return 'blocked';
     }
+    const policy=await tx.operationalPolicy.findUnique({where:{workspaceId_key:{workspaceId,key:MCP_DISCOVERY_POLICY_KEY}}});
+    if(!mcpDiscoveryPolicyEnabled(policy))return 'disabled';
     const used = await tx.auditEvent.count({ where: { workspaceId, type: reservationType, createdAt: { gte: day } } });
     if (used >= dailyLimit) return 'budget';
     await writeAuditEvent({ workspaceId, type: reservationType, data: { jobId: job.id, source: 'youtube' }, tx });
     return 'reserved';
   });
+  if (reserve === 'disabled') return fail('MCP_CONNECTOR_DISABLED');
   if (reserve === 'budget') return fail('DISCOVERY_DAILY_BUDGET_EXCEEDED');
   if (reserve !== 'reserved') return { outcome: 'skipped' as const };
 
