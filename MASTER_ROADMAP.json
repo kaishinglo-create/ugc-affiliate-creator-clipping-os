@@ -31,9 +31,9 @@
   },
   "nextPhase": {
     "phase": "K",
-    "status": "planned_not_started"
+    "status": "in_progress"
   },
-  "nextPhaseStatus": "planned_not_started",
+  "nextPhaseStatus": "in_progress",
   "phaseJ": {
     "verifiedMainSha": "39020032f4d44a9d8c86417345768d494d3c28d4",
     "prRange": [
@@ -156,5 +156,50 @@
     }
   },
   "mainSha": "39020032f4d44a9d8c86417345768d494d3c28d4",
-  "finalReport": "PHASE_J_ACCEPTANCE_REPORT.md"
+  "finalReport": "PHASE_J_ACCEPTANCE_REPORT.md",
+  "plannedExternalIntegrations": [
+    {
+      "id": "research-firecrawl",
+      "repository": "https://github.com/firecrawl/firecrawl",
+      "status": "planned_not_implemented",
+      "phase": "K.3",
+      "dependencies": [
+        "K.2 integration baseline"
+      ],
+      "scope": [
+        "provider-neutral research adapter",
+        "local-only operation",
+        "market and affiliate research",
+        "source provenance",
+        "MCP capability registration"
+      ],
+      "gates": [
+        "license and hardware review",
+        "SSRF and prompt injection protections",
+        "bounded requests and retries",
+        "real local smoke test",
+        "no paid fallback"
+      ]
+    },
+    {
+      "id": "selfhosted-app-center",
+      "repository": "https://github.com/awesome-selfhosted/awesome-selfhosted",
+      "status": "planned_not_implemented",
+      "phase": "post-K",
+      "scope": [
+        "tool discovery catalog",
+        "deduplicated capability inventory",
+        "license and security review",
+        "isolated installation and rollback",
+        "skill registry and API/MCP integration"
+      ],
+      "gates": [
+        "explicit installation approval",
+        "pinned versions",
+        "resource budgets",
+        "sandbox verification",
+        "no automatic unreviewed execution"
+      ]
+    }
+  ]
 }
