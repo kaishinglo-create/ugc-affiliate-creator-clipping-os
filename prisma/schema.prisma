@@ -456,6 +456,9 @@ model PublishingAccount {
   updatedAt   DateTime  @updatedAt
   workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
 
+  credential PublishingAccountCredential?
+
+  @@unique([workspaceId, id])
   @@unique([workspaceId, platform, accountKey])
   @@index([workspaceId, platform])
 }
@@ -1153,4 +1156,19 @@ model SandboxRun {
   workspace    Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
 
   @@index([workspaceId, status])
+}
+
+model PublishingAccountCredential {
+  accountId   String @id
+  workspaceId String
+  ciphertext  String
+  iv          String
+  tag         String
+  hint        String
+  expiresAt   DateTime?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  account     PublishingAccount @relation(fields: [workspaceId, accountId], references: [workspaceId, id], onDelete: Cascade)
+
+  @@unique([workspaceId, accountId])
 }
