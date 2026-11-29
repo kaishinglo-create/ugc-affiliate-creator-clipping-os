@@ -1,5 +1,5 @@
 import {describe,it,expect} from 'vitest';
-import {resolveMcpCapability,listMcpConnectorMetadata} from '../src/mcp-registry.js';
+import {resolveMcpCapability,listMcpConnectorMetadata,mcpDiscoveryPolicyEnabled} from '../src/mcp-registry.js';
 describe('MCP connector registry',()=>{
   it('only resolves registered read-only capability',()=>{
     const env={DISCOVERY_MCP_SERVER:'/opt/pilot/server.mjs'};
@@ -14,4 +14,10 @@ describe('MCP connector registry',()=>{
     expect(JSON.stringify(result)).not.toContain('/private/');
     expect(listMcpConnectorMetadata({})[0].configured).toBe(false);
   });
+});
+
+it('denies explicit disable and malformed stored policies',()=>{
+ expect(mcpDiscoveryPolicyEnabled(null)).toBe(true);
+ expect(mcpDiscoveryPolicyEnabled({value:{enabled:true}})).toBe(true);
+ for(const value of [null,{}, {enabled:false},{enabled:'true'},true]) expect(mcpDiscoveryPolicyEnabled({value})).toBe(false);
 });
