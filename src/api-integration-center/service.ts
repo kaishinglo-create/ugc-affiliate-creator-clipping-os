@@ -701,7 +701,8 @@ export async function startOAuth(workspaceId: string, providerKey: string, userI
   const targetRedirect = oauthRedirectUri(def.oauth.defaultRedirectPath, requestOrigin);
   await withWorkspaceTransaction(workspaceId, async (tx) => {
     if (publishingAccountId) {
-      if (providerKey !== 'youtube_google' || !await tx.publishingAccount.findFirst({where:{workspaceId,id:publishingAccountId,platform:'youtube',status:'ACTIVE'}})) throw new Error('ACCOUNT_NOT_ACTIVE');
+      const platform=providerKey==='youtube_google'?'youtube':providerKey==='tiktok'?'tiktok':providerKey==='instagram_meta'?'instagram':null;
+      if (!platform || !await tx.publishingAccount.findFirst({where:{workspaceId,id:publishingAccountId,platform,status:'ACTIVE'}})) throw new Error('ACCOUNT_NOT_ACTIVE');
     }
     await tx.oAuthAuthorization.create({
       data: {
@@ -782,8 +783,12 @@ export async function completeOAuth(workspaceId: string, providerKey: string, st
     scopes: token.scopes,
   };
   if (record.publishingAccountId) {
-    if (providerKey !== 'youtube_google') throw new Error('INVALID_ACCOUNT_PROVIDER');
-    const bound = await bindYouTubeAccountToken(workspaceId, record.publishingAccountId, actor, {accessToken:token.accessToken,refreshToken:token.refreshToken ?? '',expiresAt:token.expiresAt,scopes:token.scopes}, probeContext().fetchImpl);
+    const accountToken={accessToken:token.accessToken,refreshToken:token.refreshToken ?? '',expiresAt:token.expiresAt,scopes:token.scopes};
+    const platform=providerKey==='tiktok'?'tiktok':providerKey==='instagram_meta'?'instagram':null;
+    if(providerKey!=='youtube_google' && !platform)throw new Error('INVALID_ACCOUNT_PROVIDER');
+    const bound=platform
+      ? await (await import('../social-account-binding.js')).bindSocialAccountToken(workspaceId,record.publishingAccountId,actor,platform,accountToken,probeContext().fetchImpl)
+      : await bindYouTubeAccountToken(workspaceId,record.publishingAccountId,actor,accountToken,probeContext().fetchImpl);
     return {...def, account:bound, connection:{status:'CONFIGURED',tokenExpiresAt:token.expiresAt}};
   }
   const encrypted = encryptCredential(payload, workspaceId, providerKey);
