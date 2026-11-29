@@ -523,8 +523,8 @@ function publishingOverviewPanel() {
     ["Approval","Status","Binding","Decided at","Action"],
     (p.approvals||[]).map((a)=>'<tr><td>'+esc(a.id)+'</td><td>'+tag(a.status)+'</td><td><code>'+esc(String(a.entityId||"").slice(0,80))+'</code></td><td>'+esc(a.decidedAt||"—")+'</td><td>'+(a.status==="approved"?'<button class="btn primary" data-action="h5-approval-revoke" data-id="'+esc(a.id)+'">Revoke</button>':"—")+'</td></tr>'));
   const accounts = h5Table("Target accounts", "h5-publishing-accounts",
-    ["Platform","Account","Display name","Status","Action"],
-    (p.accounts||[]).map((a)=>'<tr><td>'+esc(a.platform)+'</td><td>'+esc(a.accountKey)+'</td><td>'+esc(a.displayName||"—")+'</td><td>'+tag(a.status)+'</td><td>'+(a.status==="ACTIVE"?'<button class="btn primary" data-action="h5-account-disable" data-id="'+esc(a.id)+'">Disable</button>':"—")+'</td></tr>'));
+    ["Platform","Account","Display name","Status","Credentials","Action"],
+    (p.accounts||[]).map((a)=>'<tr><td>'+esc(a.platform)+'</td><td>'+esc(a.accountKey)+'</td><td>'+esc(a.displayName||"—")+'</td><td>'+tag(a.status)+'</td><td>'+esc(a.credentialConfigured===true?"Stored; identity unverified":a.credentialConfigured===false?"Not configured":"Unknown")+'</td><td>'+(a.status==="ACTIVE"?'<button class="btn primary" data-action="h5-account-disable" data-id="'+esc(a.id)+'">Disable</button>':'<button class="btn" data-action="h5-account-enable" data-id="'+esc(a.id)+'">Enable</button>')+(a.credentialConfigured===true?' <button class="btn" data-action="h5-account-disconnect" data-id="'+esc(a.id)+'">Disconnect locally</button>':"")+'</td></tr>'));
   const adapters = h5Table("Official adapters", "h5-publishing-adapters",
     ["Platform","Status","Credential source","Missing variables"],
     (p.adapters||[]).map((a)=>'<tr><td>'+esc(a.platform)+'</td><td>'+tag(a.status)+'</td><td>'+esc(a.credentials?.source||"—")+'</td><td>'+esc((a.credentials?.missingEnv||[]).join(", ")||"—")+'</td></tr>'));
@@ -1255,6 +1255,8 @@ async function wireEvents() {
       if (name === "h5-link-form") { h5Form("Create affiliate link", "link", [{n:"token",l:"Token"},{n:"offerId",l:"Offer id"},{n:"destinationUrl",l:"Destination URL"},{n:"campaignId",l:"Campaign id",o:true},{n:"creatorId",l:"Creator id",o:true},{n:"commissionBps",l:"Commission bps",o:true},{n:"disclosureText",l:"Disclosure",o:true}]); return; }
       if (name === "h5-job-retry") { await api('/api/publishing/jobs/'+encodeURIComponent(a.dataset.jobId)+'/retry',{method:'POST',body:JSON.stringify({})}); toast('Retry requested'); await loadView(state.view); return; }
       if (name === "h5-approval-revoke") { await api('/api/approvals/'+encodeURIComponent(a.dataset.id)+'/revoke',{method:'POST',body:JSON.stringify({})}); toast('Approval revoked'); await loadView(state.view); return; }
+      if (name === "h5-account-enable") { await api('/api/publishing/accounts/'+encodeURIComponent(a.dataset.id)+'/status',{method:'PATCH',body:JSON.stringify({status:'ACTIVE'})}); toast('Account enabled; identity still unverified'); await loadView(state.view); return; }
+      if (name === "h5-account-disconnect") { if (!window.confirm('Delete local credentials? This does not revoke provider access.')) return; await api('/api/publishing/accounts/'+encodeURIComponent(a.dataset.id)+'/credential',{method:'DELETE'}); toast('Local credentials disconnected; provider revocation not performed'); await loadView(state.view); return; }
       if (name === "h5-account-disable") { await api('/api/publishing/accounts/'+encodeURIComponent(a.dataset.id)+'/status',{method:'PATCH',body:JSON.stringify({status:'DISABLED'})}); toast('Account disabled'); await loadView(state.view); return; }
       if (name === "engine-tick") {
         const res = await api('/api/engine/tick', {method:'POST', body: JSON.stringify({})});
