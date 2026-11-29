@@ -831,3 +831,25 @@ export async function getHealthSummary(workspaceId: string) {
 
 /** Exported for deterministic unit tests of error classification. */
 export { classifyProviderFailure };
+
+/** Refresh only the selected, previously verified YouTube account. */
+export async function refreshYouTubeAccount(workspaceId:string, accountId:string, actor:string) {
+  const def=getProviderDefinition('youtube_google');
+  if(!def?.oauth)throw new Error('OAUTH_NOT_SUPPORTED');
+  const resolved=await resolveCredential(workspaceId,def);
+  const row=await withWorkspaceTransaction<any>(workspaceId,tx=>tx.publishingAccountCredential.findFirst({where:{workspaceId,accountId,account:{platform:'youtube',status:'ACTIVE'}},include:{account:true}}));
+  if(!row)throw new Error('ACCOUNT_NOT_ACTIVE');
+  const context='publishing-account:'+accountId;
+  const payload=decryptCredential(row,workspaceId,context);
+  if(payload.identityVerified!==true || payload.channelId!==row.account.accountKey || !payload.refreshToken)throw new Error('ACCOUNT_IDENTITY_NOT_VERIFIED');
+  const token=await refreshAccessToken(def,{refreshToken:String(payload.refreshToken),clientId:String(resolved.payload.clientId??''),clientSecret:String(resolved.payload.clientSecret??'')},probeContext());
+  const {verifyYouTubeAccountIdentity}=await import('../youtube-account-identity.js');
+  await verifyYouTubeAccountIdentity(token.accessToken,row.account.accountKey,probeContext().fetchImpl);
+  const encrypted=encryptCredential({...payload,accessToken:token.accessToken,refreshToken:token.refreshToken||payload.refreshToken,expiresAt:token.expiresAt,scopes:token.scopes},workspaceId,context);
+  await withWorkspaceTransaction(workspaceId,async tx=>{
+    const changed=await tx.publishingAccountCredential.updateMany({where:{workspaceId,accountId,iv:row.iv,account:{status:'ACTIVE',accountKey:row.account.accountKey}},data:{...encrypted,expiresAt:token.expiresAt?new Date(token.expiresAt):null}});
+    if(changed.count!==1)throw new Error('CREDENTIAL_CHANGED_DURING_REFRESH');
+    await writeAuditEvent({workspaceId,userId:actor,actor,type:'youtube_account_token_refreshed',data:{accountId,expiresAt:token.expiresAt},tx});
+  });
+  return {accountId,tokenExpiresAt:token.expiresAt,identityVerified:true};
+}
