@@ -8,6 +8,7 @@ describe('account credential isolation', () => {
   it('isolates two accounts and two workspaces and rejects inactive accounts', async () => {
     const app = await buildServer();
     const ids: string[] = [];
+    const headers: any[] = [];
     try {
       for (const suffix of ['a', 'b']) {
         const slug = 'account-credentials-' + Date.now() + '-' + suffix;
@@ -16,6 +17,8 @@ describe('account credential isolation', () => {
         } });
         expect(res.statusCode).toBeLessThan(300);
         ids.push(res.json().workspace.id);
+        const login = await app.inject({method:'POST',url:'/api/auth/login',payload:{email:slug+'@example.com',password:'password1234'}});
+        headers.push({cookie:login.headers['set-cookie'],'x-workspace-id':ids[ids.length-1]});
       }
       const [a,b] = ids;
       const accounts = await withWorkspaceTransaction(a, async tx => Promise.all(['one','two'].map(accountKey => tx.publishingAccount.create({data:{workspaceId:a,platform:'youtube',accountKey}}))));
@@ -27,7 +30,15 @@ describe('account credential isolation', () => {
       expect(await accountCredentialStatus(b, accounts[0].id)).toBeNull();
       expect(await disconnectAccountCredential(b, accounts[0].id)).toEqual({removed:false,providerRevoked:false});
       expect(await accountCredentialStatus(a, accounts[0].id)).toEqual({configured:true,active:true,expiresAt:null,expired:false,identityVerified:false});
-      expect(await disconnectAccountCredential(a, accounts[1].id)).toEqual({removed:true,providerRevoked:false});
+      const url = '/api/publishing/accounts/'+accounts[1].id+'/credential';
+      expect((await app.inject({method:'DELETE',url})).statusCode).toBe(401);
+      expect((await app.inject({method:'DELETE',url,headers:headers[1]})).statusCode).toBe(404);
+      const removed = await app.inject({method:'DELETE',url,headers:headers[0]});
+      expect(removed.statusCode).toBe(200);
+      expect(removed.json()).toEqual({removed:true,providerRevoked:false,scope:'LOCAL_ONLY'});
+      const events = await withWorkspaceTransaction(a, tx => tx.auditEvent.findMany({where:{workspaceId:a,type:'publishing_account_credential_disconnected'}}));
+      expect(events).toHaveLength(1);
+      expect(JSON.stringify(events)).not.toContain('test-token-two');
       expect(await disconnectAccountCredential(a, accounts[1].id)).toEqual({removed:false,providerRevoked:false});
       expect(await readAccountCredential(a, accounts[1].id)).toBeNull();
       await expect(storeAccountCredential(b, accounts[0].id, {refreshToken:'foreign'})).rejects.toThrow('ACCOUNT_NOT_ACTIVE');
