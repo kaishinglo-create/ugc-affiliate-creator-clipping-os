@@ -42,3 +42,10 @@ Anforderung: eigenständige Neuproduktion von UGC-Werbevideos, nicht nur Clippin
 Research- und Creative/Video-Departments unter CEO/COO; Research -> Opportunity -> Affiliate -> Script/Storyboard -> Generation -> Quality/Compliance -> menschliche Freigabe -> Publishing -> Revenue Feedback. Clipping und Creator Revenue bleiben eigenständige Geschäftsbereiche.
 
 Providerneutraler lokaler Generator (ComfyUI als Kandidat, Wan/LTX nach Hardware- und Lizenzprüfung); FFmpeg-Komposition und lokales TTS als Kandidaten. Cloud-Adapter nur bei nachweislich kostenfreiem Kontingent und expliziter Konfiguration; kein bezahlter Fallback. Quellenadapter nur mit zulässigem Zugriff, Herkunft, Zeitstempel und Quoten; keine erfundenen Marktwerte. Scheduler/Queue, Leases, Retry/DLQ, Kill-Switch, harte Ressourcenbudgets und Audit wiederverwenden. Keine erfundenen Testimonials oder ungeprüften Produktclaims; synthetische Medien und Affiliate-Werbung angemessen kennzeichnen. Keine Veröffentlichung ohne Freigabe. Sicherheitskorrekturen vor produktiver Aktivierung.
+
+## Geplante externe Integrationen (2026-11-29)
+
+- **Firecrawl** (https://github.com/firecrawl/firecrawl): K.3.2/K.3.3 Research-Adapter nach K.2-Basis; providerneutral, lokal bevorzugt, ohne bezahlten Fallback. Für Affiliate, Creator Revenue, UGC und später KDP. Abnahme: Lizenz-/Hardwareprüfung, Quellenherkunft, SSRF-/Prompt-Injection-Schutz, Budgets, echte lokale Smoke-Tests; MCP über bestehende Integrationsschicht.
+- **Awesome Selfhosted** (https://github.com/awesome-selfhosted/awesome-selfhosted): nach Phase K als Katalogbasis für Self-Hosted App Center und Tool Discovery & Integration. Bestehende Fähigkeiten zuerst inventarisieren; Lizenz-, Sicherheits- und Ressourcenprüfung, isolierte Installation nur nach Freigabe, gepinnte Versionen, Rollback und Registrierung in Skillbibliothek.
+
+Beide Integrationen sind geplant, nicht implementiert oder abgenommen. Keine Installation oder produktive Aktivierung durch diese Roadmap-Änderung. K.2 bleibt Priorität.
