@@ -1767,6 +1767,16 @@ app.post('/api/publishing/accounts/:id/refresh', {config:{rateLimit:{max:10,time
   }
 });
 
+app.post('/api/publishing/accounts/:id/revoke', {config:{rateLimit:{max:5,timeWindow:'1 minute'}}}, async (req,reply)=>{
+  const ctx=await requireAuthWorkspace(req,reply);
+  if(!ctx || !requireOperatorRole(ctx,reply))return;
+  if((req.body as any)?.confirm!==true)return reply.code(400).send({error:'REVOCATION_CONFIRMATION_REQUIRED'});
+  try {
+    const {revokeYouTubeAccount}=await import('./api-integration-center/service.js');
+    return await revokeYouTubeAccount(ctx.workspaceId,String((req.params as any).id),ctx.userId);
+  } catch {return reply.code(409).send({error:'ACCOUNT_REVOCATION_FAILED'});}
+});
+
 app.delete('/api/publishing/accounts/:id/credential', async (req, reply) => {
   const ctx = await requireAuthWorkspace(req, reply);
   if (!ctx || !requireOperatorRole(ctx, reply)) return;
