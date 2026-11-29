@@ -30,4 +30,13 @@ describe('MCP transport security', () => {
   it('rejects failed initialization within the configured timeout', async () => {
     await expect(McpStdioClient.connect({command:process.execPath,args:['-e','setInterval(()=>{},1000)'],connectTimeoutMs:100})).rejects.toThrow('MCP_TIMEOUT');
   });
+  it('rejects unsupported protocol versions',async()=>{
+    await expect(McpStdioClient.connect({command:process.execPath,args:['-e',server.replace('2025-06-18','1900-01-01')]})).rejects.toThrow('MCP_PROTOCOL_UNSUPPORTED');
+  });
+  it('rejects duplicate advertised tools',async()=>{
+    const peer=server.replace("else if (m.method === 'env')", "else if (m.method === 'tools/list') console.log(JSON.stringify({jsonrpc:'2.0',id:m.id,result:{tools:[{name:'youtube_search'},{name:'youtube_search'}]}})); else if (m.method === 'env')");
+    const client=await McpStdioClient.connect({command:process.execPath,args:['-e',peer]});
+    try{await expect(client.listTools()).rejects.toThrow('MCP_DUPLICATE_TOOL');}finally{client.close();}
+  });
+
 });
