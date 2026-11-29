@@ -1167,6 +1167,10 @@ model PublishingAccountCredential {
   tag         String
   hint        String
   expiresAt   DateTime?
+  refreshLeaseId String?
+  refreshLeaseUntil DateTime?
+  refreshFailures Int @default(0)
+  nextRefreshAt DateTime?
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
   account     PublishingAccount @relation(fields: [workspaceId, accountId], references: [workspaceId, id], onDelete: Cascade)
