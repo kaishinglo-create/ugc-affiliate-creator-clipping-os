@@ -766,7 +766,7 @@ export async function completeOAuth(workspaceId: string, providerKey: string, st
   });
 
   const resolved = await resolveCredential(workspaceId, def);
-  const token = await exchangeAuthorizationCode(def, {
+  let token = await exchangeAuthorizationCode(def, {
     code: String(code),
     clientId: String(resolved.payload.clientId ?? resolved.payload.clientKey ?? resolved.payload.appId ?? ''),
     clientSecret: String(resolved.payload.clientSecret ?? resolved.payload.appSecret ?? ''),
@@ -774,6 +774,10 @@ export async function completeOAuth(workspaceId: string, providerKey: string, st
     codeVerifier: cookie.verifier ?? null,
   }, probeContext());
 
+  if(record.publishingAccountId && providerKey==='instagram_meta'){
+    const exchanged=await refreshAccessToken(def,{refreshToken:token.accessToken,clientId:String(resolved.payload.appId??resolved.payload.clientId??''),clientSecret:String(resolved.payload.appSecret??resolved.payload.clientSecret??'')},probeContext());
+    token={...exchanged,scopes:exchanged.scopes.length?exchanged.scopes:token.scopes};
+  }
   if (!credentialStoreAvailable()) throw new Error('CREDENTIAL_STORE_NOT_CONFIGURED');
   const payload: CredentialPayload = {
     ...resolved.payload,
@@ -913,5 +917,39 @@ export async function revokeYouTubeAccount(workspaceId:string,accountId:string,a
     providerRevoked=response.ok;
   } catch { /* local access stays disabled */ }
   await withWorkspaceTransaction(workspaceId,tx=>writeAuditEvent({workspaceId,userId:actor,actor,type:'youtube_account_revocation_result',data:{accountId,providerRevoked},tx}));
+  return {accountId,removed:true,providerRevoked};
+}
+
+/** Local disconnect precedes provider revocation. Meta revocation is app-wide for the authorizing user. */
+export async function revokePublishingAccount(workspaceId:string,accountId:string,actor:string){
+  const row=await withWorkspaceTransaction<any>(workspaceId,tx=>tx.publishingAccountCredential.findFirst({where:{workspaceId,accountId},include:{account:true}}));
+  if(!row)throw new Error('ACCOUNT_CREDENTIAL_NOT_FOUND');
+  const platform=row.account.platform;
+  if(platform==='youtube')return revokeYouTubeAccount(workspaceId,accountId,actor);
+  if(platform!=='tiktok' && platform!=='instagram')throw new Error('INVALID_ACCOUNT_PROVIDER');
+  const payload=decryptCredential(row,workspaceId,'publishing-account:'+accountId);
+  if(payload.identityVerified!==true || payload.platform!==platform || payload.providerAccountId!==row.account.accountKey || !payload.accessToken)throw new Error('ACCOUNT_IDENTITY_NOT_VERIFIED');
+  const def=getProviderDefinition(platform==='tiktok'?'tiktok':'instagram_meta');
+  if(!def)throw new Error('INVALID_ACCOUNT_PROVIDER');
+  const resolved=await resolveCredential(workspaceId,def);
+  if(platform==='tiktok' && (!resolved.payload.clientKey || !resolved.payload.clientSecret))throw new Error('OAUTH_CLIENT_REQUIRED');
+  await withWorkspaceTransaction(workspaceId,async tx=>{
+    const removed=await tx.publishingAccountCredential.deleteMany({where:{workspaceId,accountId,iv:row.iv,OR:[{refreshLeaseUntil:null},{refreshLeaseUntil:{lte:new Date()}}]}});
+    if(removed.count!==1)throw new Error('ACCOUNT_CREDENTIAL_CHANGED');
+    await writeAuditEvent({workspaceId,userId:actor,actor,type:'social_account_revocation_requested',data:{accountId,platform},tx});
+  });
+  let providerRevoked=false;
+  try{
+    const fetchImpl=probeContext().fetchImpl??fetch;
+    const common={redirect:'error' as const,signal:AbortSignal.timeout(10000)};
+    const response=platform==='tiktok'
+      ? await fetchImpl('https://open.tiktokapis.com/v2/oauth/revoke/',{...common,method:'POST',headers:{'content-type':'application/x-www-form-urlencoded'},body:new URLSearchParams({client_key:String(resolved.payload.clientKey),client_secret:String(resolved.payload.clientSecret),token:String(payload.accessToken)})})
+      : await fetchImpl('https://graph.facebook.com/v21.0/me/permissions',{...common,method:'DELETE',headers:{Authorization:'Bearer '+String(payload.accessToken)}});
+    if(response.ok){
+      const result=await response.json() as any;
+      providerRevoked=platform==='tiktok'?result?.error?.code==='ok'||result?.error==='ok'||(result && Object.keys(result).length===0):result?.success===true;
+    }
+  }catch{ /* no false provider success */ }
+  await withWorkspaceTransaction(workspaceId,tx=>writeAuditEvent({workspaceId,userId:actor,actor,type:'social_account_revocation_result',data:{accountId,platform,providerRevoked},tx}));
   return {accountId,removed:true,providerRevoked};
 }
