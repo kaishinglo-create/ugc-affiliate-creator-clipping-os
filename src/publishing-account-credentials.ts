@@ -1,0 +1,30 @@
+import { withWorkspaceTransaction } from '../lib/db.js';
+import { encryptCredential, decryptCredential } from './api-integration-center/crypto.js';
+
+function context(accountId: string): string {
+  return 'publishing-account:' + accountId;
+}
+
+/** Internal primitive only. Callers must establish provider identity before saving. */
+export async function storeAccountCredential(workspaceId: string, accountId: string, payload: Record<string, unknown>, expiresAt: Date | null = null): Promise<void> {
+  const encrypted = encryptCredential(payload, workspaceId, context(accountId));
+  await withWorkspaceTransaction(workspaceId, async (tx) => {
+    const account = await tx.publishingAccount.findFirst({ where: { workspaceId, id: accountId, status: 'ACTIVE' } });
+    if (!account) throw new Error('ACCOUNT_NOT_ACTIVE');
+    await tx.publishingAccountCredential.upsert({
+      where: { workspaceId_accountId: { workspaceId, accountId } },
+      create: { workspaceId, accountId, ...encrypted, expiresAt },
+      update: { ...encrypted, expiresAt },
+    });
+  });
+}
+
+export async function readAccountCredential(workspaceId: string, accountId: string): Promise<Record<string, unknown> | null> {
+  return withWorkspaceTransaction(workspaceId, async (tx) => {
+    const row = await tx.publishingAccountCredential.findFirst({
+      where: { workspaceId, accountId, account: { status: 'ACTIVE' } },
+    });
+    if (!row) return null;
+    return decryptCredential(row, workspaceId, context(accountId));
+  });
+}
