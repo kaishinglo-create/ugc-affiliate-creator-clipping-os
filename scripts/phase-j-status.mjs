@@ -11,7 +11,7 @@ if (!ids.length || ids.some(id => !/^[A-Za-z0-9_-]{1,64}$/.test(id))) {
   try {
     const report = await operationsSnapshot(ids);
     console.log(JSON.stringify(report, null, 2));
-  } catch (error) {
+  } catch {
     // Do not dump stack traces, SQL error details or credentials.
     console.error('PHASE_J_OBSERVATION_FAILED');
     process.exitCode = 1;
