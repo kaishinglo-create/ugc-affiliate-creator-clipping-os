@@ -67,7 +67,7 @@ export function accountCredentialMetadata(workspaceId:string, account:any) {
     try {
       const payload=decryptCredential(credential,workspaceId,context(account.id));
       readable=true;
-      identityVerified=account.platform==='youtube' && payload.identityVerified===true && payload.channelId===account.accountKey;
+      identityVerified=payload.identityVerified===true && (account.platform==='youtube' ? payload.channelId===account.accountKey : (account.platform==='tiktok'||account.platform==='instagram') && payload.platform===account.platform && payload.providerAccountId===account.accountKey);
     } catch { /* unreadable credentials must never be shown as verified */ }
   }
   return {
