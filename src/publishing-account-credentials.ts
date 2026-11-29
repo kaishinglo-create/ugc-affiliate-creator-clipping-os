@@ -1,3 +1,4 @@
+import { writeAuditEvent } from '../lib/audit.js';
 import { withWorkspaceTransaction } from '../lib/db.js';
 import { encryptCredential, decryptCredential } from './api-integration-center/crypto.js';
 
@@ -30,9 +31,10 @@ export async function readAccountCredential(workspaceId: string, accountId: stri
 }
 
 /** Local deletion only; does not claim revocation at the external provider. */
-export async function disconnectAccountCredential(workspaceId: string, accountId: string): Promise<{ removed: boolean; providerRevoked: false }> {
+export async function disconnectAccountCredential(workspaceId: string, accountId: string, actor: string | null = null): Promise<{ removed: boolean; providerRevoked: false }> {
   return withWorkspaceTransaction(workspaceId, async (tx) => {
     const deleted = await tx.publishingAccountCredential.deleteMany({ where: { workspaceId, accountId } });
+    if (deleted.count === 1) await writeAuditEvent({ workspaceId, userId: actor, actor, type: 'publishing_account_credential_disconnected', data: { accountId, scope: 'LOCAL_ONLY', providerRevoked: false }, tx });
     return { removed: deleted.count === 1, providerRevoked: false };
   });
 }
