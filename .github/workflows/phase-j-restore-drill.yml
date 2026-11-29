@@ -23,8 +23,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          sudo apt-get update
-          sudo apt-get install -y postgresql-client
+          mkdir -p "$RUNNER_TEMP/phase-j-bin"
           source_name="ugc-source-${GITHUB_RUN_ID}"
           archive="$(mktemp -d)/fixture.enc"
           trap 'docker rm -fv "$source_name" >/dev/null 2>&1 || true; rm -f "$archive"; rmdir "$(dirname "$archive")"' EXIT
@@ -34,7 +33,11 @@ jobs:
             sleep 1
           done
           docker exec "$source_name" psql -U postgres -v ON_ERROR_STOP=1 -c 'CREATE TABLE "Workspace"(id text); CREATE TABLE "Job"(id text); CREATE TABLE "AuditEvent"(id text); INSERT INTO "Workspace" VALUES ('"'"'fixture'"'"');'
-          export PGHOST=127.0.0.1 PGUSER=postgres PGDATABASE=postgres PGPASSWORD=fixture-only
+          export PHASE_J_SOURCE_CONTAINER="$source_name"
+          printf '%s\n' '#!/bin/sh' 'exec docker exec "$PHASE_J_SOURCE_CONTAINER" pg_dump -U postgres "$@"' > "$RUNNER_TEMP/phase-j-bin/pg_dump"
+          chmod 700 "$RUNNER_TEMP/phase-j-bin/pg_dump"
+          export PATH="$RUNNER_TEMP/phase-j-bin:$PATH"
+          export PGUSER=postgres PGDATABASE=postgres
           export PGPORT="$(docker port "$source_name" 5432/tcp | cut -d: -f2)"
           export PHASE_J_BACKUP_KEY_BASE64="$(openssl rand -base64 32)"
           echo "::add-mask::$PHASE_J_BACKUP_KEY_BASE64"
