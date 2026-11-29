@@ -8,7 +8,7 @@
  * pulling the MCP SDK into the server dependency tree.
  */
 import { spawn, type ChildProcess } from 'node:child_process';
-import { createInterface, type Interface } from 'node:readline';
+import { StringDecoder } from 'node:string_decoder';
 
 export const MCP_PROTOCOL_VERSION = '2025-06-18';
 
@@ -47,52 +47,44 @@ interface PendingRequest {
   timer: NodeJS.Timeout;
 }
 
-const MAX_STDERR_CHARS = 2_048;
-
-function errorMessage(value: unknown): string {
-  return String((value as Error)?.message ?? value ?? 'MCP_ERROR').replace(/\s+/g, ' ').trim().slice(0, 500);
-}
+const MAX_MESSAGE_BYTES = 2 * 1024 * 1024;
+const MAX_PENDING = 32;
 
 export class McpStdioClient {
   private nextId = 1;
   private readonly pending = new Map<number, PendingRequest>();
-  private stderr = '';
+  private buffer = '';
+  private readonly decoder = new StringDecoder('utf8');
   private closed = false;
 
-  private constructor(
-    private readonly child: ChildProcess,
-    private readonly reader: Interface,
-  ) {
-    reader.on('line', (line) => this.handleLine(line));
-    child.stderr?.on('data', (chunk: Buffer) => {
-      this.stderr = (this.stderr + chunk.toString('utf8')).slice(-MAX_STDERR_CHARS);
-    });
-    child.once('exit', (code, signal) => {
-      this.closed = true;
-      const reason = `MCP_SERVER_EXITED (${signal ?? code ?? 'unknown'})${this.stderr ? `: ${this.stderr}` : ''}`;
-      for (const [id, request] of this.pending) {
-        clearTimeout(request.timer);
-        request.reject(new Error(reason));
-        this.pending.delete(id);
+  private constructor(private readonly child: ChildProcess) {
+    child.stdout?.on('data', (chunk: Buffer) => {
+      if (this.closed) return;
+      this.buffer += this.decoder.write(chunk);
+      let end: number;
+      while ((end = this.buffer.indexOf('\n')) >= 0) {
+        const line = this.buffer.slice(0, end);
+        this.buffer = this.buffer.slice(end + 1);
+        if (Buffer.byteLength(line) > MAX_MESSAGE_BYTES) { this.close(); return; }
+        this.handleLine(line);
+        if (this.closed) return;
       }
+      if (Buffer.byteLength(this.buffer) > MAX_MESSAGE_BYTES) this.close();
     });
-    child.once('error', (error) => {
-      this.closed = true;
-      for (const [id, request] of this.pending) {
-        clearTimeout(request.timer);
-        request.reject(new Error(`MCP_SERVER_ERROR: ${errorMessage(error)}`));
-        this.pending.delete(id);
-      }
-    });
+    child.stderr?.resume();
+    child.stdin?.on('error', () => this.close());
+    child.stdout?.on('error', () => this.close());
+    child.once('exit', () => this.close());
+    child.once('error', () => this.close());
   }
 
   static async connect(options: McpStdioClientOptions): Promise<McpStdioClient> {
     const child = spawn(options.command, options.args ?? [], {
       stdio: ['pipe', 'pipe', 'pipe'],
-      env: options.env,
+      env: options.env ?? {},
     });
-    const reader = createInterface({ input: child.stdout! });
-    const client = new McpStdioClient(child, reader);
+    const client = new McpStdioClient(child);
+    try {
     await client.request('initialize', {
       protocolVersion: MCP_PROTOCOL_VERSION,
       capabilities: {},
@@ -103,6 +95,10 @@ export class McpStdioClient {
     }, options.connectTimeoutMs ?? 10_000);
     client.notify('notifications/initialized');
     return client;
+    } catch (error) {
+      client.close();
+      throw error;
+    }
   }
 
   private handleLine(line: string): void {
@@ -128,7 +124,7 @@ export class McpStdioClient {
     this.pending.delete(message.id);
     clearTimeout(request.timer);
     if (message.error) {
-      request.reject(new Error(`MCP_RPC_ERROR: ${errorMessage(message.error.message)}`));
+      request.reject(new Error('MCP_RPC_ERROR'));
     } else {
       request.resolve(message.result);
     }
@@ -136,12 +132,15 @@ export class McpStdioClient {
 
   private write(message: unknown): void {
     const stdin = this.child.stdin;
-    if (this.closed || !stdin?.writable) return;
-    stdin.write(`${JSON.stringify(message)}\n`);
+    if (this.closed || !stdin?.writable) { this.close(); return; }
+    const payload = JSON.stringify(message);
+    if (Buffer.byteLength(payload) > MAX_MESSAGE_BYTES || stdin.writableLength > MAX_MESSAGE_BYTES) { this.close(); return; }
+    stdin.write(`${payload}\n`);
   }
 
   request(method: string, params?: unknown, timeoutMs = 15_000): Promise<unknown> {
     if (this.closed) return Promise.reject(new Error('MCP_CLIENT_CLOSED'));
+    if (this.pending.size >= MAX_PENDING) return Promise.reject(new Error('MCP_PENDING_LIMIT'));
     const id = this.nextId++;
     return new Promise((resolve, reject) => {
       const timer = setTimeout(() => {
@@ -150,7 +149,11 @@ export class McpStdioClient {
       }, Math.max(1, timeoutMs));
       timer.unref?.();
       this.pending.set(id, { resolve, reject, timer });
-      this.write({ jsonrpc: '2.0', id, method, ...(params === undefined ? {} : { params }) });
+      try {
+        this.write({ jsonrpc: '2.0', id, method, ...(params === undefined ? {} : { params }) });
+      } catch {
+        this.close();
+      }
     });
   }
 
@@ -175,8 +178,22 @@ export class McpStdioClient {
   close(): void {
     if (this.closed) return;
     this.closed = true;
-    this.reader.close();
-    this.child.stdin?.end();
-    this.child.kill('SIGTERM');
+    this.buffer = '';
+    for (const request of this.pending.values()) {
+      clearTimeout(request.timer);
+      request.reject(new Error('MCP_CLIENT_CLOSED'));
+    }
+    this.pending.clear();
+    this.child.stdin?.destroy();
+    this.child.stdout?.destroy();
+    this.child.stderr?.destroy();
+    if (this.child.exitCode === null && this.child.signalCode === null) {
+      this.child.kill('SIGTERM');
+      const timer = setTimeout(() => {
+        if (this.child.exitCode === null && this.child.signalCode === null) this.child.kill('SIGKILL');
+      }, 1000);
+      timer.unref();
+      this.child.once('exit', () => clearTimeout(timer));
+    }
   }
 }
