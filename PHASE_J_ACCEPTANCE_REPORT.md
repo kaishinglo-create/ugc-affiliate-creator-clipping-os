@@ -1,6 +1,6 @@
 # Phase J — technische Abnahme (2026-11-29)
 
-Status: technische Abnahme in Arbeit; keine Produktionsfreigabe.
+Status: technische Repository-Abnahme abgeschlossen auf dccdbe853e95a4de7c71f1304ee01b90032736f4; keine Produktionsfreigabe.
 
 ## Nachweise
 - PR #35: Health, Recovery-Fenster, Improvement-Backlog.
@@ -25,4 +25,4 @@ Dauerloop nur nach gesonderter Freigabe mit PHASE_J_OBSERVE_ENABLED=1 und script
 Backup-Schlüssel getrennt vom Archiv sichern. Restore ausschließlich als isolierten Drill durchführen; keine Produktionsdatenbank überschreiben.
 
 ## Offene Abnahme
-CI für diesen Audit-PR, gezielte Tests der neuen Sicherheitsgrenzen und Prüfung der tatsächlichen lokalen Betriebsumgebung. Keine Behauptung vollständiger Produktionsreife.
+PR #46 und #47 integriert; finale CI 46238308923 und Monitoring 46238308901 erfolgreich. Prüfung der tatsächlichen lokalen Betriebsumgebung bleibt offen. Keine Behauptung vollständiger Produktionsreife.
