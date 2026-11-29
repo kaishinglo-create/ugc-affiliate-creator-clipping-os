@@ -6,7 +6,7 @@
  * key is configured the module fails closed: no credential can be stored or
  * read, and the UI reports PROVIDER_UNAVAILABLE instead of a fake success.
  */
-import { createCipheriv, createDecipheriv, createHash, randomBytes } from 'node:crypto';
+import { createCipheriv, createDecipheriv, createHmac, randomBytes } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 
 export const MASTER_KEY_ENV = 'API_INTEGRATIONS_MASTER_KEY';
@@ -71,7 +71,7 @@ export function encryptCredential(payload: Record<string, unknown>, workspaceId:
   cipher.setAAD(aadFor(workspaceId, providerKey));
   const ciphertext = Buffer.concat([cipher.update(JSON.stringify(payload), 'utf8'), cipher.final()]);
   const tag = cipher.getAuthTag();
-  const fingerprint = createHash('sha256')
+  const fingerprint = createHmac('sha256', key)
     .update(aadFor(workspaceId, providerKey))
     .update(JSON.stringify(payload))
     .digest('hex')
@@ -80,7 +80,7 @@ export function encryptCredential(payload: Record<string, unknown>, workspaceId:
     ciphertext: ciphertext.toString('base64'),
     iv: iv.toString('base64'),
     tag: tag.toString('base64'),
-    hint: `sha256:${fingerprint}`,
+    hint: `hmac-sha256:${fingerprint}`,
   };
 }
 
