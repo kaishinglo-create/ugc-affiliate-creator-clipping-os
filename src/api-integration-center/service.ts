@@ -782,7 +782,7 @@ export async function completeOAuth(workspaceId: string, providerKey: string, st
   };
   if (record.publishingAccountId) {
     if (providerKey !== 'youtube_google') throw new Error('INVALID_ACCOUNT_PROVIDER');
-    const bound = await bindYouTubeAccountToken(workspaceId, record.publishingAccountId, actor, {accessToken:token.accessToken,refreshToken:token.refreshToken ?? '',expiresAt:token.expiresAt,scopes:token.scopes});
+    const bound = await bindYouTubeAccountToken(workspaceId, record.publishingAccountId, actor, {accessToken:token.accessToken,refreshToken:token.refreshToken ?? '',expiresAt:token.expiresAt,scopes:token.scopes}, probeContext().fetchImpl);
     return {...def, account:bound, connection:{status:'CONFIGURED',tokenExpiresAt:token.expiresAt}};
   }
   const encrypted = encryptCredential(payload, workspaceId, providerKey);

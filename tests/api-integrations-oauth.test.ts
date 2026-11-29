@@ -68,6 +68,29 @@ describe('phase F oauth lifecycle security', () => {
     return raw.split(';')[0];
   }
 
+  it('binds OAuth to the original account without replacing workspace credentials', async () => {
+    const ws = await signup(app, 'oauth-account');
+    workspaces.push(ws.workspaceId);
+    await prepare(ws);
+    const channelId = 'UC' + 'a'.repeat(22);
+    const accounts = await withWorkspaceTransaction<any>(ws.workspaceId, async tx => {
+      const first = await tx.publishingAccount.create({data:{workspaceId:ws.workspaceId,platform:'youtube',accountKey:channelId}});
+      const second = await tx.publishingAccount.create({data:{workspaceId:ws.workspaceId,platform:'youtube',accountKey:'UC'+'b'.repeat(22)}});
+      return {first,second};
+    });
+    setProbeContextOverride({fetchImpl: (async (input:any) => new Response(JSON.stringify(String(input).includes('/channels') ? {items:[{id:channelId}]} : {access_token:'account-secret',refresh_token:'account-refresh',expires_in:3600,scope:'youtube.readonly'}),{status:200,headers:{'content-type':'application/json'}})) as typeof fetch,sleep:async()=>undefined} as any);
+    const started = await app.inject({method:'GET',url:'/api/api-integrations/oauth/youtube_google/start?accountId='+accounts.first.id,headers:ws.headers});
+    expect(started.statusCode).toBe(200);
+    const callback = await app.inject({method:'GET',url:'/api/api-integrations/oauth/youtube_google/callback?state='+started.json().state+'&code=valid&accountId='+accounts.second.id,headers:{cookie:cookiePair(ws.cookie)+'; '+cookiePair(started.headers['set-cookie'])}});
+    expect(callback.statusCode).toBe(200);
+    expect(callback.json().account.accountId).toBe(accounts.first.id);
+    expect(callback.body).not.toContain('account-secret');
+    const rows = await withWorkspaceTransaction<any>(ws.workspaceId,async tx=>({accounts:await tx.publishingAccountCredential.findMany({where:{workspaceId:ws.workspaceId}}),provider:await tx.apiCredential.findUnique({where:{workspaceId_providerKey:{workspaceId:ws.workspaceId,providerKey:'youtube_google'}}})}));
+    expect(rows.accounts).toHaveLength(1);
+    expect(rows.accounts[0].accountId).toBe(accounts.first.id);
+    expect(rows.provider.expiresAt).toBeNull();
+  });
+
   it('starts OAuth with state, an absolute registered redirect and an HttpOnly cookie', async () => {
     const ws = await signup(app, 'oauth-start');
     workspaces.push(ws.workspaceId);
