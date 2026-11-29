@@ -2,7 +2,7 @@ import { existsSync } from 'node:fs';
 import { withWorkspaceTransaction } from '../lib/db.js';
 import { isKillSwitchActive } from '../lib/security.js';
 import { writeAuditEvent } from '../lib/audit.js';
-import { refreshYouTubeAccount } from './api-integration-center/service.js';
+import { refreshPublishingAccount } from './api-integration-center/service.js';
 
 export function refreshStopped(): boolean {
   return ['STOP','docs/completion/controller/STOP','docs/completion/CONTROLLER_STOP_REQUESTED'].some(path => existsSync(path));
@@ -23,7 +23,7 @@ export async function runAccountRefreshScan(workspaceId: string) {
       const attempts = await tx.auditEvent.count({where:{workspaceId,type:'account_refresh_reserved',createdAt:{gte:since}}});
       if(attempts>=48) return null;
       const rows = await tx.publishingAccountCredential.findMany({
-        where:{workspaceId,expiresAt:{lte:new Date(now.getTime()+600000)},account:{platform:'youtube',status:'ACTIVE'},AND:[{OR:[{refreshLeaseUntil:null},{refreshLeaseUntil:{lte:now}}]},{OR:[{nextRefreshAt:null},{nextRefreshAt:{lte:now}}]}]},
+        where:{workspaceId,expiresAt:{lte:new Date(now.getTime()+600000)},account:{platform:{in:['youtube','tiktok','instagram']},status:'ACTIVE'},AND:[{OR:[{refreshLeaseUntil:null},{refreshLeaseUntil:{lte:now}}]},{OR:[{nextRefreshAt:null},{nextRefreshAt:{lte:now}}]}]},
         orderBy:{expiresAt:'asc'},take:50,select:{accountId:true}
       });
       for(const row of rows){
@@ -38,7 +38,7 @@ export async function runAccountRefreshScan(workspaceId: string) {
     if(refreshStopped() || await withWorkspaceTransaction(workspaceId,tx=>isKillSwitchActive(workspaceId,tx))) return {...result,stopped:true};
     result.attempted++;
     let succeeded=false;
-    try{await refreshYouTubeAccount(workspaceId,accountId,'account-refresh-scheduler');succeeded=true;result.refreshed++;}
+    try{await refreshPublishingAccount(workspaceId,accountId,'account-refresh-scheduler');succeeded=true;result.refreshed++;}
     catch{result.failed++;}
     await withWorkspaceTransaction(workspaceId,tx=>writeAuditEvent({workspaceId,actor:'account-refresh-scheduler',type:'account_refresh_result',data:{accountId,succeeded},tx}));
   }
