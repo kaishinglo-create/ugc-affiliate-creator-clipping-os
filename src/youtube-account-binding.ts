@@ -15,7 +15,7 @@ export async function bindYouTubeAccountToken(workspaceId: string, accountId: st
     const locked=await tx.publishingAccount.updateMany({where:{workspaceId,id:accountId,platform:'youtube',status:'ACTIVE',accountKey:channelId,updatedAt:account.updatedAt},data:{updatedAt:new Date()}});
     if(locked.count!==1)throw new Error('ACCOUNT_CHANGED_DURING_AUTHORIZATION');
     if(account.credential){
-      const changed=await tx.publishingAccountCredential.updateMany({where:{workspaceId,accountId,iv:account.credential.iv},data:{...encrypted,expiresAt}});
+      const changed=await tx.publishingAccountCredential.updateMany({where:{workspaceId,accountId,iv:account.credential.iv},data:{...encrypted,expiresAt,refreshLeaseId:null,refreshLeaseUntil:null,refreshFailures:0,nextRefreshAt:null}});
       if(changed.count!==1)throw new Error('ACCOUNT_CREDENTIAL_CHANGED');
     }else{
       await tx.publishingAccountCredential.create({data:{workspaceId,accountId,...encrypted,expiresAt}});
