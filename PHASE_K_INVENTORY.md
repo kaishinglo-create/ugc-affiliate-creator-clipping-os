@@ -26,3 +26,14 @@ Quellen: src/api-integration-center/service.ts, crypto.ts, src/mcp-client.ts.
 - Keine externen Konten verbunden, keine Token gelesen, keine Live-Calls ausgeführt. Befunde sind statisch, keine Exploit- oder Live-Verifikation.
 
 K.2-Kandidaten: MCP-Prozesslebenszyklus, explizite minimale Umgebung, Fehlerredaktion, begrenzte Nachrichten; Credential-Key-Rotation und sichere Fingerprints; Disconnect-Semantik und OAuth-End-to-End.
+
+
+## Vertiefung: Datenmodell, API und UI
+Basis a13b5222dfb2cc4ffb56efbadd118f44ee83e0fa.
+- Prisma ApiCredential und ApiConnection jeweils unique(workspaceId, providerKey): nur ein Credential-/Connection-Slot je Provider und Workspace. Publishing-Account-Formular mit accountKey existiert, aber kein Nachweis separater OAuth-Identitäten pro Publishing-Account. K.2 muss Account-Bindung und Migration prüfen.
+- ApiIntegrationEvent und OAuthAuthorization sind workspacebezogen. Credential-Relation referenziert nur id; DB-seitige Cross-Workspace-Constraints und RLS-Migrationen gesondert prüfen.
+- src/index.ts: Credentials, Test, Refresh, Toggle, Disconnect und OAuth-Start erfordern Operator-Rolle; Callback prüft Session und Cookie, vollständige Callback-Autorisierung separat prüfen.
+- GET /api/api-integrations/departments und GET /api/api-integrations rufen direkt bzw. indirekt ensureApiIntegrationDepartment auf. Diese Funktion kann Department und AgentDefinition erzeugen. Damit sind lesende Routen mit Schreibwirkung vorhanden, ohne sichtbaren Operator-Gate. Korrektur: explizite autorisierte Seed-Route, GET rein lesend; Regressionstests.
+- Disconnect löscht lokale Credentials und setzt Status zurück, kein externer Token-Revoke sichtbar; mögliche ENV-Fallbacks separat prüfen.
+- public/app.js: Detail, Test, Refresh, Toggle, Disconnect, OAuth-Redirect und Credential-Save Handler vorhanden. Browserausführung nicht erfolgt. Publishing-Account-Formular separat vorhanden.
+- Zusätzlich Phase-G-UI setzt rightsStatus: AUTHORIZED und source.mp4 als Fallback im Pipeline-Aufruf. Backend-Freigabe und tatsächliche Rechteprüfung untersuchen; keine ungeprüfte Rechtebestätigung als Standard.
