@@ -21,8 +21,10 @@ export function agentMode(env: NodeJS.ProcessEnv = process.env): AgentAIMode {
 export function dailyRequestLimit(env: NodeJS.ProcessEnv = process.env): number {
   const raw = env.AI_MAX_DAILY_REQUESTS_PER_WORKSPACE ?? env.OLLAMA_MAX_DAILY_REQUESTS_PER_WORKSPACE;
   if (raw === undefined || String(raw).trim() === '') return DEFAULT_DAILY_REQUEST_LIMIT;
-  const parsed = Number.parseInt(String(raw), 10);
-  return Number.isFinite(parsed) && parsed > 0 ? parsed : 0;
+  const value = String(raw).trim();
+  if (!/^\d+$/.test(value)) return 0;
+  const parsed = Number(value);
+  return Number.isSafeInteger(parsed) && parsed > 0 ? parsed : 0;
 }
 
 export function defaultProvider(): AIProvider {
