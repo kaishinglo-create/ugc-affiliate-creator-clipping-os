@@ -85,7 +85,7 @@ export class McpStdioClient {
     });
     const client = new McpStdioClient(child);
     try {
-    await client.request('initialize', {
+    const handshake = await client.request('initialize', {
       protocolVersion: MCP_PROTOCOL_VERSION,
       capabilities: {},
       clientInfo: {
@@ -93,6 +93,7 @@ export class McpStdioClient {
         version: options.clientVersion ?? '0.1.0',
       },
     }, options.connectTimeoutMs ?? 10_000);
+    if (!handshake || typeof handshake !== 'object' || (handshake as {protocolVersion?:unknown}).protocolVersion !== MCP_PROTOCOL_VERSION) throw new Error('MCP_PROTOCOL_UNSUPPORTED');
     client.notify('notifications/initialized');
     return client;
     } catch (error) {
@@ -110,7 +111,8 @@ export class McpStdioClient {
     } catch {
       return;
     }
-    if (message && typeof message === 'object' && typeof message.method === 'string') {
+    if (!message || typeof message !== 'object' || message.jsonrpc !== '2.0') { this.close(); return; }
+    if (typeof message.method === 'string') {
       // Server-initiated request or notification. This client exposes no
       // capabilities, so only acknowledge requests to keep the server moving.
       if (message.id !== undefined && message.id !== null) {
@@ -163,11 +165,15 @@ export class McpStdioClient {
 
   async listTools(): Promise<McpTool[]> {
     const result: any = await this.request('tools/list', {});
-    return Array.isArray(result?.tools) ? result.tools : [];
+    if (!Array.isArray(result?.tools) || result.tools.length > 256 || result.tools.some((tool: any) => !tool || typeof tool.name !== 'string' || !/^[A-Za-z0-9_.-]{1,128}$/.test(tool.name))) throw new Error('MCP_INVALID_TOOL_LIST');
+    if (new Set(result.tools.map((tool: McpTool) => tool.name)).size !== result.tools.length) throw new Error('MCP_DUPLICATE_TOOL');
+    return result.tools;
   }
 
   async callTool(name: string, args: Record<string, unknown>, timeoutMs = 30_000): Promise<McpToolResult> {
+    if (!/^[A-Za-z0-9_.-]{1,128}$/.test(name)) throw new Error('MCP_INVALID_TOOL_NAME');
     const result: any = await this.request('tools/call', { name, arguments: args }, timeoutMs);
+    if (!result || typeof result !== 'object' || !Array.isArray(result.content)) throw new Error('MCP_INVALID_TOOL_RESULT');
     return {
       isError: result?.isError === true,
       structuredContent: result?.structuredContent,
