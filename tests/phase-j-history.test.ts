@@ -14,7 +14,7 @@ describe('Phase J history', () => {
       await writeFile(join(dir,name(2)), '{');
       await symlink(join(dir,name(1)),join(dir,name(3)));
       await writeFile(join(dir,name(4)),JSON.stringify({report:{workspaces:[sample('a',-1)]}}));
-      expect(await workspaceHistory('a',dir)).toEqual({available:true,samples:[{measuredAt:'2026-11-29T07:00:00Z',queued:2,deadLetter:0,criticalOpen:0}]});
+      expect(await workspaceHistory('a',dir)).toEqual({workspaceId:'a',available:true,samples:[{measuredAt:'2026-11-29T07:00:00Z',queued:2,deadLetter:0,criticalOpen:0}]});
       expect((await workspaceHistory('b',dir)).samples[0].queued).toBe(99);
       expect((await workspaceHistory('missing',dir)).samples).toEqual([]);
     } finally { await rm(dir,{recursive:true,force:true}); }
