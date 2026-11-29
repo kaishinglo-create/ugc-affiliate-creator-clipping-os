@@ -304,7 +304,7 @@ async function authedRequest(
       const next = await assertPublicHttpsUrl(location, ctx.lookup ?? defaultLookup);
       if (!next) throw adapterError('SSRF_BLOCKED', 'Provider redirect target is not allowed.', false);
       const nextOrigin = new URL(next).origin;
-      if (nextOrigin !== originalOrigin) stripCredentialHeaders(headers);
+      if (nextOrigin !== originalOrigin) throw adapterError('SSRF_BLOCKED', 'Cross-origin authenticated redirect refused.', false);
       current = next;
       redirected += 1;
       continue;
