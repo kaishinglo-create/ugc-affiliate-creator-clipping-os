@@ -24,3 +24,21 @@ STOP nicht entfernen, Controller/Supervisor nicht starten, kein Deployment, kein
 
 ## Übernommene Blocker
 Produktiver Dauerbetrieb, Restore realer Betriebsdaten, externe Provider-Quoten, automatische Alert-Zustellung und lokale Betriebsprüfung bleiben offen. Statische Patch-Prüfung ist kein Nachweis autonomer Codeausführung.
+
+
+## K.3 Erweiterung — autonome UGC-Affiliate-Produktion und Marktforschung
+Anforderung: eigenständige Neuproduktion von UGC-Werbevideos, nicht nur Clipping vorhandener Medien; kontinuierliches automatisches Market Research. Status: geplant, nicht implementiert oder abgenommen.
+
+| Paket | Umfang | Abnahme |
+|---|---|---|
+| K.3.1 | UGC Video Generation Engine: Skript, Storyboard, generierte Szenen, Voiceover, Schnitt, Untertitel, CTA | Reales lokales Videoartefakt, Provenienz, Qualitätsprüfung, Freigabe |
+| K.3.2 | Market Research Engine: Nachfrage, Trends, Zielgruppen, Quellen | Wiederkehrende budgetierte Jobs, belegte Quellen, Aktualität, dedup, Fehlerstatus |
+| K.3.3 | Competitor Intelligence | Nachvollziehbare öffentliche Werbe- und Wettbewerbsanalyse, keine unzulässige Datenerhebung |
+| K.3.4 | Product Opportunity Scoring | Konfigurierbare Gewichte, fehlende Daten als unbekannt, reproduzierbare Bewertung |
+| K.3.5 | Affiliate Opportunity Discovery | Nachweisbare Angebote, Provisionen, Bedingungen und Gültigkeit |
+| K.3.6 | Creative A/B Tests | Varianten mit eindeutiger Zuordnung, Freigabe, reale Messwerte |
+| K.3.7 | Revenue Feedback | Attribution, tatsächliche Provisionen getrennt von Schätzungen, überprüfbare Verbesserungsvorschläge |
+
+Research- und Creative/Video-Departments unter CEO/COO; Research -> Opportunity -> Affiliate -> Script/Storyboard -> Generation -> Quality/Compliance -> menschliche Freigabe -> Publishing -> Revenue Feedback. Clipping und Creator Revenue bleiben eigenständige Geschäftsbereiche.
+
+Providerneutraler lokaler Generator (ComfyUI als Kandidat, Wan/LTX nach Hardware- und Lizenzprüfung); FFmpeg-Komposition und lokales TTS als Kandidaten. Cloud-Adapter nur bei nachweislich kostenfreiem Kontingent und expliziter Konfiguration; kein bezahlter Fallback. Quellenadapter nur mit zulässigem Zugriff, Herkunft, Zeitstempel und Quoten; keine erfundenen Marktwerte. Scheduler/Queue, Leases, Retry/DLQ, Kill-Switch, harte Ressourcenbudgets und Audit wiederverwenden. Keine erfundenen Testimonials oder ungeprüften Produktclaims; synthetische Medien und Affiliate-Werbung angemessen kennzeichnen. Keine Veröffentlichung ohne Freigabe. Sicherheitskorrekturen vor produktiver Aktivierung.
