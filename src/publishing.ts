@@ -899,9 +899,9 @@ export async function upsertPublishingAccount(input: {
 
 export async function listPublishingAccounts(workspaceId: string): Promise<any[]> {
   const rows = await withWorkspaceTransaction(workspaceId, (tx) =>
-    tx.publishingAccount.findMany({ where: { workspaceId }, orderBy: [{ platform: 'asc' }, { accountKey: 'asc' }] })
+    tx.publishingAccount.findMany({ where: { workspaceId }, include: { credential: { select: { expiresAt: true } } }, orderBy: [{ platform: 'asc' }, { accountKey: 'asc' }] })
   ) as any[];
-  return (rows ?? []).map(publicAccount);
+  return (rows ?? []).map(row => ({ ...publicAccount(row), credentialConfigured: Boolean(row.credential), credentialExpiresAt: row.credential?.expiresAt ?? null, identityVerified: false }));
 }
 
 export async function setPublishingAccountStatus(
