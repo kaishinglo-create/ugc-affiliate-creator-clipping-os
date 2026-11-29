@@ -1756,6 +1756,16 @@ app.patch('/api/publishing/accounts/:id/status', async (req, reply) => {
   return { account };
 });
 
+app.delete('/api/publishing/accounts/:id/credential', async (req, reply) => {
+  const ctx = await requireAuthWorkspace(req, reply);
+  if (!ctx || !requireOperatorRole(ctx, reply)) return;
+  const id = String((req.params as any).id);
+  const { disconnectAccountCredential, accountCredentialStatus } = await import('./publishing-account-credentials.js');
+  if (!await accountCredentialStatus(ctx.workspaceId, id)) return reply.code(404).send({ error: 'ACCOUNT_NOT_FOUND' });
+  const result = await disconnectAccountCredential(ctx.workspaceId, id);
+  return { ...result, scope: 'LOCAL_ONLY' };
+});
+
 app.post('/api/publishing/schedules', async (req, reply) => {
   const ctx = await requireAuthWorkspace(req, reply);
   if (!ctx || !requireOperatorRole(ctx, reply)) return;
