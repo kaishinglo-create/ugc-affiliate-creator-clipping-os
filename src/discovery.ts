@@ -19,6 +19,8 @@ import { mcpLaunch } from './mcp-resource-limits.js';
 
 import { mcpFilesystemLaunch } from './mcp-filesystem-sandbox.js';
 
+import { mcpCgroupLaunch } from './mcp-cgroup-limits.js';
+
 const querySchema = z.string().trim().min(1).max(200).refine((query) => !query.includes('\0'));
 export const discoveryInput = z.object({ query: querySchema, runAt: z.iso.datetime({ offset: true }).optional() });
 export const discoveryScheduleInput = z.object({
@@ -149,7 +151,7 @@ async function searchViaMcp(serverPath: string, query: string, cursor?: string):
   const capability = resolveMcpCapability('api_anything', MCP_TOOL, { DISCOVERY_MCP_SERVER: serverPath });
   return withIsolatedMcpEnvironment(async env => {
   const client = await McpStdioClient.connect({
-    ...mcpFilesystemLaunch(mcpLaunch(capability.command,capability.args),env.HOME!),
+    ...mcpCgroupLaunch(mcpFilesystemLaunch(mcpLaunch(capability.command,capability.args),env.HOME!),env),
     env,
     connectTimeoutMs: 10_000,
   });
@@ -350,7 +352,7 @@ export async function executeDiscovery(workspaceId: string, job: { id: string; l
         args.push('--worker');
         const launch=mcpLaunch(process.execPath,args);
         const { stdout } = await withIsolatedMcpEnvironment(env => {
-          const isolated=mcpFilesystemLaunch(launch,env.HOME!);
+          const isolated=mcpCgroupLaunch(mcpFilesystemLaunch(launch,env.HOME!),env);
           return runClient(isolated.command,isolated.args,{timeout:38_000,maxBuffer:128*1024,env});
         });
         try {
