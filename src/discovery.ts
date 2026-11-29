@@ -15,6 +15,8 @@ import { discoveryJobPrincipalAllowed } from './mcp-agent-policy.js';
 
 import { withIsolatedMcpEnvironment } from './mcp-child-env.js';
 
+import { mcpLaunch } from './mcp-resource-limits.js';
+
 const querySchema = z.string().trim().min(1).max(200).refine((query) => !query.includes('\0'));
 export const discoveryInput = z.object({ query: querySchema, runAt: z.iso.datetime({ offset: true }).optional() });
 export const discoveryScheduleInput = z.object({
@@ -145,8 +147,7 @@ async function searchViaMcp(serverPath: string, query: string, cursor?: string):
   const capability = resolveMcpCapability('api_anything', MCP_TOOL, { DISCOVERY_MCP_SERVER: serverPath });
   return withIsolatedMcpEnvironment(async env => {
   const client = await McpStdioClient.connect({
-    command: capability.command,
-    args: capability.args,
+    ...mcpLaunch(capability.command,capability.args),
     env,
     connectTimeoutMs: 10_000,
   });
@@ -345,7 +346,8 @@ export async function executeDiscovery(workspaceId: string, job: { id: string; l
         const args = [client!, '--', query.data.query];
         if (query.data.cursor) args.push('--cursor', query.data.cursor);
         args.push('--worker');
-        const { stdout } = await withIsolatedMcpEnvironment(env => runClient(process.execPath, args, {
+        const launch=mcpLaunch(process.execPath,args);
+        const { stdout } = await withIsolatedMcpEnvironment(env => runClient(launch.command, launch.args, {
           timeout: 38_000, maxBuffer: 128 * 1024, env,
         }));
         try {
