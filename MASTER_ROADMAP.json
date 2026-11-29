@@ -1,41 +1,13 @@
 {
-  "phase": "I",
-  "status": "phase_i_ready_for_commit",
-  "title": "Live Publishing, Affiliate Monetization & Analytics",
-  "branch": "feature/phase-i-self-healing-self-improving",
-  "baseSha": "55d28c4e210fcbe9b9877fda090cf796ade8c280",
-  "headSha": "55d28c4e210fcbe9b9877fda090cf796ade8c280",
-  "workingTree": "uncommitted",
+  "phase": "J",
+  "status": "PHASE_J_TECHNICAL_ACCEPTANCE_COMPLETE",
+  "title": "Operational resilience and observability",
   "governance": {
     "commitPushPrMergeDeployPublish": "FORBIDDEN_WITHOUT_SEPARATE_APPROVAL",
     "controller": "stopped",
     "stopFlag": "present",
     "models": "free_only",
     "externalUploads": "forbidden_without_separate_approval"
-  },
-  "tests": {
-    "testFiles": 88,
-    "tests": 362
-  },
-  "localGates": {
-    "typecheck": "pass",
-    "eslint": "pass_no_warnings",
-    "build": "pass",
-    "secretScan": {
-      "checkedValues": 4,
-      "filesScanned": 519,
-      "matches": 0
-    },
-    "databaseVerification": {
-      "outcome": "passed",
-      "checks": 7
-    }
-  },
-  "browserAcceptance": {
-    "playwright": "pending",
-    "meceBrowserCheck": "pending",
-    "frontendAcceptance": "pending",
-    "phaseGPipeline": "pending"
   },
   "externalLiveVerification": "none",
   "externalBlockers": [
@@ -47,9 +19,6 @@
     "deployment_credentials",
     "real_affiliate_network_signature_scheme"
   ],
-  "featureMatrix": "PHASE_H_FEATURE_MATRIX.md",
-  "securityAudit": "PHASE_H_SECURITY_AUDIT.md",
-  "finalReport": "PHASE_I_FINAL_ACCEPTANCE_REPORT.md",
   "previousPhaseG": {
     "status": "PHASE_G_MAIN_INTEGRATION_COMPLETE",
     "mainSha": "45cacf5502783cfbd8f634f2d8dc7c52c8a84375",
@@ -61,40 +30,131 @@
     "report": "PHASE_G_FINAL_ACCEPTANCE_REPORT.md"
   },
   "nextPhase": {
-    "status": "prepared_not_started",
-    "phase": "J",
-    "handoff": "PHASE_J_PREPARATION.md"
+    "phase": "K",
+    "status": "planned_not_started"
   },
-  "nextPhaseStatus": "prepared_not_started",
-  "nextPhasePreparation": "PHASE_I_PREPARATION.md",
-  "mainSha": "5c4104595d0e23e1fefbd3bc352f532e855d712f",
-  "localMainSha": "5c4104595d0e23e1fefbd3bc352f532e855d712f",
-  "remoteMainSha": "5c4104595d0e23e1fefbd3bc352f532e855d712f",
-  "mergeCommit": "5c4104595d0e23e1fefbd3bc352f532e855d712f",
-  "pr": {
-    "number": 33,
-    "state": "MERGED",
-    "headRefOid": "b1ef97886fb26b61565e7813fe2339489d3ad657",
-    "mergeable": "MERGEABLE",
-    "mergeStateStatus": "CLEAN"
-  },
-  "postMergeCiRun": 46086634835,
-  "migrations": 45,
-  "qualityGates": {
-    "typecheck": "pass",
-    "eslint": "pass_no_warnings",
-    "build": "pass",
-    "qaFullRuns": [
-      "qa-full-2026-11-28T01-31-56-944Z-87083",
-      "qa-full-2026-11-28T01-44-48-061Z-89801"
+  "nextPhaseStatus": "planned_not_started",
+  "phaseJ": {
+    "verifiedMainSha": "39020032f4d44a9d8c86417345768d494d3c28d4",
+    "prRange": [
+      35,
+      48
     ],
-    "playwright": "9/9",
-    "mece": "30/30",
-    "frontend": "23/23",
-    "secretScan": {
-      "checkedValues": 4,
-      "files": 515,
-      "matches": 0
+    "technicalAcceptance": "complete",
+    "operationalVerification": "pending",
+    "postMergeCi": {
+      "runId": 46238996882,
+      "status": "in_progress_at_observation"
+    },
+    "report": "PHASE_J_ACCEPTANCE_REPORT.md",
+    "blockers": [
+      "production_soak",
+      "real_data_restore",
+      "external_provider_quotas",
+      "alert_delivery",
+      "local_runtime_verification"
+    ]
+  },
+  "previousPhaseSnapshot": {
+    "phase": "I",
+    "status": "phase_i_ready_for_commit",
+    "title": "Live Publishing, Affiliate Monetization & Analytics",
+    "branch": "feature/phase-i-self-healing-self-improving",
+    "baseSha": "55d28c4e210fcbe9b9877fda090cf796ade8c280",
+    "headSha": "55d28c4e210fcbe9b9877fda090cf796ade8c280",
+    "workingTree": "uncommitted",
+    "governance": {
+      "commitPushPrMergeDeployPublish": "FORBIDDEN_WITHOUT_SEPARATE_APPROVAL",
+      "controller": "stopped",
+      "stopFlag": "present",
+      "models": "free_only",
+      "externalUploads": "forbidden_without_separate_approval"
+    },
+    "tests": {
+      "testFiles": 88,
+      "tests": 362
+    },
+    "localGates": {
+      "typecheck": "pass",
+      "eslint": "pass_no_warnings",
+      "build": "pass",
+      "secretScan": {
+        "checkedValues": 4,
+        "filesScanned": 519,
+        "matches": 0
+      },
+      "databaseVerification": {
+        "outcome": "passed",
+        "checks": 7
+      }
+    },
+    "browserAcceptance": {
+      "playwright": "pending",
+      "meceBrowserCheck": "pending",
+      "frontendAcceptance": "pending",
+      "phaseGPipeline": "pending"
+    },
+    "externalLiveVerification": "none",
+    "externalBlockers": [
+      "platform_credentials",
+      "oauth_app_approval",
+      "YOUTUBE_API_KEY",
+      "OLLAMA_API_KEY",
+      "public_host",
+      "deployment_credentials",
+      "real_affiliate_network_signature_scheme"
+    ],
+    "featureMatrix": "PHASE_H_FEATURE_MATRIX.md",
+    "securityAudit": "PHASE_H_SECURITY_AUDIT.md",
+    "finalReport": "PHASE_I_FINAL_ACCEPTANCE_REPORT.md",
+    "previousPhaseG": {
+      "status": "PHASE_G_MAIN_INTEGRATION_COMPLETE",
+      "mainSha": "45cacf5502783cfbd8f634f2d8dc7c52c8a84375",
+      "pr": 32,
+      "prState": "MERGED",
+      "ci": 45946760934,
+      "tests": "327 passed (327)",
+      "qaFullRuns": 3,
+      "report": "PHASE_G_FINAL_ACCEPTANCE_REPORT.md"
+    },
+    "nextPhase": {
+      "status": "prepared_not_started",
+      "phase": "J",
+      "handoff": "PHASE_J_PREPARATION.md"
+    },
+    "nextPhaseStatus": "prepared_not_started",
+    "nextPhasePreparation": "PHASE_I_PREPARATION.md",
+    "mainSha": "5c4104595d0e23e1fefbd3bc352f532e855d712f",
+    "localMainSha": "5c4104595d0e23e1fefbd3bc352f532e855d712f",
+    "remoteMainSha": "5c4104595d0e23e1fefbd3bc352f532e855d712f",
+    "mergeCommit": "5c4104595d0e23e1fefbd3bc352f532e855d712f",
+    "pr": {
+      "number": 33,
+      "state": "MERGED",
+      "headRefOid": "b1ef97886fb26b61565e7813fe2339489d3ad657",
+      "mergeable": "MERGEABLE",
+      "mergeStateStatus": "CLEAN"
+    },
+    "postMergeCiRun": 46086634835,
+    "migrations": 45,
+    "qualityGates": {
+      "typecheck": "pass",
+      "eslint": "pass_no_warnings",
+      "build": "pass",
+      "qaFullRuns": [
+        "qa-full-2026-11-28T01-31-56-944Z-87083",
+        "qa-full-2026-11-28T01-44-48-061Z-89801"
+      ],
+      "playwright": "9/9",
+      "mece": "30/30",
+      "frontend": "23/23",
+      "secretScan": {
+        "checkedValues": 4,
+        "files": 515,
+        "matches": 0
+      }
     }
-  }
+  },
+  "mainSha": "39020032f4d44a9d8c86417345768d494d3c28d4",
+  "finalReport": "PHASE_J_ACCEPTANCE_REPORT.md"
 }
