@@ -3058,6 +3058,15 @@ app.get('/api/system/health', async (req, reply) => {
   return { health: { ports, processes, database, freeze }, checkedAt: new Date().toISOString() };
 });
 
+app.get('/api/system/operations/history', async (req, reply) => {
+  const ctx = await requireAuthWorkspace(req, reply);
+  if (!ctx || !requireOperatorRole(ctx, reply)) return;
+  reply.header('Cache-Control', 'no-store');
+  const { workspaceHistory } = await import('./phase-j-history.js');
+  try { return await workspaceHistory(ctx.workspaceId); }
+  catch { return reply.code(503).send({ available: false, samples: [] }); }
+});
+
 app.get('/api/system/operations', async (req, reply) => {
   const ctx = await requireAuthWorkspace(req, reply);
   if (!ctx || !requireOperatorRole(ctx, reply)) return;
