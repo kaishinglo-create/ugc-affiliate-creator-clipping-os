@@ -57,3 +57,26 @@ export async function accountCredentialStatus(workspaceId: string, accountId: st
     };
   });
 }
+
+/** Return metadata only. A successful past identity check is not a live health probe. */
+export function accountCredentialMetadata(workspaceId:string, account:any) {
+  const credential=account.credential;
+  let identityVerified=false;
+  let readable=false;
+  if(credential){
+    try {
+      const payload=decryptCredential(credential,workspaceId,context(account.id));
+      readable=true;
+      identityVerified=account.platform==='youtube' && payload.identityVerified===true && payload.channelId===account.accountKey;
+    } catch { /* unreadable credentials must never be shown as verified */ }
+  }
+  return {
+    credentialConfigured:Boolean(credential),
+    credentialReadable:readable,
+    credentialExpiresAt:credential?.expiresAt??null,
+    identityVerified,
+    refreshInProgress:Boolean(credential?.refreshLeaseUntil && new Date(credential.refreshLeaseUntil).getTime()>Date.now()),
+    nextRefreshAt:credential?.nextRefreshAt??null,
+    refreshFailures:credential?.refreshFailures??0
+  };
+}
