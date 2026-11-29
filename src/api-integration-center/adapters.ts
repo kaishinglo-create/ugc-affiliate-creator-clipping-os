@@ -319,7 +319,7 @@ async function tokenExchange(def: ProviderDefinition, params: URLSearchParams, c
     accessToken,
     refreshToken: typeof json?.refresh_token === 'string' && json.refresh_token ? json.refresh_token : null,
     expiresAt: Number.isFinite(expiresIn) && expiresIn > 0 ? new Date(Date.now() + expiresIn * 1000).toISOString() : null,
-    scopes: String(json?.scope ?? '').split(/\s+/).filter(Boolean),
+    scopes: String(json?.scope ?? '').split(/[\s,]+/).filter(Boolean),
   };
 }
 
