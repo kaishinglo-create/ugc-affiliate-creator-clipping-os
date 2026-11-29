@@ -1,0 +1,43 @@
+name: Phase J restore drill
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/phase-j-backup-*.mjs'
+      - 'scripts/phase-j-restore-drill.mjs'
+      - '.github/workflows/phase-j-restore-drill.yml'
+permissions:
+  contents: read
+jobs:
+  restore:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Archive authentication tests
+        run: node --test scripts/phase-j-backup-crypto.test.mjs
+      - name: Backup and restore disposable database
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client
+          source_name="ugc-source-${GITHUB_RUN_ID}"
+          archive="$(mktemp -d)/fixture.enc"
+          trap 'docker rm -fv "$source_name" >/dev/null 2>&1 || true; rm -f "$archive"; rmdir "$(dirname "$archive")"' EXIT
+          docker run -d --name "$source_name" -e POSTGRES_PASSWORD=fixture-only -p 127.0.0.1::5432 postgres:16
+          for i in {1..30}; do
+            if docker exec "$source_name" pg_isready -U postgres; then break; fi
+            sleep 1
+          done
+          docker exec "$source_name" psql -U postgres -v ON_ERROR_STOP=1 -c 'CREATE TABLE "Workspace"(id text); CREATE TABLE "Job"(id text); CREATE TABLE "AuditEvent"(id text); INSERT INTO "Workspace" VALUES ('"'"'fixture'"'"');'
+          export PGHOST=127.0.0.1 PGUSER=postgres PGDATABASE=postgres PGPASSWORD=fixture-only
+          export PGPORT="$(docker port "$source_name" 5432/tcp | cut -d: -f2)"
+          export PHASE_J_BACKUP_KEY_BASE64="$(openssl rand -base64 32)"
+          echo "::add-mask::$PHASE_J_BACKUP_KEY_BASE64"
+          node scripts/phase-j-backup-create.mjs "$archive"
+          node scripts/phase-j-backup-verify.mjs "$archive"
+          PHASE_J_RESTORE_DRILL=1 node scripts/phase-j-restore-drill.mjs "$archive"
