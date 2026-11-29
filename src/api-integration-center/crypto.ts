@@ -85,6 +85,13 @@ export function encryptCredential(payload: Record<string, unknown>, workspaceId:
 }
 
 /** Decrypts only with the same workspace/provider AAD; tampering fails closed. */
+function previousMasterKey(): Buffer | null {
+  const raw = String(process.env.API_INTEGRATIONS_PREVIOUS_MASTER_KEY ?? '').trim();
+  if (!BASE64_32_BYTES.test(raw)) return null;
+  const key = Buffer.from(raw, 'base64');
+  return key.length === 32 ? key : null;
+}
+
 export function decryptCredential<T = Record<string, unknown>>(
   row: { ciphertext: string; iv: string; tag: string },
   workspaceId: string,
@@ -92,8 +99,10 @@ export function decryptCredential<T = Record<string, unknown>>(
 ): T {
   const key = resolveMasterKey();
   if (!key) throw new Error('CREDENTIAL_STORE_NOT_CONFIGURED');
-  try {
-    const decipher = createDecipheriv(ALGORITHM, key, Buffer.from(row.iv, 'base64'));
+  for (const candidate of [key, previousMasterKey()]) {
+    if (!candidate) continue;
+    try {
+    const decipher = createDecipheriv(ALGORITHM, candidate, Buffer.from(row.iv, 'base64'));
     decipher.setAAD(aadFor(workspaceId, providerKey));
     decipher.setAuthTag(Buffer.from(row.tag, 'base64'));
     const plain = Buffer.concat([
@@ -103,7 +112,7 @@ export function decryptCredential<T = Record<string, unknown>>(
     const parsed = JSON.parse(plain);
     if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('INVALID_CREDENTIAL');
     return parsed as T;
-  } catch {
-    throw new Error('CREDENTIAL_DECRYPT_FAILED');
+    } catch { /* try explicitly configured previous key */ }
   }
+  throw new Error('CREDENTIAL_DECRYPT_FAILED');
 }
