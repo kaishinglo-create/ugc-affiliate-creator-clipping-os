@@ -1984,6 +1984,24 @@ app.post('/api/discovery/schedules', async (req, reply) => {
   return reply.code(201).send({ schedule });
 });
 
+app.get('/api/mcp/connectors', async (req, reply) => {
+  const ctx=await requireAuthWorkspace(req,reply);
+  if(!ctx)return;
+  const {listWorkspaceMcpConnectors}=await import('./mcp-management.js');
+  return {connectors:await listWorkspaceMcpConnectors(ctx.workspaceId)};
+});
+
+app.patch('/api/mcp/connectors/:id/enabled', {config:{rateLimit:{max:10,timeWindow:'1 minute'}}}, async(req,reply)=>{
+  const ctx=await requireAuthWorkspace(req,reply);
+  if(!ctx||!requireOperatorRole(ctx,reply))return;
+  const body=z.object({enabled:z.boolean()}).strict().safeParse(req.body);
+  if(!body.success)return reply.code(400).send({error:'INVALID_INPUT'});
+  const {setWorkspaceMcpConnectorEnabled}=await import('./mcp-management.js');
+  const ok=await setWorkspaceMcpConnectorEnabled(ctx.workspaceId,ctx.userId,String((req.params as any).id),body.data.enabled);
+  if(!ok)return reply.code(404).send({error:'MCP_CONNECTOR_NOT_FOUND'});
+  return {enabled:body.data.enabled};
+});
+
 app.get('/api/discovery/schedules', async (req, reply) => {
   const ctx = await requireAuthWorkspace(req, reply);
   if (!ctx) return;
