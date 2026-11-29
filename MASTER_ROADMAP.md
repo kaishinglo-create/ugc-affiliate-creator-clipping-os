@@ -116,3 +116,49 @@
 ## Phase K – Production acceptance
 
 - Planned, not started.
+
+## Post-K master roadmap L–T (2026-11-29)
+
+Status: PLANNED, not implemented. Start only after evidenced K acceptance and separate implementation approval. Existing A–K scope and gates remain unchanged; see PHASE_K_PREPARATION.md and PHASE_K1_CLOSEOUT.md for detailed K status. Four independent business areas: UGC Affiliate, Clipping, Creator Revenue, Amazon KDP. Shared CEO/COO, runtime, queues, scheduler, credentials, RLS, audit, browser, MCP/API Anything, research, creative and finance infrastructure.
+
+### L — Agent Skill & Knowledge Ecosystem
+- L.0 inventory/dedup; L.1 central skill registry; L.2 versioning/dependencies; L.3 automated skill tests/evaluation; L.4 long-term enterprise memory with provenance, retention and access controls; L.5 cross-agent knowledge transfer; L.6 agent replay and isolated decision simulation; L.7 UI; L.8 acceptance.
+- Gate: permissions enforced, bad versions blocked, replay cannot cause external side effects.
+
+### M — Creator Revenue & Brand Management
+- M.0 inventory; M.1 per-channel brand management; M.2 automated channel strategy; M.3 community/comment management; M.4 sponsorship/cooperation management; M.5 cross-channel content reuse; M.6 dashboard; M.7 acceptance.
+- Gate: channel identity and rights preserved; public replies and contracts respect approval and platform rules.
+
+### N — Advanced Creative Studio
+- N.0 inventory; N.1 central versioned media library; N.2 reusable AI avatars and brand voices with consent/licenses; N.3 visual workflow editor on existing engine; N.4 multilingual video, translation, dubbing and subtitles; N.5 perceptual similarity/duplicate detection; N.6 rights/provenance; N.7 acceptance.
+- Reuse K.3 generation, ComfyUI candidates, FFmpeg and research; no duplicate pipelines.
+
+### O — Business & Financial Intelligence
+- O.0 inventory; O.1 income/cost ledger; O.2 operational P&L; O.3 profitability by channel/product/video/book; O.4 revenue forecasts with uncertainty; O.5 campaign simulator; O.6 affiliate link/offer monitoring; O.7 financial agent; O.8 acceptance.
+- Gate: actual vs estimated vs unknown values separated, no fabricated revenue.
+
+### P — Hardware & Model Orchestration
+- P.0 inventory; P.1 hardware detection; P.2 CPU/GPU/RAM/VRAM monitoring; P.3 resource-aware scheduling; P.4 automated model benchmarks; P.5 quality/speed/cost comparisons; P.6 intelligent model routing; P.7 local/distributed workers; P.8 thermal/load/failure tests.
+- Gate: free-only, no paid fallback, bounded resource usage, measured benchmarks.
+
+### Q — Mobile Control Center & Lifecycle
+- Q.0 inventory; Q.1 responsive control center; Q.2 PWA; Q.3 mobile approvals/alerts; Q.4 guided onboarding; Q.5 automatic update manager; Q.6 staging/preflight/backup; Q.7 rollback including DB compatibility; Q.8 acceptance.
+
+### R — Autonomous Amazon KDP Business Department
+- R.0 inventory and current Amazon terms/API/access feasibility audit; R.1 account center, secure credentials and owner-only identity/tax/banking/MFA; R.2 continuous niche discovery; R.3 market/competitor research; R.4 audience intelligence, demand and opportunity scoring with sourced data; R.5 autonomous portfolio selection, business case, book planning, manuscript and translation; R.6 illustrations, consistent characters, cover design; R.7 automated typesetting; R.8 validated print PDF and EPUB exports; R.9 independent editorial jury, factual accuracy, originality and rights checks; R.10 KDP compliance, AI-generated text/image/translation disclosure and policy monitoring; R.11 permitted publishing/upload workflow, idempotency, reconciliation and approval gates; R.12 bookshelf, editions, pricing and portfolio management; R.13 keywords, SEO, A+ content and marketing; R.14 actual sales/royalty report ingestion and profitability; R.15 self-healing/self-improving publisher; R.16 end-to-end acceptance.
+- Formats: coloring/activity books, children's books, nonfiction, planners/journals, fiction and ebooks, subject to quality and platform eligibility.
+- Roles under KDP Director: niche researcher, market analyst, audience analyst, author, illustrator, cover designer, layout agent, editor, compliance, publishing, marketing, revenue. Reuse shared models and skills; no need for separate always-running models.
+- Maximum autonomy: agents initiate research, choose projects, produce, review, prepare publishing, manage permitted updates and analyze outcomes without owner prompts or manual task allocation. Exception manager escalates only unavoidable owner actions, security/legal issues or required approvals. Portfolio manager, opportunity engine, budget allocation, independent quality jury, policy monitor, marketing, risk manager and continuous learning use shared services.
+- No assumption of public KDP publishing API or permission for browser automation. Verify official rules before enabling any external action; unsupported operations BLOCKED, prepare handoff; never bypass CAPTCHA/MFA or platform restrictions. Existing human publication approval remains mandatory unless separately and explicitly revised within lawful/platform limits. No mass low-quality uploads, fabricated reviews or claims. Zero routine manual work is the target, not a guarantee of zero owner intervention.
+- Gate: real validated book artifacts, provenance and disclosure, authorized publishing proof separately from local verification, reconciled actual royalties, recovery and no duplicate submissions.
+
+### S — Cross-business autonomy and synergies
+- S.0 dedup/dependency audit; S.1 shared opportunity and portfolio strategy; S.2 CEO/COO resource and budget allocation across four departments; S.3 book trailers, authorized clipping, creator-channel promotion and cross-business content reuse; S.4 shared finance and attribution without double counting; S.5 exception-only owner dashboard, alerts and policy-driven autonomous scheduling; S.6 cross-department learning, risk and recovery tests.
+- Gate: independent business accounting, rights, approval, quotas, kill switch and workspace boundaries preserved.
+
+### T — Final 10/10 production acceptance
+- T.1 full inventory; T.2 MECE audit; T.3 frontend/API E2E; T.4 security/privacy/governance; T.5 crash/disaster recovery and verified restore; T.6 seven-day controlled soak; T.7 thirty-day controlled real-world trial; T.8 quality/economic assessment; T.9 operating manual; T.10 release approval.
+- Local implementation, local verification and external live verification are distinct. No guaranteed profits or release readiness without evidence.
+
+### Global execution gates
+Before each phase: inspect current local/remote code, branches, PRs, schema, migrations, tests and roadmaps; classify each requirement IMPLEMENTED/PARTIAL/PLANNED/MISSING/BLOCKED/UNVERIFIED with path/symbol/test evidence. Existing features become verification tasks, not duplicate implementations. Prepare POST_K_INVENTORY.md, POST_K_FEATURE_MATRIX.json, POST_K_MASTER_ROADMAP.md/.json, POST_K_DEPENDENCY_GRAPH.md, POST_K_ACCEPTANCE_CRITERIA.md, POST_K_EXTERNAL_BLOCKERS.md and POST_K_IMPLEMENTATION_PLAN.md during preparation. Each task has dependencies, objective gates and rollback. Typecheck/lint/build/Vitest/Playwright/MECE, two isolated qa:full runs, RLS and secret checks, real authorized artifacts, honest missing states, no weakened tests. Local-first, free-only, no paid fallback, no production mock data. STOP, controller/supervisor, deployment and publication gates unchanged. This documentation does not authorize implementation or production activation.
