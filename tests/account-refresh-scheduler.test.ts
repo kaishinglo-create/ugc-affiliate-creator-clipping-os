@@ -7,7 +7,7 @@ vi.mock('node:fs',async importOriginal=>({...await importOriginal<typeof import(
 vi.mock('../lib/db.js',()=>({withWorkspaceTransaction:mocks.transaction}));
 vi.mock('../lib/security.js',()=>({isKillSwitchActive:mocks.kill}));
 vi.mock('../lib/audit.js',()=>({writeAuditEvent:mocks.audit}));
-vi.mock('../src/api-integration-center/service.js',()=>({refreshYouTubeAccount:mocks.refresh}));
+vi.mock('../src/api-integration-center/service.js',()=>({refreshPublishingAccount:mocks.refresh}));
 import { runAccountRefreshScan } from '../src/account-refresh-scheduler.js';
 
 describe('account refresh scheduler safeguards',()=>{

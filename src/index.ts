@@ -1760,8 +1760,8 @@ app.post('/api/publishing/accounts/:id/refresh', {config:{rateLimit:{max:10,time
   const ctx=await requireAuthWorkspace(req,reply);
   if(!ctx || !requireOperatorRole(ctx,reply))return;
   try {
-    const {refreshYouTubeAccount}=await import('./api-integration-center/service.js');
-    return await refreshYouTubeAccount(ctx.workspaceId,String((req.params as any).id),ctx.userId);
+    const {refreshPublishingAccount}=await import('./api-integration-center/service.js');
+    return await refreshPublishingAccount(ctx.workspaceId,String((req.params as any).id),ctx.userId);
   } catch {
     return reply.code(409).send({error:'ACCOUNT_REFRESH_FAILED'});
   }

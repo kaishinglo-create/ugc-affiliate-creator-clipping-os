@@ -840,13 +840,20 @@ export { classifyProviderFailure };
 
 /** Refresh only the selected, previously verified YouTube account. */
 export async function refreshYouTubeAccount(workspaceId:string, accountId:string, actor:string) {
-  const def=getProviderDefinition('youtube_google');
+  return refreshPublishingAccount(workspaceId,accountId,actor,'youtube');
+}
+
+export async function refreshPublishingAccount(workspaceId:string, accountId:string, actor:string, requiredPlatform?:'youtube'|'tiktok'|'instagram') {
+  const account=await withWorkspaceTransaction<any>(workspaceId,tx=>tx.publishingAccount.findFirst({where:{workspaceId,id:accountId,status:'ACTIVE'},select:{platform:true}}));
+  const platform=account?.platform;
+  if(!['youtube','tiktok','instagram'].includes(platform) || (requiredPlatform && requiredPlatform!==platform))throw new Error('ACCOUNT_NOT_ACTIVE');
+  const def=getProviderDefinition(platform==='youtube'?'youtube_google':platform==='tiktok'?'tiktok':'instagram_meta');
   if(!def?.oauth)throw new Error('OAUTH_NOT_SUPPORTED');
   const leaseId=randomUUID();
   const row=await withWorkspaceTransaction<any>(workspaceId,async tx=>{
     const now=new Date();
     const claimed=await tx.publishingAccountCredential.updateMany({
-      where:{workspaceId,accountId,account:{platform:'youtube',status:'ACTIVE'},AND:[
+      where:{workspaceId,accountId,account:{platform,status:'ACTIVE'},AND:[
         {OR:[{refreshLeaseUntil:null},{refreshLeaseUntil:{lte:now}}]},
         {OR:[{nextRefreshAt:null},{nextRefreshAt:{lte:now}}]}
       ]},
@@ -860,18 +867,23 @@ export async function refreshYouTubeAccount(workspaceId:string, accountId:string
   try {
     const resolved=await resolveCredential(workspaceId,def);
     const payload=decryptCredential(row,workspaceId,context);
-    if(payload.identityVerified!==true || payload.channelId!==row.account.accountKey || !payload.refreshToken)throw new Error('ACCOUNT_IDENTITY_NOT_VERIFIED');
+    if(payload.identityVerified!==true || (platform==='youtube'?payload.channelId!==row.account.accountKey:payload.platform!==platform||payload.providerAccountId!==row.account.accountKey) || (platform==='instagram'?!payload.accessToken:!payload.refreshToken))throw new Error('ACCOUNT_IDENTITY_NOT_VERIFIED');
     const ctx=probeContext();
     const underlyingFetch=ctx.fetchImpl??fetch;
     const boundedFetch:typeof fetch=(input,init)=>underlyingFetch(input,{...init,signal:init?.signal?AbortSignal.any([init.signal,AbortSignal.timeout(15000)]):AbortSignal.timeout(15000)});
-    const token=await refreshAccessToken(def,{refreshToken:String(payload.refreshToken),clientId:String(resolved.payload.clientId??''),clientSecret:String(resolved.payload.clientSecret??'')},{...ctx,fetchImpl:boundedFetch});
-    const {verifyYouTubeAccountIdentity}=await import('../youtube-account-identity.js');
-    await verifyYouTubeAccountIdentity(token.accessToken,row.account.accountKey,boundedFetch);
-    const encrypted=encryptCredential({...payload,accessToken:token.accessToken,refreshToken:token.refreshToken||payload.refreshToken,expiresAt:token.expiresAt,scopes:token.scopes},workspaceId,context);
+    const token=await refreshAccessToken(def,{refreshToken:String(platform==='instagram'?payload.accessToken:payload.refreshToken),clientId:String(resolved.payload.clientId??resolved.payload.clientKey??resolved.payload.appId??''),clientSecret:String(resolved.payload.clientSecret??resolved.payload.appSecret??'')},{...ctx,fetchImpl:boundedFetch});
+    if(platform==='youtube'){
+      const {verifyYouTubeAccountIdentity}=await import('../youtube-account-identity.js');
+      await verifyYouTubeAccountIdentity(token.accessToken,row.account.accountKey,boundedFetch);
+    }else{
+      const {verifySocialIdentity}=await import('../social-account-binding.js');
+      await verifySocialIdentity(platform, row.account.accountKey,token.accessToken,boundedFetch);
+    }
+    const encrypted=encryptCredential({...payload,accessToken:token.accessToken,refreshToken:token.refreshToken||payload.refreshToken,expiresAt:token.expiresAt,scopes:token.scopes.length?token.scopes:payload.scopes},workspaceId,context);
     await withWorkspaceTransaction(workspaceId,async tx=>{
       const changed=await tx.publishingAccountCredential.updateMany({where:{workspaceId,accountId,iv:row.iv,refreshLeaseId:leaseId,refreshLeaseUntil:{gt:new Date()},account:{status:'ACTIVE',accountKey:row.account.accountKey}},data:{...encrypted,expiresAt:token.expiresAt?new Date(token.expiresAt):null,refreshLeaseId:null,refreshLeaseUntil:null,refreshFailures:0,nextRefreshAt:null}});
       if(changed.count!==1)throw new Error('CREDENTIAL_CHANGED_DURING_REFRESH');
-      await writeAuditEvent({workspaceId,userId:actor==='account-refresh-scheduler'?null:actor,actor,type:'youtube_account_token_refreshed',data:{accountId,expiresAt:token.expiresAt},tx});
+      await writeAuditEvent({workspaceId,userId:actor==='account-refresh-scheduler'?null:actor,actor,type:platform==='youtube'?'youtube_account_token_refreshed':'social_account_token_refreshed',data:{accountId,platform,expiresAt:token.expiresAt},tx});
     });
     return {accountId,tokenExpiresAt:token.expiresAt,identityVerified:true};
   } catch(error) {
