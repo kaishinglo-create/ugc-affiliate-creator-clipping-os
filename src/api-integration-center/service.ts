@@ -388,8 +388,14 @@ export async function ensureApiIntegrationDepartment(workspaceId: string): Promi
   });
 }
 
+export async function readApiIntegrationDepartment(workspaceId: string) {
+  return withWorkspaceTransaction(workspaceId, async (tx) => ({
+    department: await tx.department.findUnique({ where: { workspaceId_key: { workspaceId, key: 'api_integration' } } }),
+    agent: await tx.agentDefinition.findFirst({ where: { workspaceId, name: 'API Integration Lead' } }),
+  }));
+}
+
 export async function listProviders(workspaceId: string) {
-  await ensureApiIntegrationDepartment(workspaceId);
   return withWorkspaceTransaction(workspaceId, async (tx) => {
     const rows: any[] = await tx.apiConnection.findMany({ where: { workspaceId } });
     const credentials: any[] = await tx.apiCredential.findMany({ where: { workspaceId } });
