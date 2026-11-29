@@ -41,7 +41,7 @@ describe('phase F credential redaction and encryption', () => {
     expect(() => decryptCredential(encrypted, 'workspace-b', 'ollama_cloud')).toThrow('CREDENTIAL_DECRYPT_FAILED');
     expect(() => decryptCredential(encrypted, 'workspace-a', 'tiktok')).toThrow('CREDENTIAL_DECRYPT_FAILED');
     expect(() => decryptCredential({ ...encrypted, tag: encrypted.tag.slice(0, -4) + 'AAAA' }, 'workspace-a', 'ollama_cloud')).toThrow('CREDENTIAL_DECRYPT_FAILED');
-    expect(encrypted.hint).toMatch(/^sha256:[a-f0-9]{12}$/);
+    expect(encrypted.hint).toMatch(/^hmac-sha256:[a-f0-9]{12}$/);
   });
 
   it('never returns or audits a stored secret through any API surface', async () => {
