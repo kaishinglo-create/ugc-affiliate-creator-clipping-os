@@ -17,3 +17,13 @@ describe('Phase G frontend wiring', () => {
     }
   });
 });
+
+describe('Phase K rights confirmation wiring', () => {
+  it('requires confirmation before release and pipeline dispatch and avoids duplicate output IDs', () => {
+    expect(js).toContain('if (!window.confirm(');
+    expect(js).toContain('if (!rightsFile) throw new Error("MEDIA_FILE_REQUIRED")');
+    expect(js).toContain('clipName: rightsFile, rightsStatus:"AUTHORIZED"');
+    expect(js).toContain('sourceName: rightsFile, outputPrefix: "studio"');
+    expect(js.match(/id="phaseg-output"/g)).toHaveLength(1);
+  });
+});
