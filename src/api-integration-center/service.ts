@@ -7,7 +7,7 @@
  *  - CONNECTED is written only after a real probe from `adapters.ts` succeeded;
  *  - disabled providers and unimplemented adapters can never report CONNECTED.
  */
-import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
+import { createHash, createHmac, randomBytes, randomUUID, timingSafeEqual } from 'node:crypto';
 import { withWorkspaceTransaction } from '../../lib/db.js';
 import { writeAuditEvent } from '../../lib/audit.js';
 import { redactData } from '../../lib/redaction.js';
@@ -35,6 +35,7 @@ import {
 } from './adapters.js';
 import { discoveryServerPath } from '../discovery.js';
 
+import { accountRefreshDelayMs } from '../account-refresh-backoff.js';
 import { bindYouTubeAccountToken } from '../youtube-account-binding.js';
 
 const OAUTH_COOKIE = 'ugc_api_oauth';
@@ -836,22 +837,45 @@ export { classifyProviderFailure };
 export async function refreshYouTubeAccount(workspaceId:string, accountId:string, actor:string) {
   const def=getProviderDefinition('youtube_google');
   if(!def?.oauth)throw new Error('OAUTH_NOT_SUPPORTED');
-  const resolved=await resolveCredential(workspaceId,def);
-  const row=await withWorkspaceTransaction<any>(workspaceId,tx=>tx.publishingAccountCredential.findFirst({where:{workspaceId,accountId,account:{platform:'youtube',status:'ACTIVE'}},include:{account:true}}));
+  const leaseId=randomUUID();
+  const row=await withWorkspaceTransaction<any>(workspaceId,async tx=>{
+    const now=new Date();
+    const claimed=await tx.publishingAccountCredential.updateMany({
+      where:{workspaceId,accountId,account:{platform:'youtube',status:'ACTIVE'},AND:[
+        {OR:[{refreshLeaseUntil:null},{refreshLeaseUntil:{lte:now}}]},
+        {OR:[{nextRefreshAt:null},{nextRefreshAt:{lte:now}}]}
+      ]},
+      data:{refreshLeaseId:leaseId,refreshLeaseUntil:new Date(now.getTime()+120000)}
+    });
+    if(claimed.count!==1)throw new Error('ACCOUNT_REFRESH_UNAVAILABLE');
+    return tx.publishingAccountCredential.findFirst({where:{workspaceId,accountId,refreshLeaseId:leaseId},include:{account:true}});
+  });
   if(!row)throw new Error('ACCOUNT_NOT_ACTIVE');
   const context='publishing-account:'+accountId;
-  const payload=decryptCredential(row,workspaceId,context);
-  if(payload.identityVerified!==true || payload.channelId!==row.account.accountKey || !payload.refreshToken)throw new Error('ACCOUNT_IDENTITY_NOT_VERIFIED');
-  const token=await refreshAccessToken(def,{refreshToken:String(payload.refreshToken),clientId:String(resolved.payload.clientId??''),clientSecret:String(resolved.payload.clientSecret??'')},probeContext());
-  const {verifyYouTubeAccountIdentity}=await import('../youtube-account-identity.js');
-  await verifyYouTubeAccountIdentity(token.accessToken,row.account.accountKey,probeContext().fetchImpl);
-  const encrypted=encryptCredential({...payload,accessToken:token.accessToken,refreshToken:token.refreshToken||payload.refreshToken,expiresAt:token.expiresAt,scopes:token.scopes},workspaceId,context);
-  await withWorkspaceTransaction(workspaceId,async tx=>{
-    const changed=await tx.publishingAccountCredential.updateMany({where:{workspaceId,accountId,iv:row.iv,account:{status:'ACTIVE',accountKey:row.account.accountKey}},data:{...encrypted,expiresAt:token.expiresAt?new Date(token.expiresAt):null}});
-    if(changed.count!==1)throw new Error('CREDENTIAL_CHANGED_DURING_REFRESH');
-    await writeAuditEvent({workspaceId,userId:actor,actor,type:'youtube_account_token_refreshed',data:{accountId,expiresAt:token.expiresAt},tx});
-  });
-  return {accountId,tokenExpiresAt:token.expiresAt,identityVerified:true};
+  try {
+    const resolved=await resolveCredential(workspaceId,def);
+    const payload=decryptCredential(row,workspaceId,context);
+    if(payload.identityVerified!==true || payload.channelId!==row.account.accountKey || !payload.refreshToken)throw new Error('ACCOUNT_IDENTITY_NOT_VERIFIED');
+    const ctx=probeContext();
+    const underlyingFetch=ctx.fetchImpl??fetch;
+    const boundedFetch:typeof fetch=(input,init)=>underlyingFetch(input,{...init,signal:init?.signal?AbortSignal.any([init.signal,AbortSignal.timeout(15000)]):AbortSignal.timeout(15000)});
+    const token=await refreshAccessToken(def,{refreshToken:String(payload.refreshToken),clientId:String(resolved.payload.clientId??''),clientSecret:String(resolved.payload.clientSecret??'')},{...ctx,fetchImpl:boundedFetch});
+    const {verifyYouTubeAccountIdentity}=await import('../youtube-account-identity.js');
+    await verifyYouTubeAccountIdentity(token.accessToken,row.account.accountKey,boundedFetch);
+    const encrypted=encryptCredential({...payload,accessToken:token.accessToken,refreshToken:token.refreshToken||payload.refreshToken,expiresAt:token.expiresAt,scopes:token.scopes},workspaceId,context);
+    await withWorkspaceTransaction(workspaceId,async tx=>{
+      const changed=await tx.publishingAccountCredential.updateMany({where:{workspaceId,accountId,iv:row.iv,refreshLeaseId:leaseId,refreshLeaseUntil:{gt:new Date()},account:{status:'ACTIVE',accountKey:row.account.accountKey}},data:{...encrypted,expiresAt:token.expiresAt?new Date(token.expiresAt):null,refreshLeaseId:null,refreshLeaseUntil:null,refreshFailures:0,nextRefreshAt:null}});
+      if(changed.count!==1)throw new Error('CREDENTIAL_CHANGED_DURING_REFRESH');
+      await writeAuditEvent({workspaceId,userId:actor==='account-refresh-scheduler'?null:actor,actor,type:'youtube_account_token_refreshed',data:{accountId,expiresAt:token.expiresAt},tx});
+    });
+    return {accountId,tokenExpiresAt:token.expiresAt,identityVerified:true};
+  } catch(error) {
+    await withWorkspaceTransaction(workspaceId,async tx=>{
+      const failures=Math.min(100,row.refreshFailures+1);
+      await tx.publishingAccountCredential.updateMany({where:{workspaceId,accountId,iv:row.iv,refreshLeaseId:leaseId},data:{refreshLeaseId:null,refreshLeaseUntil:null,refreshFailures:failures,nextRefreshAt:new Date(Date.now()+accountRefreshDelayMs(failures))}});
+    });
+    throw error;
+  }
 }
 
 /** Explicit operator request; Google revocation can invalidate related grants. */
