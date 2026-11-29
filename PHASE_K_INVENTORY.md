@@ -48,3 +48,21 @@ Basis bf4a50fc765dbbc0e1602be9132da3d809e0e598, public/app.js (1616 Zeilen).
 - Auto-Clip-Ranking sendet leere Highlights; UI benennt die Einschränkung. Keine echte automatische Ranking-Funktion in diesem konkreten UI-Pfad nachgewiesen.
 - Provider-Karten markieren fehlende Live-Adapter als not implemented. Kein globaler Nachweis der Mock-Freiheit.
 - Korrekturkandidaten: Fehlerzustände pro Datenquelle, Rechtebestätigung, echte Highlight-Eingabe, vollständige Browser-Aktionsmatrix und Workspace-Wechsel-Race-Tests.
+
+
+## Geschäftsprozesse: statische Teilprüfung
+Basis 19e525a97e029fa9cda1c75e0a425c5b7e94eebc.
+- Affiliate: src/affiliate.ts enthält Attribution, Payout-Transitions, UTM und Provisionsberechnung. src/affiliate-webhook.ts prüft Signatur über Raw Body mit Workspace/Provider-Bindung. Reale Netzwerksignatur, Auszahlung und vollständige Discovery-to-Conversion-Kette nicht verifiziert.
+- Clipping: src/phase-g-pipeline.ts enthält Queue und Ausführung, Highlights als Eingabe, Release-Qualitätsprüfung; Schema akzeptiert ausschließlich AUTHORIZED. Kein Nachweis tatsächlicher Rechte oder aktueller Medienausführung. UI sendet leere Highlights.
+- Creator Revenue: src/provider-analytics.ts enthält Request-Builder/Parser für YouTube Analytics, TikTok Creator Info und Instagram Insights; fehlende Credentials ergeben NOT_CONFIGURED. Performance ist kein Nachweis monetärer Einnahmen; echte Revenue-Daten und Zuordnung pro Account offen.
+- Publishing: src/publishing.ts bindet Freigabe an accountKey/Checksum/Parameter und prüft aktive Accounts. Live-Opt-in und Adapter vorhanden; separate OAuth-Identität pro accountKey nicht nachgewiesen. Vor Live-Freigabe muss Account-Zielbindung überprüft werden.
+- src/content-production.ts enthält Profile, VTT, Thumbnail-Argumente und Copy-Vorschläge. Kein Nachweis generativer Videoerstellung oder durchgängiger Kampagnenautomatisierung.
+
+## Konsolidierte Korrektur-Reihenfolge (Vorschlag)
+1. Sicherheitsgrenzen: GET-Schreibwirkungen, explizite Medienrechte, MCP-Prozessumgebung/Fehler/Lifecycle.
+2. Account-Identität, Credential-Bindung, Disconnect/Refresh und RLS.
+3. UI-Fehlertransparenz, Highlight-Eingabe und Browser-Regressionsmatrix.
+4. Isolierte E2E-Nachweise je Geschäftsbereich, danach externe Freigaben separat.
+5. Dauerbetrieb, Restore, Quoten und Produktionsabnahme.
+
+Statische Erstinventur dokumentiert; K.1 bleibt offen für vollständige Laufzeit-/Browserprüfung und detaillierte Datenfluss-/RLS-Prüfung. Keine Produktionsfreigabe.
