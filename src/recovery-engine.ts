@@ -299,24 +299,41 @@ export async function recoverStaleRecoveryRuns(input: {
   });
 }
 
+/**
+ * A rollback must never rewind a job that has been picked up or modified since
+ * the recovery completed. All CAS checks and the audit trail are one transaction.
+ */
 export async function rollbackRecovery(workspaceId: string, recoveryRunId: string, actor: string | null): Promise<any | null> {
+  if (recoveryStopped()) throw invalid('RECOVERY_STOPPED', 409);
   return withWorkspaceTransaction(workspaceId, async (tx: any) => {
+    await tx.$queryRaw`SELECT id FROM "Workspace" WHERE id = ${workspaceId} FOR UPDATE`;
+    if (await isKillSwitchActive(workspaceId, tx)) throw invalid('KILL_SWITCH_ACTIVE', 409);
     const run: any = await tx.recoveryRun.findFirst({ where: { id: recoveryRunId, workspaceId } });
-    if (!run || !run.rollback || (run.rollback as any).type === 'none') return null;
+    if (!run) return null;
+    if (run.status !== 'succeeded' || !run.finishedAt) throw invalid('ROLLBACK_STATE_INVALID', 409);
     const snapshot = run.rollback as any;
-    if (Array.isArray(snapshot.leases)) {
-      for (const lease of snapshot.leases) {
-        await tx.job.updateMany({
-          where: { id: lease.id, workspaceId },
-          data: { status: lease.status, leaseId: lease.leaseId, leaseOwner: lease.leaseOwner,
-            leaseExpiresAt: lease.leaseExpiresAt, heartbeatAt: lease.heartbeatAt },
-        });
-      }
+    if (!snapshot || snapshot.action === 'none') return null;
+    if (!Array.isArray(snapshot.leases) && !Array.isArray(snapshot.jobs)) throw invalid('ROLLBACK_SNAPSHOT_INVALID', 409);
+    const hasSafeId = (id: unknown) => typeof id === 'string' && /^[A-Za-z0-9_-]{1,64}$/.test(id);
+    // Compare-and-swap on status and updatedAt. A later worker mutation aborts
+    // the whole rollback and cannot be overwritten by stale snapshot data.
+    for (const lease of (Array.isArray(snapshot.leases) ? snapshot.leases : [])) {
+      if (!hasSafeId(lease?.id) || lease.status !== 'RUNNING') throw invalid('ROLLBACK_SNAPSHOT_INVALID', 409);
+      const changed = await tx.job.updateMany({
+        where: { id: lease.id, workspaceId, status: 'QUEUED', updatedAt: { lte: run.finishedAt } },
+        data: { status: lease.status, leaseId: lease.leaseId,
+          leaseOwner: lease.leaseOwner, leaseExpiresAt: lease.leaseExpiresAt,
+          heartbeatAt: lease.heartbeatAt },
+      });
+      if (changed.count !== 1) throw invalid('ROLLBACK_CONFLICT', 409);
     }
-    if (Array.isArray(snapshot.jobs)) {
-      for (const job of snapshot.jobs) {
-        await tx.job.updateMany({ where: { id: job.id, workspaceId }, data: { status: job.status, runAt: job.runAt } });
-      }
+    for (const job of (Array.isArray(snapshot.jobs) ? snapshot.jobs : [])) {
+      if (!hasSafeId(job?.id) || job.status !== 'RETRY_WAIT') throw invalid('ROLLBACK_SNAPSHOT_INVALID', 409);
+      const changed = await tx.job.updateMany({
+        where: { id: job.id, workspaceId, status: 'QUEUED', updatedAt: { lte: run.finishedAt } },
+        data: { status: job.status, runAt: job.runAt },
+      });
+      if (changed.count !== 1) throw invalid('ROLLBACK_CONFLICT', 409);
     }
     const updated: any = await tx.recoveryRun.update({ where: { id: run.id }, data: { status: 'rolled_back' } });
     await writeAuditEvent({
