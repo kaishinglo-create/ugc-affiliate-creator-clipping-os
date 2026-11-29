@@ -745,9 +745,11 @@ export async function completeOAuth(workspaceId: string, providerKey: string, st
   // session holder without the matching cookie/PKCE verifier from burning a
   // legitimate authorization state before the real callback arrives.
   await withWorkspaceTransaction(workspaceId, async (tx) => {
-    const fresh: any = await tx.oAuthAuthorization.findUnique({ where: { id: record.id } });
-    if (!fresh || fresh.consumedAt) throw new Error('INVALID_OAUTH_STATE');
-    await tx.oAuthAuthorization.update({ where: { id: record.id }, data: { consumedAt: now } });
+    const consumed = await tx.oAuthAuthorization.updateMany({
+      where: { id: record.id, workspaceId, providerKey, userId: actor, consumedAt: null, expiresAt: { gt: new Date() } },
+      data: { consumedAt: new Date() },
+    });
+    if (consumed.count !== 1) throw new Error('INVALID_OAUTH_STATE');
   });
 
   const resolved = await resolveCredential(workspaceId, def);
@@ -763,7 +765,7 @@ export async function completeOAuth(workspaceId: string, providerKey: string, st
   const payload: CredentialPayload = {
     ...resolved.payload,
     accessToken: token.accessToken,
-    refreshToken: token.refreshToken ?? String(resolved.payload.refreshToken ?? ''),
+    refreshToken: token.refreshToken ?? '',
     expiresAt: token.expiresAt,
     scopes: token.scopes,
   };
