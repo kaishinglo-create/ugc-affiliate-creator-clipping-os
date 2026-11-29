@@ -451,9 +451,9 @@ function youtube() {
 }
 
 function phaseg() {
-  const out = state.data.phasegOutput ? '<pre class="panel" id="phaseg-output">'+esc(JSON.stringify(state.data.phasegOutput,null,2))+'</pre>' : '<div class="panel" id="phaseg-output">No Phase G request run yet.</div>';
+  const out = state.data.phasegOutput ? '<pre class="panel" id="phaseg-result">'+esc(JSON.stringify(state.data.phasegOutput,null,2))+'</pre>' : '<div class="panel" id="phaseg-result">No Phase G request run yet.</div>';
   const form = '<section class="panel"><h2>Phase G Studio</h2><p class="sub">Live YouTube routes fail closed with YOUTUBE_NOT_CONFIGURED until a server-side API key is configured. All other actions use real backend endpoints.</p>'+
-  '<p class="sub">Rights: release/pipeline actions send AUTHORIZED as an operator assertion, not as proof of verified rights. Auto clip ranking sends no highlights and returns an empty ranking; use Clipping Studio highlights for real ranking.</p>'+
+  '<p class="sub">Rights: release/pipeline actions require explicit confirmation for the selected file. This is an operator assertion, not independent proof of rights. Auto clip ranking sends no highlights and returns an empty ranking; use Clipping Studio highlights for real ranking.</p>'+
   '<div class="field-grid"><div class="field full"><label>Discovery query</label><input id="phaseg-query" value="creator workflow"></div>'+
   '<div class="field"><button class="btn primary" data-action="phaseg-youtube">YouTube search</button></div>'+
   '<div class="field"><button class="btn" data-action="phaseg-trending">Trending (DE)</button></div>'+
@@ -1178,6 +1178,13 @@ async function wireEvents() {
       if (name === "refresh") { await loadView(state.view); return; }
       if (name && name.startsWith("phaseg-")) {
         const query = (document.getElementById("phaseg-query") || {}).value || "creator workflow";
+        let rightsFile = "";
+        if (name === "phaseg-release" || name === "phaseg-pipeline") {
+          const field = name === "phaseg-release" ? "phaseg-output" : "phaseg-source";
+          rightsFile = String(document.getElementById(field)?.value || "").trim();
+          if (!rightsFile) throw new Error("MEDIA_FILE_REQUIRED");
+          if (!window.confirm("Confirm that you have the necessary rights to process and release this media: " + rightsFile + ". This is your rights declaration, not independent verification.")) return;
+        }
         let res;
         if (name === "phaseg-youtube") res = await api("/api/discovery/youtube/search?query=" + encodeURIComponent(query));
         else if (name === "phaseg-trending") res = await api("/api/discovery/youtube/trending?regionCode=DE");
@@ -1191,9 +1198,9 @@ async function wireEvents() {
         else if (name === "phaseg-auto-clips") res = await api("/api/media/clip-candidates/auto", {method:"POST", body: JSON.stringify({sourceName: (document.getElementById("phaseg-source")||{}).value||"source.mp4", highlights: [], targetDurationSeconds: 15})});
         else if (name === "phaseg-thumbnail") res = await api("/api/media/thumbnail", {method:"POST", body: JSON.stringify({sourceName: (document.getElementById("phaseg-source")||{}).value||"source.mp4", outputName: "thumbnail-9x16.png", profile:"9:16", atSeconds:1})});
         else if (name === "phaseg-vtt") res = await api("/api/media/subtitles/vtt", {method:"POST", body: JSON.stringify({srtName: (document.getElementById("phaseg-srt")||{}).value||"captions.srt"})});
-        else if (name === "phaseg-release") res = await api("/api/media/releases/request", {method:"POST", body: JSON.stringify({clipName: (document.getElementById("phaseg-output")||{}).value||"clip-9x16.mp4", rightsStatus:"AUTHORIZED"})});
+        else if (name === "phaseg-release") res = await api("/api/media/releases/request", {method:"POST", body: JSON.stringify({clipName: rightsFile, rightsStatus:"AUTHORIZED"})});
         else if (name === "phaseg-releases") res = await api("/api/media/releases");
-        else if (name === "phaseg-pipeline") res = await api("/api/phase-g/pipeline", {method:"POST", body: JSON.stringify({sourceName: (document.getElementById("phaseg-source")||{}).value||"source.mp4", outputPrefix: "studio", profile:"9:16", rightsStatus:"AUTHORIZED", highlights: [], topic: query})});
+        else if (name === "phaseg-pipeline") res = await api("/api/phase-g/pipeline", {method:"POST", body: JSON.stringify({sourceName: rightsFile, outputPrefix: "studio", profile:"9:16", rightsStatus:"AUTHORIZED", highlights: [], topic: query})});
         else throw new Error("UNKNOWN_PHASEG_ACTION");
         state.data.phasegOutput = res;
         render();
