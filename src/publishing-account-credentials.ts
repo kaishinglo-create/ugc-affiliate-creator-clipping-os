@@ -28,3 +28,30 @@ export async function readAccountCredential(workspaceId: string, accountId: stri
     return decryptCredential(row, workspaceId, context(accountId));
   });
 }
+
+/** Local deletion only; does not claim revocation at the external provider. */
+export async function disconnectAccountCredential(workspaceId: string, accountId: string): Promise<{ removed: boolean; providerRevoked: false }> {
+  return withWorkspaceTransaction(workspaceId, async (tx) => {
+    const deleted = await tx.publishingAccountCredential.deleteMany({ where: { workspaceId, accountId } });
+    return { removed: deleted.count === 1, providerRevoked: false };
+  });
+}
+
+/** Safe metadata for future account management routes; never returns token material. */
+export async function accountCredentialStatus(workspaceId: string, accountId: string) {
+  return withWorkspaceTransaction(workspaceId, async (tx) => {
+    const account = await tx.publishingAccount.findFirst({
+      where: { workspaceId, id: accountId },
+      select: { status: true, credential: { select: { expiresAt: true } } },
+    });
+    if (!account) return null;
+    const expiresAt = account.credential?.expiresAt ?? null;
+    return {
+      configured: Boolean(account.credential),
+      active: account.status === 'ACTIVE',
+      expiresAt,
+      expired: expiresAt !== null && expiresAt.getTime() <= Date.now(),
+      identityVerified: false,
+    };
+  });
+}
