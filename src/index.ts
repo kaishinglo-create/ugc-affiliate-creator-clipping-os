@@ -1756,6 +1756,17 @@ app.patch('/api/publishing/accounts/:id/status', async (req, reply) => {
   return { account };
 });
 
+app.post('/api/publishing/accounts/:id/refresh', {config:{rateLimit:{max:10,timeWindow:'1 minute'}}}, async (req,reply)=>{
+  const ctx=await requireAuthWorkspace(req,reply);
+  if(!ctx || !requireOperatorRole(ctx,reply))return;
+  try {
+    const {refreshYouTubeAccount}=await import('./api-integration-center/service.js');
+    return await refreshYouTubeAccount(ctx.workspaceId,String((req.params as any).id),ctx.userId);
+  } catch {
+    return reply.code(409).send({error:'ACCOUNT_REFRESH_FAILED'});
+  }
+});
+
 app.delete('/api/publishing/accounts/:id/credential', async (req, reply) => {
   const ctx = await requireAuthWorkspace(req, reply);
   if (!ctx || !requireOperatorRole(ctx, reply)) return;
