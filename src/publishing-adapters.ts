@@ -267,12 +267,6 @@ async function pinnedHop(
   }
 }
 
-function stripCredentialHeaders(headers: Record<string, string>): void {
-  for (const key of Object.keys(headers)) {
-    if (/^(authorization|proxy-authorization|cookie|x-api-key|x-access-token)$/i.test(key)) delete headers[key];
-  }
-}
-
 /**
  * Authenticated provider request with per-hop DNS validation, IP pinning,
  * bounded redirects and strict credential containment. Authorization is never
