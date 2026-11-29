@@ -1619,13 +1619,15 @@ async function settleRealPublishingFailure(
     const platform = (job.payload as any).platform as PublishingPlatform;
     const code = String(failure.code || 'PLATFORM_TEMPORARY_ERROR');
     const classification = classifyPublishingFailure(code);
+    // Provider-declared terminal errors must never be rescheduled automatically.
+    const retryable = failure.retryable && classification.retryable;
     const attempts = Number.isFinite(failure.attempts) ? failure.attempts : Number(job.attempts);
     const settled = await failJob(
       jobId,
       {
         error: `PUBLISHING_${code}`,
-        retryable: classification.retryable,
-        nextRunAt: classification.retryable
+        retryable,
+        nextRunAt: retryable
           ? new Date(Date.now() + publishingBackoffMs(attempts))
           : null,
       },
@@ -1643,7 +1645,7 @@ async function settleRealPublishingFailure(
         jobId,
         platform,
         code,
-        retryable: classification.retryable,
+        retryable,
         providerStatus: Number.isInteger(failure.providerStatus) ? failure.providerStatus : null,
         attempts,
         status: settled?.status ?? null,
