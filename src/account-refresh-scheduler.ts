@@ -27,7 +27,7 @@ export async function runAccountRefreshScan(workspaceId: string) {
         orderBy:{expiresAt:'asc'},take:50,select:{accountId:true}
       });
       for(const row of rows){
-        const recent = await tx.auditEvent.findFirst({where:{workspaceId,type:'account_refresh_reserved',createdAt:{gte:new Date(now.getTime()-900000)},data:{path:['accountId'],equals:row.accountId}}},select:{id:true}});
+        const recent = await tx.auditEvent.findFirst({where:{workspaceId,type:'account_refresh_reserved',createdAt:{gte:new Date(now.getTime()-900000)},data:{path:['accountId'],equals:row.accountId}},select:{id:true}});
         if(recent) continue;
         await writeAuditEvent({workspaceId,actor:'account-refresh-scheduler',type:'account_refresh_reserved',data:{accountId:row.accountId},tx});
         return row.accountId as string;
