@@ -35,6 +35,8 @@ import {
 } from './adapters.js';
 import { discoveryServerPath } from '../discovery.js';
 
+import { bindYouTubeAccountToken } from '../youtube-account-binding.js';
+
 const OAUTH_COOKIE = 'ugc_api_oauth';
 const OAUTH_TTL_SECONDS = 10 * 60;
 const CIRCUIT_FAILURE_THRESHOLD = 3;
@@ -685,7 +687,7 @@ export function oauthRedirectUriFor(providerKey: string, requestOrigin?: string)
   return oauthRedirectUri(def.oauth.defaultRedirectPath, requestOrigin);
 }
 
-export async function startOAuth(workspaceId: string, providerKey: string, userId: string, requestOrigin?: string): Promise<OAuthStartResult | null> {
+export async function startOAuth(workspaceId: string, providerKey: string, userId: string, requestOrigin?: string, publishingAccountId?: string): Promise<OAuthStartResult | null> {
   const def = getProviderDefinition(providerKey);
   if (!def?.oauth) return null;
   const resolved = await resolveCredential(workspaceId, def);
@@ -697,8 +699,12 @@ export async function startOAuth(workspaceId: string, providerKey: string, userI
   const expiresAt = new Date(Date.now() + OAUTH_TTL_SECONDS * 1000);
   const targetRedirect = oauthRedirectUri(def.oauth.defaultRedirectPath, requestOrigin);
   await withWorkspaceTransaction(workspaceId, async (tx) => {
+    if (publishingAccountId) {
+      if (providerKey !== 'youtube_google' || !await tx.publishingAccount.findFirst({where:{workspaceId,id:publishingAccountId,platform:'youtube',status:'ACTIVE'}})) throw new Error('ACCOUNT_NOT_ACTIVE');
+    }
     await tx.oAuthAuthorization.create({
       data: {
+        publishingAccountId: publishingAccountId ?? null,
         stateHash: createHash('sha256').update(state).digest('hex'),
         workspaceId,
         providerKey,
@@ -774,6 +780,11 @@ export async function completeOAuth(workspaceId: string, providerKey: string, st
     expiresAt: token.expiresAt,
     scopes: token.scopes,
   };
+  if (record.publishingAccountId) {
+    if (providerKey !== 'youtube_google') throw new Error('INVALID_ACCOUNT_PROVIDER');
+    const bound = await bindYouTubeAccountToken(workspaceId, record.publishingAccountId, actor, {accessToken:token.accessToken,refreshToken:token.refreshToken ?? '',expiresAt:token.expiresAt,scopes:token.scopes});
+    return {...def, account:bound, connection:{status:'CONFIGURED',tokenExpiresAt:token.expiresAt}};
+  }
   const encrypted = encryptCredential(payload, workspaceId, providerKey);
   return withWorkspaceTransaction(workspaceId, async (tx) => {
     const credential: any = await tx.apiCredential.upsert({
