@@ -319,7 +319,7 @@ async function loadView(view) {
 }
 
 async function loadAgentsData() {
-  const [agents, tasks, engine, ai, publishing, incidents, recoveries, improvements, sandboxes, operations] = await Promise.all([
+  const [agents, tasks, engine, ai, publishing, incidents, recoveries, improvements, sandboxes, operations, operationsHistory] = await Promise.all([
     api("/api/agents").then((r)=>r.agents || []),
     api("/api/agent-tasks").then((r)=>r.tasks || []),
     api("/api/engine/status").catch(()=>null),
@@ -329,7 +329,8 @@ async function loadAgentsData() {
     api("/api/recoveries").then((r)=>r.recoveries || []).catch(()=>[]),
     api("/api/improvements").then((r)=>r.improvements || []).catch(()=>[]),
     api("/api/sandboxes").then((r)=>r.sandboxes || []).catch(()=>[]),
-    api("/api/system/operations").then(r=>r.operations).catch(()=>null)
+    api("/api/system/operations").then(r=>r.operations).catch(()=>null),
+    api("/api/system/operations/history").catch(()=>null)
   ]);
   state.data.agents = agents;
   state.data.agentTasks = tasks;
@@ -341,6 +342,7 @@ async function loadAgentsData() {
   state.data.improvements = improvements;
   state.data.sandboxes = sandboxes;
   state.data.operations = operations;
+  state.data.operationsHistory = operationsHistory;
 }
 
 async function loadClippingData() {
@@ -591,6 +593,19 @@ function analytics() {
   analyticsSourcesPanel() + affiliateRevenuePanel() + loadingBlock();
 }
 
+function phaseJHistoryPanel() {
+  const h = state.data.operationsHistory;
+  const start = '<section class="panel" data-testid="phase-j-history"><h2>Operational history</h2>';
+  if (!state.data.operations || state.data.operations.workspaceId !== state.workspaceId || !h || !h.available || !h.samples.length) return start+'<p>No measured history available.</p></section>';
+  const samples = h.samples.slice(-288);
+  const max = Math.max(1,...samples.flatMap(s=>[s.queued,s.deadLetter,s.criticalOpen]));
+  const series = ['queued','deadLetter','criticalOpen'].map((key,i)=>{
+    const points = samples.map((s,j)=>(10+580*j/Math.max(1,samples.length-1))+','+(110-100*s[key]/max)).join(' ');
+    return '<polyline fill="none" stroke="'+['#38bdf8','#f59e0b','#ef4444'][i]+'" stroke-width="2" points="'+esc(points)+'"/>';
+  }).join('');
+  return start+'<p>Queued (blue), dead letter (amber), critical incidents (red). Maximum scale: '+esc(max)+'</p><svg role="img" aria-label="Operational history" viewBox="0 0 600 120" width="100%">'+series+'</svg><p>'+esc(samples[0].measuredAt)+' – '+esc(samples[samples.length-1].measuredAt)+'</p></section>';
+}
+
 function phaseJOperationsPanel() {
   const o = state.data.operations;
   const start = '<section class="panel" data-testid="phase-j-operations"><h2>Operational metrics</h2>';
@@ -670,6 +685,7 @@ function agents() {
   return heading("Agent Control","Persisted agents/tasks from /api/agents and /api/agent-tasks plus publishing agent status.") +
   enginePanel() +
   phaseJOperationsPanel() +
+  phaseJHistoryPanel() +
   phaseIHealthPanel() +
   publishingOverviewPanel() +
   aiPanel() +
