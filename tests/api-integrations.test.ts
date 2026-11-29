@@ -1,7 +1,7 @@
 import 'dotenv/config';
 import { describe, it, expect, beforeAll, afterAll, beforeEach, afterEach } from 'vitest';
 import { buildServer } from '../src/index.js';
-import { prisma } from '../lib/db.js';
+import { prisma, withWorkspaceTransaction } from '../lib/db.js';
 import {
   PROVIDER_DEFINITIONS,
   CONNECTION_STATUSES,
@@ -92,6 +92,23 @@ describe('phase F api integration center', () => {
     const meta = body.providers.find((p: any) => p.key === 'instagram_meta');
     expect(meta.oauth.pkce).toBe(false);
     expect(meta.manualSteps.join(' ')).toMatch(/facebook|instagram/i);
+  });
+
+  it('keeps registry and department GET requests read-only for members', async () => {
+    const ws = await signup(app, 'aic-read-only', 'MEMBER');
+    workspaces.push(ws.workspaceId);
+    const snapshot = () => withWorkspaceTransaction(ws.workspaceId, async (tx) => ({
+      departments: await tx.department.count(),
+      agents: await tx.agentDefinition.count(),
+      events: await tx.apiIntegrationEvent.count(),
+    }));
+    const before = await snapshot();
+    for (const url of ['/api/api-integrations', '/api/api-integrations/departments']) {
+      expect((await app.inject({ method: 'GET', url, headers: ws.headers })).statusCode).toBe(200);
+    }
+    expect(await snapshot()).toEqual(before);
+    expect((await app.inject({ method: 'POST', url: '/api/api-integrations/departments/seed', headers: ws.headers })).statusCode).toBe(403);
+    expect(await snapshot()).toEqual(before);
   });
 
   it('keeps the legacy integrations endpoint untouched', async () => {
