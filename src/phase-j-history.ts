@@ -3,7 +3,7 @@ import { constants } from 'node:fs';
 import { join } from 'node:path';
 
 export async function workspaceHistory(workspaceId: string, dir = process.env.PHASE_J_HISTORY_DIR) {
-  if (!dir) return { available: false, samples: [] };
+  if (!dir) return { workspaceId, available: false, samples: [] };
   const names = (await readdir(dir)).filter(n => /^\d{4}-\d{2}-\d{2}T[\d.-]+Z-[a-f0-9-]{36}\.json$/.test(n)).sort().slice(-288);
   const samples = [];
   for (const name of names) {
@@ -21,5 +21,5 @@ export async function workspaceHistory(workspaceId: string, dir = process.env.PH
       } finally { await file.close(); }
     } catch { /* Rotated or invalid record: never fabricate a sample. */ }
   }
-  return { available: true, samples };
+  return { workspaceId, available: true, samples };
 }
