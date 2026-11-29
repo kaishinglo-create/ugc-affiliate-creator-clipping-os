@@ -1,0 +1,23 @@
+name: Phase J monitoring
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  monitoring:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node --test scripts/phase-j-observe.test.mjs scripts/phase-j-backup-crypto.test.mjs
+      - run: bash -n scripts/phase-j-observe-loop.sh
+      - name: Scheduler must refuse implicit activation
+        run: |
+          set +e
+          PHASE_J_HISTORY_DIR="$RUNNER_TEMP/phase-j-history" PHASE_J_OBSERVE_ENABLED=0 bash scripts/phase-j-observe-loop.sh fixture
+          code=$?
+          test "$code" = 64
