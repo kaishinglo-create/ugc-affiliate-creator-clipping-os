@@ -3058,6 +3058,14 @@ app.get('/api/system/health', async (req, reply) => {
   return { health: { ports, processes, database, freeze }, checkedAt: new Date().toISOString() };
 });
 
+app.get('/api/system/operations', async (req, reply) => {
+  const ctx = await requireAuthWorkspace(req, reply);
+  if (!ctx || !requireOperatorRole(ctx, reply)) return;
+  reply.header('Cache-Control', 'no-store');
+  const { workspaceOperations } = await import('./phase-j-capacity.js');
+  return { operations: await workspaceOperations(ctx.workspaceId) };
+});
+
 app.get('/api/system/incidents', async (req, reply) => {
   const ctx = await requireAuthWorkspace(req, reply);
   if (!ctx) return;

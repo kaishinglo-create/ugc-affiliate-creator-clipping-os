@@ -319,7 +319,7 @@ async function loadView(view) {
 }
 
 async function loadAgentsData() {
-  const [agents, tasks, engine, ai, publishing, incidents, recoveries, improvements, sandboxes] = await Promise.all([
+  const [agents, tasks, engine, ai, publishing, incidents, recoveries, improvements, sandboxes, operations] = await Promise.all([
     api("/api/agents").then((r)=>r.agents || []),
     api("/api/agent-tasks").then((r)=>r.tasks || []),
     api("/api/engine/status").catch(()=>null),
@@ -328,7 +328,8 @@ async function loadAgentsData() {
     api("/api/incidents").then((r)=>r.incidents || []).catch(()=>[]),
     api("/api/recoveries").then((r)=>r.recoveries || []).catch(()=>[]),
     api("/api/improvements").then((r)=>r.improvements || []).catch(()=>[]),
-    api("/api/sandboxes").then((r)=>r.sandboxes || []).catch(()=>[])
+    api("/api/sandboxes").then((r)=>r.sandboxes || []).catch(()=>[]),
+    api("/api/system/operations").then(r=>r.operations).catch(()=>null)
   ]);
   state.data.agents = agents;
   state.data.agentTasks = tasks;
@@ -339,6 +340,7 @@ async function loadAgentsData() {
   state.data.recoveries = recoveries;
   state.data.improvements = improvements;
   state.data.sandboxes = sandboxes;
+  state.data.operations = operations;
 }
 
 async function loadClippingData() {
@@ -589,6 +591,18 @@ function analytics() {
   analyticsSourcesPanel() + affiliateRevenuePanel() + loadingBlock();
 }
 
+function phaseJOperationsPanel() {
+  const o = state.data.operations;
+  const start = '<section class="panel" data-testid="phase-j-operations"><h2>Operational metrics</h2>';
+  if (!o || o.workspaceId !== state.workspaceId) return start+'<p>Metrics unavailable or access restricted.</p></section>';
+  return start+'<p class="sub">Measured: '+esc(o.measuredAt)+'</p><div class="stats">'+
+    o.quotas.map(q=>stat(esc(q.name),esc(q.used)+' / '+esc(q.limit),q.exhausted?'EXHAUSTED':'UTC daily quota','◷')).join('')+
+    stat("Critical incidents",o.incidents.criticalOpen,"Unresolved","⚠")+
+    stat("Dead letter",o.jobs.deadLetter,"Jobs","⚠")+
+    stat("Recovery p95",o.recovery.durations.p95Ms===null?"Unavailable":esc(o.recovery.durations.p95Ms)+" ms","24h sample","↻")+
+    '</div><p class="sub">External provider quotas: unknown. Workspace metrics only.</p></section>';
+}
+
 function phaseIHealthPanel() {
   const incidents = state.data.incidents || [];
   const recoveries = state.data.recoveries || [];
@@ -655,6 +669,7 @@ function agents() {
   const agentOptions = agents.map(a=>'<option value="'+esc(a.id)+'">'+esc(a.name)+'</option>').join("");
   return heading("Agent Control","Persisted agents/tasks from /api/agents and /api/agent-tasks plus publishing agent status.") +
   enginePanel() +
+  phaseJOperationsPanel() +
   phaseIHealthPanel() +
   publishingOverviewPanel() +
   aiPanel() +
