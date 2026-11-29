@@ -11,6 +11,8 @@ import { cancelJob, completeJob, createJob, failJob, getJob, heartbeatJob } from
 import { McpStdioClient } from './mcp-client.js';
 import { resolveMcpCapability, mcpDiscoveryPolicyEnabled, MCP_DISCOVERY_POLICY_KEY } from './mcp-registry.js';
 
+import { discoveryJobPrincipalAllowed } from './mcp-agent-policy.js';
+
 const querySchema = z.string().trim().min(1).max(200).refine((query) => !query.includes('\0'));
 export const discoveryInput = z.object({ query: querySchema, runAt: z.iso.datetime({ offset: true }).optional() });
 export const discoveryScheduleInput = z.object({
@@ -308,11 +310,13 @@ export async function executeDiscovery(workspaceId: string, job: { id: string; l
     }
     const policy=await tx.operationalPolicy.findUnique({where:{workspaceId_key:{workspaceId,key:MCP_DISCOVERY_POLICY_KEY}}});
     if(!mcpDiscoveryPolicyEnabled(policy))return 'disabled';
+    if(!(await discoveryJobPrincipalAllowed(tx,workspaceId,job.id)))return 'agent_denied';
     const used = await tx.auditEvent.count({ where: { workspaceId, type: reservationType, createdAt: { gte: day } } });
     if (used >= dailyLimit) return 'budget';
     await writeAuditEvent({ workspaceId, type: reservationType, data: { jobId: job.id, source: 'youtube' }, tx });
     return 'reserved';
   });
+  if (reserve === 'agent_denied') return fail('MCP_AGENT_PERMISSION_DENIED');
   if (reserve === 'disabled') return fail('MCP_CONNECTOR_DISABLED');
   if (reserve === 'budget') return fail('DISCOVERY_DAILY_BUDGET_EXCEEDED');
   if (reserve !== 'reserved') return { outcome: 'skipped' as const };
@@ -322,6 +326,12 @@ export async function executeDiscovery(workspaceId: string, job: { id: string; l
   }, Math.max(1000, Math.floor(leaseTtlMs / 3)));
   timer.unref();
   try {
+    const permitted=await withWorkspaceTransaction(workspaceId,async tx=>{
+      if(!(await fence(tx)) || await isKillSwitchActive(workspaceId,tx))return false;
+      const policy=await tx.operationalPolicy.findUnique({where:{workspaceId_key:{workspaceId,key:MCP_DISCOVERY_POLICY_KEY}}});
+      return mcpDiscoveryPolicyEnabled(policy) && await discoveryJobPrincipalAllowed(tx,workspaceId,job.id);
+    });
+    if(!permitted)return await fail('MCP_EXECUTION_PERMISSION_LOST');
     let result: unknown;
     try {
       if (server) {
