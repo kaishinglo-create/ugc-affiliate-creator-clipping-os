@@ -3871,7 +3871,7 @@ app.get('/api/api-integrations/oauth/:provider/start', { config: { rateLimit: { 
   if (!ctx || !requireOperatorRole(ctx, reply)) return;
   const provider = String((req.params as any).provider ?? '');
   try {
-    const result = await startApiIntegrationOAuth(ctx.workspaceId, provider, ctx.userId, apiIntegrationRequestOrigin(req));
+    const result = await startApiIntegrationOAuth(ctx.workspaceId, provider, ctx.userId, apiIntegrationRequestOrigin(req), typeof (req.query as any)?.accountId === 'string' ? (req.query as any).accountId : undefined);
     if (!result) return reply.code(400).send({ error: 'OAUTH_NOT_SUPPORTED' });
     reply.header('set-cookie', result.cookie);
     return { authorizationUrl: result.authorizationUrl, redirectUri: result.redirectUri, state: result.state, expiresAt: result.expiresAt };
@@ -3910,7 +3910,7 @@ app.get('/api/api-integrations/oauth/:provider/callback', async (req, reply) => 
   try {
     const result = await completeApiIntegrationOAuth(workspaceId, provider, state, code, cookiePart ? cookiePart.slice(cookieName.length + 1) : null, session.userId);
     if (!result) return reply.code(400).send({ error: 'OAUTH_NOT_SUPPORTED' });
-    return { provider, status: result.connection.status, tokenExpiresAt: result.connection.tokenExpiresAt };
+    return { provider, status: result.connection.status, tokenExpiresAt: result.connection.tokenExpiresAt, ...('account' in result ? {account:result.account} : {}) };
   } catch (error) {
     return apiIntegrationError(reply, error);
   }
