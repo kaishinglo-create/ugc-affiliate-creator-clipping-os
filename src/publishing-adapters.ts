@@ -31,6 +31,8 @@ export interface LivePublishingRequest {
   options: Record<string, string | null>;
   /** Only the exact variables required by this platform, copied by the caller. */
   env: Record<string, string>;
+  /** Verified account-scoped bearer token. No platform-wide credentials or refresh fallback allowed. */
+  accountAccessToken?: string;
 }
 
 export interface PublishingProgress {
@@ -128,6 +130,19 @@ function adapterError(
   providerStatus: number | null = null,
 ): PublishingAdapterError {
   return new PublishingAdapterError(code, redactText(message).slice(0, 300), retryable, providerStatus);
+}
+
+/** Named accounts use only their own verified bearer token; a 401 is fail-closed. */
+export function publishingTokenStrategy(request:LivePublishingRequest,legacyRefresh:()=>Promise<string>){
+  if(request.accountAccessToken!==undefined){
+    const token=request.accountAccessToken;
+    if(!token || /[\r\n]/.test(token))throw adapterError('INVALID_CREDENTIALS','Invalid account access token.',false);
+    return {
+      initial: async()=>token,
+      refresh: async():Promise<string>=>{throw adapterError('TOKEN_EXPIRED','Named account authorization expired; reconnect or refresh this account.',false,401);}
+    };
+  }
+  return {initial:legacyRefresh,refresh:legacyRefresh};
 }
 
 function requireEnv(request: LivePublishingRequest, name: string): string {
@@ -252,12 +267,6 @@ async function pinnedHop(
   }
 }
 
-function stripCredentialHeaders(headers: Record<string, string>): void {
-  for (const key of Object.keys(headers)) {
-    if (/^(authorization|proxy-authorization|cookie|x-api-key|x-access-token)$/i.test(key)) delete headers[key];
-  }
-}
-
 /**
  * Authenticated provider request with per-hop DNS validation, IP pinning,
  * bounded redirects and strict credential containment. Authorization is never
@@ -289,7 +298,7 @@ async function authedRequest(
       const next = await assertPublicHttpsUrl(location, ctx.lookup ?? defaultLookup);
       if (!next) throw adapterError('SSRF_BLOCKED', 'Provider redirect target is not allowed.', false);
       const nextOrigin = new URL(next).origin;
-      if (nextOrigin !== originalOrigin) stripCredentialHeaders(headers);
+      if (nextOrigin !== originalOrigin) throw adapterError('SSRF_BLOCKED', 'Cross-origin authenticated redirect refused.', false);
       current = next;
       redirected += 1;
       continue;
@@ -581,8 +590,9 @@ async function refreshGoogleToken(ctx: LivePublishingContext, request: LivePubli
 async function publishYouTube(request: LivePublishingRequest, ctx: LivePublishingContext): Promise<VerifiedPublishingResult> {
   const timeoutMs = ctx.timeoutMs ?? DEFAULT_TIMEOUT_MS;
   const media = await resolveYouTubeMedia(request.workspaceId, request.options);
-  const refresh = () => refreshGoogleToken(ctx, request, timeoutMs);
-  const tokenHolder = { value: await refresh() };
+  const strategy = publishingTokenStrategy(request, () => refreshGoogleToken(ctx, request, timeoutMs));
+  const refresh = strategy.refresh;
+  const tokenHolder = { value: await strategy.initial() };
 
   // YouTube decides Shorts from the uploaded media. Adding the official
   // #shorts hashtag is metadata only; it never claims a platform confirmation.
@@ -683,8 +693,9 @@ async function pollFor<T>(
 async function publishTikTok(request: LivePublishingRequest, ctx: LivePublishingContext): Promise<VerifiedPublishingResult> {
   const timeoutMs = ctx.timeoutMs ?? DEFAULT_TIMEOUT_MS;
   const videoUrl = await resolvePublicMediaUrl(request, ctx);
-  const refresh = () => refreshTikTokToken(ctx, request, timeoutMs);
-  const tokenHolder = { value: await refresh() };
+  const strategy = publishingTokenStrategy(request, () => refreshTikTokToken(ctx, request, timeoutMs));
+  const refresh = strategy.refresh;
+  const tokenHolder = { value: await strategy.initial() };
 
   const initJson = await authedJson(ctx, tokenHolder, TIKTOK_INIT_URL, {
     method: 'POST',
@@ -751,8 +762,9 @@ async function publishInstagram(request: LivePublishingRequest, ctx: LivePublish
   const timeoutMs = ctx.timeoutMs ?? DEFAULT_TIMEOUT_MS;
   const userId = encodeURIComponent(requireEnv(request, 'INSTAGRAM_USER_ID'));
   const videoUrl = await resolvePublicMediaUrl(request, ctx);
-  const refresh = () => refreshInstagramToken(ctx, request, timeoutMs);
-  const tokenHolder = { value: await refresh() };
+  const strategy = publishingTokenStrategy(request, () => refreshInstagramToken(ctx, request, timeoutMs));
+  const refresh = strategy.refresh;
+  const tokenHolder = { value: await strategy.initial() };
 
   const mediaType = publishFormat(request) === 'reels' ? 'REELS' : 'VIDEO';
   await reportProgress(ctx, 'container_create', 20);

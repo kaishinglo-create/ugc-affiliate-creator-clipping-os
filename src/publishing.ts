@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { createReadStream } from 'node:fs';
 import { withWorkspaceTransaction } from '../lib/db.js';
 import { accountCredentialMetadata } from './publishing-account-credentials.js';
+import { projectAccountPublishingCredential } from './account-publishing-credentials.js';
 import { workspaceMediaPath } from './media-workspace.js';
 import { writeAuditEvent } from '../lib/audit.js';
 import { redactText } from '../lib/redaction.js';
@@ -1369,7 +1370,10 @@ export async function processPublishingJob(
         result: fail('BUDGET_EXCEEDED', 'The daily publishing attempt budget is exhausted; no upload was attempted.', 429),
       };
     }
-    const liveEnabled = adapter.liveEnabled;
+    const namedAccountKey=String((job.payload as any)?.accountKey ?? (job.payload as any)?.binding?.accountKey ?? '').trim();
+    // Named jobs are admitted only with explicit live opt-in; credential validity is
+    // resolved inside the last preflight transaction, never from workspace env.
+    const liveEnabled = namedAccountKey ? isPublishingLiveOptInEnabled() : adapter.liveEnabled;
     // A live upload may run longer than the default lease; keep the fencing
     // token valid for the whole adapter call without holding a DB transaction.
     const claimed = await claimJobById(jobId, workerId, {
@@ -1469,7 +1473,7 @@ export async function processPublishingJob(
   // H.2/H.3: re-check the kill switch and the target account immediately
   // before any external action, inside a fresh workspace transaction. A
   // switch flipped between claim and upload therefore prevents the upload.
-  const preflight = await withWorkspaceTransaction(workspaceId, async (tx): Promise<{ ok: boolean; code?: string }> => {
+  const preflight = await withWorkspaceTransaction(workspaceId, async (tx): Promise<{ok:boolean;code?:string;namedToken?:string;namedAccountKey?:string}> => {
     if (await isKillSwitchActive(workspaceId, tx)) {
       await failJob(
         jobId,
@@ -1479,20 +1483,28 @@ export async function processPublishingJob(
       ).catch(() => undefined);
       return { ok: false, code: 'KILL_SWITCH_ACTIVE' };
     }
+    const currentJob=await tx.job.findFirst({where:{workspaceId,id:jobId}});
+    if(!leaseStillHeld(currentJob,{leaseId:claimed.leaseId,workerId})){
+      return {ok:false,code:'JOB_NOT_CLAIMABLE'};
+    }
+    if(!await gateForJob(tx,workspaceId,currentJob)){
+      await failJob(jobId,{error:'APPROVAL_REQUIRED',retryable:false},{workspaceId,leaseId:claimed.leaseId,workerId},tx).catch(()=>undefined);
+      return {ok:false,code:'APPROVAL_REQUIRED'};
+    }
     const payload = claimed.payload as any;
     const accountKey = String(payload?.accountKey ?? payload?.binding?.accountKey ?? '').trim();
     if (accountKey) {
-      // The current credential store has no account-specific OAuth binding.
-      // Never use a platform-wide token for a named publishing target.
-      await failJob(
-        jobId,
-        { error: 'ACCOUNT_CREDENTIAL_BINDING_REQUIRED', retryable: false },
-        { workspaceId, leaseId: claimed.leaseId, workerId },
-        tx,
-      ).catch(() => undefined);
-      return { ok: false, code: 'ACCOUNT_CREDENTIAL_BINDING_REQUIRED' };
+      const providerKey=platform==='youtube'?'youtube_google':platform==='tiktok'?'tiktok':'instagram_meta';
+      const connection=await tx.apiConnection.findUnique({where:{workspaceId_providerKey:{workspaceId,providerKey}}});
+      const account=await tx.publishingAccount.findFirst({where:{workspaceId,platform,accountKey,status:'ACTIVE'},include:{credential:true}});
+      const named=connection?.enabled===false?null:projectAccountPublishingCredential(workspaceId,platform,accountKey,account);
+      if(!named){
+        await failJob(jobId,{error:'ACCOUNT_CREDENTIAL_BINDING_REQUIRED',retryable:false},{workspaceId,leaseId:claimed.leaseId,workerId},tx).catch(()=>undefined);
+        return {ok:false,code:'ACCOUNT_CREDENTIAL_BINDING_REQUIRED'};
+      }
+      return {ok:true,namedToken:named.accessToken,namedAccountKey:accountKey};
     }
-    return { ok: true };
+    return {ok:true};
   });
   if (!preflight.ok) {
     return {
@@ -1515,9 +1527,12 @@ export async function processPublishingJob(
       jobId,
       idempotencyKey: String((claimed.payload as any).idempotencyKey ?? ''),
       options: ((claimed.payload as any).options ?? {}) as Record<string, string | null>,
-      // Workspace credentials from the encrypted Integration Center only;
-      // never a value read directly from process.env at this layer.
-      env: credentialStates[platform].env,
+      // Named targets never inherit an unrelated workspace/platform OAuth grant.
+      // Instagram additionally needs its exact verified professional account ID.
+      env: preflight.namedToken
+        ? (platform==='instagram'?{INSTAGRAM_USER_ID:preflight.namedAccountKey!}:{})
+        : credentialStates[platform].env,
+      ...(preflight.namedToken?{accountAccessToken:preflight.namedToken}:{}),
     }, {
       fetch: opts.fetch ?? globalThis.fetch,
       lookup: opts.lookup,
@@ -1529,7 +1544,7 @@ export async function processPublishingJob(
         workspaceId, jobId, progress as unknown as Record<string, unknown>,
         { leaseId: claimed.leaseId, workerId },
       ),
-      onTokenRefresh: (tokens) => persistPublishingTokenRefresh(workspaceId, platform, tokens, credentialStates[platform].revision),
+      onTokenRefresh: preflight.namedToken ? undefined : (tokens) => persistPublishingTokenRefresh(workspaceId, platform, tokens, credentialStates[platform].revision),
       onProviderUsage: (usage) => {
         // Never record a provider value that was not acknowledged by the API.
         if (!usage.confirmed) return Promise.resolve();
@@ -1604,13 +1619,15 @@ async function settleRealPublishingFailure(
     const platform = (job.payload as any).platform as PublishingPlatform;
     const code = String(failure.code || 'PLATFORM_TEMPORARY_ERROR');
     const classification = classifyPublishingFailure(code);
+    // Provider-declared terminal errors must never be rescheduled automatically.
+    const retryable = failure.retryable && classification.retryable;
     const attempts = Number.isFinite(failure.attempts) ? failure.attempts : Number(job.attempts);
     const settled = await failJob(
       jobId,
       {
         error: `PUBLISHING_${code}`,
-        retryable: classification.retryable,
-        nextRunAt: classification.retryable
+        retryable,
+        nextRunAt: retryable
           ? new Date(Date.now() + publishingBackoffMs(attempts))
           : null,
       },
@@ -1628,7 +1645,7 @@ async function settleRealPublishingFailure(
         jobId,
         platform,
         code,
-        retryable: classification.retryable,
+        retryable,
         providerStatus: Number.isInteger(failure.providerStatus) ? failure.providerStatus : null,
         attempts,
         status: settled?.status ?? null,

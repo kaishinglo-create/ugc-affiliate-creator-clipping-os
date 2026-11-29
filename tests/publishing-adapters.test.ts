@@ -6,9 +6,12 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } 
 import { buildServer } from '../src/index.js';
 import { prisma, withWorkspaceTransaction } from '../lib/db.js';
 import { workspaceMediaPath } from '../src/media-workspace.js';
+import { storeAccountCredential } from '../src/publishing-account-credentials.js';
 import {
   processPublishingJob,
   publishingApprovalEntityId,
+  publishingApprovalTarget,
+  upsertPublishingAccount,
   settleRealPublishingSuccess,
 } from '../src/publishing.js';
 
@@ -500,4 +503,61 @@ describe('live publishing adapters (official APIs, injectable fetch)', () => {
     expect(forged.statusCode).toBe(404);
     expect(await contentPosts(owner.workspaceId)).toHaveLength(beforePosts.length);
   }, 120_000);
+  it('publishes a named TikTok job only with that verified account token and no workspace OAuth fallback',async()=>{
+    vi.stubEnv('PUBLISHING_LIVE_ADAPTERS','1');
+    vi.stubEnv('TIKTOK_CLIENT_KEY','');
+    vi.stubEnv('TIKTOK_CLIENT_SECRET','');
+    vi.stubEnv('TIKTOK_REFRESH_TOKEN','');
+    const accountKey='tt-'+randomUUID().replace(/-/g,'');
+    const accountResult=await upsertPublishingAccount({workspaceId:owner.workspaceId,actor:null,platform:'tiktok',accountKey});
+    expect(accountResult.statusCode).toBe(200);
+    const accountId=(accountResult.body as any).account.id as string;
+    await storeAccountCredential(owner.workspaceId,accountId,{
+      accessToken:'account-only-bearer',platform:'tiktok',providerAccountId:accountKey,
+      identityVerified:true,scopes:['video.publish']
+    },new Date(Date.now()+3600_000));
+    async function queueNamed(){
+      const input={
+        workspaceId:owner.workspaceId,actor:null,platform:'tiktok',
+        entityType:ENTITY_TYPE,entityId:'clip-'+randomUUID(),idempotencyKey:'named-'+randomUUID(),
+        accountKey,options:{title:'Account-specific test',mediaUrl:'https://cdn.example.com/named.mp4'}
+      };
+      const target=publishingApprovalTarget(input);
+      expect(target).toBeTruthy();
+      const created=await app.inject({method:'POST',url:'/api/approvals',headers:owner.headers,payload:{entityType:'publishing',entityId:target!.entityId}});
+      expect(created.statusCode).toBe(201);
+      const approvalId=created.json().approval.id;
+      const decided=await app.inject({method:'POST',url:'/api/approvals/'+approvalId+'/decide',headers:owner.headers,payload:{status:'approved',reason:'named account test'}});
+      expect(decided.statusCode).toBe(200);
+      const job=await app.inject({method:'POST',url:'/api/publishing/jobs',headers:owner.headers,payload:{...input,approvalId}});
+      expect(job.statusCode).toBe(201);
+      return job.json().job.id as string;
+    }
+    const jobId=await queueNamed();
+    const calls:string[]=[];
+    const mock=vi.fn(async(input:any,init:any)=>{
+      const url=String(input); calls.push(url);
+      if(url.includes('/oauth/') || url.includes('access_token'))throw new Error('Named publishing must not call OAuth refresh');
+      expect(init.headers.Authorization).toBe('Bearer account-only-bearer');
+      if(url.includes('/video/init/'))return jsonResponse({data:{publish_id:'named-tiktok-publish'}});
+      if(url.includes('/status/fetch/'))return jsonResponse({data:{status:'PUBLISH_COMPLETE',publicaly_available_post_id:['named-tiktok-post']}});
+      throw new Error('Unexpected provider request');
+    });
+    const result=await runLive(owner,jobId,mock);
+    expect(result.statusCode).toBe(200);
+    expect(result.body.result).toMatchObject({ok:true,externalId:'named-tiktok-post'});
+    expect(calls).toHaveLength(2);
+    expect(JSON.stringify(result.body)).not.toContain('account-only-bearer');
+    await storeAccountCredential(owner.workspaceId,accountId,{
+      accessToken:'account-only-bearer',platform:'tiktok',providerAccountId:accountKey,
+      identityVerified:true,scopes:['user.info.basic']
+    },new Date(Date.now()+3600_000));
+    const deniedJob=await queueNamed();
+    const deniedFetch=vi.fn(async()=>{throw new Error('No external network expected');});
+    const denied=await runLive(owner,deniedJob,deniedFetch);
+    expect(denied.statusCode).toBe(409);
+    expect((denied.body as any).error.code).toBe('ACCOUNT_CREDENTIAL_BINDING_REQUIRED');
+    expect(deniedFetch).not.toHaveBeenCalled();
+  },120_000);
+
 });
