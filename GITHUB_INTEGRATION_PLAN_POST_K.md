@@ -1,9 +1,12 @@
-# GitHub-Integrationsplan Post-K (vorbereitet, nicht ausgeführt)
+# GitHub-Integrationsplan Post-K (ausgeführt)
 
-Datum: 2026-11-30 · Status: **APPROVAL_PENDING** · Es wurde **kein** Commit,
-Push, PR, Merge, Deployment oder Publishing ausgeführt.
+Datum: 2026-11-30 · Abschlussstatus: **GITHUB_INTEGRATED = true**,
+**PHASE_K_GITHUB_INTEGRATION_COMPLETE**. Die unten in §1–§7 beschriebenen
+Schritte waren der vorbereitende Plan; der tatsächliche Ablauf und die
+Ergebnisse stehen in §9–§10. Kein Deployment, Publishing, Produktivbetrieb
+oder STOP-Aufhebung.
 
-## 1. Ist-Stand
+## 1. Ist-Stand (historischer Ausgangszustand vor C1)
 
 - `HEAD == origin/main == a159c83bf8d772ce391ffeb4bf2185f6807fd859`.
 - Arbeitsbaum: 42 uncommittete Pfade (9 modifiziert, 33 untracked; die
@@ -118,10 +121,36 @@ wurde deshalb **nicht erneut angewendet**; Nachweis:
 
 ## 9. Endzustand
 
-**LOCAL_INTEGRATION_COMPLETE / PUSH_PENDING / CI_PENDING / GITHUB_INTEGRATED = false.**
+**Historischer Zwischenstand vor dem Push; durch §10 überholt.**
 
-- Kein Push, kein PR, kein Merge, kein Deployment, kein Publishing.
-- `docs/completion/controller/STOP` aktiv; Controller und Supervisor
-  gestoppt; `ugc`/`control` gestoppt; Browser-Dienst :3200 unverändert.
-- `GITHUB_INTEGRATED` wird erst nach Push, CI auf exakt dem integrierten
-  SHA und ausdrücklicher Freigabe gesetzt.
+## 10. Ausgeführte Integration und Verifikation
+
+- Pre-Push-Gate bestanden: Branch `integration/phase-k-c1-c9-2026-11-30`,
+  HEAD `82955e69435bb05029c0e8105f5e56b591603c94`, Working Tree sauber,
+  `git diff --check` sauber, STOP aktiv, Controller/Supervisor gestoppt,
+  `ugc`/`control` gestoppt.
+- Push nur dieses Branches; Remote-SHA exakt `82955e6…`. Kein direkter Push
+  auf `main`.
+- Integrations-PR **#103** (`82955e6… → main`), regulär erstellt, kein Draft,
+  kein Admin-Merge. PR-CI auf genau `82955e6…`:
+  `check` SUCCESS (Run `46530264283`), `monitoring` SUCCESS (Run
+  `46530264235`); keine weiteren verpflichtenden Checks offen.
+- Merge: `2026-11-30T22:51:01Z`, Merge-Methode `merge`, Merge-Commit
+  `84728dd4d0cb8188539268521eb1dee54d12ed83`. `origin/main` = lokales
+  `main` = `84728dd…`. Baum identisch mit dem geprüften PR-Head; nur der
+  Merge-Commit ist hinzugekommen.
+- Post-Merge-CI Run `46531114625` auf `84728dd…`: SUCCESS, abgeschlossen
+  `2026-11-30T22:56:14Z`.
+- PR #100 nach verifiziertem main als `superseded` geschlossen
+  (`2026-11-30T22:56:58Z`), nicht gemergt. main enthält seinen funktionalen
+  Inhalt vollständig und zusätzlich die Re-Fence-Prüfung sowie 3 statt 2
+  Cgroup-Tests.
+
+**Endzustand: GITHUB_INTEGRATED = true / PHASE_K_GITHUB_INTEGRATION_COMPLETE.**
+
+- STOP aktiv; Controller und Supervisor gestoppt; `ugc`/`control` gestoppt;
+  Browser-Dienst :3200 unverändert.
+- Kein Deployment, kein Publishing, kein Produktivbetrieb, keine
+  kostenpflichtigen Provider, keine externen Live-Aktionen, kein 24/7-Betrieb.
+- Externe Live-Verifikation weiterhin offen; GitHub-Integration ist keine
+  Produktionsfreigabe.

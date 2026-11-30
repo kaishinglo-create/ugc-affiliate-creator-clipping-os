@@ -45,13 +45,17 @@ Statuslabels: `LOCAL_IMPLEMENTED`, `LOCAL_VERIFIED`, `GITHUB_INTEGRATED`,
 
 ## 3. CI
 
-- GitHub-`main` steht auf `a159c83bf8d772ce391ffeb4bf2185f6807fd859`.
-  CI-Lauf `46315169349` für genau diesen SHA: **success**.
-- Alle Phase-K-Änderungen sind **uncommittet**. Es gibt daher keinen
-  GitHub-CI-Lauf für den eingefrorenen lokalen Stand. Ein Push/PR/Merge ist
-  nicht genehmigt; der lokale Nachweis ersetzt keinen CI-Nachweis.
-- PR #100 (opt-in cgroup-Profil) ist **OPEN** und nicht gemergt; der Inhalt
-  ist lokal vorhanden und getestet, aber `APPROVAL_PENDING`.
+- Ausgangs-`main` war `a159c83bf8d772ce391ffeb4bf2185f6807fd859`, CI-Lauf
+  `46315169349` SUCCESS.
+- Der eingefrorene Stand wurde anschließend über PR #103 integriert:
+  PR-Head `82955e69435bb05029c0e8105f5e56b591603c94`, Checks `check`
+  (`46530264283`) und `monitoring` (`46530264235`) SUCCESS, Merge-Commit
+  `84728dd4d0cb8188539268521eb1dee54d12ed83`, Post-Merge-CI `46531114625`
+  SUCCESS. `origin/main` steht auf dem Merge-Commit.
+- PR #100 (opt-in cgroup-Profil) wurde nach verifiziertem main als
+  `superseded` geschlossen, nicht gemergt; sein Inhalt ist vollständig im
+  Integrationsstand enthalten (zusätzlich Re-Fence-Prüfung, 3 statt 2 Tests).
+  Nachweis: `docs/testing/evidence/phase-k/pr100-byte-compare.json`.
 
 ## 4. Offene Blocker
 
@@ -61,8 +65,8 @@ Statuslabels: `LOCAL_IMPLEMENTED`, `LOCAL_VERIFIED`, `GITHUB_INTEGRATED`,
 | Live-API-Anything-Provider | `EXTERNAL_BLOCKED` |
 | Ollama-Cloud-Quoten und -Kosten | `NOT_MEASURED` |
 | Deployment-/Hosting-Zugänge | `EXTERNAL_BLOCKED` |
-| PR #100 cgroup-Profil | `APPROVAL_PENDING` |
-| Commit/Push/PR/Merge, produktiver Controller-Start | `APPROVAL_PENDING` |
+| PR #100 cgroup-Profil | `CLOSED` (`superseded` durch PR #103) |
+| Produktiver Controller-Start | `APPROVAL_PENDING` |
 | GitHub-Branch-Schutz für `main` | nicht konfiguriert (API 404); kein Push ohne Freigabe |
 | 24/7-Dauerbetrieb, realer Betriebsdaten-Restore | `NOT_MEASURED` |
 | Wake-on-LAN, Firmware-Power-Loss-Schutz, garantierte Uptime | `HARDWARE_BLOCKED` |
@@ -91,6 +95,7 @@ Statuslabels: `LOCAL_IMPLEMENTED`, `LOCAL_VERIFIED`, `GITHUB_INTEGRATED`,
 
 ## 7. Status
 
-**PHASE_K_LOCAL_ACCEPTANCE_COMPLETE** — K.1–K.8 sind lokal implementiert und
-verifiziert, soweit ohne externe Zugänge möglich. Produktivfreigabe,
-externe Live-Verifikation und 24/7-Betrieb bleiben offen.
+**PHASE_K_GITHUB_INTEGRATION_COMPLETE / GITHUB_INTEGRATED = true** — K.1–K.8
+sind lokal implementiert und verifiziert und über PR #103 mit grüner PR-CI
+und grüner Post-Merge-CI in `main` integriert. Produktivfreigabe, externe
+Live-Verifikation und 24/7-Betrieb bleiben offen; STOP bleibt aktiv.

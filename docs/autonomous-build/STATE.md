@@ -1,6 +1,35 @@
 # STATE
 
-## Phase K — lokale GitHub-Integration abgeschlossen (2026-11-30)
+## Phase K — GitHub-Integration abgeschlossen (2026-11-30)
+
+- Freigabe für Push → PR → CI → Merge → Post-Merge-Verifikation war
+  ausdrücklich erteilt; Deployment/Publishing/Produktivbetrieb/Controller/
+  STOP-Aufhebung/Paid-Provider/24-7/externe Live-Aktionen waren ausgenommen.
+- Pre-Push-Gate bestanden: Branch `integration/phase-k-c1-c9-2026-11-30`,
+  HEAD `82955e69435bb05029c0e8105f5e56b591603c94`, Working Tree sauber,
+  `git diff --check` sauber, STOP aktiv, Controller/Supervisor gestoppt,
+  `ugc`/`control` gestoppt.
+- Branch gepusht; Remote-SHA exakt `82955e6…`. Integrations-PR **#103**
+  erstellt (`82955e6… → main`, kein Admin-Merge).
+- PR-CI auf exakt `82955e6…`: `check` SUCCESS (Run `46530264283`, 4m32s),
+  `monitoring` SUCCESS (Run `46530264235`). Keine weiteren Checks offen.
+- Regulärer Merge: `2026-11-30T22:51:01Z`, Merge-Commit
+  `84728dd4d0cb8188539268521eb1dee54d12ed83`; `origin/main` und lokales
+  `main` zeigen exakt darauf. Baum identisch mit PR-Head, nur der Merge-
+  Commit kam hinzu.
+- Post-Merge-CI Run `46531114625` auf `84728dd…`: **SUCCESS** (abgeschlossen
+  `2026-11-30T22:56:14Z`).
+- PR #100 nach verifiziertem main als `superseded` geschlossen
+  (`2026-11-30T22:56:58Z`), nicht gemergt. Sein Inhalt ist vollständig durch
+  den Integrationsstand ersetzt; main enthält zusätzlich die Re-Fence-Prüfung
+  vor dem MCP-Call und 3 statt 2 Cgroup-Tests.
+- Status: **GITHUB_INTEGRATED = true**,
+  **PHASE_K_GITHUB_INTEGRATION_COMPLETE**, `productionRelease = false`.
+  Externe Live-Verifikation weiterhin offen; keine Produktionsfreigabe.
+- STOP weiterhin aktiv, Controller/Supervisor gestoppt, `ugc`/`control`
+  gestoppt, kein Deployment/Publishing/Paid-Provider/24-7-Betrieb.
+
+## Phase K — lokale Integration (Zwischenstand, 2026-11-30)
 
 - Integrationsbranch `integration/phase-k-c1-c9-2026-11-30` (nur lokal),
   C1–C9 auf `a159c83` committet (`7736e13` … `6b1cd98`). Kein Push/Merge.
@@ -14,8 +43,9 @@
   870,69 s); Playwright 9/9; MECE 30/30; Frontend 23/23; Medienregression
   PASS; RLS 55 Tabellen/0 Issues (`ugc_os_app`); Security-Scan 574 Dateien/
   3 Werte/0 Findings; Freeze `1950ec57…` unverändert.
-- Status: **LOCAL_INTEGRATION_COMPLETE / PUSH_PENDING / CI_PENDING /
-  GITHUB_INTEGRATED = false**. CI auf exakt dem integrierten SHA steht aus.
+- Zwischenstands-Status (vor Push/Merge): **LOCAL_INTEGRATION_COMPLETE /
+  PUSH_PENDING / CI_PENDING / GITHUB_INTEGRATED = false**. Durch den
+  Abschnitt oben überholt, aber als Nachweis erhalten.
 - STOP aktiv, Controller/Supervisor gestoppt, `ugc`/`control` gestoppt,
   kein Deployment/Publishing und keine 24/7-Aktivierung.
 - Nachweise: `GITHUB_INTEGRATION_PLAN_POST_K.md` §8–9.

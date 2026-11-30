@@ -98,8 +98,25 @@
     "publishing": "FORBIDDEN",
     "paidFallback": "FORBIDDEN"
   },
-  "commitDecision": "APPROVAL_PENDING",
-  "finalStatus": "PHASE_K_LOCAL_ACCEPTANCE_COMPLETE",
+  "commitDecision": "INTEGRATION_APPROVED_AND_EXECUTED",
+  "productionDecision": "APPROVAL_PENDING",
+  "githubIntegrated": true,
+  "finalStatus": "PHASE_K_GITHUB_INTEGRATION_COMPLETE",
+  "integration": {
+    "branch": "integration/phase-k-c1-c9-2026-11-30",
+    "pr": 103,
+    "prHeadSha": "82955e69435bb05029c0e8105f5e56b591603c94",
+    "mergeSha": "84728dd4d0cb8188539268521eb1dee54d12ed83",
+    "mergedAt": "2026-11-30T22:51:01Z",
+    "mergeMethod": "merge",
+    "prChecks": [
+      { "name": "check", "conclusion": "SUCCESS", "runId": 46530264283 },
+      { "name": "monitoring", "conclusion": "SUCCESS", "runId": 46530264235 }
+    ],
+    "postMergeCi": { "runId": 46531114625, "conclusion": "success", "headSha": "84728dd4d0cb8188539268521eb1dee54d12ed83" },
+    "pr100": { "state": "CLOSED", "handling": "superseded", "closedAt": "2026-11-30T22:56:58Z" },
+    "productionRelease": false
+  },
   "previousPhaseG": {
     "status": "PHASE_G_MAIN_INTEGRATION_COMPLETE",
     "mainSha": "45cacf5502783cfbd8f634f2d8dc7c52c8a84375",
@@ -147,7 +164,7 @@
   "phaseStatus": {
     "I": "PHASE_I_MAIN_INTEGRATION_COMPLETE",
     "J": "PHASE_J_TECHNICAL_ACCEPTANCE_COMPLETE / PHASE_J_OPERATIONAL_VERIFICATION_PENDING",
-    "K": "PHASE_K_LOCAL_ACCEPTANCE_COMPLETE / EXTERNAL_BLOCKED"
+    "K": "PHASE_K_GITHUB_INTEGRATION_COMPLETE / EXTERNAL_BLOCKED"
   },
   "phaseEvidence": {
     "J": {
