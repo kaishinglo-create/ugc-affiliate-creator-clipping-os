@@ -84,6 +84,7 @@ model Workspace {
   researchReports      ResearchReport[]
   qualityReports       QualityReport[]
   skills               Skill[]
+  skillVersions        SkillVersion[]
 }
 
 enum MembershipRole {
@@ -1194,7 +1195,29 @@ model Skill {
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
   workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  versions    SkillVersion[]
 
   @@unique([workspaceId, key])
+  @@unique([workspaceId, id])
   @@index([workspaceId, enabled])
+}
+
+/// Phase L.2: immutable, hash-bound skill versions with a checked dependency
+/// graph. Only one version per skill may be ACTIVE at a time.
+model SkillVersion {
+  id          String   @id @default(cuid())
+  workspaceId String
+  skillId     String
+  version     Int
+  contentHash String
+  payload     Json
+  dependencies Json
+  status      String   @default("DRAFT")
+  createdBy   String?
+  createdAt   DateTime @default(now())
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  skill       Skill     @relation(fields: [workspaceId, skillId], references: [workspaceId, id], onDelete: Cascade)
+
+  @@unique([workspaceId, skillId, version])
+  @@index([workspaceId, skillId, status])
 }

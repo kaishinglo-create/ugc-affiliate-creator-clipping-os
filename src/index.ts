@@ -51,6 +51,16 @@ import {
   skillErrorStatus,
   updateSkill,
 } from './skill-registry.js';
+import {
+  activateSkillVersion,
+  createSkillVersion,
+  getSkillVersion,
+  listSkillVersions,
+  resolveDependencies,
+  skillVersionErrorBody,
+  skillVersionErrorStatus,
+  verifyVersionHash,
+} from './skill-versioning.js';
 
 function randomToken(): string {
   return randomUUID().replace(/-/g, '').slice(0, 16);
@@ -1362,6 +1372,56 @@ app.patch('/api/skills/:id', async (req, reply) => {
   } catch (error) {
     reply.code(skillErrorStatus(error)).send(skillErrorBody(error)); return;
   }
+});
+
+// Phase L.2 — versioned skills and checked dependency graphs
+app.get('/api/skills/:id/versions', async (req, reply) => {
+  const ctx = await requireAuthWorkspace(req, reply);
+  if (!ctx) return;
+  return { versions: await listSkillVersions(ctx.workspaceId, (req.params as any).id) };
+});
+app.post('/api/skills/:id/versions', async (req, reply) => {
+  const ctx = await requireAuthWorkspace(req, reply);
+  if (!ctx || !requireOperatorRole(ctx, reply)) return;
+  try {
+    const version = await createSkillVersion(ctx.workspaceId, (req.params as any).id, req.body ?? {}, ctx.userId);
+    reply.code(201).send({ version }); return;
+  } catch (error) {
+    reply.code(skillVersionErrorStatus(error)).send(skillVersionErrorBody(error)); return;
+  }
+});
+app.post('/api/skills/:id/versions/:version/activate', async (req, reply) => {
+  const ctx = await requireAuthWorkspace(req, reply);
+  if (!ctx || !requireOperatorRole(ctx, reply)) return;
+  const version = Number((req.params as any).version);
+  if (!Number.isSafeInteger(version) || version < 1) return reply.code(400).send({ error: 'INVALID_VERSION' });
+  try {
+    const activated = await activateSkillVersion(ctx.workspaceId, (req.params as any).id, version, ctx.userId);
+    return { version: activated };
+  } catch (error) {
+    reply.code(skillVersionErrorStatus(error)).send(skillVersionErrorBody(error)); return;
+  }
+});
+app.get('/api/skills/:id/versions/:version', async (req, reply) => {
+  const ctx = await requireAuthWorkspace(req, reply);
+  if (!ctx) return;
+  const version = Number((req.params as any).version);
+  if (!Number.isSafeInteger(version) || version < 1) return reply.code(400).send({ error: 'INVALID_VERSION' });
+  const row = await getSkillVersion(ctx.workspaceId, (req.params as any).id, version);
+  if (!row) return reply.code(404).send({ error: 'NOT_FOUND' });
+  return { version: row, hashValid: verifyVersionHash(row) };
+});
+app.get('/api/skills/:id/dependencies', async (req, reply) => {
+  const ctx = await requireAuthWorkspace(req, reply);
+  if (!ctx) return;
+  const raw = (req.query as any)?.version;
+  const version = raw === undefined ? null : Number(raw);
+  if (version !== null && (!Number.isSafeInteger(version) || version < 1)) {
+    return reply.code(400).send({ error: 'INVALID_VERSION' });
+  }
+  const resolved = version === null
+    ? [] : await resolveDependencies(ctx.workspaceId, (req.params as any).id, version);
+  return { dependencies: resolved, source: 'stored_rows' };
 });
 
 // Cross-platform content intelligence
