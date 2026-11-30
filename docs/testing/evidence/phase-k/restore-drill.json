@@ -1,0 +1,91 @@
+{
+  "startedAt": "2026-11-30T15:13:08.313Z",
+  "checks": [
+    {
+      "name": "all_migrations_applied",
+      "ok": true,
+      "detail": "50 migrations"
+    },
+    {
+      "name": "seed_rows",
+      "ok": true,
+      "detail": "workspaces=1"
+    },
+    {
+      "name": "source_schema_tables",
+      "ok": true,
+      "detail": "tables=62"
+    },
+    {
+      "name": "rpo_probe_writer_started",
+      "ok": true,
+      "detail": "writer committed at least one row"
+    },
+    {
+      "name": "restore_rows",
+      "ok": true,
+      "detail": "workspaces=1"
+    },
+    {
+      "name": "restore_new_tables",
+      "ok": true,
+      "detail": "incidents=1"
+    },
+    {
+      "name": "restore_schema_tables",
+      "ok": true,
+      "detail": "source=62 restored=62"
+    },
+    {
+      "name": "rpo_probe_rows_restored",
+      "ok": true,
+      "detail": "probeRows=16"
+    },
+    {
+      "name": "rpo_snapshot_lag_within_backup_duration",
+      "ok": true,
+      "detail": "snapshotLagMs=905 backupMs=971"
+    },
+    {
+      "name": "source_persistence_after_abrupt_restart",
+      "ok": true,
+      "detail": "workspaces=1"
+    },
+    {
+      "name": "restored_persistence_after_abrupt_restart",
+      "ok": true,
+      "detail": "workspaces=1"
+    },
+    {
+      "name": "restored_incident_after_abrupt_restart",
+      "ok": true,
+      "detail": "incidents=1"
+    }
+  ],
+  "timingsMs": {
+    "backup": 971,
+    "restore": 2993,
+    "verification": 1991
+  },
+  "rpo": {
+    "operational": "NOT_MEASURED",
+    "measure": "last commit included in the single pg_dump snapshot",
+    "snapshotLagMs": 905,
+    "snapshotLagSeconds": 0.905,
+    "worstCaseSnapshotLagBoundMs": 971,
+    "lastIncludedCommitAt": "2026-11-30T15:13:16.654Z",
+    "backupStartedAt": "2026-11-30T15:13:16.588Z",
+    "backupFinishedAt": "2026-11-30T15:13:17.559Z",
+    "note": "Drill-local snapshot lag only. It is NOT an operational RPO: backup cadence, WAL/PITR, off-host storage and real failure timing are not configured or measured here."
+  },
+  "rto": {
+    "operational": "NOT_MEASURED",
+    "drillRestoreAndVerifyMs": 4984,
+    "drillRestoreAndVerifySeconds": 4.984,
+    "restoreMs": 2993,
+    "verificationMs": 1991,
+    "note": "Drill-local restore+verification in an already provisioned disposable cluster. It is NOT an operational RTO: provisioning, DNS, app startup, traffic drain and real data volume are excluded."
+  },
+  "outcome": "passed",
+  "finishedAt": "2026-11-30T15:13:22.731Z"
+}

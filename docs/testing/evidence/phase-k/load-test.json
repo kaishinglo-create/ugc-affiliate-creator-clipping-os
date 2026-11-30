@@ -1,0 +1,269 @@
+{
+  "outcome": "passed",
+  "startedAt": "2026-11-30T15:33:33.486Z",
+  "finishedAt": "2026-11-30T15:34:07.202Z",
+  "durationMs": 33716,
+  "workspaceId": "k5-load-f3e9cc6b-62a5-49ab-afcc-7b7a03ebf7c6",
+  "config": {
+    "durationMs": 30000,
+    "workers": 6,
+    "batchSize": 5,
+    "jobsPerTick": 10,
+    "tickMs": 250,
+    "crashEveryMs": 5000,
+    "maxBacklog": 250,
+    "drainTimeoutMs": 60000,
+    "sampleEveryMs": 1000
+  },
+  "jobs": {
+    "created": 322,
+    "claimed": 331,
+    "completed": 331,
+    "crashRecoveries": 12,
+    "workerErrors": 0
+  },
+  "throughputPerSecond": 9.55,
+  "latencyMs": {
+    "p50": 1099,
+    "p95": 1583,
+    "max": 1719
+  },
+  "finalCounts": {
+    "queued": 0,
+    "running": 0,
+    "retryWait": 0,
+    "succeeded": 319,
+    "failed": 0,
+    "cancelled": 0,
+    "deadLetter": 3,
+    "waitingForApproval": 0,
+    "total": 322
+  },
+  "integrity": {
+    "createdEqualsTotal": true,
+    "noPendingJobs": true,
+    "noTerminalLeases": true,
+    "attemptsWithinLimit": true,
+    "succeededPositive": true
+  },
+  "resources": {
+    "cpuCount": 2,
+    "minFreeMemoryMb": 855,
+    "maxRssMb": 243,
+    "rssGrowthMbPerMinute": 99.71,
+    "load1Max": 2.69,
+    "samples": [
+      {
+        "at": "2026-11-30T15:33:34.482Z",
+        "atMs": 1796052814482,
+        "rssMb": 172,
+        "freeMemoryMb": 906,
+        "load1": 2.5
+      },
+      {
+        "at": "2026-11-30T15:33:35.549Z",
+        "atMs": 1796052815549,
+        "rssMb": 191,
+        "freeMemoryMb": 897,
+        "load1": 2.5
+      },
+      {
+        "at": "2026-11-30T15:33:36.612Z",
+        "atMs": 1796052816612,
+        "rssMb": 230,
+        "freeMemoryMb": 855,
+        "load1": 2.5
+      },
+      {
+        "at": "2026-11-30T15:33:37.618Z",
+        "atMs": 1796052817618,
+        "rssMb": 211,
+        "freeMemoryMb": 909,
+        "load1": 2.5
+      },
+      {
+        "at": "2026-11-30T15:33:38.621Z",
+        "atMs": 1796052818621,
+        "rssMb": 212,
+        "freeMemoryMb": 911,
+        "load1": 2.5
+      },
+      {
+        "at": "2026-11-30T15:33:39.627Z",
+        "atMs": 1796052819627,
+        "rssMb": 215,
+        "freeMemoryMb": 914,
+        "load1": 2.54
+      },
+      {
+        "at": "2026-11-30T15:33:40.662Z",
+        "atMs": 1796052820662,
+        "rssMb": 219,
+        "freeMemoryMb": 913,
+        "load1": 2.54
+      },
+      {
+        "at": "2026-11-30T15:33:41.683Z",
+        "atMs": 1796052821683,
+        "rssMb": 221,
+        "freeMemoryMb": 911,
+        "load1": 2.54
+      },
+      {
+        "at": "2026-11-30T15:33:42.701Z",
+        "atMs": 1796052822701,
+        "rssMb": 225,
+        "freeMemoryMb": 906,
+        "load1": 2.54
+      },
+      {
+        "at": "2026-11-30T15:33:43.710Z",
+        "atMs": 1796052823710,
+        "rssMb": 227,
+        "freeMemoryMb": 904,
+        "load1": 2.66
+      },
+      {
+        "at": "2026-11-30T15:33:44.724Z",
+        "atMs": 1796052824725,
+        "rssMb": 231,
+        "freeMemoryMb": 900,
+        "load1": 2.66
+      },
+      {
+        "at": "2026-11-30T15:33:45.733Z",
+        "atMs": 1796052825733,
+        "rssMb": 233,
+        "freeMemoryMb": 898,
+        "load1": 2.66
+      },
+      {
+        "at": "2026-11-30T15:33:46.740Z",
+        "atMs": 1796052826740,
+        "rssMb": 237,
+        "freeMemoryMb": 894,
+        "load1": 2.66
+      },
+      {
+        "at": "2026-11-30T15:33:47.742Z",
+        "atMs": 1796052827742,
+        "rssMb": 240,
+        "freeMemoryMb": 890,
+        "load1": 2.66
+      },
+      {
+        "at": "2026-11-30T15:33:48.755Z",
+        "atMs": 1796052828755,
+        "rssMb": 242,
+        "freeMemoryMb": 889,
+        "load1": 2.69
+      },
+      {
+        "at": "2026-11-30T15:33:49.776Z",
+        "atMs": 1796052829776,
+        "rssMb": 243,
+        "freeMemoryMb": 888,
+        "load1": 2.69
+      },
+      {
+        "at": "2026-11-30T15:33:50.789Z",
+        "atMs": 1796052830789,
+        "rssMb": 243,
+        "freeMemoryMb": 887,
+        "load1": 2.69
+      },
+      {
+        "at": "2026-11-30T15:33:51.815Z",
+        "atMs": 1796052831815,
+        "rssMb": 243,
+        "freeMemoryMb": 887,
+        "load1": 2.69
+      },
+      {
+        "at": "2026-11-30T15:33:52.827Z",
+        "atMs": 1796052832827,
+        "rssMb": 220,
+        "freeMemoryMb": 905,
+        "load1": 2.69
+      },
+      {
+        "at": "2026-11-30T15:33:53.832Z",
+        "atMs": 1796052833832,
+        "rssMb": 221,
+        "freeMemoryMb": 905,
+        "load1": 2.55
+      },
+      {
+        "at": "2026-11-30T15:33:54.855Z",
+        "atMs": 1796052834855,
+        "rssMb": 221,
+        "freeMemoryMb": 905,
+        "load1": 2.55
+      },
+      {
+        "at": "2026-11-30T15:33:55.863Z",
+        "atMs": 1796052835863,
+        "rssMb": 221,
+        "freeMemoryMb": 905,
+        "load1": 2.55
+      },
+      {
+        "at": "2026-11-30T15:33:56.863Z",
+        "atMs": 1796052836864,
+        "rssMb": 221,
+        "freeMemoryMb": 905,
+        "load1": 2.55
+      },
+      {
+        "at": "2026-11-30T15:33:57.877Z",
+        "atMs": 1796052837877,
+        "rssMb": 221,
+        "freeMemoryMb": 905,
+        "load1": 2.55
+      },
+      {
+        "at": "2026-11-30T15:33:58.878Z",
+        "atMs": 1796052838878,
+        "rssMb": 221,
+        "freeMemoryMb": 905,
+        "load1": 2.67
+      },
+      {
+        "at": "2026-11-30T15:33:59.894Z",
+        "atMs": 1796052839894,
+        "rssMb": 221,
+        "freeMemoryMb": 905,
+        "load1": 2.67
+      },
+      {
+        "at": "2026-11-30T15:34:00.912Z",
+        "atMs": 1796052840912,
+        "rssMb": 221,
+        "freeMemoryMb": 905,
+        "load1": 2.67
+      },
+      {
+        "at": "2026-11-30T15:34:01.920Z",
+        "atMs": 1796052841921,
+        "rssMb": 221,
+        "freeMemoryMb": 904,
+        "load1": 2.67
+      },
+      {
+        "at": "2026-11-30T15:34:02.957Z",
+        "atMs": 1796052842957,
+        "rssMb": 221,
+        "freeMemoryMb": 904,
+        "load1": 2.67
+      },
+      {
+        "at": "2026-11-30T15:34:03.967Z",
+        "atMs": 1796052843967,
+        "rssMb": 221,
+        "freeMemoryMb": 904,
+        "load1": 2.53
+      }
+    ]
+  },
+  "errors": []
+}
