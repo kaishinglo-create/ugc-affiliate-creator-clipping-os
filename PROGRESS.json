@@ -1,7 +1,7 @@
 {
-  "phase": "I",
-  "status": "phase_i_ready_for_commit",
-  "branch": "feature/phase-i-self-healing-self-improving",
+  "phase": "K",
+  "status": "phase_k_local_acceptance_complete_external_blocked",
+  "branch": "main",
   "baseSha": "55d28c4e210fcbe9b9877fda090cf796ade8c280",
   "headSha": "55d28c4e210fcbe9b9877fda090cf796ade8c280",
   "uncommittedChanges": true,
@@ -46,21 +46,19 @@
   },
   "controller": {
     "status": "stopped",
-    "stopFlagPresent": true,
-    "currentTask": null,
-    "restarted": false
+    "stopFlag": "present"
   },
   "tests": {
-    "testFiles": 88,
-    "tests": 362
+    "testFiles": 117,
+    "tests": 446
   },
   "localGates": {
     "typecheck": "pass",
     "eslint": "pass",
     "build": "pass",
     "secretScan": {
-      "checkedValues": 4,
-      "filesScanned": 519,
+      "checkedValues": 3,
+      "filesScanned": 567,
       "matches": 0
     },
     "databaseVerification": {
@@ -69,10 +67,10 @@
     }
   },
   "browserAcceptance": {
-    "playwright": "pending",
-    "meceBrowserCheck": "pending",
-    "frontendAcceptance": "pending",
-    "phaseGPipeline": "pending"
+    "playwright": "9/9",
+    "meceBrowserCheck": "30/30",
+    "frontendAcceptance": "23/23",
+    "phaseGPipeline": "not_rerun_this_cycle"
   },
   "security": {
     "audit": "PHASE_H_SECURITY_AUDIT.md",
@@ -95,15 +93,13 @@
   ],
   "externalLiveVerification": "none",
   "governance": {
-    "commitAuthorized": false,
-    "pushAuthorized": false,
-    "mergeAuthorized": false,
-    "deployAuthorized": false,
-    "publishAuthorized": false,
-    "controllerRestartAuthorized": false
+    "productionActivation": "FORBIDDEN",
+    "deployment": "FORBIDDEN",
+    "publishing": "FORBIDDEN",
+    "paidFallback": "FORBIDDEN"
   },
-  "commitDecision": "READY_FOR_COMMIT",
-  "finalStatus": "PHASE_H_LOCAL_IMPLEMENTED",
+  "commitDecision": "APPROVAL_PENDING",
+  "finalStatus": "PHASE_K_LOCAL_ACCEPTANCE_COMPLETE",
   "previousPhaseG": {
     "status": "PHASE_G_MAIN_INTEGRATION_COMPLETE",
     "mainSha": "45cacf5502783cfbd8f634f2d8dc7c52c8a84375",
@@ -117,9 +113,9 @@
   },
   "nextPhaseStatus": "prepared_not_started",
   "nextPhasePreparation": "PHASE_I_PREPARATION.md",
-  "mainSha": "5c4104595d0e23e1fefbd3bc352f532e855d712f",
-  "localMainSha": "5c4104595d0e23e1fefbd3bc352f532e855d712f",
-  "remoteMainSha": "5c4104595d0e23e1fefbd3bc352f532e855d712f",
+  "mainSha": "a159c83bf8d772ce391ffeb4bf2185f6807fd859",
+  "localMainSha": "a159c83bf8d772ce391ffeb4bf2185f6807fd859",
+  "remoteMainSha": "a159c83bf8d772ce391ffeb4bf2185f6807fd859",
   "mergeCommit": "5c4104595d0e23e1fefbd3bc352f532e855d712f",
   "pr": {
     "number": 33,
@@ -129,7 +125,7 @@
     "mergeStateStatus": "CLEAN"
   },
   "postMergeCiRun": 46086634835,
-  "migrations": 45,
+  "migrations": 50,
   "qualityGates": {
     "typecheck": "pass",
     "eslint": "pass_no_warnings",
@@ -147,5 +143,129 @@
       "matches": 0
     }
   },
-  "finalReport": "PHASE_I_FINAL_ACCEPTANCE_REPORT.md"
+  "finalReport": "PHASE_I_FINAL_ACCEPTANCE_REPORT.md",
+  "phaseStatus": {
+    "I": "PHASE_I_MAIN_INTEGRATION_COMPLETE",
+    "J": "PHASE_J_TECHNICAL_ACCEPTANCE_COMPLETE / PHASE_J_OPERATIONAL_VERIFICATION_PENDING",
+    "K": "PHASE_K_LOCAL_ACCEPTANCE_COMPLETE / EXTERNAL_BLOCKED"
+  },
+  "phaseEvidence": {
+    "J": {
+      "referenceMerge": "dccdbe853e95a4de7c71f1304ee01b90032736f4",
+      "ci": 46238308923,
+      "monitoringCi": 46238308901,
+      "restoreCi": 46234596516
+    },
+    "K": {
+      "preparation": "PHASE_K_PREPARATION.md",
+      "inventory": "PHASE_K1_CLOSEOUT.md",
+      "mergedPrs": "81-102",
+      "openPrs": [
+        100
+      ],
+      "acceptance": [
+        "PHASE_K1_ACCEPTANCE.md",
+        "PHASE_K2_ACCEPTANCE.md",
+        "PHASE_K3_ACCEPTANCE.md",
+        "PHASE_K4_ACCEPTANCE.md",
+        "PHASE_K5_ACCEPTANCE.md",
+        "PHASE_K6_ACCEPTANCE.md",
+        "PHASE_K7_ACCEPTANCE.md",
+        "PHASE_K8_ACCEPTANCE.md"
+      ],
+      "freeze": "1950ec57084bc4573e89c09930145b4ce618fc5001fd9e1337f404783c2f6fc7"
+    }
+  },
+  "k1": {
+    "status": "technical_acceptance_complete",
+    "evidence": "PHASE_K1_ACCEPTANCE.md",
+    "rls": {
+      "tables": 55,
+      "exceptions": 4,
+      "outcome": "passed"
+    },
+    "browser": {
+      "frontend": "23/23",
+      "mece": "30/30",
+      "playwright": "9/9"
+    },
+    "e2e": "24/24"
+  },
+  "k2": {
+    "status": "technical_acceptance_complete",
+    "evidence": "PHASE_K2_ACCEPTANCE.md",
+    "featureSuites": "34/34",
+    "fullSuite": "430/430",
+    "qaFull": [
+      "qa-full-2026-11-29T23-43-20-243Z-11521",
+      "qa-full-2026-11-29T23-56-37-232Z-14484"
+    ],
+    "openPr": 100
+  },
+  "k3": {
+    "status": "technical_acceptance_complete",
+    "evidence": "PHASE_K3_ACCEPTANCE.md",
+    "tests": "433/433",
+    "qaFull": [
+      "qa-full-2026-11-30T04-06-55-386Z-26543",
+      "qa-full-2026-11-30T04-20-55-686Z-29523"
+    ],
+    "browser": "9/9,30/30,23/23",
+    "freeze": "7c99bb15f6bc679f1d1406ea6fa8d764f0d5719011a86f47a59eeb499448a69a"
+  },
+  "k4": {
+    "status": "technical_acceptance_complete",
+    "evidence": "PHASE_K4_ACCEPTANCE.md",
+    "tests": "437/437",
+    "qaFull": [
+      "qa-full-2026-11-30T11-26-14-594Z-44849",
+      "qa-full-2026-11-30T11-41-02-219Z-47926"
+    ],
+    "freeze": "745cff4a560d2701a932dc3ef2575930e35a2af01248d4e08329de96f6fe0f01"
+  },
+  "k5": {
+    "status": "local_verified",
+    "evidence": "PHASE_K5_ACCEPTANCE.md",
+    "soak": "6863 created / 7556 completed / 843 recoveries / 0 errors / 0 pending",
+    "load": "322 created / 331 completed / 9.55 jobs/s / 0 errors",
+    "restoreDrill": "50 migrations / 62 tables / 905 ms snapshot lag / 4984 ms restore+verify",
+    "operationalRpoRto": "NOT_MEASURED"
+  },
+  "k6": {
+    "status": "local_verified",
+    "evidence": "PHASE_K6_ACCEPTANCE.md",
+    "tests": "4/4",
+    "rls": "55 tables / 0 issues / role ugc_os_app / no superuser / no bypassrls",
+    "secretScanFindings": 0,
+    "threatModel": "docs/security/THREAT_MODEL.md"
+  },
+  "k7": {
+    "status": "local_verified",
+    "evidence": "PHASE_K7_ACCEPTANCE.md",
+    "tests": "5/5",
+    "paidProviderDeps": 0,
+    "paidProviderEndpoints": 0,
+    "externalQuotas": "NOT_MEASURED"
+  },
+  "k8": {
+    "status": "local_acceptance_complete",
+    "evidence": "PHASE_K8_ACCEPTANCE.md",
+    "runbook": "docs/operations/RUNBOOK.md",
+    "freeze": "1950ec57084bc4573e89c09930145b4ce618fc5001fd9e1337f404783c2f6fc7",
+    "tests": "446/446",
+    "qaFull": [
+      "qa-full-2026-11-30T16-12-51-788Z-65374",
+      "qa-full-2026-11-30T16-27-27-064Z-68504"
+    ],
+    "browser": "9/9,30/30,23/23",
+    "mediaRegression": "pass",
+    "ci": {
+      "headSha": "a159c83bf8d772ce391ffeb4bf2185f6807fd859",
+      "runId": 46315169349,
+      "conclusion": "success",
+      "coversLocalChanges": false
+    },
+    "externalLiveVerification": "none",
+    "productionApproval": "open"
+  }
 }

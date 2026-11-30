@@ -1,0 +1,35 @@
+{
+  "at": "2026-11-30T22:05:00Z",
+  "purpose": "Byte-exact comparison of PR #100 head against the local K.2 integration state.",
+  "pullRequest": 100,
+  "headRefOid": "00a1649b9c5fdee26615ab678db6d7e3f19db361",
+  "files": [
+    {
+      "path": "src/discovery.ts",
+      "prSha256": "049a34ad16d695d4e4b379edc2b75d90ab45698d8c09f810aef144063c295268",
+      "localSha256": "ca677349b662d3006e6bf949718e1b0ea9f2ac658304dabbea4fc27ecbb2a15b",
+      "byteIdentical": false,
+      "relation": "local_superset",
+      "difference": "Local passes a permitted() callback into searchViaMcp and re-checks lease/fence/kill-switch/policy/principal immediately before callTool; PR head checks only once before dispatch. Local also maps MCP_EXECUTION_PERMISSION_LOST from the inner call to fail()."
+    },
+    {
+      "path": "src/mcp-cgroup-limits.ts",
+      "prSha256": "7a21a17bbcaf2d80b1cbf52ac180401e6f4402a70325b3b257b22c8aad5ebcbf",
+      "localSha256": "44efc08e944caee1c89978c2fdc3228e2e10fbe014929d8a6504d59d8528a41e",
+      "byteIdentical": false,
+      "relation": "semantically_equivalent",
+      "difference": "Local is the formatted/documented variant with the same systemd-run properties (MemoryMax=768M, MemorySwapMax=0, TasksMax=64, CPUQuota=100%, RuntimeMaxSec=90, KillMode=control-group, TimeoutStopSec=5) and the same clean-env construction."
+    },
+    {
+      "path": "tests/mcp-cgroup-limits.test.ts",
+      "prSha256": "9bb5cae9d86a64747ed87a0001c055618fccc8ca24168ef95989b43f168854fe",
+      "localSha256": "e135bbc742e179484dd35b65c9ac149fd596aced51b24b79a66ccad1cf9daa0b",
+      "byteIdentical": false,
+      "relation": "local_superset",
+      "difference": "Local has 3 tests (default no-op, bounded unit with clean env, fail-closed on missing runner and non-linux) vs 2 in PR head."
+    }
+  ],
+  "decision": "Do not re-apply PR #100. The local integration state contains its functional intent plus a permission re-check hardening and broader tests. Re-applying the PR branch would regress security and duplicate the connector implementation.",
+  "prHandling": "After the integration SHA is green, PR #100 should be closed as superseded or explicitly approved for merge only if the owner prefers the PR history. No merge performed in this step.",
+  "governance": "No push, merge or deployment. STOP remains active."
+}

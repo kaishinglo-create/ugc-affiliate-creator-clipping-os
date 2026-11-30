@@ -76,7 +76,10 @@ function parseWindow(value: unknown) {
 }
 
 export function recoveryStopped() {
-  return existsSync('docs/completion/controller/STOP') || existsSync('docs/completion/CONTROLLER_STOP_REQUESTED');
+  // Production default is unchanged; the override exists solely so isolated
+  // tests can use their own stop file instead of mutating the repository one.
+  const stopFile = String(process.env.PHASE_K_RECOVERY_STOP_FILE || 'docs/completion/controller/STOP');
+  return existsSync(stopFile) || existsSync('docs/completion/CONTROLLER_STOP_REQUESTED');
 }
 
 export async function planRecovery(input: {
