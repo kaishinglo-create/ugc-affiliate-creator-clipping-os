@@ -86,6 +86,7 @@ model Workspace {
   skills               Skill[]
   skillVersions        SkillVersion[]
   skillEvaluations     SkillEvaluation[]
+  memories             EnterpriseMemory[]
 }
 
 enum MembershipRole {
@@ -1240,4 +1241,30 @@ model SkillEvaluation {
   version        SkillVersion @relation(fields: [workspaceId, skillVersionId], references: [workspaceId, id], onDelete: Cascade)
 
   @@index([workspaceId, skillVersionId, outcome])
+}
+
+/// Phase L.4: long-term workspace memory with provenance, retention and ACL.
+model EnterpriseMemory {
+  id                String            @id @default(cuid())
+  workspaceId       String
+  key               String
+  content           Json
+  sourceType        String
+  sourceId          String?
+  provenance        Json
+  visibility        String            @default("workspace")
+  allowedDepartments Json
+  sensitivity       String            @default("internal")
+  retentionUntil    DateTime?
+  supersededById    String?
+  createdBy         String?
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
+  workspace         Workspace         @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  supersededBy      EnterpriseMemory? @relation("MemorySupersedes", fields: [supersededById], references: [id], onDelete: SetNull)
+  supersedes        EnterpriseMemory[] @relation("MemorySupersedes")
+
+  @@unique([workspaceId, key])
+  @@index([workspaceId, visibility, sensitivity])
+  @@index([workspaceId, retentionUntil])
 }

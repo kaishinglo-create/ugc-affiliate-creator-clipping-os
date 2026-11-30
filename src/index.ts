@@ -67,6 +67,16 @@ import {
   skillEvaluationErrorBody,
   skillEvaluationErrorStatus,
 } from './skill-evaluation.js';
+import {
+  getMemory,
+  memoryErrorBody,
+  memoryErrorStatus,
+  purgeExpiredMemory,
+  queryMemory,
+  recordMemory,
+  retentionReport,
+  supersedeMemory,
+} from './enterprise-memory.js';
 
 function randomToken(): string {
   return randomUUID().replace(/-/g, '').slice(0, 16);
@@ -1449,6 +1459,59 @@ app.get('/api/skills/:id/dependencies', async (req, reply) => {
   const resolved = version === null
     ? [] : await resolveDependencies(ctx.workspaceId, (req.params as any).id, version);
   return { dependencies: resolved, source: 'stored_rows' };
+});
+
+// Phase L.4 — enterprise memory (workspace RLS, provenance, retention, ACL)
+app.get('/api/memory', async (req, reply) => {
+  const ctx = await requireAuthWorkspace(req, reply);
+  if (!ctx) return;
+  const query = (req.query ?? {}) as any;
+  const rows = await queryMemory(ctx.workspaceId, {
+    departmentKey: query.departmentKey ? String(query.departmentKey) : null,
+    key: query.key ? String(query.key) : undefined,
+    includeSuperseded: query.includeSuperseded === '1',
+  });
+  return { memories: rows, source: 'stored_rows' };
+});
+app.post('/api/memory', async (req, reply) => {
+  const ctx = await requireAuthWorkspace(req, reply);
+  if (!ctx || !requireOperatorRole(ctx, reply)) return;
+  try {
+    const memory = await recordMemory(ctx.workspaceId, req.body ?? {}, ctx.userId);
+    reply.code(201).send({ memory }); return;
+  } catch (error) {
+    reply.code(memoryErrorStatus(error)).send(memoryErrorBody(error)); return;
+  }
+});
+app.get('/api/memory/retention', async (req, reply) => {
+  const ctx = await requireAuthWorkspace(req, reply);
+  if (!ctx) return;
+  return { retention: await retentionReport(ctx.workspaceId) };
+});
+app.post('/api/memory/purge', async (req, reply) => {
+  const ctx = await requireAuthWorkspace(req, reply);
+  if (!ctx || !requireOperatorRole(ctx, reply)) return;
+  const removed = await purgeExpiredMemory(ctx.workspaceId, new Date(), ctx.userId);
+  return { removed };
+});
+app.get('/api/memory/:id', async (req, reply) => {
+  const ctx = await requireAuthWorkspace(req, reply);
+  if (!ctx) return;
+  const departmentKey = ((req.query as any)?.departmentKey) ? String((req.query as any).departmentKey) : null;
+  const memory = await getMemory(ctx.workspaceId, (req.params as any).id, departmentKey);
+  if (!memory) return reply.code(404).send({ error: 'NOT_FOUND' });
+  return { memory };
+});
+app.post('/api/memory/:id/supersede', async (req, reply) => {
+  const ctx = await requireAuthWorkspace(req, reply);
+  if (!ctx || !requireOperatorRole(ctx, reply)) return;
+  try {
+    const memory = await supersedeMemory(ctx.workspaceId, (req.params as any).id, req.body ?? {}, ctx.userId);
+    if (!memory) return reply.code(404).send({ error: 'NOT_FOUND' });
+    return { memory };
+  } catch (error) {
+    reply.code(memoryErrorStatus(error)).send(memoryErrorBody(error)); return;
+  }
 });
 
 // Cross-platform content intelligence
