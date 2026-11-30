@@ -85,6 +85,7 @@ model Workspace {
   qualityReports       QualityReport[]
   skills               Skill[]
   skillVersions        SkillVersion[]
+  skillEvaluations     SkillEvaluation[]
 }
 
 enum MembershipRole {
@@ -1217,7 +1218,26 @@ model SkillVersion {
   createdAt   DateTime @default(now())
   workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
   skill       Skill     @relation(fields: [workspaceId, skillId], references: [workspaceId, id], onDelete: Cascade)
+  evaluations SkillEvaluation[]
 
   @@unique([workspaceId, skillId, version])
+  @@unique([workspaceId, id])
   @@index([workspaceId, skillId, status])
+}
+
+/// Phase L.3: deterministic, local-only evaluation of a skill version.
+model SkillEvaluation {
+  id             String   @id @default(cuid())
+  workspaceId    String
+  skillVersionId String
+  outcome        String
+  score          Int
+  checks         Json
+  evidence       Json
+  createdBy      String?
+  createdAt      DateTime @default(now())
+  workspace      Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  version        SkillVersion @relation(fields: [workspaceId, skillVersionId], references: [workspaceId, id], onDelete: Cascade)
+
+  @@index([workspaceId, skillVersionId, outcome])
 }

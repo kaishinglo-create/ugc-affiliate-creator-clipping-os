@@ -15,6 +15,9 @@ const workspaceIds: string[] = [];
 let app: any;
 
 beforeAll(async () => {
+  // L.2 tests exercise the unguarded activation path; L.3 installs its
+  // evaluation guard when its module is imported by another test file.
+  resetActivationGuard();
   app = await buildServer();
 });
 

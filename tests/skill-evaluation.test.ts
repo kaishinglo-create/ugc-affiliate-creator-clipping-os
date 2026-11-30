@@ -1,0 +1,150 @@
+import 'dotenv/config';
+import { randomUUID } from 'node:crypto';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { buildServer } from '../src/index.js';
+import { prisma, withWorkspaceTransaction } from '../lib/db.js';
+import { createSkill } from '../src/skill-registry.js';
+import { resetActivationGuard } from '../src/skill-versioning.js';
+
+const workspaceIds: string[] = [];
+let app: any;
+
+beforeAll(async () => {
+  app = await buildServer();
+});
+
+afterAll(async () => {
+  resetActivationGuard();
+  if (app) await app.close();
+  await prisma.workspace.deleteMany({ where: { id: { in: workspaceIds } } });
+  await prisma.$disconnect();
+});
+
+async function workspace() {
+  const suffix = randomUUID().slice(0, 8);
+  const email = `phase-l3-${suffix}@example.com`;
+  const signup = await app.inject({
+    method: 'POST', url: '/api/auth/signup',
+    payload: { email, password: 'password1234', workspaceName: `Phase L3 ${suffix}`, workspaceSlug: `phase-l3-${suffix}` },
+  });
+  expect(signup.statusCode).toBe(201);
+  const workspaceId = signup.json().workspace.id as string;
+  workspaceIds.push(workspaceId);
+  const login = await app.inject({ method: 'POST', url: '/api/auth/login', payload: { email, password: 'password1234' } });
+  expect(login.statusCode).toBe(200);
+  return { workspaceId, headers: { cookie: login.headers['set-cookie'], 'x-workspace-id': workspaceId } };
+}
+
+async function makeSkill(workspaceId: string, key: string, capability = 'creative.rank_clips') {
+  return createSkill(workspaceId, {
+    key, name: key, capability, definition: { key },
+  }, 'test-operator');
+}
+
+async function makeVersion(headers: any, skillId: string, version: number, payload: any = { steps: ['normalize'], maxWindows: 4 }) {
+  const response = await app.inject({
+    method: 'POST', url: `/api/skills/${skillId}/versions`, headers,
+    payload: { version, payload, dependencies: [] },
+  });
+  expect(response.statusCode).toBe(201);
+}
+
+describe('Phase L.3 skill evaluation and activation gate', () => {
+  it('evaluates a local-only version and allows activation after a passing result', async () => {
+    const current = await workspace();
+    const activeSkill = await makeSkill(current.workspaceId, 'evaluated-skill');
+
+    await makeVersion(current.headers, activeSkill.id, 1);
+    const evaluate = await app.inject({
+      method: 'POST', url: `/api/skills/${activeSkill.id}/versions/1/evaluate`, headers: current.headers, payload: {},
+    });
+    expect(evaluate.statusCode).toBe(200);
+    expect(evaluate.json().evaluation.outcome).toBe('passed');
+    expect(evaluate.json().evaluation.score).toBe(100);
+
+    const activate = await app.inject({
+      method: 'POST', url: `/api/skills/${activeSkill.id}/versions/1/activate`, headers: current.headers, payload: {},
+    });
+    expect(activate.statusCode).toBe(200);
+    expect(activate.json().version.status).toBe('ACTIVE');
+
+    const stored = await app.inject({
+      method: 'GET', url: `/api/skills/${activeSkill.id}/versions/1/evaluation`, headers: current.headers,
+    });
+    expect(stored.json().evaluation.outcome).toBe('passed');
+  });
+
+  it('blocks activation until an evaluation exists and fails closed on a tampered hash', async () => {
+    const { workspaceId, headers } = await workspace();
+    const skill = await makeSkill(workspaceId, 'gated-skill');
+    await makeVersion(headers, skill.id, 1);
+
+    const beforeEvaluation = await app.inject({
+      method: 'POST', url: `/api/skills/${skill.id}/versions/1/activate`, headers, payload: {},
+    });
+    expect(beforeEvaluation.statusCode).toBe(400);
+    expect(beforeEvaluation.json().error).toBe('ACTIVATION_BLOCKED');
+
+    await withWorkspaceTransaction(workspaceId, (tx: any) =>
+      tx.skillVersion.updateMany({
+        where: { workspaceId, skillId: skill.id, version: 1 },
+        data: { payload: { tampered: true } },
+      }));
+    const failed = await app.inject({
+      method: 'POST', url: `/api/skills/${skill.id}/versions/1/evaluate`, headers, payload: {},
+    });
+    expect(failed.statusCode).toBe(200);
+    expect(failed.json().evaluation.outcome).toBe('failed');
+    expect(failed.json().evaluation.checks).toEqual(expect.arrayContaining([
+      expect.objectContaining({ name: 'hash_valid', ok: false }),
+    ]));
+
+    const blocked = await app.inject({
+      method: 'POST', url: `/api/skills/${skill.id}/versions/1/activate`, headers, payload: {},
+    });
+    expect(blocked.statusCode).toBe(400);
+    expect(blocked.json().error).toBe('VERSION_HASH_MISMATCH');
+  });
+
+  it('fails evaluation for external-effect payloads and unregistered capabilities', async () => {
+    const ctx = await workspace();
+    const external = await makeSkill(ctx.workspaceId, 'external-skill');
+    await makeVersion(ctx.headers, external.id, 1, { steps: ['download'], url: 'https://example.invalid' });
+    const evaluatedExternal = await app.inject({
+      method: 'POST', url: `/api/skills/${external.id}/versions/1/evaluate`, headers: ctx.headers, payload: {},
+    });
+    expect(evaluatedExternal.json().evaluation.outcome).toBe('failed');
+    expect(evaluatedExternal.json().evaluation.checks).toEqual(expect.arrayContaining([
+      expect.objectContaining({ name: 'no_external_effects', ok: false }),
+    ]));
+
+    const foreignCapability = await makeSkill(ctx.workspaceId, 'foreign-capability', 'finance.ledger');
+    await makeVersion(ctx.headers, foreignCapability.id, 1);
+    const evaluatedCapability = await app.inject({
+      method: 'POST', url: `/api/skills/${foreignCapability.id}/versions/1/evaluate`, headers: ctx.headers, payload: {},
+    });
+    expect(evaluatedCapability.json().evaluation.checks).toEqual(expect.arrayContaining([
+      expect.objectContaining({ name: 'capability_registered', ok: false }),
+    ]));
+  });
+
+  it('does not expose evaluations across workspaces and audits every evaluation', async () => {
+    const owner = await workspace();
+    const outsider = await workspace();
+    const skill = await makeSkill(owner.workspaceId, 'audited-eval-skill');
+    await makeVersion(owner.headers, skill.id, 1);
+
+    const missing = await app.inject({
+      method: 'GET', url: `/api/skills/${skill.id}/versions/1/evaluation`,
+      headers: { ...outsider.headers, 'x-workspace-id': owner.workspaceId },
+    });
+    expect(missing.statusCode).toBe(403);
+
+    await app.inject({
+      method: 'POST', url: `/api/skills/${skill.id}/versions/1/evaluate`, headers: owner.headers, payload: {},
+    });
+    const count = await withWorkspaceTransaction(owner.workspaceId, (tx: any) =>
+      tx.auditEvent.count({ where: { workspaceId: owner.workspaceId, type: 'skill_evaluation_completed' } }));
+    expect(count).toBe(1);
+  });
+});

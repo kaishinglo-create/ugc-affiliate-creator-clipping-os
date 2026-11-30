@@ -61,6 +61,12 @@ import {
   skillVersionErrorStatus,
   verifyVersionHash,
 } from './skill-versioning.js';
+import {
+  evaluateSkillVersion,
+  getLatestEvaluation,
+  skillEvaluationErrorBody,
+  skillEvaluationErrorStatus,
+} from './skill-evaluation.js';
 
 function randomToken(): string {
   return randomUUID().replace(/-/g, '').slice(0, 16);
@@ -1410,6 +1416,27 @@ app.get('/api/skills/:id/versions/:version', async (req, reply) => {
   const row = await getSkillVersion(ctx.workspaceId, (req.params as any).id, version);
   if (!row) return reply.code(404).send({ error: 'NOT_FOUND' });
   return { version: row, hashValid: verifyVersionHash(row) };
+});
+app.post('/api/skills/:id/versions/:version/evaluate', async (req, reply) => {
+  const ctx = await requireAuthWorkspace(req, reply);
+  if (!ctx || !requireOperatorRole(ctx, reply)) return;
+  const version = Number((req.params as any).version);
+  if (!Number.isSafeInteger(version) || version < 1) return reply.code(400).send({ error: 'INVALID_VERSION' });
+  try {
+    const evaluation = await evaluateSkillVersion(ctx.workspaceId, (req.params as any).id, version, ctx.userId);
+    return { evaluation };
+  } catch (error) {
+    reply.code(skillEvaluationErrorStatus(error)).send(skillEvaluationErrorBody(error)); return;
+  }
+});
+app.get('/api/skills/:id/versions/:version/evaluation', async (req, reply) => {
+  const ctx = await requireAuthWorkspace(req, reply);
+  if (!ctx) return;
+  const version = Number((req.params as any).version);
+  if (!Number.isSafeInteger(version) || version < 1) return reply.code(400).send({ error: 'INVALID_VERSION' });
+  const evaluation = await getLatestEvaluation(ctx.workspaceId, (req.params as any).id, version);
+  if (!evaluation) return reply.code(404).send({ error: 'NOT_FOUND' });
+  return { evaluation };
 });
 app.get('/api/skills/:id/dependencies', async (req, reply) => {
   const ctx = await requireAuthWorkspace(req, reply);
