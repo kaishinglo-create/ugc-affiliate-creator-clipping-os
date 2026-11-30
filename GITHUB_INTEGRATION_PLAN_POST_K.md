@@ -83,10 +83,45 @@ Refreeze wäre nur bei Codeänderungen nötig.
 
 ## 7. Status
 
-**C1–C9 LOKAL INTEGRIERT, NICHT GEPUSHT / NICHT GEMERGT / APPROVAL_PENDING.**
+## 8. Ergebnisse der lokalen Gesamtabnahme (2026-11-30)
 
-- Integrationsbranch: `integration/phase-k-c1-c9-2026-11-30` (lokal).
-- PR #100 bytegenau geprüft: lokal funktionale Obermenge, nicht erneut
-  angewendet (`pr100-byte-compare.json`).
-- `GITHUB_INTEGRATED` wird erst nach Push, CI auf exaktem SHA und Freigabe
-  gesetzt.
+Integrationsbranch: `integration/phase-k-c1-c9-2026-11-30`, lokal. Die
+Commits C1–C9 (`7736e13` … `6b1cd98`) sind auf `a159c83` aufgebaut. Arbeitsbaum
+nach C9 sauber, `git diff --check` = 0, keine Merge-Konflikte.
+
+| Gate | Ergebnis |
+|---|---|
+| Typecheck | Exit 0 |
+| ESLint | Exit 0 |
+| Build (inkl. `src/generated`-Kopie) | Exit 0 |
+| Vitest vollständig | **446/446 in 117 Dateien**, Exit 0, 847,37 s |
+| `qa:full` #1 | `qa-full-2026-11-30T21-41-34-649Z-84476`: **446/446**, Exit 0, Watchdog aus, 812,51 s |
+| `qa:full` #2 | `qa-full-2026-11-30T21-55-38-126Z-87526`: **446/446**, Exit 0, Watchdog aus, 870,69 s |
+| Playwright (`scripts/e2e.mjs`) | **9/9**, Exit 0 |
+| MECE-Browsercheck | **30/30**, Exit 0 |
+| Frontend-Tab-Abnahme | **23/23**, Exit 0 |
+| Medienregression (`verify-media-runtime.ts`) | PASS, Exit 0 |
+| RLS-Audit | **55 Workspace-Tabellen, 0 Issues**, Rolle `ugc_os_app`, `superuser=false`, `bypassrls=false` |
+| Security-/Paid-Scan | **574 Dateien, 3 Werte, 0 Findings**, kein getracktes `.env`, keine Paid-Deps/-Endpunkte |
+| Freeze | Hash `1950ec57…`, 305 Dateien unverändert |
+
+Hinweis zur Ehrlichkeit: der erste Playwright-Aufruf war aufgrund eines
+falsch formulierten Kommandos (doppeltes `node`) fehlgeschlagen; der
+korrigierte Aufruf lief vollständig mit 9/9 und Exit 0. Es gab keinen
+Testfehler in der Anwendung.
+
+PR #100 wurde bytegenau geprüft: die lokalen Dateien sind nicht bytegleich,
+aber funktional eine Obermenge (zusätzliche Re-Fence-Prüfung vor dem
+MCP-Tool-Call, semantisch gleicher Cgroup-Wrapper, 3 statt 2 Tests). Der PR
+wurde deshalb **nicht erneut angewendet**; Nachweis:
+`docs/testing/evidence/phase-k/pr100-byte-compare.json`.
+
+## 9. Endzustand
+
+**LOCAL_INTEGRATION_COMPLETE / PUSH_PENDING / CI_PENDING / GITHUB_INTEGRATED = false.**
+
+- Kein Push, kein PR, kein Merge, kein Deployment, kein Publishing.
+- `docs/completion/controller/STOP` aktiv; Controller und Supervisor
+  gestoppt; `ugc`/`control` gestoppt; Browser-Dienst :3200 unverändert.
+- `GITHUB_INTEGRATED` wird erst nach Push, CI auf exakt dem integrierten
+  SHA und ausdrücklicher Freigabe gesetzt.

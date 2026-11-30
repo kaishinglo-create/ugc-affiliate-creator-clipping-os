@@ -1,5 +1,25 @@
 # STATE
 
+## Phase K — lokale GitHub-Integration abgeschlossen (2026-11-30)
+
+- Integrationsbranch `integration/phase-k-c1-c9-2026-11-30` (nur lokal),
+  C1–C9 auf `a159c83` committet (`7736e13` … `6b1cd98`). Kein Push/Merge.
+- PR #100 bytegenau geprüft: lokaler Stand funktional Obermenge (Re-Fence
+  vor MCP-Call, gleicher Cgroup-Wrapper, 3 statt 2 Tests); nicht erneut
+  angewendet. Nachweis `docs/testing/evidence/phase-k/pr100-byte-compare.json`.
+- Komplette lokale Gesamtabnahme grün: Typecheck/ESLint/Build Exit 0;
+  Vitest **446/446 in 117 Dateien**; `qa:full` #1
+  `qa-full-2026-11-30T21-41-34-649Z-84476` 446/446 (Watchdog aus, 812,51 s)
+  und #2 `qa-full-2026-11-30T21-55-38-126Z-87526` 446/446 (Watchdog aus,
+  870,69 s); Playwright 9/9; MECE 30/30; Frontend 23/23; Medienregression
+  PASS; RLS 55 Tabellen/0 Issues (`ugc_os_app`); Security-Scan 574 Dateien/
+  3 Werte/0 Findings; Freeze `1950ec57…` unverändert.
+- Status: **LOCAL_INTEGRATION_COMPLETE / PUSH_PENDING / CI_PENDING /
+  GITHUB_INTEGRATED = false**. CI auf exakt dem integrierten SHA steht aus.
+- STOP aktiv, Controller/Supervisor gestoppt, `ugc`/`control` gestoppt,
+  kein Deployment/Publishing und keine 24/7-Aktivierung.
+- Nachweise: `GITHUB_INTEGRATION_PLAN_POST_K.md` §8–9.
+
 ## Post-K-Master-Audit — Finalisierung (2026-11-30)
 
 - Phase K bleibt lokal abgeschlossen: **PHASE_K_LOCAL_ACCEPTANCE_COMPLETE**;
