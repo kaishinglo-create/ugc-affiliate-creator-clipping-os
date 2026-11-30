@@ -26,3 +26,11 @@ In isolated configured test environment: npm run typecheck; npm run lint; npm ru
 
 ## Closure boundary
 Static inventory and gap assignment are consolidated. Full runtime/browser action matrix, detailed RLS review and end-to-end dataflow verification have not been performed in this closeout. Original K.1 acceptance is therefore not fully demonstrated; those gates must be completed or explicitly reallocated by project owner. No production release. STOP remains in force.
+
+## Follow-up (2026-11-29)
+
+Die drei offenen Nachweise wurden anschließend lokal erbracht und in
+`PHASE_K1_ACCEPTANCE.md` dokumentiert: RLS-Audit (55 Workspace-Tabellen, 4
+dokumentierte Control-Plane-Ausnahmen), Browser-Matrix (23/23 Frontend, 30/30
+MECE, 9/9 Playwright) und E2E-Datenfluss (24/24). Damit ist K.1 technisch
+abgeschlossen; Produktivfreigabe und externe Live-Verifikation bleiben offen.
