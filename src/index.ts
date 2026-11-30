@@ -780,6 +780,26 @@ app.post('/api/privacy/purge', async (req, reply) => {
   }
 });
 
+/* Owner-only, explicitly confirmed erasure of the entire workspace. */
+app.post('/api/privacy/workspace-erasure', async (req, reply) => {
+  const ctx = await requireAuthWorkspace(req, reply);
+  if (!ctx || !requireOwnerRole(ctx, reply)) return;
+  const body = (req.body ?? {}) as any;
+  try {
+    const { eraseWorkspace } = await import('./workspace-erasure.js');
+    return { erasure: await eraseWorkspace({
+      workspaceId: ctx.workspaceId,
+      actorUserId: ctx.userId,
+      confirm: body.confirm === true,
+      confirmSlug: String(body.workspaceSlug ?? ''),
+    }) };
+  } catch (error: any) {
+    // Never echo ORM/database internals; only explicit, intentional errors.
+    const status = Number.isInteger(error?.statusCode) ? error.statusCode : 500;
+    return reply.code(status).send({ error: error?.statusCode ? String(error.message) : 'ERASURE_FAILED' });
+  }
+});
+
 /* Phase H.4: affiliate links, UTM tracking, disclosure and truth-only revenue. */
 app.post('/api/affiliate/links', async (req, reply) => {
   const ctx = await requireAuthWorkspace(req, reply);
@@ -1234,9 +1254,18 @@ app.post('/api/incidents', async (req, reply) => {
 app.post('/api/incidents/:id/resolve', async (req, reply) => {
   const ctx = await requireAuthWorkspace(req, reply);
   if (!ctx) return;
-  const id = (req.params as any).id;
+  const id = String((req.params as any)?.id ?? '');
   const body = (req.body ?? {}) as any;
-  const inc = await withWorkspaceTransaction(ctx.workspaceId, (tx: any) => tx.incident.update({ where: { id }, data: { status: 'resolved', resolvedAt: new Date(), details: body.details ?? undefined } }));
+  // Control-plane table without FORCE RLS: the workspace predicate is mandatory.
+  const inc = await withWorkspaceTransaction(ctx.workspaceId, async (tx: any) => {
+    const own = await tx.incident.findFirst({ where: { id, workspaceId: ctx.workspaceId } });
+    if (!own) return null;
+    return tx.incident.update({
+      where: { id },
+      data: { status: 'resolved', resolvedAt: new Date(), details: body.details ?? undefined },
+    });
+  });
+  if (!inc) return reply.code(404).send({ error: 'INCIDENT_NOT_FOUND' });
   return { incident: inc };
 });
 
@@ -1951,6 +1980,13 @@ app.get('/api/queue/status', async (req, reply) => {
 /** Scheduler and engine-control routes are operator actions, not member actions. */
 function requireOperatorRole(ctx: any, reply: any): boolean {
   if (ctx.role === 'OWNER' || ctx.role === 'ADMIN') return true;
+  reply.code(403).send({ error: 'INSUFFICIENT_ROLE' });
+  return false;
+}
+
+/** Irreversible workspace erasure is reserved for the owner, not admins. */
+function requireOwnerRole(ctx: any, reply: any): boolean {
+  if (ctx.role === 'OWNER') return true;
   reply.code(403).send({ error: 'INSUFFICIENT_ROLE' });
   return false;
 }
@@ -3242,6 +3278,102 @@ app.get('/api/sandboxes', async (req, reply) => {
   const rows = await withWorkspaceTransaction(ctx.workspaceId, (tx: any) =>
     tx.sandboxRun.findMany({ where: { workspaceId: ctx.workspaceId }, orderBy: { createdAt: 'desc' }, take: 100 }));
   return { sandboxes: rows };
+});
+
+/* K.4: consolidated autonomous-action governance. */
+app.get('/api/k4/governance', async (req, reply) => {
+  const ctx = await requireAuthWorkspace(req, reply);
+  if (!ctx) return;
+  const { governanceStatus } = await import('./k4-governance.js');
+  return { governance: await governanceStatus(ctx.workspaceId) };
+});
+app.post('/api/k4/governance/check', async (req, reply) => {
+  const ctx = await requireAuthWorkspace(req, reply);
+  if (!ctx || !requireOperatorRole(ctx, reply)) return;
+  const body = (req.body ?? {}) as any;
+  const { assertAutonomousAction } = await import('./k4-governance.js');
+  const decision = await assertAutonomousAction({
+    workspaceId: ctx.workspaceId,
+    actor: ctx.userId,
+    actionType: String(body.actionType ?? '').slice(0, 200),
+    approvalId: body.approvalId ?? null,
+    requireApproval: body.requireApproval !== false,
+    budgetCap: body.budgetCap === undefined ? undefined : Number(body.budgetCap),
+    sandboxCommand: body.sandboxCommand ? { command: String(body.sandboxCommand.command ?? ''), args: Array.isArray(body.sandboxCommand.args) ? body.sandboxCommand.args : [] } : undefined,
+  });
+  return reply.code(decision.allowed ? 200 : 403).send({ decision });
+});
+
+/* K.3: evidence-only opportunity, research and revenue views. */
+app.get('/api/k3/experiments', async (req, reply) => {
+  const ctx = await requireAuthWorkspace(req, reply);
+  if (!ctx) return;
+  const { listCreativeExperiments } = await import('./k3-ab.js');
+  return { experiments: await listCreativeExperiments(ctx.workspaceId) };
+});
+app.post('/api/k3/experiments', async (req, reply) => {
+  const ctx = await requireAuthWorkspace(req, reply);
+  if (!ctx || !requireOperatorRole(ctx, reply)) return;
+  const { createCreativeExperiment } = await import('./k3-ab.js');
+  const body = (req.body ?? {}) as any;
+  try {
+    return reply.code(201).send({ experiment: await createCreativeExperiment({
+      workspaceId: ctx.workspaceId, actor: ctx.userId, name: body.name,
+      hypothesis: body.hypothesis, metric: body.metric, variants: body.variants,
+    }) });
+  } catch (error: any) {
+    return reply.code(error?.statusCode ?? 400).send({ error: String(error?.message ?? 'INVALID_INPUT') });
+  }
+});
+app.post('/api/k3/experiments/:id/approve', async (req, reply) => {
+  const ctx = await requireAuthWorkspace(req, reply);
+  if (!ctx || !requireOperatorRole(ctx, reply)) return;
+  const { approveCreativeExperiment } = await import('./k3-ab.js');
+  try {
+    return { experiment: await approveCreativeExperiment({ workspaceId: ctx.workspaceId, experimentId: String((req.params as any)?.id ?? ''), actor: ctx.userId }) };
+  } catch (error: any) {
+    return reply.code(error?.statusCode ?? 400).send({ error: String(error?.message ?? 'INVALID_INPUT') });
+  }
+});
+app.post('/api/k3/experiments/:id/measure', async (req, reply) => {
+  const ctx = await requireAuthWorkspace(req, reply);
+  if (!ctx || !requireOperatorRole(ctx, reply)) return;
+  const { recordCreativeMeasurement } = await import('./k3-ab.js');
+  const body = (req.body ?? {}) as any;
+  try {
+    return reply.code(201).send({ measurement: await recordCreativeMeasurement({
+      workspaceId: ctx.workspaceId, experimentId: String((req.params as any)?.id ?? ''),
+      variantId: String(body.variantId ?? ''), actor: ctx.userId,
+      value: Number(body.value), sampleSize: Number(body.sampleSize),
+    }) });
+  } catch (error: any) {
+    return reply.code(error?.statusCode ?? 400).send({ error: String(error?.message ?? 'INVALID_INPUT') });
+  }
+});
+
+app.get('/api/k3/opportunities', async (req, reply) => {
+  const ctx = await requireAuthWorkspace(req, reply);
+  if (!ctx) return;
+  const { affiliateOpportunities } = await import('./k3-opportunity.js');
+  return { opportunities: await affiliateOpportunities(ctx.workspaceId) };
+});
+app.get('/api/k3/research', async (req, reply) => {
+  const ctx = await requireAuthWorkspace(req, reply);
+  if (!ctx) return;
+  const { marketResearch } = await import('./k3-opportunity.js');
+  return { research: await marketResearch(ctx.workspaceId) };
+});
+app.get('/api/k3/competitors', async (req, reply) => {
+  const ctx = await requireAuthWorkspace(req, reply);
+  if (!ctx) return;
+  const { competitorIntelligence } = await import('./k3-opportunity.js');
+  return { competitors: await competitorIntelligence(ctx.workspaceId) };
+});
+app.get('/api/k3/revenue-feedback', async (req, reply) => {
+  const ctx = await requireAuthWorkspace(req, reply);
+  if (!ctx) return;
+  const { revenueFeedback } = await import('./k3-opportunity.js');
+  return { feedback: await revenueFeedback(ctx.workspaceId) };
 });
 
 app.get('/api/orchestrations', async (req, reply) => {

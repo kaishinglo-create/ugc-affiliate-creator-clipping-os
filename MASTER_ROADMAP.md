@@ -104,18 +104,85 @@
   `qa:full`-Läufe grün, Browser-Gates 9/9/30/30/23/23, Secret-Scan 0 Treffer.
   Status: **PHASE_I_READY_FOR_COMMIT**; Abschlussbericht
   `PHASE_I_FINAL_ACCEPTANCE_REPORT.md`.
-- **PHASE_I_READY_TO_START** (Vorbereitungsstand) — vollständig vorbereitet, nicht implementiert.
-  Masterprompt `PHASE_I_MASTERPROMPT.md`, Aufgaben `PHASE_I_TASKS.json`,
-  Architekturen und Abnahmekriterien unter `docs/autonomous-build/`.
-  Reale Phase-G/H-Zwischenfälle INC-PH-01..06 sind die Startfälle.
+- Gemergt als PR #34 (Merge-Commit `ebc621d`), Post-Merge-CI `46106460791`
+  SUCCESS. Nachweis: `PHASE_I_MAIN_INTEGRATION_REPORT.md`.
+- **PHASE_I_MAIN_INTEGRATION_COMPLETE**,
+  **PHASE_I_EXTERNAL_LIVE_VERIFICATION_PENDING**. Reale Phase-G/H-Zwischenfälle
+  INC-PH-01..06 wurden als Self-Healing-Startfälle übernommen.
 
 ## Phase J – Autonomous 24/7 operation
 
-- Planned, not started.
+- Technische Repository-Abnahme abgeschlossen: PR #35–47, Referenz-Merge
+  `dccdbe853e95a4de7c71f1304ee01b90032736f4`; finale CI `46238308923` und
+  Monitoring-CI `46238308901` SUCCESS, isolierter Restore-CI `46234596516`
+  SUCCESS. Nachweise: `PHASE_J_ACCEPTANCE_REPORT.md`,
+  `PHASE_J_OPERATIONS_REPORT.md`, `STATE.md`.
+- Status: **PHASE_J_TECHNICAL_ACCEPTANCE_COMPLETE**,
+  **PHASE_J_OPERATIONAL_VERIFICATION_PENDING**. Kein produktiver 24/7-
+  Dauerbetriebsnachweis, kein echter Betriebsdaten-Restore, keine automatische
+  Alert-Zustellung; lokale Betriebsprüfung offen.
+- Controller/Supervisor weiterhin gestoppt, STOP-Flag unverändert, kein
+  Deployment/Publishing. Keine Produktionsfreigabe.
 
 ## Phase K – Production acceptance
 
-- Planned, not started.
+- K.1–K.8 lokal abgeschlossen; Produktivfreigabe offen. Plan:
+  `PHASE_K_PREPARATION.md`.
+- **K.1** technisch abgeschlossen: statisches Inventar (`PHASE_K1_CLOSEOUT.md`,
+  `PHASE_K_INVENTORY.md`) plus nachgereichte RLS-, Browser- und E2E-Nachweise
+  (`PHASE_K1_ACCEPTANCE.md`): RLS-Audit 55 Tabellen passed (4 dokumentierte
+  Control-Plane-Ausnahmen), Frontend 23/23, MECE 30/30, Playwright 9/9,
+  E2E-Datenfluss 24/24. Produktivfreigabe weiterhin offen.
+- **K.2** umfangreich integriert: PR #81–102 (OAuth-/Token-Refresh, Social-
+  Account-Binding/Revocation, Publishing-Credential-Fail-closed, MCP-Registry,
+  Protokollvalidierung, Management-Isolation, Dashboard, Agent-Fence,
+  Child-Isolation, Ressourcenlimits, Filesystem-/Netzwerk-Policy,
+  Post-Handshake-Fence). Offen: PR #100 (cgroup-Ressourcenprofil).
+- **K.2 technisch abgeschlossen**: 34/34 K.2-Funktionssuiten, 430/430 Tests,
+  zwei isolierte `qa:full`-Läufe (430/430), Playwright/MECE/Frontend, Secret-
+  Scan 0 Treffer, aktive negative Cross-Workspace-Tests für die vier
+  Control-Plane-Ausnahmen, Incident-Resolver-Bypass behoben. Nachweis:
+  `PHASE_K2_ACCEPTANCE.md`. Externe Live-Verifikation bleibt ausdrücklich offen.
+- K.3–K.8 ohne abgeschlossene Produktionsabnahme. Externe Konten, echte
+  Provider-Quoten, Deployment und Veröffentlichung bleiben blockiert.
+- **K.3 lokal implementiert**: UGC-Video-Generator mit echtem 1080×1920-
+  Artefakt und Provenienz, Research-/Competitor-Auswertung aus persistierten
+  Daten, konfigurierbares Opportunity-Scoring, Affiliate-Opportunities,
+  freigabepflichtige Creative-A/B-Tests und Revenue-Feedback. Nachweis:
+  `PHASE_K3_ACCEPTANCE.md`. Typecheck/ESLint/Build PASS, 433/433 Tests.
+- Status: **PHASE_K2_TECHNICAL_ACCEPTANCE_COMPLETE**,
+  **PHASE_K3_TECHNICAL_ACCEPTANCE_COMPLETE** (2× qa:full 433/433, Playwright
+  9/9, MECE 30/30, Frontend 23/23, Medienregression PASS).
+- **K.4 technisch abgeschlossen**: zentraler Governance-Gate (Kill-Switch,
+  STOP, Freigabe, Budget, Sandbox, Audit), negative Bypass-Tests und 437/437
+  Tests; Nachweis `PHASE_K4_ACCEPTANCE.md`.
+  **EXTERNAL_BLOCKED** für Produktivzugänge; kein Produktivbetrieb,
+  STOP bleibt in Kraft.
+- **K.5 lokal verifiziert**: 30-min-Soak (6.863 Jobs, 7.556 Abschlüsse inkl.
+  843 Crash-Recoveries, 0 Fehler, alle Integritätsflags true, keine offenen
+  Jobs) mit unabhängigem Fortschrittsnachweis derselben Workspace, 30-s-Lasttest
+  (9,55 Jobs/s, 0 Fehler), gehärteter Restore-Drill (50 Migrationen, 62/62
+  Tabellen, Snapshot-Lag 905 ms, Restore+Verify 4.984 ms). Operationales
+  RPO/RTO ausdrücklich `NOT_MEASURED`; Nachweis `PHASE_K5_ACCEPTANCE.md`.
+- **K.6 lokal verifiziert**: Owner-only Workspace-Löschung inkl.
+  nicht-kaskadierender Tabellen, Medienverzeichnis und pfadfreiem Audit-Receipt
+  (4/4 negative/positive Tests), RLS-Audit 55 Tabellen/0 Issues mit
+  nicht-privilegierter Rolle, Secret-/Paid-Provider-Scan 0 Findings,
+  Bedrohungsmodell `docs/security/THREAT_MODEL.md`. Nachweis
+  `PHASE_K6_ACCEPTANCE.md`.
+- **K.7 lokal verifiziert**: genau ein freier KI-Provider, keine Paid-SDKs oder
+  -Endpunkte, hartes Tagesbudget, markierte Fallbacks ohne stillen
+  Provider-Wechsel, datierte Free-Model-Allowlist (5/5 Tests). Externe Quoten
+  bleiben `NOT_MEASURED`/`EXTERNAL_BLOCKED`; Nachweis
+  `PHASE_K7_ACCEPTANCE.md`.
+- **K.8 lokal abgeschlossen**: Freeze `1950ec57…` (305 Dateien), 446/446 Tests
+  in 117 Dateien, zwei isolierte `qa:full`-Läufe 446/446 (Exit 0, Watchdog
+  aus), Playwright 9/9, MECE 30/30, Frontend 23/23, Medienregression PASS,
+  RLS 55/0, Secret-Scan 0 Findings, Betriebshandbuch
+  `docs/operations/RUNBOOK.md`. Nachweis `PHASE_K8_ACCEPTANCE.md`.
+- Status: **PHASE_K_LOCAL_ACCEPTANCE_COMPLETE**. Produktivfreigabe, externe
+  Live-Verifikation, reales Betriebs-RPO/RTO und 24/7-Betrieb offen; STOP
+  aktiv, kein Commit/Push/PR/Merge/Deploy.
 
 ## Post-K master roadmap L–T (2026-11-29)
 

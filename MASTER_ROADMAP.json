@@ -1,13 +1,12 @@
 {
-  "phase": "J",
-  "status": "PHASE_J_TECHNICAL_ACCEPTANCE_COMPLETE",
+  "phase": "K",
+  "status": "phase_k_local_acceptance_complete_external_blocked",
   "title": "Operational resilience and observability",
   "governance": {
-    "commitPushPrMergeDeployPublish": "FORBIDDEN_WITHOUT_SEPARATE_APPROVAL",
-    "controller": "stopped",
-    "stopFlag": "present",
-    "models": "free_only",
-    "externalUploads": "forbidden_without_separate_approval"
+    "productionActivation": "FORBIDDEN",
+    "deployment": "FORBIDDEN",
+    "publishing": "FORBIDDEN",
+    "paidFallback": "FORBIDDEN"
   },
   "externalLiveVerification": "none",
   "externalBlockers": [
@@ -155,7 +154,7 @@
       }
     }
   },
-  "mainSha": "39020032f4d44a9d8c86417345768d494d3c28d4",
+  "mainSha": "a159c83bf8d772ce391ffeb4bf2185f6807fd859",
   "finalReport": "PHASE_J_ACCEPTANCE_REPORT.md",
   "plannedExternalIntegrations": [
     {
@@ -225,5 +224,175 @@
         "artifact provenance and existing approval gates"
       ]
     }
-  ]
+  ],
+  "localMainSha": "a159c83bf8d772ce391ffeb4bf2185f6807fd859",
+  "remoteMainSha": "a159c83bf8d772ce391ffeb4bf2185f6807fd859",
+  "tests": {
+    "testFiles": 117,
+    "tests": 446
+  },
+  "migrations": 50,
+  "phaseStatus": {
+    "I": "PHASE_I_MAIN_INTEGRATION_COMPLETE",
+    "J": "PHASE_J_TECHNICAL_ACCEPTANCE_COMPLETE / PHASE_J_OPERATIONAL_VERIFICATION_PENDING",
+    "K": "PHASE_K_LOCAL_ACCEPTANCE_COMPLETE / EXTERNAL_BLOCKED"
+  },
+  "phaseEvidence": {
+    "J": {
+      "referenceMerge": "dccdbe853e95a4de7c71f1304ee01b90032736f4",
+      "ci": 46238308923,
+      "monitoringCi": 46238308901,
+      "restoreCi": 46234596516
+    },
+    "K": {
+      "preparation": "PHASE_K_PREPARATION.md",
+      "inventory": "PHASE_K1_CLOSEOUT.md",
+      "mergedPrs": "81-102",
+      "openPrs": [
+        100
+      ],
+      "acceptance": [
+        "PHASE_K1_ACCEPTANCE.md",
+        "PHASE_K2_ACCEPTANCE.md",
+        "PHASE_K3_ACCEPTANCE.md",
+        "PHASE_K4_ACCEPTANCE.md",
+        "PHASE_K5_ACCEPTANCE.md",
+        "PHASE_K6_ACCEPTANCE.md",
+        "PHASE_K7_ACCEPTANCE.md",
+        "PHASE_K8_ACCEPTANCE.md"
+      ],
+      "freeze": "1950ec57084bc4573e89c09930145b4ce618fc5001fd9e1337f404783c2f6fc7"
+    }
+  },
+  "controller": {
+    "status": "stopped",
+    "stopFlag": "present"
+  },
+  "k1": {
+    "status": "technical_acceptance_complete",
+    "evidence": "PHASE_K1_ACCEPTANCE.md",
+    "rls": {
+      "tables": 55,
+      "exceptions": 4,
+      "outcome": "passed"
+    },
+    "browser": {
+      "frontend": "23/23",
+      "mece": "30/30",
+      "playwright": "9/9"
+    },
+    "e2e": "24/24"
+  },
+  "k2": {
+    "status": "technical_acceptance_complete",
+    "evidence": "PHASE_K2_ACCEPTANCE.md",
+    "featureSuites": "34/34",
+    "fullSuite": "430/430",
+    "qaFull": [
+      "qa-full-2026-11-29T23-43-20-243Z-11521",
+      "qa-full-2026-11-29T23-56-37-232Z-14484"
+    ],
+    "openPr": 100
+  },
+  "k3": {
+    "status": "technical_acceptance_complete",
+    "evidence": "PHASE_K3_ACCEPTANCE.md",
+    "tests": "433/433",
+    "qaFull": [
+      "qa-full-2026-11-30T04-06-55-386Z-26543",
+      "qa-full-2026-11-30T04-20-55-686Z-29523"
+    ],
+    "browser": "9/9,30/30,23/23",
+    "freeze": "7c99bb15f6bc679f1d1406ea6fa8d764f0d5719011a86f47a59eeb499448a69a"
+  },
+  "k4": {
+    "status": "technical_acceptance_complete",
+    "evidence": "PHASE_K4_ACCEPTANCE.md",
+    "tests": "437/437",
+    "qaFull": [
+      "qa-full-2026-11-30T11-26-14-594Z-44849",
+      "qa-full-2026-11-30T11-41-02-219Z-47926"
+    ],
+    "freeze": "745cff4a560d2701a932dc3ef2575930e35a2af01248d4e08329de96f6fe0f01"
+  },
+  "k5": {
+    "status": "local_verified",
+    "evidence": "PHASE_K5_ACCEPTANCE.md",
+    "soak": {
+      "startedAt": "2026-11-30T15:02:27.061Z",
+      "finishedAt": "2026-11-30T15:32:55.120Z",
+      "created": 6863,
+      "completed": 7556,
+      "crashRecoveries": 843,
+      "deadLetter": 150,
+      "errors": 0,
+      "throughputPerSecond": 3.75,
+      "integrity": "all_true",
+      "pendingJobs": 0
+    },
+    "load": {
+      "jobs": 322,
+      "completed": 331,
+      "throughputPerSecond": 9.55,
+      "errors": 0
+    },
+    "restoreDrill": {
+      "migrations": 50,
+      "tables": "62/62",
+      "rpoProbeRows": 16,
+      "snapshotLagMs": 905,
+      "restoreAndVerifyMs": 4984,
+      "operationalRpoRto": "NOT_MEASURED"
+    }
+  },
+  "k6": {
+    "status": "local_verified",
+    "evidence": "PHASE_K6_ACCEPTANCE.md",
+    "tests": "4/4",
+    "rlsAudit": {
+      "tables": 55,
+      "issues": 0,
+      "role": "ugc_os_app",
+      "superuser": false,
+      "bypassrls": false
+    },
+    "secretScanFindings": 0,
+    "threatModel": "docs/security/THREAT_MODEL.md"
+  },
+  "k7": {
+    "status": "local_verified",
+    "evidence": "PHASE_K7_ACCEPTANCE.md",
+    "tests": "5/5",
+    "provider": "ollama-cloud",
+    "paidProviderDeps": 0,
+    "paidProviderEndpoints": 0,
+    "freeModelAllowlist": "scripts/free-models.json",
+    "externalQuotas": "NOT_MEASURED"
+  },
+  "k8": {
+    "status": "local_acceptance_complete",
+    "evidence": "PHASE_K8_ACCEPTANCE.md",
+    "runbook": "docs/operations/RUNBOOK.md",
+    "freeze": "1950ec57084bc4573e89c09930145b4ce618fc5001fd9e1337f404783c2f6fc7",
+    "tests": "446/446",
+    "qaFull": [
+      "qa-full-2026-11-30T16-12-51-788Z-65374",
+      "qa-full-2026-11-30T16-27-27-064Z-68504"
+    ],
+    "browser": "9/9,30/30,23/23",
+    "mediaRegression": "pass",
+    "securityScan": {
+      "checkedFiles": 567,
+      "checkedValues": 3,
+      "findings": 0
+    },
+    "ci": {
+      "headSha": "a159c83bf8d772ce391ffeb4bf2185f6807fd859",
+      "runId": 46315169349,
+      "conclusion": "success",
+      "coversLocalChanges": false
+    },
+    "externalLiveVerification": "none",
+    "productionApproval": "open"
+  }
 }

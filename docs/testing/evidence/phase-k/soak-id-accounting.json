@@ -1,0 +1,65 @@
+{
+  "at": "2026-11-30T17:23:42.123Z",
+  "purpose": "Reconcile K.5 event counters (created/claimed/completed) with unique job IDs.",
+  "workspaceId": "k5-idacct-d4e28172-0d2a-4874-9a38-eb6a5ec1cd8b",
+  "durationMs": 45000,
+  "initialCounts": {
+    "queued": 0,
+    "running": 0,
+    "retryWait": 0,
+    "succeeded": 0,
+    "failed": 0,
+    "cancelled": 0,
+    "deadLetter": 0,
+    "waitingForApproval": 0,
+    "total": 0
+  },
+  "events": {
+    "created": 530,
+    "claimed": 557,
+    "completionCalls": 557,
+    "duplicateCompletionCalls": 0
+  },
+  "unique": {
+    "createdIds": 530,
+    "claimedIds": 530,
+    "completedIds": 527,
+    "finalRows": 530,
+    "terminalRows": 530,
+    "pendingRows": 0,
+    "attemptSum": 587
+  },
+  "accounting": {
+    "createdMinusFinalRows": 0,
+    "completionCallsMinusUniqueCompleted": 30,
+    "extraClaimsAboveOnePerJob": 57
+  },
+  "finalCounts": {
+    "queued": 0,
+    "running": 0,
+    "retryWait": 0,
+    "succeeded": 527,
+    "failed": 0,
+    "cancelled": 0,
+    "deadLetter": 3,
+    "waitingForApproval": 0,
+    "total": 530
+  },
+  "statusCounts": {
+    "SUCCEEDED": 527,
+    "DEAD_LETTER": 3
+  },
+  "checks": {
+    "initialJobCountIsZero": true,
+    "createdIdsUnique": true,
+    "finalTotalEqualsUniqueCreated": true,
+    "terminalSumEqualsTotal": true,
+    "noPendingJobs": true,
+    "everyCreatedIdInFinalDb": true,
+    "everyFinalIdWasCreated": true,
+    "completedIdsSubsetOfCreated": true,
+    "completionCallsAtLeastUniqueCompleted": true
+  },
+  "errors": [],
+  "outcome": "passed"
+}

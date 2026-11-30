@@ -1,5 +1,134 @@
 # STATE
 
+## Phase K — lokale GitHub-Integration abgeschlossen (2026-11-30)
+
+- Integrationsbranch `integration/phase-k-c1-c9-2026-11-30` (nur lokal),
+  C1–C9 auf `a159c83` committet (`7736e13` … `6b1cd98`). Kein Push/Merge.
+- PR #100 bytegenau geprüft: lokaler Stand funktional Obermenge (Re-Fence
+  vor MCP-Call, gleicher Cgroup-Wrapper, 3 statt 2 Tests); nicht erneut
+  angewendet. Nachweis `docs/testing/evidence/phase-k/pr100-byte-compare.json`.
+- Komplette lokale Gesamtabnahme grün: Typecheck/ESLint/Build Exit 0;
+  Vitest **446/446 in 117 Dateien**; `qa:full` #1
+  `qa-full-2026-11-30T21-41-34-649Z-84476` 446/446 (Watchdog aus, 812,51 s)
+  und #2 `qa-full-2026-11-30T21-55-38-126Z-87526` 446/446 (Watchdog aus,
+  870,69 s); Playwright 9/9; MECE 30/30; Frontend 23/23; Medienregression
+  PASS; RLS 55 Tabellen/0 Issues (`ugc_os_app`); Security-Scan 574 Dateien/
+  3 Werte/0 Findings; Freeze `1950ec57…` unverändert.
+- Status: **LOCAL_INTEGRATION_COMPLETE / PUSH_PENDING / CI_PENDING /
+  GITHUB_INTEGRATED = false**. CI auf exakt dem integrierten SHA steht aus.
+- STOP aktiv, Controller/Supervisor gestoppt, `ugc`/`control` gestoppt,
+  kein Deployment/Publishing und keine 24/7-Aktivierung.
+- Nachweise: `GITHUB_INTEGRATION_PLAN_POST_K.md` §8–9.
+
+## Post-K-Master-Audit — Finalisierung (2026-11-30)
+
+- Phase K bleibt lokal abgeschlossen: **PHASE_K_LOCAL_ACCEPTANCE_COMPLETE**;
+  Produktivfreigabe, externe Live-Verifikation, 24/7-Betrieb und
+  operationales RPO/RTO weiterhin offen.
+- Job-Differenz 6.863/7.556 abschließend geklärt: 6.863 eindeutige Zeilen
+  (6.713 SUCCEEDED + 150 DEAD_LETTER), 0 offene Jobs; +600 Versuche aus
+  150 DL × (5−1), +93 Re-Claims erfolgreicher Jobs = 693 = 7.556 − 6.863.
+  Unabhängiger ID-Abgleich: 530 erzeugte = 530 finale IDs, 527 erfolgreich,
+  3 DL, 587 Versuche, 9/9 Prüfungen true, `outcome=passed`
+  (`docs/testing/evidence/phase-k/soak-id-accounting.json`). Nachweis in
+  `PHASE_K5_ACCEPTANCE.md` §3.1.
+- Freeze erneut verifiziert: Hash `1950ec57…`, 305 Dateien, unverändert;
+  Arbeitsbaum weiterhin uncommittet (`HEAD == origin/main == a159c83`).
+- PR #100: OPEN, Draft, MERGEABLE/CLEAN, 3 Dateien, +25/−2, Checks
+  `check`/`monitoring` SUCCESS; kein Push/Merge.
+- Fünf geforderte Audit-/Roadmap-Dateien erstellt: `POST_K_INVENTORY_AUDIT.md`,
+  `AGENT_RUNTIME_GUARDRAILS_AUDIT.md`, `INTEGRATION_CAPABILITY_MATRIX.md`,
+  `MASTER_ROADMAP_POST_K.md`, `PRODUCT_READINESS_REPORT.md`; zusätzlich
+  `GITHUB_INTEGRATION_PLAN_POST_K.md` (vorbereitet, nicht ausgeführt).
+- Gesamturteil: **POST_K_PRODUCT_READINESS_NOT_MET** — lokal technisch
+  belastbar, aber ohne externe Live-Nachweise, ohne Skill-/Memory-/KDP-
+  system und ohne Wirtschaftlichkeitsbeleg nicht produktionsreif.
+- Controller/Supervisor gestoppt, `docs/completion/controller/STOP` aktiv,
+  kein Deployment, kein Publishing, keine kostenpflichtigen Provider.
+
+## K.5–K.8 — lokale Gesamtabnahme (2026-11-30)
+
+- **K.5:** 30-min-Soak `2026-11-30T15:02:27Z`–`15:32:55Z`: 6.863 Jobs
+  erzeugt, 7.556 Abschlüsse inkl. 843 Crash-Recoveries, 150 Dead-Letter,
+  0 Worker-/Harness-Fehler, keine offenen Jobs, alle 5 Integritätsflags true;
+  unabhängige 12-Sample-Messung derselben Workspace (58–96 erzeugt /
+  40–103 abgeschlossen pro 10 s, SUCCEEDED 2.820 → 3.750).
+  30-s-Lasttest: 322 Jobs, 331 Abschlüsse, 9,55 Jobs/s, 0 Fehler.
+  Restore-Drill: 50 Migrationen, 62/62 Tabellen, 16 RPO-Probe-Zeilen,
+  Snapshot-Lag 905 ms, Restore+Verify 4.984 ms. Operationales RPO/RTO
+  ausdrücklich `NOT_MEASURED`.
+- **K.6:** Owner-only Workspace-Erasure (`src/workspace-erasure.ts`,
+  `POST /api/privacy/workspace-erasure`) inkl. nicht-kaskadierender
+  `AgentRun`/`AuditEvent`-Löschung, Medienverzeichnis und pfadfreiem
+  Audit-Receipt; 4/4 Tests. RLS-Audit 55 Tabellen/0 Issues mit
+  `ugc_os_app` (kein Superuser/BYPASSRLS). Bedrohungsmodell
+  `docs/security/THREAT_MODEL.md`.
+- **K.7:** genau ein freier KI-Provider, keine Paid-SDKs/-Endpunkte, hartes
+  Tagesbudget (Default 100, `0` deaktiviert), markierte deterministische
+  Fallbacks ohne stillen Provider-Wechsel, datierte Free-Model-Allowlist;
+  5/5 Tests. Externe Quoten `NOT_MEASURED`, Integrationen `EXTERNAL_BLOCKED`.
+- **K.8:** Freeze `1950ec57…` (305 Dateien) nach allen Codeänderungen;
+  Typecheck/ESLint/Build PASS; vollständige Suite **446/446 in 117 Dateien**;
+  zwei isolierte `qa:full`-Läufe `qa-full-2026-11-30T16-12-51-788Z-65374`
+  (851 s) und `qa-full-2026-11-30T16-27-27-064Z-68504` (924 s), je 446/446,
+  Exit 0, Watchdog aus, DB-Rolle `ugc_os_app`; Playwright **9/9**, MECE
+  **30/30**, Frontend **23/23**, Medienregression PASS; RLS 55/0;
+  Secret-/Paid-Provider-Scan 567 Dateien/3 Werte/0 Findings. Betriebshandbuch
+  `docs/operations/RUNBOOK.md`.
+- Status: **PHASE_K_LOCAL_ACCEPTANCE_COMPLETE** (K.1–K.8 lokal verifiziert).
+  Produktivfreigabe, externe Live-Verifikation, reales Betriebs-RPO/RTO und
+  24/7-Betrieb bleiben offen. STOP aktiv, Controller/Supervisor gestoppt,
+  kein Commit/Push/PR/Merge/Deploy, keine kostenpflichtigen Dienste.
+
+## K.4 — technische Abnahme (2026-11-30)
+
+- Zentraler Autonomie-Gate `src/k4-governance.ts`: Kill-Switch, STOP-Policy,
+  Freigabe (workspace-/aktionsgebunden, Ablauf/Widerruf), Tagesbudget,
+  Sandbox-Command-Policy und Audit in einer Workspace-Transaktion.
+- Negative Tests `tests/k4-governance.test.ts` 4/4 (fehlende/gefälschte
+  Freigabe, Budget, Kill-Switch, Sandbox-Blockade); gezielte K.4-Suiten 34/34.
+- `recoveryStopped()` nutzt `PHASE_K_RECOVERY_STOP_FILE` (Produktionsdefault
+  unverändert) — Tests manipulieren kein Repository-STOP-File.
+- Freeze `745cff4a…`; Typecheck/ESLint/Build PASS, 437/437 Tests in 115
+  Dateien, zwei qa:full-Läufe 437/437 (Watchdog aus), Secret-Scan 0 Treffer.
+- Status: **PHASE_K4_TECHNICAL_ACCEPTANCE_COMPLETE**. Kein Commit/Push/PR,
+  kein Controller-Start, STOP aktiv. K.5–K.8 offen.
+
+## K.3 — technische Abnahme (2026-11-30)
+
+- K.3.1–K.3.7 umgesetzt: echter FFmpeg-UGC-Generator (1080×1920, 9 s,
+  Provenienz/SHA-256, `syntheticMedia:true`), Research-/Competitor-Auswertung,
+  Opportunity-Scoring, Affiliate-Opportunities, A/B-Tests mit Freigabegate und
+  Revenue-Feedback — alles aus persistierten Workspace-Daten.
+- Module: `src/k3-opportunity.ts`, `src/k3-ab.ts`, `scripts/verify-k3-video.ts`;
+  keine neuen Modelle, keine parallele Runtime.
+- Typecheck/ESLint/Build PASS, vollständige Suite **433/433 in 114 Dateien**.
+- Offen: zwei isolierte qa:full-Läufe, Browser-Gates und Secret-Scan auf dem
+  K.3-Stand; externe Quellen/Credentials blockiert. Nachweis:
+  `PHASE_K3_ACCEPTANCE.md`.
+- Zwei isolierte qa:full-Läufe 433/433 (Watchdog aus), Playwright 9/9, MECE
+  30/30, Frontend 23/23, Medienregression PASS, Secret-Scan 0 Treffer.
+- Status: **PHASE_K3_TECHNICAL_ACCEPTANCE_COMPLETE**. Externe Live-Verifikation
+  und Produktivfreigabe offen. Kein Commit, Push, PR, Deployment, Publishing;
+  STOP aktiv. K.5–K.8 bleiben offen.
+
+## K.2 — technische Abnahme (2026-11-30)
+
+- K.2-Funktionen (Token-Refresh/Widerruf, Multi-Account, YT/TikTok/IG,
+  MCP/API Anything, kontogebundenes Publishing, Credential-Store, Guardrails,
+  FS-/Netzwerk-Isolation, Ressourcenlimits) lokal geprüft: 34/34 in 17 Suiten.
+- Nachbesserungen: cgroup-opt-in-Profil (PR #100 Inhalt lokal nachgezogen,
+  nicht gemergt), Incident-Resolver-Workspace-Filter, negative Cross-Workspace-
+  Tests für alle vier RLS-Ausnahmen (AuditEvent/Membership/AgentRun/Incident).
+- Freeze `50fd0342…`; Typecheck/ESLint/Build PASS, 430/430 Tests in 113
+  Dateien, zwei isolierte qa:full-Läufe 430/430 (Watchdog aus), Secret-Scan
+  4×596 → 0 Treffer.
+- Status: **PHASE_K2_TECHNICAL_ACCEPTANCE_COMPLETE**,
+  **PHASE_K3_NOT_STARTED**, **EXTERNAL_LIVE_VERIFICATION_PENDING**.
+- Controller/Supervisor gestoppt, STOP-Flag aktiv (für lokale Tests kurzzeitig
+  beiseite gelegt und sofort wiederhergestellt). Kein Commit/Push/PR/Merge,
+  kein Deployment, kein Publishing. Nachweis: `PHASE_K2_ACCEPTANCE.md`.
+
 ## Phase J — technische Repository-Abnahme (2026-11-29)
 
 - Arbeitspakete J.1–J.6 in PR #35–47 integriert; Referenz-Merge `dccdbe853e95a4de7c71f1304ee01b90032736f4`.

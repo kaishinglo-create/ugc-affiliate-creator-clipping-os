@@ -1,0 +1,414 @@
+{
+  "at": "2026-11-30T16:49:51.385Z",
+  "role": "ugc_os_app",
+  "superuser": false,
+  "bypassrls": false,
+  "workspaceTables": 55,
+  "tables": [
+    {
+      "table": "AffiliateClick",
+      "rls": true,
+      "force": true,
+      "policy": true,
+      "exception": null
+    },
+    {
+      "table": "AffiliateConversion",
+      "rls": true,
+      "force": true,
+      "policy": true,
+      "exception": null
+    },
+    {
+      "table": "AffiliateLink",
+      "rls": true,
+      "force": true,
+      "policy": true,
+      "exception": null
+    },
+    {
+      "table": "AgentDefinition",
+      "rls": true,
+      "force": true,
+      "policy": true,
+      "exception": null
+    },
+    {
+      "table": "AgentRun",
+      "rls": false,
+      "force": false,
+      "policy": false,
+      "exception": "Control-plane agent run state is read outside a workspace transaction."
+    },
+    {
+      "table": "AgentTask",
+      "rls": true,
+      "force": true,
+      "policy": true,
+      "exception": null
+    },
+    {
+      "table": "AnalyticsSnapshot",
+      "rls": true,
+      "force": true,
+      "policy": true,
+      "exception": null
+    },
+    {
+      "table": "ApiConnection",
+      "rls": true,
+      "force": true,
+      "policy": true,
+      "exception": null
+    },
+    {
+      "table": "ApiCredential",
+      "rls": true,
+      "force": true,
+      "policy": true,
+      "exception": null
+    },
+    {
+      "table": "ApiIntegrationEvent",
+      "rls": true,
+      "force": true,
+      "policy": true,
+      "exception": null
+    },
+    {
+      "table": "Approval",
+      "rls": true,
+      "force": true,
+      "policy": true,
+      "exception": null
+    },
+    {
+      "table": "AssetVersion",
+      "rls": true,
+      "force": true,
+      "policy": true,
+      "exception": null
+    },
+    {
+      "table": "AuditEvent",
+      "rls": false,
+      "force": false,
+      "policy": false,
+      "exception": "Global control-plane audit writes via writeAuditEvent(prisma) without workspace context; FORCE RLS would break them."
+    },
+    {
+      "table": "Brand",
+      "rls": true,
+      "force": true,
+      "policy": true,
+      "exception": null
+    },
+    {
+      "table": "Campaign",
+      "rls": true,
+      "force": true,
+      "policy": true,
+      "exception": null
+    },
+    {
+      "table": "ContentIdea",
+      "rls": true,
+      "force": true,
+      "policy": true,
+      "exception": null
+    },
+    {
+      "table": "ContentLifecycleEvent",
+      "rls": true,
+      "force": true,
+      "policy": true,
+      "exception": null
+    },
+    {
+      "table": "ContentPost",
+      "rls": true,
+      "force": true,
+      "policy": true,
+      "exception": null
+    },
+    {
+      "table": "Creator",
+      "rls": true,
+      "force": true,
+      "policy": true,
+      "exception": null
+    },
+    {
+      "table": "DelegationRecord",
+      "rls": true,
+      "force": true,
+      "policy": true,
+      "exception": null
+    },
+    {
+      "table": "Department",
+      "rls": true,
+      "force": true,
+      "policy": true,
+      "exception": null
+    },
+    {
+      "table": "DiscoveryCandidate",
+      "rls": true,
+      "force": true,
+      "policy": true,
+      "exception": null
+    },
+    {
+      "table": "DiscoverySchedule",
+      "rls": true,
+      "force": true,
+      "policy": true,
+      "exception": null
+    },
+    {
+      "table": "Experiment",
+      "rls": true,
+      "force": true,
+      "policy": true,
+      "exception": null
+    },
+    {
+      "table": "ImprovementTask",
+      "rls": true,
+      "force": true,
+      "policy": true,
+      "exception": null
+    },
+    {
+      "table": "Incident",
+      "rls": false,
+      "force": false,
+      "policy": false,
+      "exception": "Phase-12 control-plane incident rows are read by global watchdog/monitor paths."
+    },
+    {
+      "table": "Insight",
+      "rls": true,
+      "force": true,
+      "policy": true,
+      "exception": null
+    },
+    {
+      "table": "InstallCheck",
+      "rls": true,
+      "force": true,
+      "policy": true,
+      "exception": null
+    },
+    {
+      "table": "Integration",
+      "rls": true,
+      "force": true,
+      "policy": true,
+      "exception": null
+    },
+    {
+      "table": "Item",
+      "rls": true,
+      "force": true,
+      "policy": true,
+      "exception": null
+    },
+    {
+      "table": "Job",
+      "rls": true,
+      "force": true,
+      "policy": true,
+      "exception": null
+    },
+    {
+      "table": "KillSwitch",
+      "rls": true,
+      "force": true,
+      "policy": true,
+      "exception": null
+    },
+    {
+      "table": "MediaSource",
+      "rls": true,
+      "force": true,
+      "policy": true,
+      "exception": null
+    },
+    {
+      "table": "Membership",
+      "rls": false,
+      "force": false,
+      "policy": false,
+      "exception": "Authentication resolves memberships before a workspace context exists."
+    },
+    {
+      "table": "Niche",
+      "rls": true,
+      "force": true,
+      "policy": true,
+      "exception": null
+    },
+    {
+      "table": "OAuthAuthorization",
+      "rls": true,
+      "force": true,
+      "policy": true,
+      "exception": null
+    },
+    {
+      "table": "OperationalPolicy",
+      "rls": true,
+      "force": true,
+      "policy": true,
+      "exception": null
+    },
+    {
+      "table": "OrchestrationRun",
+      "rls": true,
+      "force": true,
+      "policy": true,
+      "exception": null
+    },
+    {
+      "table": "OrchestrationTask",
+      "rls": true,
+      "force": true,
+      "policy": true,
+      "exception": null
+    },
+    {
+      "table": "PerformanceSnapshot",
+      "rls": true,
+      "force": true,
+      "policy": true,
+      "exception": null
+    },
+    {
+      "table": "Product",
+      "rls": true,
+      "force": true,
+      "policy": true,
+      "exception": null
+    },
+    {
+      "table": "PublishingAccount",
+      "rls": true,
+      "force": true,
+      "policy": true,
+      "exception": null
+    },
+    {
+      "table": "PublishingAccountCredential",
+      "rls": true,
+      "force": true,
+      "policy": true,
+      "exception": null
+    },
+    {
+      "table": "PublishingSchedule",
+      "rls": true,
+      "force": true,
+      "policy": true,
+      "exception": null
+    },
+    {
+      "table": "QualityReport",
+      "rls": true,
+      "force": true,
+      "policy": true,
+      "exception": null
+    },
+    {
+      "table": "RecoveryRun",
+      "rls": true,
+      "force": true,
+      "policy": true,
+      "exception": null
+    },
+    {
+      "table": "ReleaseCheck",
+      "rls": true,
+      "force": true,
+      "policy": true,
+      "exception": null
+    },
+    {
+      "table": "ResearchReport",
+      "rls": true,
+      "force": true,
+      "policy": true,
+      "exception": null
+    },
+    {
+      "table": "RuntimeEvent",
+      "rls": true,
+      "force": true,
+      "policy": true,
+      "exception": null
+    },
+    {
+      "table": "RuntimeInstance",
+      "rls": true,
+      "force": true,
+      "policy": true,
+      "exception": null
+    },
+    {
+      "table": "SandboxRun",
+      "rls": true,
+      "force": true,
+      "policy": true,
+      "exception": null
+    },
+    {
+      "table": "SecurityEvent",
+      "rls": true,
+      "force": true,
+      "policy": true,
+      "exception": null
+    },
+    {
+      "table": "Task",
+      "rls": true,
+      "force": true,
+      "policy": true,
+      "exception": null
+    },
+    {
+      "table": "WorkflowDefinition",
+      "rls": true,
+      "force": true,
+      "policy": true,
+      "exception": null
+    },
+    {
+      "table": "WorkflowRun",
+      "rls": true,
+      "force": true,
+      "policy": true,
+      "exception": null
+    }
+  ],
+  "issues": [],
+  "exceptions": [
+    {
+      "table": "AgentRun",
+      "reason": "Control-plane agent run state is read outside a workspace transaction."
+    },
+    {
+      "table": "AuditEvent",
+      "reason": "Global control-plane audit writes via writeAuditEvent(prisma) without workspace context; FORCE RLS would break them."
+    },
+    {
+      "table": "Incident",
+      "reason": "Phase-12 control-plane incident rows are read by global watchdog/monitor paths."
+    },
+    {
+      "table": "Membership",
+      "reason": "Authentication resolves memberships before a workspace context exists."
+    }
+  ],
+  "outcome": "passed"
+}
