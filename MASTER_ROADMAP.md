@@ -137,7 +137,9 @@
   Account-Binding/Revocation, Publishing-Credential-Fail-closed, MCP-Registry,
   Protokollvalidierung, Management-Isolation, Dashboard, Agent-Fence,
   Child-Isolation, Ressourcenlimits, Filesystem-/Netzwerk-Policy,
-  Post-Handshake-Fence). Offen: PR #100 (cgroup-Ressourcenprofil).
+  Post-Handshake-Fence). PR #100 (cgroup-Ressourcenprofil) wurde nach der
+  Integration als `superseded` geschlossen; sein Inhalt ist vollständig im
+  gemergten Integrationsstand enthalten (zusätzlich Re-Fence-Prüfung).
 - **K.2 technisch abgeschlossen**: 34/34 K.2-Funktionssuiten, 430/430 Tests,
   zwei isolierte `qa:full`-Läufe (430/430), Playwright/MECE/Frontend, Secret-
   Scan 0 Treffer, aktive negative Cross-Workspace-Tests für die vier
@@ -180,9 +182,12 @@
   aus), Playwright 9/9, MECE 30/30, Frontend 23/23, Medienregression PASS,
   RLS 55/0, Secret-Scan 0 Findings, Betriebshandbuch
   `docs/operations/RUNBOOK.md`. Nachweis `PHASE_K8_ACCEPTANCE.md`.
-- Status: **PHASE_K_LOCAL_ACCEPTANCE_COMPLETE**. Produktivfreigabe, externe
-  Live-Verifikation, reales Betriebs-RPO/RTO und 24/7-Betrieb offen; STOP
-  aktiv, kein Commit/Push/PR/Merge/Deploy.
+- Integrations-PR **#103** regulär gemergt (`84728dd…`); Post-Merge-CI
+  `46531114625` SUCCESS. PR #100 als `superseded` geschlossen.
+- Status: **PHASE_K_GITHUB_INTEGRATION_COMPLETE / GITHUB_INTEGRATED = true**.
+  Produktivfreigabe, externe Live-Verifikation, reales Betriebs-RPO/RTO und
+  24/7-Betrieb weiterhin offen; STOP aktiv, kein Deployment/Publishing,
+  keine Paid-Provider.
 
 ## Post-K master roadmap L–T (2026-11-29)
 

@@ -66,7 +66,7 @@ scores. Sie dürfen nicht als Abnahmequote zitiert werden.
 | UI-Härtung | PARTIAL | `rightsStatus:"AUTHORIZED"` und `highlights: []` in Phase-G-Pfaden; Fehler→leere Listen. |
 | RPO/RTO, 24/7, Hardware | NOT_MEASURED / HARDWARE_BLOCKED | Kein Betriebsnachweis, kein Power-Loss/Wake-on-LAN/Thermik. |
 | CI für lokalen Freeze | NOT_VERIFIED | `main` grün, aber lokale Änderungen nie in GitHub-CI. |
-| Branch-Schutz, PR #100 | EXTERNAL_BLOCKED / APPROVAL_PENDING | Kein geschützter Merge-Pfad, cgroup-Profil offen. |
+| Branch-Schutz | EXTERNAL_BLOCKED | Kein geschützter Merge-Pfad; PR #100 ist inzwischen `superseded` geschlossen, PR #103 regulär gemergt. |
 
 ## 4. Autonomie — nüchtern betrachtet
 
@@ -133,7 +133,11 @@ folgenden Nachweise vorliegen:
 
 ## 8. Abschlussstatus
 
-**PHASE_K_LOCAL_ACCEPTANCE_COMPLETE — POST_K_PRODUCT_READINESS_NOT_MET.**
+**PHASE_K_GITHUB_INTEGRATION_COMPLETE — POST_K_PRODUCT_READINESS_NOT_MET.**
+
+Der lokale Stand ist über PR #103 mit grüner PR-/Post-Merge-CI in `main`
+integriert; das ändert nichts an der Produktreife. GitHub-Integration ist
+keine Produktionsfreigabe.
 
 Das ist keine Aufforderung zum sofortigen Weiterbau. Es ist die ehrliche
 Grundlage für eine Freigabeentscheidung. Die technische Basis ist gut;

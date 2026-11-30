@@ -225,8 +225,8 @@
       ]
     }
   ],
-  "localMainSha": "a159c83bf8d772ce391ffeb4bf2185f6807fd859",
-  "remoteMainSha": "a159c83bf8d772ce391ffeb4bf2185f6807fd859",
+  "localMainSha": "84728dd4d0cb8188539268521eb1dee54d12ed83",
+  "remoteMainSha": "84728dd4d0cb8188539268521eb1dee54d12ed83",
   "tests": {
     "testFiles": 117,
     "tests": 446
@@ -235,7 +235,7 @@
   "phaseStatus": {
     "I": "PHASE_I_MAIN_INTEGRATION_COMPLETE",
     "J": "PHASE_J_TECHNICAL_ACCEPTANCE_COMPLETE / PHASE_J_OPERATIONAL_VERIFICATION_PENDING",
-    "K": "PHASE_K_LOCAL_ACCEPTANCE_COMPLETE / EXTERNAL_BLOCKED"
+    "K": "PHASE_K_GITHUB_INTEGRATION_COMPLETE / EXTERNAL_BLOCKED"
   },
   "phaseEvidence": {
     "J": {
@@ -247,10 +247,14 @@
     "K": {
       "preparation": "PHASE_K_PREPARATION.md",
       "inventory": "PHASE_K1_CLOSEOUT.md",
-      "mergedPrs": "81-102",
-      "openPrs": [
-        100
-      ],
+      "mergedPrs": "81-102,103",
+      "openPrs": [],
+      "integrationPr": 103,
+      "integrationPrHeadSha": "82955e69435bb05029c0e8105f5e56b591603c94",
+      "integrationMergeSha": "84728dd4d0cb8188539268521eb1dee54d12ed83",
+      "postMergeCi": 46531114625,
+      "pr100ClosedAsSuperseded": true,
+      "githubIntegrated": true,
       "acceptance": [
         "PHASE_K1_ACCEPTANCE.md",
         "PHASE_K2_ACCEPTANCE.md",
