@@ -83,6 +83,7 @@ model Workspace {
   mediaSources         MediaSource[]
   researchReports      ResearchReport[]
   qualityReports       QualityReport[]
+  skills               Skill[]
 }
 
 enum MembershipRole {
@@ -1176,4 +1177,24 @@ model PublishingAccountCredential {
   account     PublishingAccount @relation(fields: [workspaceId, accountId], references: [workspaceId, id], onDelete: Cascade)
 
   @@unique([workspaceId, accountId])
+}
+
+/// Phase L.1: workspace-scoped central skill registry. A skill is a reusable
+/// capability definition; versions and evaluations are added in L.2/L.3.
+model Skill {
+  id          String   @id @default(cuid())
+  workspaceId String
+  key         String
+  name        String
+  description String?
+  capability  String
+  enabled     Boolean  @default(true)
+  definition  Json
+  createdBy   String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@unique([workspaceId, key])
+  @@index([workspaceId, enabled])
 }

@@ -43,6 +43,14 @@ import {
   oauthCookieName,
   readOAuthCookie,
 } from './api-integration-center/service.js';
+import {
+  createSkill,
+  getSkill,
+  listSkills,
+  skillErrorBody,
+  skillErrorStatus,
+  updateSkill,
+} from './skill-registry.js';
 
 function randomToken(): string {
   return randomUUID().replace(/-/g, '').slice(0, 16);
@@ -1320,6 +1328,41 @@ app.post('/api/agent-tasks/:id/run', async (req, reply) => {
   });
 });
 
+
+// Phase L.1 — central skill registry (no second runtime or queue)
+app.get('/api/skills', async (req, reply) => {
+  const ctx = await requireAuthWorkspace(req, reply);
+  if (!ctx) return;
+  return { skills: await listSkills(ctx.workspaceId) };
+});
+app.post('/api/skills', async (req, reply) => {
+  const ctx = await requireAuthWorkspace(req, reply);
+  if (!ctx || !requireOperatorRole(ctx, reply)) return;
+  try {
+    const skill = await createSkill(ctx.workspaceId, req.body ?? {}, ctx.userId);
+    reply.code(201).send({ skill }); return;
+  } catch (error) {
+    reply.code(skillErrorStatus(error)).send(skillErrorBody(error)); return;
+  }
+});
+app.get('/api/skills/:id', async (req, reply) => {
+  const ctx = await requireAuthWorkspace(req, reply);
+  if (!ctx) return;
+  const skill = await getSkill(ctx.workspaceId, (req.params as any).id);
+  if (!skill) return reply.code(404).send({ error: 'NOT_FOUND' });
+  return { skill };
+});
+app.patch('/api/skills/:id', async (req, reply) => {
+  const ctx = await requireAuthWorkspace(req, reply);
+  if (!ctx || !requireOperatorRole(ctx, reply)) return;
+  try {
+    const skill = await updateSkill(ctx.workspaceId, (req.params as any).id, req.body ?? {}, ctx.userId);
+    if (!skill) return reply.code(404).send({ error: 'NOT_FOUND' });
+    return { skill };
+  } catch (error) {
+    reply.code(skillErrorStatus(error)).send(skillErrorBody(error)); return;
+  }
+});
 
 // Cross-platform content intelligence
 app.get('/api/content-posts', async (req, reply) => {
