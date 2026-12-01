@@ -88,6 +88,7 @@ model Workspace {
   skillEvaluations     SkillEvaluation[]
   memories             EnterpriseMemory[]
   knowledgeTransfers   KnowledgeTransfer[]
+  decisionReplays      DecisionReplay[]
 }
 
 enum MembershipRole {
@@ -1297,4 +1298,27 @@ model KnowledgeTransfer {
   @@unique([workspaceId, key])
   @@index([workspaceId, status])
   @@index([workspaceId, toAgentKey])
+}
+
+/// Phase L.6: isolated decision replay/simulation. Read-only with respect to
+/// the source rows; never calls a provider, browser, publisher or queue.
+model DecisionReplay {
+  id         String   @id @default(cuid())
+  workspaceId String
+  key        String
+  mode       String
+  sourceType String
+  sourceId   String?
+  input      Json
+  decision   Json
+  contentHash String
+  outcome    String
+  evidence   Json
+  provenance Json
+  createdBy  String?
+  createdAt  DateTime @default(now())
+  workspace  Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@unique([workspaceId, key])
+  @@index([workspaceId, mode, outcome])
 }

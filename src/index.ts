@@ -85,6 +85,14 @@ import {
   transferErrorBody,
   transferErrorStatus,
 } from './knowledge-transfer.js';
+import {
+  getReplay,
+  listReplays,
+  replayErrorBody,
+  replayErrorStatus,
+  replayOrchestrationDecision,
+  simulateDecision,
+} from './decision-replay.js';
 
 function randomToken(): string {
   return randomUUID().replace(/-/g, '').slice(0, 16);
@@ -1562,6 +1570,41 @@ app.post('/api/knowledge-transfers/:id/decide', async (req, reply) => {
   } catch (error) {
     reply.code(transferErrorStatus(error)).send(transferErrorBody(error)); return;
   }
+});
+
+// Phase L.6 — isolated decision replay and simulation (no external effects)
+app.get('/api/replays', async (req, reply) => {
+  const ctx = await requireAuthWorkspace(req, reply);
+  if (!ctx) return;
+  return { replays: await listReplays(ctx.workspaceId) };
+});
+app.post('/api/replays/simulate', async (req, reply) => {
+  const ctx = await requireAuthWorkspace(req, reply);
+  if (!ctx || !requireOperatorRole(ctx, reply)) return;
+  try {
+    const replay = await simulateDecision(ctx.workspaceId, req.body ?? {}, ctx.userId);
+    reply.code(201).send({ replay }); return;
+  } catch (error) {
+    reply.code(replayErrorStatus(error)).send(replayErrorBody(error)); return;
+  }
+});
+app.post('/api/replays/orchestration/:runId', async (req, reply) => {
+  const ctx = await requireAuthWorkspace(req, reply);
+  if (!ctx || !requireOperatorRole(ctx, reply)) return;
+  const mode = (req.body as any)?.mode ?? 'replay';
+  try {
+    const replay = await replayOrchestrationDecision(ctx.workspaceId, (req.params as any).runId, mode, ctx.userId);
+    reply.code(201).send({ replay }); return;
+  } catch (error) {
+    reply.code(replayErrorStatus(error)).send(replayErrorBody(error)); return;
+  }
+});
+app.get('/api/replays/:id', async (req, reply) => {
+  const ctx = await requireAuthWorkspace(req, reply);
+  if (!ctx) return;
+  const replay = await getReplay(ctx.workspaceId, (req.params as any).id);
+  if (!replay) return reply.code(404).send({ error: 'NOT_FOUND' });
+  return { replay };
 });
 
 // Cross-platform content intelligence
