@@ -77,6 +77,14 @@ import {
   retentionReport,
   supersedeMemory,
 } from './enterprise-memory.js';
+import {
+  decideTransfer,
+  getTransfer,
+  listTransfers,
+  proposeTransfer,
+  transferErrorBody,
+  transferErrorStatus,
+} from './knowledge-transfer.js';
 
 function randomToken(): string {
   return randomUUID().replace(/-/g, '').slice(0, 16);
@@ -1511,6 +1519,48 @@ app.post('/api/memory/:id/supersede', async (req, reply) => {
     return { memory };
   } catch (error) {
     reply.code(memoryErrorStatus(error)).send(memoryErrorBody(error)); return;
+  }
+});
+
+// Phase L.5 — explicit knowledge transfer between agents in one workspace
+app.get('/api/knowledge-transfers', async (req, reply) => {
+  const ctx = await requireAuthWorkspace(req, reply);
+  if (!ctx) return;
+  const query = (req.query ?? {}) as any;
+  return {
+    transfers: await listTransfers(ctx.workspaceId, {
+      agentKey: query.agentKey ? String(query.agentKey) : undefined,
+      status: query.status ? String(query.status) : undefined,
+    }),
+  };
+});
+app.post('/api/knowledge-transfers', async (req, reply) => {
+  const ctx = await requireAuthWorkspace(req, reply);
+  if (!ctx || !requireOperatorRole(ctx, reply)) return;
+  try {
+    const transfer = await proposeTransfer(ctx.workspaceId, req.body ?? {}, ctx.userId);
+    reply.code(201).send({ transfer }); return;
+  } catch (error) {
+    reply.code(transferErrorStatus(error)).send(transferErrorBody(error)); return;
+  }
+});
+app.get('/api/knowledge-transfers/:id', async (req, reply) => {
+  const ctx = await requireAuthWorkspace(req, reply);
+  if (!ctx) return;
+  const transfer = await getTransfer(ctx.workspaceId, (req.params as any).id);
+  if (!transfer) return reply.code(404).send({ error: 'NOT_FOUND' });
+  return { transfer };
+});
+app.post('/api/knowledge-transfers/:id/decide', async (req, reply) => {
+  const ctx = await requireAuthWorkspace(req, reply);
+  if (!ctx || !requireOperatorRole(ctx, reply)) return;
+  const accept = (req.body as any)?.accept === true;
+  try {
+    const transfer = await decideTransfer(ctx.workspaceId, (req.params as any).id, accept, ctx.userId);
+    if (!transfer) return reply.code(404).send({ error: 'NOT_FOUND' });
+    return { transfer };
+  } catch (error) {
+    reply.code(transferErrorStatus(error)).send(transferErrorBody(error)); return;
   }
 });
 

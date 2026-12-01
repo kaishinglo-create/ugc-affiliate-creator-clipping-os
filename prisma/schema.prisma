@@ -87,6 +87,7 @@ model Workspace {
   skillVersions        SkillVersion[]
   skillEvaluations     SkillEvaluation[]
   memories             EnterpriseMemory[]
+  knowledgeTransfers   KnowledgeTransfer[]
 }
 
 enum MembershipRole {
@@ -1220,6 +1221,7 @@ model SkillVersion {
   workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
   skill       Skill     @relation(fields: [workspaceId, skillId], references: [workspaceId, id], onDelete: Cascade)
   evaluations SkillEvaluation[]
+  transfers   KnowledgeTransfer[]
 
   @@unique([workspaceId, skillId, version])
   @@unique([workspaceId, id])
@@ -1263,8 +1265,36 @@ model EnterpriseMemory {
   workspace         Workspace         @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
   supersededBy      EnterpriseMemory? @relation("MemorySupersedes", fields: [supersededById], references: [id], onDelete: SetNull)
   supersedes        EnterpriseMemory[] @relation("MemorySupersedes")
+  transfers         KnowledgeTransfer[]
 
   @@unique([workspaceId, key])
+  @@unique([workspaceId, id])
   @@index([workspaceId, visibility, sensitivity])
   @@index([workspaceId, retentionUntil])
+}
+
+/// Phase L.5: explicit, audited transfer of existing knowledge between two
+/// agents in the same workspace. It never copies memory or skill rows.
+model KnowledgeTransfer {
+  id             String            @id @default(cuid())
+  workspaceId    String
+  key            String
+  fromAgentKey   String
+  toAgentKey     String
+  memoryId       String?
+  skillVersionId String?
+  status         String            @default("proposed")
+  note           String?
+  provenance     Json
+  createdBy      String?
+  createdAt      DateTime          @default(now())
+  decidedBy      String?
+  decidedAt      DateTime?
+  workspace      Workspace         @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  memory         EnterpriseMemory? @relation(fields: [workspaceId, memoryId], references: [workspaceId, id], onDelete: SetNull)
+  skillVersion   SkillVersion?     @relation(fields: [workspaceId, skillVersionId], references: [workspaceId, id], onDelete: SetNull)
+
+  @@unique([workspaceId, key])
+  @@index([workspaceId, status])
+  @@index([workspaceId, toAgentKey])
 }
