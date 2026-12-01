@@ -12,7 +12,8 @@ const state = {
     controlStatus: null, media: null,
     apiIntegrations: [], apiIntegrationHealth: null, apiIntegrationDetail: null,
     publishingOverview: null, affiliateRevenue: null, affiliateLinks: [], analyticsSources: null,
-    incidents: [], recoveries: [], improvements: [], sandboxes: []
+    incidents: [], recoveries: [], improvements: [], sandboxes: [],
+    knowledge: null
   },
   loading: false,
   error: null,
@@ -345,6 +346,65 @@ async function loadAgentsData() {
   state.data.sandboxes = sandboxes;
   state.data.operations = operations;
   state.data.operationsHistory = operationsHistory;
+  try { await loadKnowledgeData(); }
+  catch (err) { if (err && err.status === 401) throw err; }
+}
+
+const KNOWLEDGE_SOURCES = {
+  skills: { url: "/api/skills", field: "skills", label: "Skills" },
+  memory: { url: "/api/memory", field: "memories", label: "Enterprise Memory" },
+  transfers: { url: "/api/knowledge-transfers", field: "transfers", label: "Knowledge Transfers" },
+  replays: { url: "/api/replays", field: "replays", label: "Decision Replays" }
+};
+
+async function loadKnowledgeData() {
+  const result = {};
+  await Promise.all(Object.entries(KNOWLEDGE_SOURCES).map(async ([key, source]) => {
+    try {
+      const response = await api(source.url);
+      const rows = Array.isArray(response[source.field]) ? response[source.field] : [];
+      result[key] = { label: source.label, state: rows.length ? "connected" : "no data", rows, error: null };
+    } catch (err) {
+      if (err && err.status === 401) throw err;
+      result[key] = { label: source.label, state: "error", rows: [], error: errorText(err) };
+    }
+  }));
+  state.data.knowledge = result;
+}
+
+function knowledgeRow(source, row) {
+  if (source === "skills") {
+    return '<li><b>'+esc(row.key)+'</b> · '+esc(row.capability)+' · '+esc(row.enabled ? "enabled" : "disabled")+'</li>';
+  }
+  if (source === "memory") {
+    return '<li><b>'+esc(row.key)+'</b> · '+esc(row.sourceType)+' · '+esc(row.sensitivity)+' · provenance: '+esc(row.provenance && row.provenance.source ? row.provenance.source : "missing")+'</li>';
+  }
+  if (source === "transfers") {
+    return '<li><b>'+esc(row.key)+'</b> · '+esc(row.fromAgentKey)+' → '+esc(row.toAgentKey)+' · '+esc(row.status)+'</li>';
+  }
+  return '<li><b>'+esc(row.key || row.id)+'</b> · '+esc(row.mode)+' · '+esc(row.outcome)+' · hash: '+esc(String(row.contentHash || "").slice(0,12))+'</li>';
+}
+
+function knowledgePanel() {
+  const knowledge = state.data.knowledge;
+  if (!knowledge) {
+    return heading("Knowledge & Skills", "Phase L local knowledge systems.", "") + '<section class="panel"><p class="sub">not loaded — no data displayed.</p></section>';
+  }
+  const sections = Object.entries(knowledge).map(([key, source]) => {
+    const color = source.state === "error" ? "red" : source.state === "connected" ? "green" : "";
+    let body;
+    if (source.state === "error") {
+      body = '<p class="notice" role="alert">error: '+esc(source.error)+'. No rows are shown for this source.</p>';
+    } else if (!source.rows.length) {
+      body = '<p class="sub">no data — an empty result, not an error.</p>';
+    } else {
+      body = '<ul>'+source.rows.slice(0,5).map(row=>knowledgeRow(key,row)).join("")+'</ul>'+
+        '<p class="sub">showing '+Math.min(5,source.rows.length)+' of '+source.rows.length+' stored rows.</p>';
+    }
+    return '<section class="panel"><h3>'+esc(source.label)+'</h3>'+tag(source.state,color)+body+'</section>';
+  }).join("");
+  return heading("Knowledge & Skills", "Phase L local knowledge systems. Truth-first: every source shows its own state; no fake or live-verified values.") +
+    '<div class="notice">Local workspace data only. External live verification: not verified — external verification required. No publishing, no payment, no paid provider, no autonomous external action.</div>' + sections;
 }
 
 async function loadClippingData() {
@@ -691,6 +751,7 @@ function agents() {
   phaseIHealthPanel() +
   publishingOverviewPanel() +
   aiPanel() +
+  knowledgePanel() +
   '<section class="panel"><h2>Add agent</h2><form id="agent-form" class="field-grid"><div class="field"><label>Name</label><input name="name" required></div><div class="field"><label>Role</label><input name="role" required></div><div class="field"><button class="btn primary" type="submit">Create agent</button></div></form>' + (agents.length ? agents.map(a=>'<p>'+esc(a.name)+' — '+esc(a.role)+'</p>').join("") : '<p class="sub">No agents yet.</p>') + '</section>' +
   '<section class="panel"><h2>Add agent task</h2><form id="agent-task-form" class="field-grid"><div class="field"><label>Name</label><input name="name" required></div><div class="field"><label>Agent</label><select name="agentId"><option value="">(none)</option>'+agentOptions+'</select></div><div class="field full"><label>Input (optional)</label><input name="input"></div><div class="field"><button class="btn" type="submit">Create task</button></div></form>' + (tasks.length ? tasks.map(t=>'<p>'+esc(t.name)+' — '+esc(t.status)+'</p>').join("") : '<p class="sub">No tasks yet.</p>') + '<p class="sub">No run button is offered: POST /api/agent-tasks/:id/run currently returns 501 AGENT_RUNTIME_NOT_CONNECTED.</p>' + '</section>' + loadingBlock();
 }

@@ -210,7 +210,8 @@ globalThis.__hooks = {
   updateControlLink, loadControlStatus, mediaState, uploadMedia, createMediaJob,
   processMediaJob, pollMediaJob, previewMediaFile, cancelMediaJob, retryMediaJob,
   exportSelectedClips, detectHighlights, writeSubtitles, loadDiscoveryData,
-  loadAnalyticsData, apiIntegrationCenter, apiIntegrationDetailPanel
+  loadAnalyticsData, apiIntegrationCenter, apiIntegrationDetailPanel,
+  loadAgentsData, loadKnowledgeData, knowledgePanel
 };`;
   runInContext(source + hooksSource, context);
 
@@ -497,3 +498,46 @@ describe('frontend controls regression', () => {
 function hooksFormat(hooks: any): string {
   return hooks.formatCents(1250);
 }
+
+describe('Phase L.7 knowledge panel', () => {
+  it('renders stored source states without inventing data', async () => {
+    const h = createHarness({
+      '/api/skills': { body: { skills: [{ key: 'clip-ranker', capability: 'creative.rank_clips', enabled: true }] } },
+      '/api/memory': { body: { memories: [{ key: 'finding', sourceType: 'stored_rows', sensitivity: 'internal', provenance: { source: 'creative.rank_clips' } }] } },
+      '/api/knowledge-transfers': { body: { transfers: [{ key: 'share-1', fromAgentKey: 'creative', toAgentKey: 'analytics', status: 'accepted' }] } },
+      '/api/replays': { body: { replays: [{ key: 'sim-1', mode: 'simulate', outcome: 'valid', contentHash: 'abcdef1234567890' }] } },
+    });
+    h.hooks.state.user = { id: 'user-1' };
+    h.hooks.state.view = 'agents';
+
+    await h.hooks.loadAgentsData();
+    h.hooks.renderPage();
+    const page = h.elements.get('page')!.innerHTML;
+
+    expect(page).toContain('Knowledge & Skills');
+    expect(page).toContain('connected');
+    expect(page).toContain('creative.rank_clips');
+    expect(page).toContain('provenance: creative.rank_clips');
+    expect(page).toContain('not verified');
+    expect(page).toContain('external verification required');
+    expect(page).toContain('abcdef123456');
+    expect(page).not.toContain('AUTHORIZED');
+  });
+
+  it('shows an explicit per-source error instead of an empty list', async () => {
+    const h = createHarness({
+      '/api/memory': { status: 500, body: { error: 'MEMORY_UNAVAILABLE' } },
+    });
+    h.hooks.state.user = { id: 'user-1' };
+    h.hooks.state.view = 'agents';
+
+    await h.hooks.loadAgentsData();
+    h.hooks.renderPage();
+    const page = h.elements.get('page')!.innerHTML;
+
+    expect(page).toContain('MEMORY_UNAVAILABLE');
+    expect(page).toContain('No rows are shown for this source');
+    expect(page).toContain('no data — an empty result, not an error');
+    expect(h.hooks.state.data.knowledge.memory.rows).toEqual([]);
+  });
+});
