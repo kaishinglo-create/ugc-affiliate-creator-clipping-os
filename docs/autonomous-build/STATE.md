@@ -1,5 +1,25 @@
 # STATE
 
+## Phase L — Implementierung in_progress (2026-12-01)
+
+- Branch `feature/phase-l`, Basis `20866bc02aff3fe94847d7472bfd106a65033e08`,
+  HEAD `78b227a`. Kein Push/PR/Merge, kein Deployment/Publishing.
+- L.1 `6a85df3` Skill-Registry (Skill-Tabelle+RLS, Service, `/api/skills`, 4 Tests).
+- L.2 `223655b` Versionierung/Dependencies (SkillVersion, Hash, Zyklen-/Cross-
+  Workspace-Sperre, 5 Tests).
+- L.3 `85666a0` lokale Evaluation + Aktivierungsgate (SkillEvaluation, 6 Checks,
+  4 Tests; keine externen Calls).
+- L.4 `78b227a` Enterprise Memory (Provenance/Retention/ACL, `/api/memory*`,
+  5 Tests). Kein zweites Memory-System.
+- Gates nach L.4: Typecheck/ESLint/`git diff --check` grün; neue Tests 18/18;
+  vollständige Suite **464/464 in 121 Dateien**, Exit 0, 995,71 s, 0 Fehler;
+  RLS **59 Tabellen/0 Issues** mit `ugc_os_app`; 55 Migrationen.
+- Status: **PHASE_L_IMPLEMENTATION_IN_PROGRESS**. L.5–L.8, Phase-L-Abnahme,
+  2× `qa:full` und Browser-Gates stehen aus.
+- STOP aktiv, Controller/Supervisor gestoppt, keine externe Live-Aktion,
+  keine Paid-Provider. Details: `PHASE_L_IMPLEMENTATION_PLAN.md` §12–13,
+  `PHASE_L_INVENTORY.md`, `docs/testing/evidence/phase-l/baseline.json`.
+
 ## Phase K — GitHub-Integration abgeschlossen (2026-11-30)
 
 - Freigabe für Push → PR → CI → Merge → Post-Merge-Verifikation war

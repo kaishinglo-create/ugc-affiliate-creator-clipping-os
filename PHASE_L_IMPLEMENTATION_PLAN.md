@@ -239,3 +239,36 @@ er ist kein Push-/Merge- und kein Produktionsfreigabe-Dokument.
    gestartet werden; kein Scope in spätere Phasen (M–T) ziehen.
 
 Kein Push, kein PR und kein Merge ohne separate Freigabe. STOP bleibt aktiv.
+
+## 12. Zwischenstand nach L.1–L.4 (2026-11-30/2026-12-01)
+
+Status: **PHASE_L_IMPLEMENTATION_IN_PROGRESS** (nicht `LOCAL_ACCEPTANCE_COMPLETE`).
+
+| Paket | Commit | Implementierung | Tests | Security / RLS | Grenzen / Blocker |
+|---|---|---|---|---|---|
+| L.1 | `6a85df3` | `Skill`-Tabelle, `src/skill-registry.ts`, `/api/skills`, 4 Routen | `tests/skill-registry.test.ts` (4) | Operator-Gate, Key-/Payload-Validierung, Secret-Feld-Ablehnung, Audit, RLS | keine UI (L.7); keine externen Effekte; kein DUPLICATE zu `AgentDefinition.capabilities` |
+| L.2 | `223655b` | `SkillVersion`, Hash, Dependency-Graph, Aktivierung, `/api/skills/:id/versions*` | `tests/skill-versioning.test.ts` (5) | Zyklus-/Missing-/Cross-Workspace-Dep blockiert, Hash-Mismatch blockiert, ein ACTIVE pro Skill, Audit, RLS | Gate ohne Evaluation erst in L.3 wirksam; keine externen Blocker |
+| L.3 | `85666a0` | `SkillEvaluation`, lokaler Evaluator, Aktivierungs-Guard | `tests/skill-evaluation.test.ts` (4) | 6 Checks, fail-closed, keine Provider-/Netzwerk-/Publishing-Calls, Audit, RLS | Evaluation ist strukturell, kein inhaltlicher Qualitätsrank; keine externen Blocker |
+| L.4 | `78b227a` | `EnterpriseMemory`, Provenance/Retention/ACL, `/api/memory*` | `tests/enterprise-memory.test.ts` (5) | Workspace-RLS, Department-ACL, Sensitivity, future Retention, Secret-Ablehnung, Audit, Purge nur autorisiert | keine Vektorsuche, keine Crawler-Integration; L.5/6 fehlen; keine externen Blocker |
+
+Gemessene Gates auf `feature/phase-l` nach L.4:
+
+- Typecheck Exit 0, ESLint Exit 0, `git diff --check` sauber.
+- Neue Phase-L-Tests: **18/18 in 4 Dateien**.
+- Vollständige Suite: **464/464 in 121 Dateien**, Exit 0, 995,71 s, 0 Fehler.
+- RLS-Audit: **59 Workspace-Tabellen, 0 Issues**, Rolle `ugc_os_app`, kein Superuser/BYPASSRLS.
+- Migrationen: 55 (51 aus Phase K + 4 Phase-L-Migrationen).
+- STOP aktiv, Controller/Supervisor nicht laufend, kein Push/PR/Merge.
+
+Noch offen: L.5 Wissenstransfer, L.6 Replay/Simulation, L.7 UI, L.8 Abnahme
+inklusive 2× `qa:full` und Browser-Gates. Externe Live-Verifikation,
+Produktivfreigabe, 24/7 und Paid-Provider bleiben unverändert blockiert.
+
+## 13. L.5 — Wissenstransfer (Bestimmung, nicht neu erfunden)
+
+Laut Roadmap: „cross-agent knowledge transfer" — ein Wissenstransfer zwischen
+zwei Agenten im selben Workspace, auf Basis von L.1–L.4. Nicht neu zu bauen
+sind Agent-Runtime, Queue, Scheduler, Audit, RLS, Credentials, Browser, MCP,
+Approval und Enterprise Memory selbst. L.5 ergänzt eine explizite,
+auditierte Transferbeziehung über bestehende `EnterpriseMemory`- und
+`SkillVersion`-Zeilen. Keine externen Seiteneffekte.
