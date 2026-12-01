@@ -1,6 +1,24 @@
 # STATE
 
-## Phase L — Implementierung in_progress (2026-12-01)
+## Phase L — lokale Gesamtabnahme abgeschlossen (2026-12-01)
+
+- Status: **PHASE_L_LOCAL_ACCEPTANCE_COMPLETE**; Branch `feature/phase-l`,
+  HEAD `f8f9263731d1e04bc1f3807a4fbf8aed59c2eed4`. Working Tree sauber,
+  `git diff --check` sauber, kein Push/PR/Merge.
+- L.1–L.8 abgeschlossen: Registry, Versionierung, Evaluation, Memory,
+  Wissenstransfer, Replay/Simulation, UI, Abnahme. Nachweis
+  `PHASE_L_ACCEPTANCE.md`; Plan `PHASE_L_IMPLEMENTATION_PLAN.md`;
+  Inventar `PHASE_L_INVENTORY.md`.
+- Gates: Typecheck/ESLint/Build Exit 0; Vitest **474/474 in 123 Dateien**
+  (0 failed, 0 skipped); 28 neue Phase-L-Tests; Playwright 9/9; MECE 30/30;
+  Frontend 23/23; Medienregression PASS; RLS 61/0; Security-Scan 594/3/0;
+  2× `qa:full` 474/474, Exit 0, Watchdog aus.
+- 57 Migrationen (6 neue), Source-Freeze `373ff469…` (323 Dateien,
+  reproduzierbar geprüft).
+- STOP aktiv, Controller/Supervisor gestoppt, `ugc`/`control` gestoppt; kein
+  Deployment/Publishing/Paid-Provider/24-7; keine Produktivfreigabe.
+
+## Phase L — Implementierung in_progress (2026-12-01, historisch)
 
 - Branch `feature/phase-l`, Basis `20866bc02aff3fe94847d7472bfd106a65033e08`,
   HEAD `78b227a`. Kein Push/PR/Merge, kein Deployment/Publishing.
