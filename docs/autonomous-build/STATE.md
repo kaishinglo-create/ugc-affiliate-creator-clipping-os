@@ -1,5 +1,16 @@
 # STATE
 
+## Phase M — Analyse abgeschlossen, Implementierung nicht gestartet (2026-12-01)
+
+- Status: **PHASE_M_ANALYSIS_COMPLETE / IMPLEMENTATION_NOT_STARTED**.
+- Read-only Bestandsaufnahme und Deduplizierung gegen Phase-L-Stand und
+  bestehende Plattform-Infrastruktur in `PHASE_M_IMPLEMENTATION_PLAN.md`.
+- M.0 erledigt; M.1/M.2/M.5/M.6 PART (bestehende Modelle/Routen/Views
+  erweiterbar); M.3/M.4/M.7 MISSING; keine DUPLICATE-Funktionen geplant.
+- Keine zweite Runtime, Queue, Credential-, Browser-, Memory- oder
+  Audit-Architektur. Öffentliche Antworten/Verträge/Reuse nur über bestehende
+  Approval-/Kill-Switch-Gates. Keine Paid-Provider, kein Push/PR/Merge.
+
 ## Phase L — lokale Gesamtabnahme abgeschlossen (2026-12-01)
 
 - Status: **PHASE_L_LOCAL_ACCEPTANCE_COMPLETE**; Branch `feature/phase-l`,
