@@ -29,6 +29,9 @@ header .wrap{flex-wrap:wrap}
 .phase{display:block;margin-bottom:.3rem}
 .phase-status{display:inline-block;margin-top:.35rem;padding:.1rem .5rem;border:1px solid var(--line);border-radius:.3rem}
 @media(max-width:40rem){.branches,.roadmap{grid-template-columns:1fr}}
+.hero-actions{display:flex;flex-wrap:wrap;align-items:center;gap:.7rem 1.15rem;margin-top:1.2rem}
+.hero-actions .button{margin-top:0}
+.hero .local-note{font-size:.9rem;margin:.75rem 0 0}
 </style>
 </head>
 <body>
@@ -38,7 +41,11 @@ header .wrap{flex-wrap:wrap}
 <div class="status">Entwicklungsprojekt · Lokaler Betrieb</div>
 <h1>UGC Affiliate Creator Clipping OS</h1>
 <p>Eine lokale Arbeitsumgebung für agentengestützte Recherche, Medienproduktion und Auswertung. Das System verbindet Content-Workflows mit nachvollziehbaren Freigaben.</p>
-<a class="button" href="https://github.com/kaishinglo-create/ugc-affiliate-creator-clipping-os">Quellcode auf GitHub</a>
+<div class="hero-actions">
+  <a class="button" href="http://127.0.0.1:3000/" target="_blank" rel="noopener noreferrer" aria-describedby="local-dashboard-note">Lokales Dashboard öffnen</a>
+  <a href="https://github.com/kaishinglo-create/ugc-affiliate-creator-clipping-os">Quellcode auf GitHub</a>
+</div>
+<p id="local-dashboard-note" class="local-note">Öffnet die UGC-OS-App auf diesem Gerät. Der lokale UGC-Dienst muss auf Port 3000 laufen.</p>
 </section>
 <section id="module" aria-labelledby="module-title">
 <h2 id="module-title">Projektmodule</h2>
