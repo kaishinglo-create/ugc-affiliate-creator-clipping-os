@@ -1,7 +1,7 @@
 ---
 description: Prüft Frontend, Formulare, Browser-Verhalten und Responsive UI
 mode: subagent
-model: ollama-cloud/beam
+model: opencode/beam-free
 permission:
   edit: deny
   bash: allow

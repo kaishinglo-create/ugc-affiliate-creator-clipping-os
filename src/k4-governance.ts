@@ -1,23 +1,28 @@
 /**
  * K.4: single governance gate for all autonomous actions.
  *
- * Checks are evaluated in one workspace transaction: kill switch, STOP policy,
- * human approval, daily budget and sandbox policy. Every decision is audited.
+ * Checks are evaluated in one workspace transaction: kill switch, authoritative
+ * STOP policy, server-derived approval requirement, an atomic daily reservation
+ * and sandbox policy. Callers cannot disable approval or raise the budget cap.
+ * Every decision (including denials) is audited.
  */
 import { withWorkspaceTransaction } from '../lib/db.js';
 import { writeAuditEvent } from '../lib/audit.js';
 import { isKillSwitchActive } from '../lib/security.js';
 import { recoveryStopped } from './recovery-engine.js';
 import { sandboxCapabilities } from './sandbox-policy.js';
+import { GOVERNANCE_SAFE_LOCAL_ACTIONS, governancePolicyFor } from './governance-policy.js';
+import { assertStopClear } from './stop-gate.js';
 
 export type GovernanceDecision = {
   allowed: boolean;
   reason: string;
   checks: { killSwitch: boolean; stopPolicy: boolean; approval: boolean; budget: boolean; sandbox: boolean };
+  policy: { requireApproval: boolean; dailyCap: number; risk: string };
 };
 
-function denied(reason: string, checks: GovernanceDecision['checks']): GovernanceDecision {
-  return { allowed: false, reason, checks };
+function denied(reason: string, checks: GovernanceDecision['checks'], policy: GovernanceDecision['policy']): GovernanceDecision {
+  return { allowed: false, reason, checks, policy };
 }
 
 export async function assertAutonomousAction(input: {
@@ -25,52 +30,45 @@ export async function assertAutonomousAction(input: {
   actionType: string;
   actor: string;
   approvalId?: string | null;
-  requireApproval?: boolean;
-  budgetCap?: number;
   sandboxCommand?: { command: string; args: string[] };
 }): Promise<GovernanceDecision> {
+  const actionType = String(input.actionType ?? '').slice(0, 200);
+  const policy = governancePolicyFor(actionType);
   return withWorkspaceTransaction(input.workspaceId, async (tx: any) => {
     const checks: GovernanceDecision['checks'] = {
       killSwitch: false, stopPolicy: false, approval: false, budget: false, sandbox: false,
     };
     const kill = await isKillSwitchActive(input.workspaceId, tx);
-    if (kill || recoveryStopped()) {
-      return denied(kill ? 'KILL_SWITCH_ACTIVE' : 'STOP_POLICY_ACTIVE', checks);
+    // STOP is re-checked inside the transaction, immediately before the
+    // reservation write, so a raise during this transaction is honoured.
+    let stopActive = false;
+    try {
+      assertStopClear('k4_governance');
+    } catch {
+      stopActive = true;
+    }
+    if (kill || stopActive || recoveryStopped()) {
+      return denied(kill ? 'KILL_SWITCH_ACTIVE' : 'STOP_POLICY_ACTIVE', checks, policy);
     }
     checks.killSwitch = true;
     checks.stopPolicy = true;
 
-    if (input.requireApproval !== false) {
+    if (policy.requireApproval) {
       const approvalId = String(input.approvalId ?? '');
       const approval: any = approvalId
         ? await tx.approval.findFirst({
           where: {
             id: approvalId, workspaceId: input.workspaceId,
-            entityType: 'autonomous_action', entityId: input.actionType,
+            entityType: 'autonomous_action', entityId: actionType,
             status: 'approved', revokedAt: null,
           },
         })
         : null;
       if (!approval || (approval.expiresAt && new Date(approval.expiresAt).getTime() <= Date.now())) {
-        return denied('APPROVAL_REQUIRED', checks);
+        return denied('APPROVAL_REQUIRED', checks, policy);
       }
-      checks.approval = true;
-    } else {
-      checks.approval = true;
     }
-
-    if (input.budgetCap !== undefined) {
-      const cap = Math.max(0, Math.trunc(Number(input.budgetCap) || 0));
-      const day = new Date();
-      day.setUTCHours(0, 0, 0, 0);
-      const used: number = await tx.auditEvent.count({
-        where: { workspaceId: input.workspaceId, type: `autonomous_action:${input.actionType}`, createdAt: { gte: day } },
-      });
-      if (used >= cap) return denied('BUDGET_EXCEEDED', checks);
-      checks.budget = true;
-    } else {
-      checks.budget = true;
-    }
+    checks.approval = true;
 
     if (input.sandboxCommand) {
       const { assertSandboxCommand } = await import('./sandbox-policy.js');
@@ -78,10 +76,28 @@ export async function assertAutonomousAction(input: {
         assertSandboxCommand(input.sandboxCommand.command, input.sandboxCommand.args);
         checks.sandbox = true;
       } catch {
-        return denied('SANDBOX_COMMAND_BLOCKED', checks);
+        return denied('SANDBOX_COMMAND_BLOCKED', checks, policy);
       }
     } else {
       checks.sandbox = true;
+    }
+
+    // Serialize count + write with a transaction-scoped advisory lock. The
+    // audit row is the durable reservation; failed provider calls still consume
+    // their slot and are never deleted.
+    const day = new Date();
+    day.setUTCHours(0, 0, 0, 0);
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${'k4:' + input.workspaceId + ':' + actionType + ':' + day.toISOString()}, 0))`;
+    const used: number = await tx.auditEvent.count({
+      where: { workspaceId: input.workspaceId, type: `autonomous_action:${actionType}`, createdAt: { gte: day } },
+    });
+    if (used >= policy.dailyCap) return denied('BUDGET_EXCEEDED', checks, policy);
+    checks.budget = true;
+
+    try {
+      assertStopClear('k4_reservation');
+    } catch {
+      return denied('STOP_POLICY_ACTIVE', checks, policy);
     }
 
     await writeAuditEvent({
@@ -89,11 +105,11 @@ export async function assertAutonomousAction(input: {
       workspaceId: input.workspaceId,
       userId: input.actor,
       runId: null,
-      type: `autonomous_action:${input.actionType}`,
+      type: `autonomous_action:${actionType}`,
       actor: input.actor,
-      data: { allowed: true, actionType: input.actionType },
+      data: { allowed: true, actionType, outcome: 'reserved', risk: policy.risk, dailyCap: policy.dailyCap },
     });
-    return { allowed: true, reason: 'ALLOWED', checks };
+    return { allowed: true, reason: 'ALLOWED', checks, policy };
   });
 }
 
@@ -110,6 +126,7 @@ export async function governanceStatus(workspaceId: string): Promise<Record<stri
       killSwitchActive: Boolean(killSwitch),
       stopPolicyActive: recoveryStopped(),
       sandbox: sandboxCapabilities(),
+      governancePolicy: { dailyCap: governancePolicyFor('local_inspection').dailyCap, safeLocalActions: GOVERNANCE_SAFE_LOCAL_ACTIONS },
       pendingApprovals: approvals,
       openIncidents: incidents,
       recoveryRuns: recoveries,

@@ -2473,19 +2473,9 @@ async function engineTickHandler(ctx: any, reply: any, body: any) {
   return { summary, jobs: summary.jobs };
 }
 
-app.post('/api/jobs/scheduler/run', async (req, reply) => {
-  const ctx = await requireAuthWorkspace(req, reply);
-  if (!ctx) return;
-  if (!requireOperatorRole(ctx, reply)) return;
-  return engineTickHandler(ctx, reply, (req.body ?? {}) as any);
-});
-
-app.post('/api/scheduler/run', async (req, reply) => {
-  const ctx = await requireAuthWorkspace(req, reply);
-  if (!ctx) return;
-  if (!requireOperatorRole(ctx, reply)) return;
-  return engineTickHandler(ctx, reply, (req.body ?? {}) as any);
-});
+// Canonical scheduler entry point is POST /api/engine/tick only. The former
+// /api/scheduler/run and /api/jobs/scheduler/run aliases were removed so there
+// is exactly one operator-gated way to start engine work.
 
 app.get('/api/engine/status', async (req, reply) => {
   const ctx = await requireAuthWorkspace(req, reply);
@@ -3583,8 +3573,7 @@ app.post('/api/k4/governance/check', async (req, reply) => {
     actor: ctx.userId,
     actionType: String(body.actionType ?? '').slice(0, 200),
     approvalId: body.approvalId ?? null,
-    requireApproval: body.requireApproval !== false,
-    budgetCap: body.budgetCap === undefined ? undefined : Number(body.budgetCap),
+    // Approval and budget cap are derived from server-side policy only.
     sandboxCommand: body.sandboxCommand ? { command: String(body.sandboxCommand.command ?? ''), args: Array.isArray(body.sandboxCommand.args) ? body.sandboxCommand.args : [] } : undefined,
   });
   return reply.code(decision.allowed ? 200 : 403).send({ decision });
@@ -4190,12 +4179,10 @@ app.post('/api/ollama/chat', { config: { rateLimit: { max: 20, timeWindow: '1 mi
   const prompt = rawPrompt.trim();
   if (!prompt || prompt.length > 4000) return reply.code(400).send({ error: 'INVALID_INPUT' });
 
-  const maxDailyRequests = (() => {
-    const raw = process.env.OLLAMA_MAX_DAILY_REQUESTS_PER_WORKSPACE;
-    if (!raw) return 100;
-    const parsed = Number.parseInt(raw, 10);
-    return Number.isFinite(parsed) && parsed > 0 ? parsed : 0;
-  })();
+  // One authoritative daily budget shared with the AI gateway. The historical
+  // `ai_request` counter is gone; both paths now reserve `ai_request`.
+  const { dailyRequestLimit } = await import('./ai/gateway.js');
+  const maxDailyRequests = dailyRequestLimit();
   if (maxDailyRequests <= 0) return reply.code(503).send({ error: 'OLLAMA_BUDGET_NOT_CONFIGURED', message: 'OLLAMA_BUDGET_NOT_CONFIGURED' });
 
   const { isKillSwitchActive } = await import('../lib/security.js');
@@ -4208,14 +4195,14 @@ app.post('/api/ollama/chat', { config: { rateLimit: { max: 20, timeWindow: '1 mi
     try {
     await withWorkspaceTransaction(ctx.workspaceId, async (tx) => {
       await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${advisoryKey}))`;
-      const used = await tx.auditEvent.count({ where: { workspaceId: ctx.workspaceId, type: 'ollama_request', createdAt: { gte: startOfDay } } });
+      const used = await tx.auditEvent.count({ where: { workspaceId: ctx.workspaceId, type: 'ai_request', createdAt: { gte: startOfDay } } });
       if (used >= maxDailyRequests) throw new Error('OLLAMA_BUDGET_EXCEEDED');
     });
   } catch (err) {
     const errMessage = (err as Error)?.message ?? '';
     if (errMessage === 'OLLAMA_BUDGET_EXCEEDED') {
       try {
-        await writeAuditEvent({ workspaceId: ctx.workspaceId, userId: ctx.userId, runId: null, type: 'ollama_request', actor: ctx.userId, data: { outcome: 'budget_exceeded', status: 'budget_exceeded', model: (process.env.OLLAMA_MODEL?.trim() || 'Base 1-flash'), promptLength: prompt.length } });
+        await writeAuditEvent({ workspaceId: ctx.workspaceId, userId: ctx.userId, runId: null, type: 'ai_request', actor: ctx.userId, data: { outcome: 'budget_exceeded', status: 'budget_exceeded', model: (process.env.OLLAMA_MODEL?.trim() || 'Base 1-flash'), promptLength: prompt.length } });
       } catch (auditErr) {
         req.log.error(auditErr);
       }
@@ -4233,7 +4220,7 @@ app.post('/api/ollama/chat', { config: { rateLimit: { max: 20, timeWindow: '1 mi
     const { ollamaChat } = await import('./ollama.js');
     const result = await ollamaChat({ prompt });
     try {
-      await writeAuditEvent({ workspaceId: ctx.workspaceId, userId: ctx.userId, runId: null, type: 'ollama_request', actor: ctx.userId, data: { outcome: 'success', status, model: (result as any)?.model ?? (process.env.OLLAMA_MODEL?.trim() || 'Base 1-flash'), promptLength: prompt.length, durationMs: Date.now() - startTime, costMetadata: 'not-supplied-by-provider' } });
+      await writeAuditEvent({ workspaceId: ctx.workspaceId, userId: ctx.userId, runId: null, type: 'ai_request', actor: ctx.userId, data: { outcome: 'success', status, model: (result as any)?.model ?? (process.env.OLLAMA_MODEL?.trim() || 'Base 1-flash'), promptLength: prompt.length, durationMs: Date.now() - startTime, costMetadata: 'not-supplied-by-provider' } });
     } catch (auditErr) {
       req.log.error(auditErr);
     }
@@ -4248,7 +4235,7 @@ app.post('/api/ollama/chat', { config: { rateLimit: { max: 20, timeWindow: '1 mi
     else { status = 502; mappedStatus = 502; errorCode = 'OLLAMA_REQUEST_FAILED'; }
     outcome = 'error';
     try {
-      await writeAuditEvent({ workspaceId: ctx.workspaceId, userId: ctx.userId, runId: null, type: 'ollama_request', actor: ctx.userId, data: { outcome, status: mappedStatus, model: (process.env.OLLAMA_MODEL?.trim() || 'Base 1-flash'), promptLength: prompt.length, durationMs: Date.now() - startTime, errorCode, costMetadata: 'not-supplied-by-provider' } });
+      await writeAuditEvent({ workspaceId: ctx.workspaceId, userId: ctx.userId, runId: null, type: 'ai_request', actor: ctx.userId, data: { outcome, status: mappedStatus, model: (process.env.OLLAMA_MODEL?.trim() || 'Base 1-flash'), promptLength: prompt.length, durationMs: Date.now() - startTime, errorCode, costMetadata: 'not-supplied-by-provider' } });
     } catch (auditErr) {
       req.log.error(auditErr);
     }

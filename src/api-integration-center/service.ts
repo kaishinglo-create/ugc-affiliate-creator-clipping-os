@@ -74,10 +74,22 @@ interface OAuthCookiePayload {
   workspaceId: string;
 }
 
+/**
+ * Dedicated OAuth cookie key. A dedicated secret is preferred; otherwise a
+ * domain-separated subkey of SESSION_JWT_SECRET is derived so the raw session
+ * signing key is never reused directly for a second purpose.
+ */
+function oauthCookieKey(): Buffer {
+  const dedicated = String(process.env.OAUTH_COOKIE_SECRET ?? '').trim();
+  if (dedicated.length >= 32) return Buffer.from(dedicated, 'utf8');
+  const sessionSecret = String(process.env.SESSION_JWT_SECRET ?? '');
+  if (!sessionSecret) throw new Error('OAUTH_COOKIE_MISMATCH');
+  return createHmac('sha256', sessionSecret).update('ugc-oauth-cookie/v1').digest();
+}
+
 /** Sign the HttpOnly OAuth cookie so the callback can resolve its workspace without a user-supplied query value. */
 function signOAuthCookie(payload: OAuthCookiePayload): string {
-  const secret = String(process.env.SESSION_JWT_SECRET ?? '');
-  if (!secret) throw new Error('OAUTH_COOKIE_MISMATCH');
+  const secret = oauthCookieKey();
   const body = Buffer.from(JSON.stringify(payload)).toString('base64url');
   const signature = createHmac('sha256', secret).update(body).digest('base64url');
   return `${body}.${signature}`;
@@ -89,8 +101,13 @@ export function readOAuthCookie(value: string | null): OAuthCookiePayload | null
   const parts = value.split('.');
   if (parts.length !== 2) return null;
   const [body, signature] = parts;
-  const secret = String(process.env.SESSION_JWT_SECRET ?? '');
-  if (!body || !signature || !secret) return null;
+  let secret: Buffer;
+  try {
+    secret = oauthCookieKey();
+  } catch {
+    return null;
+  }
+  if (!body || !signature) return null;
   const expected = createHmac('sha256', secret).update(body).digest('base64url');
   const actualBytes = Buffer.from(signature);
   const expectedBytes = Buffer.from(expected);
@@ -186,11 +203,9 @@ async function resolveCredential(workspaceId: string, def: ProviderDefinition): 
   return withWorkspaceTransaction(workspaceId, async (tx) => {
     const row: any = await tx.apiCredential.findUnique({ where: { workspaceId_providerKey: { workspaceId, providerKey: def.key } } });
     if (row) {
-      try {
-        return { payload: decryptCredential(row, workspaceId, def.key), source: 'workspace' as const, row };
-      } catch {
-        return { payload: {}, source: 'none' as const, row };
-      }
+      // A tampered or non-decryptable credential is a distinct, fail-closed
+      // error state. It must never be reported as a missing client id.
+      return { payload: decryptCredential(row, workspaceId, def.key), source: 'workspace' as const, row };
     }
     const payload = environmentPayload(def);
     return { payload, source: Object.keys(payload).length ? 'environment' as const : 'none' as const, row: null };

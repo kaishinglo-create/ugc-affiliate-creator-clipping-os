@@ -1,7 +1,7 @@
 ---
 description: Leitet MECE-Wellen, verteilt Zellen und überwacht Reparatur und Regression
 mode: primary
-model: ollama-cloud/beam
+model: opencode/beam-free
 permission:
   edit: allow
   bash: allow

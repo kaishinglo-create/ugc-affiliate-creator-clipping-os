@@ -29,8 +29,9 @@ describe('account credential isolation', () => {
       expect(await readAccountCredential(b, accounts[0].id)).toBeNull();
       expect(await accountCredentialStatus(b, accounts[0].id)).toBeNull();
       expect(await disconnectAccountCredential(b, accounts[0].id)).toEqual({removed:false,providerRevoked:false});
-      expect(await accountCredentialStatus(a, accounts[0].id)).toEqual({configured:true,active:true,expiresAt:null,expired:false,identityVerified:false});
+      expect(await accountCredentialStatus(a, accounts[0].id)).toEqual({configured:true,active:true,expiresAt:null,expired:false,credentialReadable:true,identityVerified:false});
       await storeAccountCredential(a, accounts[0].id, {refreshToken:'test-token-one',identityVerified:true,channelId:'one'},new Date(Date.now()+3600000));
+      expect(await accountCredentialStatus(a, accounts[0].id)).toMatchObject({identityVerified:true,credentialReadable:true});
       const listing = await app.inject({method:'GET',url:'/api/publishing/accounts',headers:headers[0]});
       expect(listing.statusCode).toBe(200);
       const listed = listing.json().accounts.find((row:any)=>row.id===accounts[0].id);

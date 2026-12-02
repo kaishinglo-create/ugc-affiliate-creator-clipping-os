@@ -55,15 +55,17 @@ describe('phase 22 engine hardening', () => {
     await prisma.membership.create({ data: { userId: String(memberUser?.id), workspaceId: owner.workspaceId, role: 'MEMBER' } });
 
     const memberHeaders = { cookie: member.cookie, 'x-workspace-id': owner.workspaceId };
-    const memberScheduler = await app.inject({ method: 'POST', url: '/api/scheduler/run', headers: memberHeaders, payload: {} });
-    expect(memberScheduler.statusCode).toBe(403);
-    const memberJobsScheduler = await app.inject({ method: 'POST', url: '/api/jobs/scheduler/run', headers: memberHeaders, payload: {} });
-    expect(memberJobsScheduler.statusCode).toBe(403);
+    // Removed aliases must not exist any more (no second scheduler surface).
+    for (const url of ['/api/scheduler/run', '/api/jobs/scheduler/run']) {
+      const removed = await app.inject({ method: 'POST', url, headers: memberHeaders, payload: {} });
+      expect(removed.statusCode).toBe(404);
+      expect(JSON.stringify(removed.json()).toLowerCase()).toContain('not found');
+    }
     const memberTick = await app.inject({ method: 'POST', url: '/api/engine/tick', headers: memberHeaders, payload: {} });
     expect(memberTick.statusCode).toBe(403);
 
-    const ownerScheduler = await app.inject({ method: 'POST', url: '/api/scheduler/run', headers: { cookie: owner.cookie, 'x-workspace-id': owner.workspaceId }, payload: {} });
-    expect(ownerScheduler.statusCode).toBe(200);
+    const ownerTick = await app.inject({ method: 'POST', url: '/api/engine/tick', headers: { cookie: owner.cookie, 'x-workspace-id': owner.workspaceId }, payload: {} });
+    expect(ownerTick.statusCode).toBe(200);
 
     await dropWorkspace(owner.workspaceId);
     await dropWorkspace(member.workspaceId);

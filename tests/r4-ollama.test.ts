@@ -10,10 +10,13 @@ describe('R4 gap Ollama controls', () => {
   let workspaceA: any, workspaceB: any, cookieA: any, cookieB: any;
   const originalKey = process.env.OLLAMA_API_KEY;
   const originalBudget = process.env.OLLAMA_MAX_DAILY_REQUESTS_PER_WORKSPACE;
+  const originalAiBudget = process.env.AI_MAX_DAILY_REQUESTS_PER_WORKSPACE;
 
   beforeAll(async () => {
     process.env.OLLAMA_API_KEY = 'test-key';
     process.env.OLLAMA_MAX_DAILY_REQUESTS_PER_WORKSPACE = '1';
+    // One authoritative budget: the gateway's AI cap takes precedence.
+    process.env.AI_MAX_DAILY_REQUESTS_PER_WORKSPACE = '1';
     app = await buildServer();
 
     const make = async () => {
@@ -42,6 +45,7 @@ describe('R4 gap Ollama controls', () => {
   afterAll(async () => {
     if (originalKey === undefined) delete process.env.OLLAMA_API_KEY; else process.env.OLLAMA_API_KEY = originalKey;
     if (originalBudget === undefined) delete process.env.OLLAMA_MAX_DAILY_REQUESTS_PER_WORKSPACE; else process.env.OLLAMA_MAX_DAILY_REQUESTS_PER_WORKSPACE = originalBudget;
+    if (originalAiBudget === undefined) delete process.env.AI_MAX_DAILY_REQUESTS_PER_WORKSPACE; else process.env.AI_MAX_DAILY_REQUESTS_PER_WORKSPACE = originalAiBudget;
     await app.close();
     await prisma.$disconnect();
   });
@@ -60,8 +64,8 @@ describe('R4 gap Ollama controls', () => {
     expect(second.statusCode).toBe(429);
     expect(second.json().error).toBe('OLLAMA_BUDGET_EXCEEDED');
 
-    const events: any[] = await withWorkspaceTransaction(workspaceA, (tx: any) => tx.auditEvent.findMany({ where: { workspaceId: workspaceA, type: 'ollama_request' }, orderBy: { createdAt: 'asc' } }));
-    expect(events).toHaveLength(2);
+    const events: any[] = await withWorkspaceTransaction(workspaceA, (tx: any) => tx.auditEvent.findMany({ where: { workspaceId: workspaceA, type: 'ai_request' }, orderBy: { createdAt: 'asc' } }));
+    expect(events.map((event: any) => event.data?.outcome)).toEqual(['success', 'budget_exceeded']);
     const successful = events.find((event) => event.data?.outcome === 'success');
     expect(successful).toBeTruthy();
     expect(JSON.stringify(successful.data)).not.toContain('alpha');
@@ -72,7 +76,7 @@ describe('R4 gap Ollama controls', () => {
   it('enforces budget isolation between workspaces', async () => {
     const first = await app.inject({ method: 'POST', url: '/api/ollama/chat', headers: { cookie: cookieB, 'x-workspace-id': workspaceB }, payload: { prompt: 'gamma' } });
     expect(first.statusCode).toBe(200);
-    const events = await withWorkspaceTransaction(workspaceB, (tx: any) => tx.auditEvent.count({ where: { workspaceId: workspaceB, type: 'ollama_request' } }));
+    const events = await withWorkspaceTransaction(workspaceB, (tx: any) => tx.auditEvent.count({ where: { workspaceId: workspaceB, type: 'ai_request' } }));
     expect(events).toBe(1);
   });
 });

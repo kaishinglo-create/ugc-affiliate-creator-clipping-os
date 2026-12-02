@@ -1,7 +1,7 @@
 ---
 description: Erstellt den abschließenden MECE-Wellenbericht
 mode: subagent
-model: ollama-cloud/beam
+model: opencode/beam-free
 permission:
   edit: allow
   bash: allow

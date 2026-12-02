@@ -1,7 +1,7 @@
 ---
 description: Behebt bestätigte Findings innerhalb zugewiesener Dateien
 mode: subagent
-model: ollama-cloud/beam
+model: opencode/beam-free
 permission:
   edit: allow
   bash: allow

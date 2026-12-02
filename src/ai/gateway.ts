@@ -5,6 +5,8 @@ import { AGENT_KEYS } from './agents.js';
 import { AIConfigurationError, AIGatewayError, AIUsageLimitError, AIValidationError } from './errors.js';
 import { resolveAgentModel } from './models.js';
 import { OllamaCloudProvider, type AIProvider, type AIUsage } from './provider.js';
+import { assertFreeModel, resolveFreeAgentModel } from './free-models.js';
+import { stopGateActive } from '../stop-gate.js';
 
 export type AgentAIMode = 'auto' | 'off' | 'required';
 
@@ -52,7 +54,9 @@ async function countTodayRequests(workspaceId: string): Promise<number> {
  * advisory lock. The audit row is the durable reservation and is never deleted:
  * even a failed provider request consumes one daily request slot.
  */
-async function reserveRequest(workspaceId: string, context: AIUsageContext, provider: string, model: string): Promise<string> {
+export async function reserveRequest(workspaceId: string, context: AIUsageContext, provider: string, model: string, enforceFreeModel = true): Promise<string> {
+  if (stopGateActive()) throw new AIConfigurationError('AI_STOPPED', { provider });
+  if (enforceFreeModel) assertFreeModel(model);
   const limit = dailyRequestLimit();
   if (limit <= 0) throw new AIConfigurationError('AI_BUDGET_DISABLED', { limit });
   const day = startOfUtcDay();
@@ -156,7 +160,11 @@ export async function generateStructured<T>(input: GenerateStructuredInput<T>): 
   const provider = input.provider ?? defaultProvider();
   if (!provider.configured) throw new AIConfigurationError('AI_NOT_CONFIGURED', { provider: provider.name });
 
-  const model = input.model?.trim() || resolveAgentModel(input.agentKey);
+  const usingDefaultProvider = !input.provider;
+  const resolvedModel = usingDefaultProvider ? resolveFreeAgentModel(input.agentKey) : null;
+  if (usingDefaultProvider && !resolvedModel) throw new AIConfigurationError('AI_MODEL_NOT_FREE', { agentKey: input.agentKey });
+  const model = input.model?.trim() || resolvedModel || resolveAgentModel(input.agentKey);
+  if (usingDefaultProvider) assertFreeModel(model);
   const usageContext: AIUsageContext = {
     workspaceId: input.workspaceId,
     agentKey: input.agentKey,
@@ -165,7 +173,7 @@ export async function generateStructured<T>(input: GenerateStructuredInput<T>): 
     goalLength: input.goal.length,
   };
 
-  const reservationId = await reserveRequest(input.workspaceId, usageContext, provider.name, model);
+  const reservationId = await reserveRequest(input.workspaceId, usageContext, provider.name, model, usingDefaultProvider);
   const startedAt = Date.now();
   let result;
   try {
@@ -223,6 +231,6 @@ export async function getAIStatus(workspaceId: string): Promise<AIStatus> {
     configured: provider.configured && limit > 0,
     mode: agentMode(),
     budget: { limit, used, remaining: Math.max(0, limit - used), window: 'utc_day' },
-    agents: AGENT_KEYS.map((key) => ({ agentKey: key, departmentKey: key, model: resolveAgentModel(key) })),
+    agents: AGENT_KEYS.map((key) => ({ agentKey: key, departmentKey: key, model: resolveFreeAgentModel(key) ?? 'NOT_FREE_CONFIGURED' })),
   };
 }
