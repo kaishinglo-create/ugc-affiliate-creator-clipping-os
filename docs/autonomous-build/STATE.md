@@ -1,5 +1,49 @@
 # STATE
 
+## Post-K-Master-Audit & Phasen-K-Finalisierung (2026-12-02)
+
+- Status: **PHASE_K_GITHUB_INTEGRATION_COMPLETE / PHASE_L_LOCAL_ACCEPTANCE_COMPLETE /
+  PHASE_M_ANALYSIS_COMPLETE / POST_K_PRODUCT_READINESS_NOT_MET**.
+- Read-only, ohne Push/PR/Merge, Deployment, Publishing, Paid-Provider oder
+  Controller-Start. `docs/completion/controller/STOP` aktiv; Controller/
+  Supervisor und `ugc`/`control` gestoppt (`services.sh status`: `pid=none`).
+- „41 uncommittete Änderungen" abschließend geklärt: historisch 9 modifizierte
+  + 32 untracked Pfade auf `a159c83` (`POST_K_INVENTORY_AUDIT.md:33-36`,
+  Fassung 2026-11-30), vollständig über PR #103/#104 in `main` integriert.
+  Bei Auditsbeginn `git status --porcelain` = 0; 11 lokale Commits / 32 Dateien
+  auf `feature/phase-l` sind ein anderer Datensatz. Nach dem Audit sind nur
+  Dokumentationsdateien uncommitted (Scope in `PROGRESS.json` vermerkt).
+- Freeze verifiziert: K `1950ec57…` (305 Dateien), L `373ff469…` (323 Dateien,
+  HEAD `f8f9263…`); seit L-Freeze nur zwei Docs-Commits, Code-Diff leer.
+- Job-Differenz bestätigt: 6.863 eindeutige Zeilen (6.713 SUCCEEDED + 150
+  DEAD_LETTER), 7.556 Ereignisse = +600 DL-Retries + 93 Re-Claims; unabhängiger
+  ID-Abgleich 530/530/527/0, 9/9 Checks, `outcome=passed`.
+- GitHub live geprüft: PR #100 CLOSED/Draft/`CONFLICTING` (superseded), #103
+  und #104 MERGED, PR #80 OPEN/`CONFLICTING`, `main` = `origin/main` =
+  `20866bc…`, CI `46533571939` SUCCESS, Branch-Schutz `main` fehlt (404).
+  `feature/phase-l` hat keinen Remote-Branch/PR; `main` ist direkter Vorfahre
+  → keine Merge-Konflikte. Kein Push/PR/Merge ausgeführt.
+- Vollständige GitHub-Integrationsvorbereitung für Phase L (9 Schritte und
+  Abnahmekriterien) in `GITHUB_INTEGRATION_PLAN_POST_K.md` §11 — trocken,
+  nicht ausgeführt; Freigabe weiterhin erforderlich.
+- Fünf geforderte Dokumente erstellt/fortgeschrieben: `POST_K_INVENTORY_AUDIT.md`,
+  `AGENT_RUNTIME_GUARDRAILS_AUDIT.md`, `INTEGRATION_CAPABILITY_MATRIX.md`,
+  `MASTER_ROADMAP_POST_K.md`, `PRODUCT_READINESS_REPORT.md`; `PROGRESS.json`
+  Top-Level-Status synchronisiert.
+- Vier im Code verifizierte Bugs als `CODE_BLOCKED` dokumentiert: Clipping-
+  Studio-Verträge (`public/app.js:811,822,798-805`), `/api/quality/evaluate`
+  ohne Pfad-Containment, `revenueFeedback()` ohne `id` im Select,
+  `refreshImprovements()`-Field-Mismatch. Weitere Lücken: STOP kein globaler
+  Runtime-Stopp, Free-only nicht im Runtime-Pfad, Phase-L-Artefakte ohne
+  Laufzeitkonsument, Memory-ACL aus Query, K4-Check vom Aufrufer steuerbar.
+- Roadmap widerspruchsfrei dedupliziert: ein Runtime/Queue/Scheduler, eine
+  DB, ein Agentenmodell, ein STOP-Gate, ein Budget, ein Secret-Pfad, ein
+  Browser-/MECE-Pfad. L.0/L.9/L.10, N.8–N.10, O.9, Q.5 als konkrete
+  Arbeitspakete mit Zielen, Bausteinen, Lücken, Abhängigkeiten, Security,
+  Free-only, Abnahme und Tests beschrieben. Keine neuen parallelen Systeme.
+- STOP bleibt aktiv, Controller/Supervisor gestoppt; kein Deployment,
+  Publishing, Paid-Provider, 24/7-Betrieb oder Produktivfreigabe.
+
 ## Phase M — Analyse abgeschlossen, Implementierung nicht gestartet (2026-12-01)
 
 - Status: **PHASE_M_ANALYSIS_COMPLETE / IMPLEMENTATION_NOT_STARTED**.

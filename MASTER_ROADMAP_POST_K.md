@@ -1,360 +1,482 @@
 # Deduplizierte Master-Roadmap nach Phase K (L–T)
 
-Status: **PLANNED / NICHT IMPLEMENTIERT**. Diese Datei ist die
-widerspruchsfreie, deduplizierte Fortschreibung von `MASTER_ROADMAP.md`
-(Post-K-Abschnitt). Sie autorisiert keine Implementierung, keine
-Produktivfreigabe, kein Deployment, kein Publishing und keine
-kostenpflichtigen Provider.
+Datum: 2026-12-02 · Status: **L lokal abgenommen / L GitHub-Integration
+vorbereitet, nicht ausgeführt · M Analyse abgeschlossen, nicht implementiert ·
+N–T geplant**. Diese Datei ist die widerspruchsfreie Fortschreibung von
+`MASTER_ROADMAP.md` und `PHASE_M_IMPLEMENTATION_PLAN.md`. Sie autorisiert
+**keine** Implementierung, keinen Push/PR/Merge, keine Produktivfreigabe,
+kein Deployment, kein Publishing und keine kostenpflichtigen Provider.
 
 Grundlage: `POST_K_INVENTORY_AUDIT.md`,
 `AGENT_RUNTIME_GUARDRAILS_AUDIT.md`, `INTEGRATION_CAPABILITY_MATRIX.md`,
-Freeze `1950ec57…`, Phase-K-Abnahmeberichte.
+`PRODUCT_READINESS_REPORT.md`, `PHASE_L_ACCEPTANCE.md`,
+`PHASE_L_IMPLEMENTATION_PLAN.md`, `PHASE_M_IMPLEMENTATION_PLAN.md`,
+Freeze `1950ec57…` (K) bzw. `373ff469…` (L).
 
 ## 0. Dedup-Regeln (für alle Phasen verbindlich)
 
 1. **Ein Runtime:** `src/jobs.ts` ist die einzige Queue; `src/engine.ts` der
-   einzige aktive Consumer. Keine neue Queue, kein zweiter Scheduler,
-   kein Cron-System, kein zweiter Worker-Prozess.
+   einzige aktive In-Prozess-Consumer. Keine neue Queue, kein zweiter
+   Scheduler, kein Cron-System, kein zweiter Worker-Prozess. Externe
+   Controller-/Watchdog-Skripte bleiben gestoppt und werden in Q.5 reduziert.
 2. **Ein Agentenmodell:** `AgentDefinition` + `orchestration.ts` +
-   `ai/agent-runtime.ts` bleiben die einzige Hierarchie. Keine zweite
-   Agenten-Engine, keine parallele CEO-/COO-Implementierung.
-3. **Eine Datenbank:** PostgreSQL/Prisma/RLS bleibt die einzige
-   Bestands- und Auditquelle. Keine zweite App-DB, kein separates
-   Memory- oder Skill-DB-System. Skills/Memory werden als neue Prisma-
-   Modelle im selben Workspace-/RLS-Modell ergänzt.
-4. **Ein Scheduler:** `/api/scheduler/run` und `/api/jobs/scheduler/run`
-   werden in L.0 auf `/api/engine/tick` reduziert; alte
-   `controller-*.sh`-Skripte werden in Q.5 entfernt. Neue Phasen fügen
-   keine Aliase hinzu.
+   `ai/agent-runtime.ts` bleiben die einzige Hierarchie. `AGENT_KEYS`,
+   `DEPARTMENT_KEYS` und seeding-Rows sind in L.0 zu einer Registry zu
+   vereinheitlichen — keine zweite Engine, keine parallele CEO-/COO-Logik.
+3. **Eine Datenbank:** PostgreSQL/Prisma/RLS bleibt einzige Bestands- und
+   Auditquelle. Skills/Memory/Replay sind Prisma-Modelle im selben
+   Workspace-/RLS-Modell (in Phase L bereits so umgesetzt). Kein Vektorstore,
+   keine zweite App-DB.
+4. **Ein Scheduler-Endpunkt:** `/api/engine/tick` wird kanonisch; Aliase in
+   L.0 entfernen. Keine neuen Aliase.
 5. **Ein Krypto-/Secret-Pfad:** `api-integration-center/crypto.ts` bleibt
-   die Primitive; `ApiCredential` und `PublishingAccountCredential`
-   behalten ihre Getrenntheit, teilen aber Rotation/Revocation/Audit.
-6. **Ein Browser-/MECE-Pfad:** `browser-gateway.ts` + `browser-runtime-host`
-   + `.mece-control` bleiben Steuer-/Auditebenen. Kein zweiter Browserdienst.
-7. **Geschäftsbereiche sind fachlich, nicht technisch getrennt:** UGC
-   Affiliate, Clipping, Creator Revenue und Amazon KDP nutzen gemeinsame
-   Jobs, RLS, Audit, Research, kreative und Finanzdienste. Keine eigene
-   DB, Queue oder Agentenarchitektur je Bereich.
-8. **Bestehendes wird verifiziert, nicht neu gebaut:** Jede Existenzprüfung
-   ist erst Verifizierung, dann Erweiterung. Keine „Parallelimplementierung
-   für den Fall, dass…".
-9. **Statuswahrheit:** `LOCAL_IMPLEMENTED`, `LOCAL_VERIFIED`,
-   `EXTERNAL_LIVE_VERIFIED`, `EXTERNAL_BLOCKED`, `HARDWARE_BLOCKED`,
-   `NOT_MEASURED`, `APPROVAL_PENDING` bleiben getrennt. Lokale Tests sind
-   niemals Live-Nachweise.
+   Primitive. `ApiCredential`/`PublishingAccountCredential` bleiben fachlich
+   getrennt, teilen aber Rotation/Revocation/Audit; drei Resolver in L.0/M.0
+   auf eine Schicht heben.
+6. **Ein Browser-/MECE-Pfad:** `browser-gateway.ts` +
+   `browser-runtime-host` + `.mece-control` bleiben Steuer-/Auditebenen.
+   Kein zweiter Browserdienst.
+7. **Ein STOP-Gate:** `recoveryStopped()`/`STOP` gilt für Engine,
+   Orchestration, Recovery, K4, Improvement und controller-Seiteneffekte.
+   Der DB-Kill-Switch bleibt ergänzend, nicht alternativ. Kein zweites
+   Freigabesystem.
+8. **Ein Budget:** `ai_request` und `ollama_request` werden in L.0 auf eine
+   autoritative, transaktionale Tagesgrenze zusammengeführt. Kein
+   stiller Paid-Fallback.
+9. **Geschäftsbereiche fachlich, nicht technisch getrennt:** UGC Affiliate,
+   Clipping, Creator Revenue, KDP teilen Jobs, RLS, Audit, Research und
+   Finanzdienste. Keine eigene DB/Queue/Agentenarchitektur je Bereich.
+10. **Bestehendes zuerst verifizieren, dann erweitern.** Keine
+    „Parallelimplementierung für den Fall, dass…".
+11. **Statuswahrheit:** `LOCAL_IMPLEMENTED`, `LOCAL_VERIFIED`,
+    `EXTERNAL_LIVE_VERIFIED`, `EXTERNAL_BLOCKED`, `HARDWARE_BLOCKED`,
+    `NOT_MEASURED`, `APPROVAL_PENDING`, `STOPPED` bleiben getrennt.
+    Lokale Tests sind niemals Live-Nachweise.
+12. **Free-only im Runtime-Pfad:** Der AI-Gateway darf keinen kostenpflichtigen
+    Endpunkt verwenden. Bis L.0 umgesetzt ist, gilt `PARTIAL/EXTERNAL_BLOCKED`.
+    Keine bezahlten Embeddings, TTS-, Video- oder BI-APIs.
 
 ## 1. Abhängigkeitsgraph (kompakt)
 
 ```text
-L (Skills/Memory/Replay) ──┬──> M (Creator/Brand)
-                           ├──> N (Creative Studio)
-                           ├──> O (Finance/BI)
-                           ├──> R (KDP)
-                           └──> S (Cross-Business)
+K (GitHub-integriert) ──> L.0 Governance/Dedup ──> L.1–L.8 (DONE, lokal)
+                                    │
+                                    └──> L.9 Runtime-Wirkung ──┬──> M
+                                         L.10 GitHub (Freigabe) ├──> N
+                                                                ├──> O
+                                                                ├──> R
+                                                                └──> S
 P (Hardware/Modelle) ──> N, R, T
-Q (Mobile/Lifecycle) ──> T
+Q (Mobile/Lifecycle/Approval-UI) ──> T
 M, N, O, P ──> S ──> T
-Externe Freigaben (OAuth, KDP, Hosting) ──> T
+Externe Freigaben (OAuth, KDP, Hosting, Branch-Schutz) ──> T
 ```
 
-L ist die kritische Vorbedingung für echte Autonomie; P und Q sind
-technisch unabhängig, aber beide nötig für T. R ist fachlich unabhängig,
-aber abhängig von L, N, O und externer KDP-Rechtslage.
+L.9 ist die kritische Vorbedingung für echte Autonomie: ohne Laufzeitkonsumenten
+bleiben Skills/Memory/Replay ein Audit-Ledger. L.10 ist unabhängig von der
+Fachlogik, aber zwingend vor zentralen Gates auf `main`.
 
 ## 2. Phasen im Detail
 
 ### L — Agent Skill & Knowledge Ecosystem
 
+Status: **L.0–L.8 DONE (lokal, 474/474, 2× `qa:full`, 61/0 RLS) · L.9/L.10
+OFFEN**. Kein Push/PR/Merge; Branch `feature/phase-l`, HEAD `d89b853…`.
+
 - **Ziel/Nutzen:** Wiederverwendbare, versionierte Fähigkeiten und
   kontrolliertes Unternehmenswissen; Entscheidungen reproduzierbar und
   übertragbar machen.
-- **Vorhandene Bausteine:** `AgentDefinition.capabilities`,
-  `Department`/`OperationalPolicy`/`Insight`/`AuditEvent`,
-  `src/self-improving.ts` (Patch-Review/Handoff), Zod-Output-Schemas,
-  `withWorkspaceTransaction` + RLS.
-- **Fehlend:** Skill-Registry, Versionen/Dependencies, Skill-Tests,
-  Memory-Modell mit Provenance/Retention/ACL, Knowledge-Transfer,
-  isoliertes Decision Replay, UI.
-- **Abhängigkeiten:** L.0 vor allen; L.1–L.3 vor L.4–L.7; keine externe
-  Freigabe nötig.
-- **Security:** Workspace-Scope + RLS für alle Skill-/Memory-Rows;
-  Bad-Version blockiert (Hash/Signatur), kein Patch-Auto-Apply, Replay
-  darf keine Provider-/Publishing-/Zahlungs-Calls ausführen; Audit jedes
-  Lese-/Schreibzugriffs auf Memory.
-- **Free-only:** Keine bezahlten Embeddings/Modelle; nur lokaler oder
-  freier Provider, harte Tagesbudgets.
-- **Abnahme:** (1) jede Skill-Version eindeutig und geprüft, (2) ein
-  ungültiges Upgrade wird abgelehnt, (3) Memory-Zugriff über
-  Workspace-Grenze negativ getestet, (4) Replay erzeugt 0 externe
-  Effekte, (5) ein Wissenstransfer zwischen zwei Agenten im selben
-  Workspace nachweisbar, (6) 2× `qa:full` grün, Playwright/MECE/Frontend
+- **Vorhandene Bausteine:** `Skill`, `SkillVersion`, `SkillEvaluation`,
+  `EnterpriseMemory`, `KnowledgeTransfer`, `DecisionReplay`
+  (`src/skill-*.ts`, `src/enterprise-memory.ts`, `src/knowledge-transfer.ts`,
+  `src/decision-replay.ts`, 6 neue Migrationen); truth-first Panel
+  (`public/app.js:353-410`); bestehende `AgentDefinition`/`Insight`/
+  `AuditEvent`/RLS-Infrastruktur.
+- **Fehlend:** Runtime-Konsumenten und echte Wirksamkeit (siehe L.9);
+  Governance-Vereinheitlichung (L.0); GitHub-Integration (L.10).
+- **Abhängigkeiten:** L.9 vor M/N/O/R/S; L.10 vor zentralen Release-Gates;
+  keine externe Freigabe für L.9 nötig.
+- **Security:** Workspace-Scope/RLS; Hash + Dependencies; Bad-Version
+  fail-closed; Replay ohne externe Effekte; Memory-ACL aus Identität;
+  kein Patch-Auto-Apply; Audit aller Zugriffe.
+- **Free-only:** Keine bezahlten Embeddings/Modelle; harte Tagesbudgets.
+- **Abnahme (erreicht für L.1–L.8):** eindeutige Versionen; ungültiges
+  Upgrade abgelehnt; Cross-Workspace-Negativtests; 0 externe Effekte im
+  Replay; Transfer zwischen zwei Agenten im selben Workspace; Browser-Gates
   unverändert grün.
-- **Tests:** `tests/skill-registry.test.ts`, `skill-versioning.test.ts`,
-  `skill-evaluation.test.ts`, `enterprise-memory.test.ts`,
-  `agent-replay.test.ts`, `knowledge-transfer.test.ts`,
-  Cross-Workspace-Negativtests, `k4-governance.test.ts` erweitert.
-- **Arbeitspakete:** L.0 Inventar/Dedup (Scheduler-Aliase entfernen);
-  L.1 Registry; L.2 Version/Deps; L.3 Tests/Evaluation; L.4 Memory;
-  L.5 Transfer; L.6 Replay/Simulation; L.7 UI; L.8 Abnahme.
+- **Tests (vorhanden):** `tests/skill-registry.test.ts` 4,
+  `skill-versioning.test.ts` 5, `skill-evaluation.test.ts` 4,
+  `enterprise-memory.test.ts` 5, `knowledge-transfer.test.ts` 4,
+  `decision-replay.test.ts` 4, `frontend-controls.test.ts` (+2) = 28 neue.
+
+#### L.0 — Governance- und Dedup-Konsolidierung (`OFFEN`)
+
+- **Ziel/Nutzen:** Ein STOP-Gate, ein Budget, eine Registry, ein Scheduler,
+  ein Secret-Resolver — ohne neue Runtime.
+- **Vorhanden:** `recoveryStopped()` (`src/recovery-engine.ts:78-83`),
+  `k4-governance.ts`, DB-Kill-Switch (`lib/security.ts:9-13`), Gateway-Budget,
+  `ollama_request`-Budget, drei Agent-Registries, sieben Scheduler-Aliase.
+- **Fehlend:** STOP-Check in `engine.ts`/`orchestration.ts`; K4-Gate in
+  autonomen Pfaden; `requireApproval`/`budgetCap` nicht vom Aufrufer setzbar;
+  atomares statt count-then-write Budget; Alias-Entfernung; Env nicht in
+  `systemd-run`-argv; `src/ollama.ts` auf `AIProvider` heben.
+- **Abhängigkeiten:** keine Fachphase davor; danach L.9 und alle weiteren.
+- **Security:** Fail-closed bei STOP/Kill; keine Rechteausweitung durch
+  Refactoring; keine Secrets in Prozesslisten; Audit-Pfad unverändert.
+- **Free-only:** Ein Budget für alle KI-Aufrufe; Free-Allowlist im Gateway;
+  kein Paid-Endpoint.
+- **Abnahme:** STOP-Datei blockt Engine-Tick, Orchestration, Recovery und
+  K4-Aktionen in je einem Test; Budget-Grenze auch bei parallelen Calls
+  halten; 0 Scheduler-Aliase; 1 `AIProvider`; keine Regression in 474 Tests.
+- **Tests:** `k4-governance.test.ts` (STOP/Budget/Freigabe negativ),
+  `engine*.test.ts`, `orchestration*.test.ts`, `ai-gateway.test.ts`,
+  `k7-free-only.test.ts`, `git grep` auf Aliase/Paid-Endpunkte.
+
+#### L.9 — Wirksamkeit der Skills/Memory/Replays (`OFFEN`)
+
+- **Ziel/Nutzen:** Phase-L-Artefakte werden von der Agent-Runtime tatsächlich
+  genutzt — sonst sind sie ein Audit-Ledger ohne Autonomiegewinn.
+- **Vorhanden:** Versionen/Hash/Evaluation, Memory mit Provenance, Transfer,
+  Replay, `validateCeoSynthesis`, `knowledgePanel()`.
+- **Fehlend:** `ACTIVE`-Version als einzige ausführbare Quelle; Evaluation
+  gegen Verhalten statt JSON-Feldnamen; pro-Workspace statt globalem
+  Activation Guard; `departmentKey` aus authentifizierter Identität statt
+  `req.query`; ein Konsument für akzeptierte Transfers; `wouldRetry` plus
+  echte Policy-/Budget-Simulation; `refreshImprovements()`-Field-Mismatch
+  (`src/improvement-engine.ts:29` vs `src/self-improving.ts:42`).
+- **Abhängigkeiten:** L.0; keine externen Zugänge.
+- **Security:** Kein Skill darf externe Effekte direkt ausführen; Replay
+  strikt simuliert; Memory-Zugriff über Workspace-/Rollen-Grenze negativ
+  getestet; keine Self-Modify-Aktivierung ohne Freigabe.
+- **Free-only:** Keine bezahlten Embeddings/Simulationsendpunkte; lokal
+  deterministisch.
+- **Abnahme:** `ACTIVE`-Skill wird von `runAgentTask` geladen; manipulierte
+  Version wird blockiert; Abfrage mit fremdem `departmentKey` → 403/leer;
+  Transfer ändert nachweislich eine Decision-Replay-Eingabe; Replay erzeugt
+  0 Provider-/Fetch-/Publishing-Calls; `refreshImprovements()` erzeugt > 0
+  Tasks aus realen Suggestions.
+- **Tests:** `skill-*.test.ts` erweitert, `enterprise-memory.test.ts`
+  (ACL negativ), `knowledge-transfer.test.ts`, `decision-replay.test.ts`
+  (stubbed `fetch`), `phase-i*.test.ts`, neue `improvement-engine.test.ts`.
+
+#### L.10 — GitHub-Integration Phase L (`APPROVAL_PENDING`)
+
+- **Ziel/Nutzen:** Lokal abgenommener Stand nachvollziehbar in `main`
+  überführen; kein Produktivbetrieb.
+- **Vorhanden:** sauberer Tree, Fast-Forward möglich, trockener Plan in
+  `GITHUB_INTEGRATION_PLAN_POST_K.md` §11.
+- **Fehlend:** Freigabe; Klärung von PR #80; Push; PR; CI auf PR-Head;
+  Branch-Schutz; Merge; Post-Merge-CI; Status-Flip.
+- **Abhängigkeiten:** Owner-Freigabe; L.9 empfohlen (sonst zweiter Integrationslauf).
+- **Security:** Kein Admin-Merge, kein direkter Push auf `main`, keine
+  Secrets in PR/Logs; Branch-Schutz mit Status-Checks.
+- **Free-only:** Keine kostenpflichtigen CI-Runner; vorhandene GitHub-Actions.
+- **Abnahme:** Remote-SHA == HEAD; PR ohne Draft; alle Checks SUCCESS auf
+  exaktem PR-Head; Post-Merge-CI SUCCESS; `main` == Merge-SHA; `STOP` aktiv.
+- **Tests:** `ci.yml`-Gates, `qa:full` 2×, Playwright 9/9, MECE 30/30,
+  Frontend 23/23, RLS 61/0, Paid-/Secret-Scan.
 
 ### M — Creator Revenue & Brand Management
 
+Status: **M.0 DONE (Analyse), M.1–M.7 NICHT IMPLEMENTIERT**.
+Plan: `PHASE_M_IMPLEMENTATION_PLAN.md`.
+
 - **Ziel/Nutzen:** Channel- und Markenführung, Community/Sponsoring und
-  cross-channel Wiederverwendung als eigener, aber geteilter
-  Geschäftsbereich.
+  cross-channel Wiederverwendung als eigener, aber geteilter Geschäftsbereich.
 - **Vorhandene Bausteine:** `Creator`, `Brand`, `Campaign`, `ContentPost`,
-  `/api/creators|brands|campaigns`, Affiliate-/Analytics-Routen,
-  `Experiment`/`Insight`, Publishing-Accounts.
-- **Fehlend:** Channel-Identitäten pro Plattform, Strategiegenerierung,
-  Kommentar-/Community-Management, Sponsor-/Vertragsverwaltung,
-  rights-aware Content-Reuse, eigenes Dashboard.
-- **Abhängigkeiten:** L (Memory/Skills), O (Revenue-Zuordnung),
-  externe Plattform-Zugänge für Live-Daten.
-- **Security:** Öffentliche Antworten und Verträge nur nach Approval;
-  Plattformregeln und Rechte (Lizenz/Quelle) nicht umgehen; Creator-
-  Identität an echte Accounts binden; RLS.
+  `/api/creators|brands|campaigns`, `PublishingAccount`, Affiliate-/Analytics-
+  Routen, `Experiment`/`Insight`, Phase-L-Skills/Memory/Replay.
+- **Fehlend:** stabile plattformgebundene Kanalidentität mit Quelle;
+  kanalspezifische Strategie; Community-/Kommentar-Management;
+  Sponsor-/Vertragsverwaltung; rights-aware Reuse; eigenes truth-first
+  Revenue-Dashboard.
+- **Abhängigkeiten:** L.9; O für Revenue-Zuordnung; externe Plattformzugänge
+  für Live-Daten (EXT).
+- **Security:** Öffentliche Antworten/Verträge nur nach Approval;
+  Rechte-/Lizenznachweis für Reuse; Creator-Identität an echte Accounts
+  binden; RLS; kein Four-Eyes-Ersatz durch Mobile UI.
 - **Free-only:** Keine bezahlten Social-APIs; freie/lokale Modelle.
-- **Abnahme:** (1) pro Kanal echte Identität plus Quelle,
-  (2) kein Auto-Post ohne Freigabe, (3) Reuse nur mit Rechte-Nachweis,
-  (4) Einnahmen aus realen Zeilen, Unbekanntes als `null`, (5) UI-Tests.
-- **Tests:** `tests/creator-intelligence.test.ts` erweitert, `business-hub.test.ts`,
+- **Abnahme:** echte Kanalidentität plus Quelle; kein Auto-Post ohne
+  Freigabe; Reuse nur mit Rechte-Nachweis; Einnahmen aus realen Zeilen,
+  Unbekanntes `null`/`—`; UI-Tests.
+- **Tests:** `creator-intelligence.test.ts`, `business-hub.test.ts`,
   `growth.test.ts`, `campaign-*`, `api-integrations-*`, E2E-Kanal-Workflow.
-- **Arbeitspakete:** M.0 Inventar; M.1 Channels; M.2 Strategie;
-  M.3 Community; M.4 Sponsoring; M.5 Reuse; M.6 Dashboard; M.7 Abnahme.
+- **Arbeitspakete:** M.1 Channels, M.2 Strategie, M.3 Community, M.4
+  Sponsoring, M.5 Reuse, M.6 Dashboard, M.7 Abnahme.
 
 ### N — Advanced Creative Studio
 
-- **Ziel/Nutzen:** Zentrale, versionierte Medienbibliothek und
-  professionelle, mehrsprachige Produktion ohne zweite Pipeline.
+- **Ziel/Nutzen:** Zentrale versionierte Medienbibliothek und professionelle
+  mehrsprachige Produktion ohne zweite Pipeline.
 - **Vorhandene Bausteine:** `MediaSource`, `AssetVersion`, `MediaJob`,
-  `src/video/clipping.ts` (FFmpeg/Scene-Detection/Export), `subtitles.ts`,
-  `media-composition.ts` (Thumbnail/VTT/autoRankClips), `content-production.ts`,
-  `quality-gate.ts`, `media-release.ts`, K.3-Videogenerator.
-- **Fehlend:** zentrale versionierte Bibliothek mit Suche/Provenance,
-  Avatare/Brand Voices mit Consent, visueller Workflow-Editor,
-  Übersetzung/Dubbing/Mehrsprachigkeit, perzeptuelle Duplikaterkennung.
-- **Abhängigkeiten:** L (Skills/Memory), P (Ressourcen), M (Rechte),
-  extern geprüfte AutoClip-Kandidaten (optional).
-- **Security:** Rechte-/Quellennachweis vor jedem Export; Avatar/Voice
-  nur mit Einwilligung; `rightsStatus` darf nie UI-Hartcodierung sein;
-  keine unautorisierte Livestream-Verarbeitung.
-- **Free-only:** FFmpeg/Whisper und freie lokale Modelle; keine Paid-TTS/
-  Paid-Video-APIs; Benchmark gegen Free-Baseline.
-- **Abnahme:** (1) versionierte Medien mit Hash/Provenance, (2) Rechte-
-  negativtests, (3) drei Seitenverhältnisse und echtes Artefakt,
-  (4) Duplikat finding messbar, (5) keine Pipeline-Duplikate.
+  `src/video/clipping.ts`, `subtitles.ts`, `media-composition.ts`,
+  `content-production.ts`, `quality-gate.ts`, `media-release.ts`,
+  `verify:media`, `verify:phase-g`.
+- **Fehlend:** Bibliothek mit Suche/Provenance; Avatare/Brand Voices mit
+  Consent; visueller Workflow-Editor; Übersetzung/Dubbing; perzeptuelle
+  Duplikaterkennung; die beiden verifizierten Bugs unten.
+- **Abhängigkeiten:** L.9, P (Ressourcen), M (Rechte), optional extern
+  evaluierte Tools.
+- **Security:** Rechte-/Quellennachweis vor Export; Avatar/Voice nur mit
+  Einwilligung; `rightsStatus` nie UI-Hartcodierung.
+- **Free-only:** FFmpeg/Whisper und freie lokale Modelle; kein Paid-TTS/-Video.
+- **Abnahme:** versionierte Medien mit Hash/Provenance; Rechte-Negativtests;
+  drei Seitenverhältnisse und echtes Artefakt; keine Pipeline-Duplikate;
+  Studio-UI gegen echte Backend-Verträge grün.
 - **Tests:** `media-*`, `video-pipeline.test.ts`, `clip-ranking.test.ts`,
-  `content-production.test.ts`, `quality-gate.test.ts`,
-  `verify:media`, `verify:phase-g`, `phase-g-frontend.test.ts`.
-- **Arbeitspakete:** N.0 Inventar; N.1 Bibliothek; N.2 Avatare/Voices;
-  N.3 Editor; N.4 Sprachen; N.5 Duplikate; N.6 Rechte; N.7 Abnahme.
+  `quality-gate.test.ts`, `verify:media`, `verify:phase-g`, `phase-g-frontend.test.ts`.
+
+#### N.8 — Clipping-Studio-Verträge reparieren (`OFFEN`, verifizierter Bug)
+
+- **Ziel/Nutzen:** Upload, Job-Erzeugung und Ergebnisanzeige der Clipping-UI
+  müssen mit dem echten Backend funktionieren.
+- **Vorhanden:** Backend-Routen `/api/media/upload`, `/api/media/jobs`,
+  `publicMediaJob()` (`src/media-workspace.ts:88-109`), UI in
+  `public/app.js:798-825,923-948`.
+- **Fehlend:** `{basename,file}` → `{name,contentBase64}` (`:811` vs
+  `index.ts:3093-3110`); `{name,language}` → `clips[]`+`sourceName` (`:822`
+  vs `index.ts:2830-2831`); `job.result` → `job.payload.result` (`:798-805`).
+  `tests/frontend-controls.test.ts:341-389` mockt die falschen Verträge.
+- **Abhängigkeiten:** keine; vor jeder UI-Erweiterung in N.
+- **Security:** Pfade weiterhin über `workspaceMediaPath`; keine Base64-
+  Größenumgehung; Redaction erhalten.
+- **Free-only:** Keine externen Dienste; lokale FFmpeg/Whisper-Pipeline.
+- **Abnahme:** E2E mit echtem Server: Upload 201, Job creation 201,
+  Ergebnis sichtbar; 0 Vertrags-Fehler; Mocks korrigiert, nicht abgeschwächt.
+- **Tests:** `tests/frontend-controls.test.ts` (Verträge statt Strings),
+  `tests/e2e/media-workflow.spec.ts` (neu), `media-api.test.ts`.
+
+#### N.9 — Quality-Gate-Containment (`OFFEN`, verifizierte Sicherheitslücke)
+
+- **Ziel/Nutzen:** `/api/quality/evaluate` darf nur Dateien im Workspace-Media-Root prüfen.
+- **Vorhanden:** `workspaceMediaPath()`/`assertWithinDirectory` in anderen
+  Media-Routen; `src/quality-gate.ts::evaluateClip`.
+- **Fehlend:** Pfadvalidierung in `src/index.ts:3233-3241` und
+  `quality-gate.ts:46`; `clipPath` wird beliebig absolut akzeptiert und in
+  `QualityReport` persistiert; kein Test.
+- **Abhängigkeiten:** N.8 (gemeinsame Pfad-Helfer).
+- **Security:** Basename/Realpath-Containment, Symlink-Prüfung, keine
+  Absolute-Pfad-Ausgabe, Audit der Ablehnung.
+- **Free-only:** Keine externen Dienste.
+- **Abnahme:** `../`, absoluter Pfad und Symlink → 400/403; 0 Quer-Workspace-
+  Metadaten; Regression mit echtem ffprobe-Artefakt.
+- **Tests:** `tests/quality-gate.test.ts` (neu, negativ), `media-api.test.ts`.
+
+#### N.10 — Rechtewahrheit in Phase-G-Pfaden (`OFFEN`)
+
+- **Ziel/Nutzen:** `rightsStatus:"AUTHORIZED"` und `highlights: []` entfernen.
+- **Vorhanden:** `src/media-release.ts::assertClipReleased`,
+  `src/media-composition.ts::autoRankClips`, Rechtefelder `MediaSource`.
+- **Fehlend:** UI-Härtung (`public/app.js:518,1272,1275,1277`); Quellenprüfung
+  im Backend statt Operator-Assertion; echte Highlight-Eingaben.
+- **Abhängigkeiten:** M.5 (Rechte), L.9.
+- **Security:** Kein Export ohne nachgewiesenes Recht; Audit.
+- **Free-only:** ja.
+- **Abnahme:** 0 hartcodierte `AUTHORIZED`-Werte; Reuse-Negativtest;
+  `autoRankClips` erhält reale Highlights.
+- **Tests:** `phase-g-frontend.test.ts`, `media-release.test.ts`, `clip-ranking.test.ts`.
 
 ### O — Business & Financial Intelligence
 
-- **Ziel/Nutzen:** Echte, nachvollziehbare Wirtschaftlichkeit statt
- Performance-Metriken und geschätzter Beträge.
+- **Ziel/Nutzen:** Echte Wirtschaftlichkeit statt Performance-Metriken.
 - **Vorhandene Bausteine:** `AffiliateClick/Conversion/Link`,
   `AnalyticsSnapshot`, `PerformanceSnapshot`, `ExperimentMeasurement`,
-  `src/affiliate.ts::summarizeAffiliateRevenue`, `src/k3-opportunity.ts`
-  (`Fact` mit `NO_ROWS`), `/api/analytics/*`, `/api/affiliate/revenue`.
-- **Fehlend:** Einnahmen-/Kosten-Ledger, operatives P&L, Profitabilität
-  pro Kanal/Video/Buch, Prognosen mit Unsicherheit, Kampagnen-Simulator,
-  Offer-Monitoring, Financial Agent.
-- **Abhängigkeiten:** L (Memory), M/N/R (Datenquellen), Echte
-  Plattform-/KDP-Reports für Ist-Werte.
-- **Security:** Ist-Wert, Schätzwert und `unknown` getrennt speichern;
-  keine fabrizierten Einnahmen; Lesezugriff workspace-scoped; Steuer-
-  /Bankdaten nie in Frontend-Logs.
-- **Free-only:** Keine bezahlten BI-/Forecast-APIs; lokale Statistik.
-- **Abnahme:** (1) Ledger summiert nur echte Zeilen, (2) Prognosen tragen
-  Intervall und Methode, (3) `null` bleibt sichtbar `—`, (4) keine
-  Doppelzählung über Geschäftsbereiche, (5) P&L-Regressionstests.
-- **Tests:** `tests/analytics.test.ts`, `affiliate.test.ts`,
-  `k3-opportunity.test.ts`, `provider-analytics.test.ts`, neue
-  `finance-ledger.test.ts`, `pnl.test.ts`, `forecast.test.ts`.
-- **Arbeitspakete:** O.0 Inventar; O.1 Ledger; O.2 P&L; O.3 Profitabilität;
-  O.4 Forecast; O.5 Simulator; O.6 Offer-Monitoring; O.7 Agent; O.8 Abnahme.
+  `src/analytics-sources.ts` (truth-first), `src/k3-opportunity.ts`,
+  `src/research-scoring.ts`, `/api/analytics/*`.
+- **Fehlend:** Einnahmen-/Kosten-Ledger, operatives P&L, Profitabilität pro
+  Kanal/Video/Buch, Prognosen mit Intervall, Kampagnen-Simulator,
+  Offer-Monitoring, Financial Agent; verifizierter Attributionsbug unten;
+  Dual-Pfad `/api/analytics/summary` vs `/sources`.
+- **Abhängigkeiten:** L.9, M/N/R-Datenquellen, echte Plattform-/KDP-Reports.
+- **Security:** Ist/Schätzung/`unknown` getrennt; keine fabrizierten Einnahmen;
+  workspace-scoped; keine Steuer-/Bankdaten im Frontend.
+- **Free-only:** Lokale Statistik, keine bezahlten BI-/Forecast-APIs.
+- **Abnahme:** Ledger summiert nur echte Zeilen; Prognosen mit Methode und
+  Intervall; `null` → `—`; keine Doppelzählung; P&L-Regression.
+- **Tests:** `analytics.test.ts`, `affiliate.test.ts`, `k3-opportunity.test.ts`,
+  `analytics-sources.test.ts`, neue `finance-ledger.test.ts`, `pnl.test.ts`,
+  `forecast.test.ts`.
+
+#### O.9 — `revenueFeedback`-Attribution reparieren (`OFFEN`, verifizierter Bug)
+
+- **Ziel/Nutzen:** Provisionen korrekt dem Content zuordnen.
+- **Vorhanden:** `src/affiliate.ts:359-442::summarizeAffiliateRevenue` als
+  richtige Referenz; `src/k3-opportunity.ts:122-144`.
+- **Fehlend:** `select` in `k3-opportunity.ts:126` enthält kein `id`, `:132`
+  vergleicht `row.id === conversion.clickId` → alles `unattributed`;
+  `k3-opportunity.test.ts` prüft nur `estimates === null`.
+- **Abhängigkeiten:** keine; vor O.1–O.4.
+- **Security:** Nur freigegebene/paid Provisionen; Workspace-Scope; `null`
+  bleibt `null`.
+- **Free-only:** ja, lokal.
+- **Abnahme:** Mind. ein Test mit echtem Click/Conversion-Paar ergibt
+  `byContent[contentId] > 0`, 0 `unattributed`; keine doppelte Implementierung
+  (Aufruf von `summarizeAffiliateRevenue` statt Kopie).
+- **Tests:** `tests/k3-opportunity.test.ts` erweitert, `affiliate.test.ts`.
 
 ### P — Hardware & Model Orchestration
 
-- **Ziel/Nutzen:** Ressourcenbewusste, freie Modellnutzung mit
-  nachgewiesenen Benchmarks statt Annahmen.
-- **Vorhandene Bausteine:** `src/phase-j-capacity.ts` (Disk/Quotas/
-  Operations), `mcp-resource-limits.ts`, `mcp-cgroup-limits.ts` (PR #100),
-  `mcp-filesystem-sandbox.ts`, Health-/Incident-Monitor,
-  `src/ai/gateway.ts` (Budget/Modell-Allowlist).
+- **Ziel/Nutzen:** Ressourcenbewusste freie Modellnutzung mit Messwerten.
+- **Vorhanden:** `src/phase-j-capacity.ts`, `mcp-resource-limits.ts`,
+  `mcp-cgroup-limits.ts`, `mcp-filesystem-sandbox.ts`, Health-/Incident-
+  Monitor, `src/ai/gateway.ts`.
 - **Fehlend:** Hardware-Erkennung, CPU/GPU/RAM/VRAM-Monitoring,
-  ressourcenbewusste Zuordnung, Model-Benchmarks, Qualitäts-/Speed-
-  Vergleich, intelligentes Routing, verteilte Worker, Thermik-/Last-/
-  Ausfalltests.
-- **Abhängigkeiten:** L (Budget-/Skill-Sicht), N/O (Workload-Profile),
-  Hardware-Zugriff; PR #100 Integration after approval.
-- **Security:** cgroup-/Speicherlimits standardmäßig konservativ; keine
-  Rechteausweitung durch Bench-Code; kein Paid-Fallback; STOP respektiert.
-- **Free-only:** Ausschließlich freie/lokale Modelle, harte Tagessumme,
-  Benchmarks mit `input=0/output=0`-Modellen.
-- **Abnahme:** (1) echte Hardware-/Modellmessungen mit Datum, (2) kein
-  bezahlter Provider im Pfad, (3) Lasttest ohne OOM/Leak, (4) Routing
-  reproduzierbar, (5) Thermik/Power-Loss als `HARDWARE_BLOCKED` klar
-  markiert, wenn nicht messbar.
-- **Tests:** `phase-j-capacity.test.ts`, `mcp-resource-limits.test.ts`,
-  `mcp-cgroup-limits.test.ts`, `services-doctor.test.ts`, neue
-  `hardware-detection.test.ts`, `model-benchmark.test.ts`.
-- **Arbeitspakete:** P.0 Inventar; P.1 Erkennung; P.2 Monitoring;
-  P.3 Scheduling; P.4 Benchmarks; P.5 Vergleich; P.6 Routing;
-  P.7 Worker; P.8 Last-/Thermiktests.
+  Model-Benchmarks, Routing, verteilte Worker, Thermik-/Power-Loss-Tests;
+  Env-Leak in argv.
+- **Abhängigkeiten:** L.0 (ein Budget), N/O (Workloads), Hardware-Zugriff.
+- **Security:** Konservative Limits; keine Rechteausweitung; kein Paid-
+  Fallback; STOP respektiert; **keine Secrets in `systemd-run`-argv**
+  (`mcp-cgroup-limits.ts:28-38`).
+- **Free-only:** Nur freie/lokale Modelle, `input=0/output=0`-Benchmarks.
+- **Abnahme:** Echte Messungen mit Datum; 0 Paid-Provider; Lasttest ohne
+  OOM/Leak; Thermik/Power-Loss bei fehlender Hardware `HARDWARE_BLOCKED`.
+- **Tests:** `phase-j-capacity.test.ts`, `mcp-*.test.ts`,
+  `services-doctor.test.ts`, neue `hardware-detection.test.ts`,
+  `model-benchmark.test.ts`.
 
 ### Q — Mobile Control Center & Lifecycle
 
-- **Ziel/Nutzen:** Bedienbare Freigaben/Alerts unterwegs und sichere
-  Updates/Rollbacks ohne Runtime-Duplikate.
-- **Vorhandene Bausteine:** SPA `public/app.js` (15 Views),
-  `/api/approvals/*`, `/api/control/status`, `/api/system/*`,
-  Backup-/Restore-Skripte, `docs/operations/RUNBOOK.md`,
-  `workspace-erasure.ts`.
-- **Fehlend:** responsive Control Center, PWA, mobile Alerts/Freigaben,
-  geführter Onboarding, automatisches Update Management,
-  Staging/Preflight/DB-kompatibler Rollback.
-- **Abhängigkeiten:** L (Policy), O (Alerts), T (Release-Gates);
-  keine neue Queue.
-- **Security:** Mobile Freigabe ist eine echte, auditierte Entscheidung
-  (kein Four-Eyes-Ersatz); Update-Signaturen, Rollback nur mit
-  Kompatibilitätsprüfung; keine Secrets auf dem Client.
-- **Free-only:** Keine kostenpflichtigen Push-/MDM-Dienste; lokale
-  Benachrichtigungswege.
-- **Abnahme:** (1) alle Freigaben vom Mobilgerät auditierbar, (2) Update
-  mit Preflight und Rollback in Wegwerfumgebung bewiesen, (3) keine
-  Runtime-/Scheduler-Duplikate, (4) Frontend-/Browser-Gates grün.
-- **Tests:** `frontend-controls.test.ts`, `frontend-smoke.test.ts`,
-  `e2e/*`, `phase-j-recovery-rollback.test.ts`, neue
-  `mobile-approval.test.ts`, `update-preflight.test.ts`.
-- **Arbeitspakete:** Q.0 Inventar; Q.1 Responsive; Q.2 PWA; Q.3 Alerts;
-  Q.4 Onboarding; Q.5 Update Manager + Controller-Skript-Bereinigung;
-  Q.6 Staging/Backup; Q.7 Rollback; Q.8 Abnahme.
+- **Ziel/Nutzen:** Bedienbare, auditierte Freigaben und sichere Updates ohne
+  Runtime-Duplikate.
+- **Vorhanden:** SPA `public/app.js` (15 Views), `/api/approvals/*`,
+  `/api/control/status`, Backup/Restore-Skripte, `RUNBOOK.md`,
+  `workspace-erasure.ts`, Browser-Gateway.
+- **Fehlend:** Responsive/PWA, mobile Alerts, geführter Onboarding,
+  Update Management, Staging/Rollback; Approve/Reject-UI; Operator-Gate;
+  Browser-Session-Persistenz; No-op-`/download`; Controller-Skript-Bereinigung.
+- **Abhängigkeiten:** L.0 (Policy/STOP), O (Alerts), T (Release-Gates).
+- **Security:** Mobile Freigabe ist echte auditierte Entscheidung; kein
+  Four-Eyes-Ersatz; Update-Signaturen; keine Secrets am Client; Member darf
+  nicht freigeben.
+- **Free-only:** Keine kostenpflichtigen Push-/MDM-Dienste.
+- **Abnahme:** Alle Freigaben vom Mobilgerät auditierbar; `/decide` nur
+  Operator; Approve/Reject-Button vorhanden; Download liefert Bytes oder
+  ehrlichen `NOT_SUPPORTED`; Update mit Preflight/Rollback in Wegwerfumgebung.
+- **Tests:** `frontend-controls.test.ts`, `e2e/*`,
+  `phase-j-recovery-rollback.test.ts`, neue `mobile-approval.test.ts`,
+  `update-preflight.test.ts`, `browser-download.test.ts`.
+
+#### Q.5 — Controller-/Scheduler-Bereinigung (`OFFEN`)
+
+- **Ziel/Nutzen:** Ein Node-Controller, ein Scheduler-Endpunkt.
+- **Vorhanden:** `scripts/controller-core.mjs`, `autonomous-controller.mjs`,
+  `controller-watchdog.sh`, `*.sh`-Legacy, drei Route-Aliase.
+- **Fehlend:** Entfernung der Legacy-Skripte/Aliase; STOP als zentrale
+  Bedingung (L.0); Dokumentation alter Pfade.
+- **Abhängigkeiten:** L.0, L.10 (Status-Flip).
+- **Security:** Kein versehentlicher Neustart; STOP-Datei bleibt; kein
+  Paid-Fallback im Watchdog.
+- **Free-only:** ja.
+- **Abnahme:** 1 Controller-Einstiegspunkt, 1 Scheduler-Route, 0
+  `controller-*.sh`-Prozesse; CI grün; keine Aktion ohne Freigabe.
+- **Tests:** `controller-core.test.ts`, `controller-watchdog*.test.ts`,
+  `git grep` auf Aliase.
 
 ### R — Autonomous Amazon KDP Business Department
 
-- **Ziel/Nutzen:** Vierter Geschäftsbereich mit echter, regelkonformer
-  Buchproduktion und abgerechneten Royalties — ohne Owner-Routinearbeit,
-  aber mit zwingenden Freigaben.
-- **Vorhandene Bausteine:** nur geteilte Infrastruktur: Research/
-  Competitor-Scoring (`src/research-scoring.ts`, `k3-opportunity.ts`),
-  Kreativ-/Video-/Content-Module, Quality Gate, Approval, Publishing-
-  Account-/Credential-Modell (nicht KDP-spezifisch), Audit/RLS.
-- **Fehlend:** komplett — KDP-Account/Credentials/Tax/Banking/MFA,
-  Nischen-/Marktforschung, Portfolio-/Business-Case, Manuskript/
-  Übersetzung, Illustrationen/Cover, Satz/PDF/EPUB, Editorial Jury,
-  Compliance/AI-Disclosure, erlaubter Upload/Reconciliation,
-  Bookshelf/Preise/SEO/A+, echte Royalty-Analyse, Self-Healing.
-- **Abhängigkeiten:** L, N, O, P; **externe KDP-Regelwerk- und
-  API-Zugangsprüfung (R.0) vor jeder Implementierung**. Kein
-  angenommener öffentlicher Publishing-API-Zugang, keine Browser-
-  Automatisierung gegen CAPTCHA/MFA, keine Massen-Uploads.
-- **Security:** Owner-only für Identität/Steuer/Bank; KDP-ToS und
-  AI-Offenlegung; keine gefälschten Rezensionen/Verkäufe; jede
-  Veröffentlichung bleibt human-approved bis ausdrücklich und
-  rechtskonform anders entschieden; RLS/Audit.
-- **Free-only:** Freie lokale Modelle und Open-Source-Tools; keine
-  kostenpflichtigen Schreib-/Bild-/Upload-Dienste ohne Freigabe.
-- **Abnahme:** (1) gültige PDF/EPUB-Artefakte mit Provenance und
-  Offenlegung, (2) Jury-Ergebnis gespeichert, (3) Compliance-Check
-  gegen dokumentierte Regeln, (4) autorisierter Upload ohne Dubletten
-  nachgewiesen (oder klar `EXTERNAL_BLOCKED`), (5) echte Royalties
-  abgeglichen, (6) kein CAPTCHA/MFA-Bypass.
-- **Tests:** R.0 machbarkeitsbericht; neue `kdp-compliance.test.ts`,
-  `manuscript-qa.test.ts`, `book-export.test.ts`, `royalty-ingest.test.ts`,
-  `kdp-idempotency.test.ts`, E2E mit Sandbox-/Testaccount.
-- **Arbeitspakete:** R.0 Machbarkeit; R.1 Account; R.2–R.4 Forschung;
-  R.5 Portfolio/Manuskript; R.6–R.8 Gestaltung/Export; R.9 Jury;
-  R.10 Compliance; R.11 Publishing; R.12 Katalog; R.13 Marketing;
-  R.14 Royalties; R.15 Self-Healing; R.16 Abnahme.
+- **Ziel/Nutzen:** Vierter Geschäftsbereich mit regelkonformer Buchproduktion
+  und abgerechneten Royalties — ohne Owner-Routinearbeit, aber mit Freigaben.
+- **Vorhanden:** nur geteilte Infrastruktur: Research/Scoring
+  (`src/research-scoring.ts`, `k3-opportunity.ts`), Kreativ-/Content-Module,
+  Quality Gate, Approval, Publishing-Account/Credential (nicht KDP-spezifisch),
+  Audit/RLS.
+- **Fehlend:** komplett — KDP-Identität/Steuer/Bank/MFA, Machbarkeitsprüfung
+  (R.0), Nischenforschung, Portfolio/Business-Case, Manuskript/Übersetzung,
+  Cover/Satz/PDF/EPUB, Editorial Jury, Compliance/AI-Disclosure, erlaubter
+  Upload/Reconciliation, Katalog/Preise/SEO, echte Royalty-Analyse.
+- **Abhängigkeiten:** L.9, N, O, P; **R.0 vor jeder Implementierung**. Kein
+  angenommener öffentlicher Publishing-API-Zugang, kein CAPTCHA/MFA-Bypass,
+  keine Massen-Uploads.
+- **Security:** Owner-only Identität/Bank; KDP-ToS und AI-Offenlegung; keine
+  gefälschten Rezensionen/Verkäufe; jede Veröffentlichung human-approved.
+- **Free-only:** Freie lokale Modelle und Open-Source-Tools; keine Paid-
+  Schreib-/Bild-/Upload-Dienste ohne Freigabe.
+- **Abnahme:** gültige PDF/EPUB mit Provenance; Jury-Ergebnis gespeichert;
+  Compliance gegen dokumentierte Regeln; autorisierter Upload ohne Dubletten
+  **oder** klar `EXTERNAL_BLOCKED`; echte Royalties abgeglichen.
+- **Tests:** `kdp-compliance.test.ts`, `manuscript-qa.test.ts`,
+  `book-export.test.ts`, `royalty-ingest.test.ts`, `kdp-idempotency.test.ts`,
+  Sandbox/Testaccount-E2E.
 
 ### S — Cross-Business Autonomy & Synergies
 
-- **Ziel/Nutzen:** Gemeinsame Strategie und Ressourcenverteilung über
-  vier Geschäftsbereiche, doppelte Zählung vermieden.
-- **Vorhandene Bausteine:** `OrchestrationRun`/`DelegationRecord`/
-  `OperationalPolicy`, CEO-/COO-Logik, K.3-Opportunity/Facts,
-  Affiliate-Attribution, `KillSwitch`, `k4-governance.ts`.
-- **Fehlend:** Shared Opportunity/Portfolio Strategy, CEO/COO-Budget-
-  verteilung, Cross-Business-Reuse (Buchtrailer/Clips), doppelfreie
-  Finanzzuordnung, exception-only Dashboard, cross-department
-  Learning/Risk/Recovery-Tests.
-- **Abhängigkeiten:** L, M, N, O, R; alle Freigaben der Teilphasen.
-- **Security:** Getrennte Buchhaltung je Bereich, Rechte und
-  Workspace-Grenzen bleiben erhalten; ein Kill-Switch gilt für alle;
-  kein gegenseitiges Umgehen von Quoten/Freigaben.
-- **Free-only:** Geteiltes Budget und gemeinsame freie Modell-Allowlist.
-- **Abnahme:** (1) Portfolio-Entscheidung mit Audit und Quellen,
-  (2) keine Doppelzählung von Revenue, (3) Kill-Switch-Test über alle
-  vier Bereiche, (4) Reuse nur mit Rechtefreigabe, (5) negative
-  Cross-Workspace-Tests.
+- **Ziel/Nutzen:** Gemeinsame Strategie und Ressourcenverteilung über vier
+  Geschäftsbereiche ohne Doppelzählung.
+- **Vorhanden:** `OrchestrationRun`/`DelegationRecord`/`OperationalPolicy`,
+  CEO/COO-Logik, K.3-Opportunity/Facts, Affiliate-Attribution, Kill-Switch,
+  `k4-governance.ts`, Phase-L-Memory/Replay.
+- **Fehlend:** Shared Portfolio Strategy, CEO/COO-Budgetverteilung,
+  Cross-Business-Reuse, doppelfreie Finanzzuordnung, exception-only
+  Dashboard; `refreshImprovements()`-No-op (siehe L.9).
+- **Abhängigkeiten:** L.9, M, N, O, R und deren Freigaben.
+- **Security:** Getrennte Buchhaltung je Bereich; Rechte/Workspace-Grenzen;
+  ein STOP/Kill-Switch für alle; keine Quoten-Umgehung.
+- **Free-only:** Geteiltes Budget, gemeinsame Free-Allowlist.
+- **Abnahme:** Portfolio-Entscheidung mit Audit und Quellen; 0 Doppelzählung;
+  STOP-Test über alle Bereiche; Reuse nur mit Rechtefreigabe.
 - **Tests:** `company-agents.test.ts`, `k4-governance.test.ts`,
   `affiliate.test.ts`, `analytics.test.ts`, neue
-  `cross-business-attribution.test.ts`, `portfolio-strategy.test.ts`.
-- **Arbeitspakete:** S.0 Dedup; S.1 Strategie; S.2 Budget; S.3 Reuse;
-  S.4 Finanzen; S.5 Dashboard; S.6 Recovery/Learning.
+  `cross-business-attribution.test.ts`, `portfolio-strategy.test.ts`,
+  `improvement-engine.test.ts`.
 
 ### T — Finale Produktionsabnahme (10/10)
 
-- **Ziel/Nutzen:** Nachweisbare Produktreife — nicht behauptet, sondern
-  gemessen und freigegeben.
-- **Vorhandene Bausteine:** Phase-K-Gates (446/446, 2× `qa:full`,
-  Playwright 9/9, MECE 30/30, Frontend 23/23, RLS 55/0, Secret-Scan 0),
-  RUNBOOK, Restore-Drill, Backup-/Erasure-Verfahren.
-- **Fehlend:** alle T.1–T.10 in Produktivumgebung; 7-Tage- und
-  30-Tage-Controlled-Soak; echtes Betriebs-RPO/RTO; externe
-  Live-Verifikation; Branch-Schutz; Freigabe.
-- **Abhängigkeiten:** L–S abgeschlossen und abgenommen; externe
-  Zugänge; Hardware; Freigabe durch Owner.
-- **Security:** keine Produktivschreibaktion ohne Freigabe; STOP bleibt
-  bis zur ausdrücklichen Aufhebung; Branch-Schutz und 4-Augen-Freigabe
-  vor Merge/Release; kein Publishing ohne echte Autorisierung.
-- **Free-only:** Keine kostenpflichtigen Provider im Regelbetrieb;
-  Quoten werden gemessen und ausgewiesen.
-- **Abnahme:** (1) vollständiges Inventar und MECE ohne offene Konflikte,
-  (2) Frontend/API E2E, (3) Security/Privacy/Governance, (4) echter
-  Restore mitgemessenem RPO/RTO, (5) 7-Tage-Soak mit 0 Datenverlust,
-  (6) 30-Tage-Controlled-Trial mit echten, aber autorisierten Daten,
-  (7) Wirtschaftlichkeitsbewertung, (8) RUNBOOK, (9) Freigabe.
-- **Tests:** alle bisherigen Gates plus `qa:full` 2×, E2E, MECE,
-  RLS/Secret-Scan, Last-/Soak-/Restore-Drills in Produktivnähe.
-- **Arbeitspakete:** T.1 Inventar; T.2 MECE; T.3 E2E; T.4 Security;
-  T.5 DR; T.6 7 Tage; T.7 30 Tage; T.8 Wirtschaftlichkeit;
-  T.9 Handbuch; T.10 Freigabe.
+- **Ziel/Nutzen:** Produktreife messen, nicht behaupten.
+- **Vorhanden:** Phase-K-Gates (446/446, 2× `qa:full`), Phase-L-Gates
+  (474/474, 2× `qa:full`), RUNBOOK, Restore-Drill, Erasure-Verfahren,
+  historisch grüne CI-Runs.
+- **Fehlend:** alle T.1–T.10 in Produktivumgebung; Branch-Schutz;
+  externes Live-Verifikationspaket; echtes RPO/RTO; 7-/30-Tage-Soak;
+  Wirtschaftlichkeitsbeleg; Freigabe.
+- **Abhängigkeiten:** L–S abgenommen; externe Zugänge; Hardware; Owner.
+- **Security:** Keine Produktivschreibaktion ohne Freigabe; STOP bleibt bis
+  ausdrücklicher Aufhebung; Branch-Schutz und Four-Eyes; kein Publishing
+  ohne Autorisierung.
+- **Free-only:** Keine kostenpflichtigen Provider im Regelbetrieb; Quoten
+  gemessen und ausgewiesen.
+- **Abnahme:** Inventar/MECE ohne Konflikte; E2E/Security/Privacy; echter
+  Restore mit gemessenem RPO/RTO; 7-Tage-Soak 0 Datenverlust;
+  30-Tage-Controlled-Trial mit autorisierten Daten; Wirtschaftlichkeit;
+  RUNBOOK; Freigabe.
+- **Tests:** alle Gates plus 2× `qa:full`, E2E, MECE, RLS/Secret-Scan,
+  Last-/Soak-/Restore-Drills produktionsnah.
 
 ## 3. Globale Gates vor jeder Phase
 
-1. Aktuellen lokalen/remote Code, Branches, PRs, Schema, Migrationen,
-   Tests und Roadmaps inspizieren; kein Status aus Dateinamen ableiten.
-2. Jede Anforderung als IMPLEMENTED / PARTIAL / MISSING /
-   EXTERNAL_BLOCKED / NOT_VERIFIED / HARDWARE_BLOCKED mit Pfad, Symbol
-   und Test klassifizieren.
-3. Bestehende Fähigkeiten zuerst verifizieren, dann erweitern; keine
-   Duplikate anlegen (§0).
-4. Jedes Arbeitspaket hat Ziel, Bausteine, Lücken, Abhängigkeiten,
+1. Aktuellen lokalen/remote Code, Branches, PRs, Schema, Migrationen, Tests
+   und Roadmaps inspizieren; Status nicht aus Dateinamen ableiten.
+2. Jede Anforderung klassifizieren (IMPLEMENTED/PARTIAL/MISSING/
+   EXTERNAL_BLOCKED/NOT_VERIFIED/HARDWARE_BLOCKED/STOPPED/APPROVAL_PENDING)
+   mit Pfad, Symbol, Test belegen.
+3. Bestehendes zuerst verifizieren, dann erweitern; keine Duplikate (§0).
+4. Jedes Arbeitspaket enthält Ziel/Nutzen, Bausteine, Lücke, Abhängigkeiten,
    Security, Free-only, messbare Abnahme und Tests.
-5. Gates: Typecheck, ESLint, Build, Vitest, Playwright, MECE,
-   Frontend, 2× isoliertes `qa:full`, RLS-Audit, Secret-/Paid-Provider-
-   Scan; keine Tests abgeschwächt.
+5. Gates: Typecheck, ESLint, Build, Vitest, Playwright, MECE, Frontend,
+   2× isoliertes `qa:full`, RLS-Audit, Secret-/Paid-Provider-Scan; keine
+   Tests abgeschwächt; Mocks müssen echte Verträge bilden (N.8).
 6. STOP, Controller/Supervisor, Deployment, Publishing und Paid-Fallback
-   bleiben bis zur ausdrücklichen Freigabe unverändert.
-7. Externe Blockern werden separat geführt; lokale Verifikation ersetzt
-   nie `EXTERNAL_LIVE_VERIFIED`.
+   bleiben bis ausdrückliche Freigabe unverändert.
+7. Externe Blocker separat führen; lokale Verifikation ersetzt nie
+   `EXTERNAL_LIVE_VERIFIED`.
+8. Nach Codeänderungen: neuer Freeze und Wiederholung aller betroffenen Gates.
 
-## 4. Offene Blocker (unverändert)
+## 4. Offene Blocker (Stand 2026-12-02)
 
 | Blocker | Klasse |
 |---|---|
+| Push/PR/CI/Merge von `feature/phase-l` (L.10) | APPROVAL_PENDING |
+| Branch-Schutz `main` (REST 404) | APPROVAL_PENDING / EXTERNAL_BLOCKED |
+| PR #80 `docs/roadmap-firecrawl-selfhosted` offen, `CONFLICTING` | APPROVAL_PENDING |
 | Echte YouTube-/TikTok-/Instagram-OAuth-Zugänge, App-Freigaben | EXTERNAL_BLOCKED |
-| Echter API-Anything-Server, Firecrawl/AutoClip-Evaluation | EXTERNAL_BLOCKED / MISSING |
+| Echter API-Anything-Server, Firecrawl/AutoClip/Awesome-Selfhosted-Evaluation | EXTERNAL_BLOCKED / MISSING |
 | KDP-Regelwerk/API-Zugang, Testaccount | EXTERNAL_BLOCKED |
-| Ollama-Cloud-Quoten und -Kosten | NOT_MEASURED |
-| Deployment-/Hosting-Zugänge, Branch-Schutz `main` | EXTERNAL_BLOCKED / APPROVAL_PENDING |
-| PR #100 und alle Commit/Push/Merge-Aktionen | APPROVAL_PENDING |
+| Ollama-Cloud-Quoten und -Kosten; Paid-Endpoint im Runtime-Pfad (L.0) | NOT_MEASURED / PARTIAL |
+| Deployment-/Hosting-Zugänge | EXTERNAL_BLOCKED |
 | 24/7-Betrieb, Betriebs-RPO/RTO | NOT_MEASURED |
-| Wake-on-LAN, Firmware-Power-Loss, garantierte Uptime | HARDWARE_BLOCKED |
+| Wake-on-LAN, Firmware-Power-Loss, garantierte Uptime, echte OS-Sandbox | HARDWARE_BLOCKED |
+| Vier verifizierte Bugs: Clipping-Verträge, Quality-Pfad, Revenue-Attribution, Improvement-Refresh | CODE_BLOCKED |
 
-Diese Roadmap endet bewusst ohne Versprechen von Terminen, Gewinnen oder
-Release-Reife. Die nächste Handlung ist eine Freigabeentscheidung, nicht
-eine Implementierung.
+Der "Code-Blocker" bedeutet: bekannt, lokalisiert, nicht behoben — nicht:
+extern nicht machbar. Diese Roadmap endet bewusst ohne Termine, Gewinne oder
+Release-Versprechen. Die nächste Handlung ist eine Freigabeentscheidung,
+kein autonomer Weiterbau.

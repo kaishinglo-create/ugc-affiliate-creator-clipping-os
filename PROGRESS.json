@@ -1,10 +1,11 @@
 {
-  "phase": "K",
-  "status": "phase_k_local_acceptance_complete_external_blocked",
-  "branch": "main",
-  "baseSha": "55d28c4e210fcbe9b9877fda090cf796ade8c280",
-  "headSha": "55d28c4e210fcbe9b9877fda090cf796ade8c280",
+  "phase": "L",
+  "status": "phase_l_local_acceptance_complete_github_integration_prepared_not_executed",
+  "branch": "feature/phase-l",
+  "baseSha": "20866bc02aff3fe94847d7472bfd106a65033e08",
+  "headSha": "d89b85329653571f467b974704531e661fa24970",
   "uncommittedChanges": true,
+  "uncommittedScope": "documentation only: five post-K audit/roadmap docs, GITHUB_INTEGRATION_PLAN_POST_K.md §11, STATE.md; no code or schema change",
   "workPackages": {
     "H.0": "completed",
     "H.1": "completed_locally",

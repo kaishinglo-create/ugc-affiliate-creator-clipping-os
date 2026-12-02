@@ -154,3 +154,46 @@ wurde deshalb **nicht erneut angewendet**; Nachweis:
   kostenpflichtigen Provider, keine externen Live-Aktionen, kein 24/7-Betrieb.
 - Externe Live-Verifikation weiterhin offen; GitHub-Integration ist keine
   Produktionsfreigabe.
+
+## 11. Phase L — vollständige GitHub-Integration vorbereitet, NICHT ausgeführt (2026-12-02)
+
+Dieser Abschnitt ist **Vorbereitung, keine Ermächtigung**. Es wurden kein Push,
+kein PR, kein Merge, kein Status-Flip und kein Deployment ausgeführt.
+
+### 11.1 Verifizierter Ist-Stand (read-only)
+
+| Prüfung | Befund |
+|---|---|
+| Working Tree | sauber, `git status --porcelain` = 0, `git diff --check` = 0 |
+| Branch | `feature/phase-l`, HEAD `d89b85329653571f467b974704531e661fa24970` |
+| Remote-Branch | `feature/phase-l` existiert **nicht** auf `origin` (`git ls-remote`) |
+| Delta zu `main` | 11 Commits, 32 Dateien, +5.244/−4; `main` `20866bc…` ist direkter Vorfahre |
+| Merge-Konflikte | **keine möglich** (`git merge-base --is-ancestor main feature/phase-l` = true; Fast-Forward) |
+| `main` lokal/remote | identisch `20866bc02aff3fe94847d7472bfd106a65033e08` |
+| CI `main` | Run `46533571939` SUCCESS (`check`); Dokumentation nennt keine Run-ID, GitHub verifiziert sie |
+| Phase-L-Gates | lokal grün am Freeze-Head `f8f9263…`: 474/474 in 123 Dateien, 2× `qa:full`, Playwright 9/9, MECE 30/30, Frontend 23/23, RLS 61/0, Scan 594/3/0 |
+| Freeze | `373ff469…`, 323 Dateien; seit `f8f9263…` **nur Docs-Commits** (`e1ca8a6`, `d89b853`), Code-Diff leer |
+| Branch-Schutz `main` | **nicht konfiguriert** (GitHub API 404) |
+| Offene PRs | #80 `docs/roadmap-firecrawl-selfhosted` (OPEN, `CONFLICTING`, seit 2026-11-29) — decided before any new PR, nicht übernehmen |
+| Geschlossene PRs | #100 CLOSED/Draft/`CONFLICTING` (superseded), #103 + #104 MERGED |
+| Governance | STOP aktiv, Controller/Supervisor gestoppt, `ugc`/`control` `pid=none` |
+
+### 11.2 Freigabe-bedürftige Reihenfolge (trocken geplant)
+
+1. **Freigabeentscheidung Owner:** Push, PR, CI, Merge und Status-Flip separat freigeben; keine stillschweigende Fortsetzung von Phase K.
+2. **PR #80 klären:** veralteter, konfliktierender Docs-PR — schließen oder bewusst aktualisieren, bevor ein neuer PR entsteht.
+3. **Pre-PR-Gate am exakten Integrations-Head:** Freeze-/Code-Diff bestätigen (bereits leer); falls danach Code geändert wird: neuen Freeze und betroffene Gates erneut laufen lassen.
+4. **Push ausschließlich `feature/phase-l`** (kein direkter Push auf `main`); Remote-SHA gegen lokalen HEAD prüfen.
+5. **PR `feature/phase-l → main`** ohne Draft und ohne Admin-Merge. `ci.yml` hat keinen Trigger für `feature/phase-l`, wohl aber `pull_request → main`; daher CI zwingend am PR-Head abwarten (`check`, `monitoring`, ggf. Restore-Drill).
+6. **Branch-Schutz vor dem Merge** aktivieren (requires status checks, kein Admin-Bypass); ohne Schutz bleibt der Merge ein Residualrisiko.
+7. **Regulärer Merge**, danach Post-Merge-CI auf dem exakten Merge-SHA; Baum-Vergleich PR-Head vs. Merge.
+8. **Status erst danach** in `STATE.md`, `PROGRESS.json`, `MASTER_ROADMAP.md` auf `PHASE_L_GITHUB_INTEGRATED` heben. `EXTERNAL_LIVE_VERIFIED` bleibt `none`, `productionRelease = false`.
+9. **Governance unverändert:** STOP bleibt aktiv, Controller/Supervisor gestoppt, kein Deployment/Publishing/Paid-Provider/24/7.
+
+### 11.3 Abnahmekriterien für die spätere Ausführung
+
+- Remote-SHA == lokaler HEAD; PR existiert, kein Draft; Merge regulär (kein Admin).
+- Alle verpflichtenden Checks SUCCESS auf dem exakten PR-Head; Post-Merge-CI SUCCESS auf dem Merge-Commit.
+- `origin/main` == lokales `main` == Merge-SHA; Arbeitsbaum sauber.
+- Keine Merge-Konflikte, kein fremder Arbeitsstand verworfen.
+- Nachweisdateien unter `docs/testing/evidence/phase-l/` unverändert; kein Secret-Wert in PR-Body, Logs oder Statusdateien.
