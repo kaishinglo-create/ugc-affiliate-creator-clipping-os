@@ -1,5 +1,26 @@
 # STATE
 
+## README aktualisiert (2026-12-02)
+
+- Auf ausdrücklichen Wunsch des Projektinhabers README auf GitHub aktualisiert:
+  Commit `5038148122db5dd7b862a4991b87109c6836d150`.
+- Phase K auf geprüfter Code-Basis `20866bc…` integriert; CI Run
+  `46533571939` SUCCESS. Diese CI-Aussage bezieht sich auf jene Basis,
+  nicht auf die anschließenden Dokumentationscommits.
+- Phase L laut bereitgestelltem lokalem Audit: 474/474 Tests in 123 Dateien,
+  2× qa:full erfolgreich, RLS 61 Tabellen/0 Befunde; GitHub-Integration
+  weiterhin ausstehend. Lokaler Stand nicht erneut auf dem Rechner geprüft.
+- Phase M laut demselben Audit nur analysiert; N–T geplant.
+- README benennt die vier gemeldeten Codefehler, offene Runtime-/Berechtigungs-
+  und Free-only-Lücken sowie fehlende externe Live- und Betriebsnachweise.
+  Ältere Berichte unten sind historische Stände, keine Widerlegung dieses Audits.
+- Node-Mindestversion, Scripts und Konfiguration gegen package.json und
+  .env.example geprüft; alle relativen README-Dateilinks gegen den GitHub-Baum
+  validiert. Kein erneuter Testlauf für diese reine Dokumentationsänderung.
+- Keine Phase-L-Codeintegration, kein Deployment, Publishing, Provider-Aufruf
+  oder Controller-Start durch diese Änderung. Produktionsreife nicht erreicht.
+  Letzter gemeldeter lokaler STOP-/Dienstestatus bleibt eine Audit-Angabe.
+
 ## Phase K — GitHub-Integration abgeschlossen (2026-11-30)
 
 - Freigabe für Push → PR → CI → Merge → Post-Merge-Verifikation war
