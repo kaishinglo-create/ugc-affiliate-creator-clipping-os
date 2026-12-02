@@ -79,12 +79,20 @@ function validateContent(content: unknown): Record<string, unknown> {
   return content as Record<string, unknown>;
 }
 
-export function memoryVisible(memory: any, departmentKey?: string | null): boolean {
+export function memoryVisible(memory: any, departmentKey?: string | null, allDepartments = false): boolean {
   if (!memory) return false;
   if (memory.visibility === 'workspace') return true;
+  // `allDepartments` is derived from an authenticated operator role, never
+  // from a request parameter.
+  if (allDepartments) return true;
   if (!departmentKey) return false;
   const allowed = Array.isArray(memory.allowedDepartments) ? memory.allowedDepartments : [];
   return allowed.includes(departmentKey);
+}
+
+/** Derive the ACL scope from an authenticated membership role. */
+export function memoryScopeForRole(role: string | null | undefined): { departmentKey: string | null; allDepartments: boolean } {
+  return { departmentKey: null, allDepartments: role === 'OWNER' || role === 'ADMIN' };
 }
 
 export async function recordMemory(
@@ -122,7 +130,7 @@ export async function recordMemory(
 
 export async function queryMemory(
   workspaceId: string,
-  options: { departmentKey?: string | null; key?: string; includeSuperseded?: boolean } = {},
+  options: { departmentKey?: string | null; allDepartments?: boolean; key?: string; includeSuperseded?: boolean } = {},
 ): Promise<any[]> {
   const rows: any[] = await withWorkspaceTransaction(workspaceId, (tx: any) =>
     tx.enterpriseMemory.findMany({
@@ -134,7 +142,7 @@ export async function queryMemory(
       orderBy: { createdAt: 'desc' },
     }),
   );
-  const visible = rows.filter((row) => memoryVisible(row, options.departmentKey));
+  const visible = rows.filter((row) => memoryVisible(row, options.departmentKey, options.allDepartments === true));
   await withWorkspaceTransaction(workspaceId, (tx: any) => writeAuditEvent({
     workspaceId, userId: options.departmentKey ?? null, actor: options.departmentKey ?? null,
     type: 'memory_queried',
@@ -148,12 +156,13 @@ export async function getMemory(
   workspaceId: string,
   id: string,
   departmentKey?: string | null,
+  allDepartments = false,
 ): Promise<any | null> {
   if (!/^[A-Za-z0-9_-]{1,64}$/.test(id)) return null;
   const row: any = await withWorkspaceTransaction(workspaceId, (tx: any) =>
     tx.enterpriseMemory.findFirst({ where: { id, workspaceId } }),
   );
-  const visible = memoryVisible(row, departmentKey);
+  const visible = memoryVisible(row, departmentKey, allDepartments);
   await withWorkspaceTransaction(workspaceId, (tx: any) => writeAuditEvent({
     workspaceId, userId: departmentKey ?? null, actor: departmentKey ?? null,
     type: visible ? 'memory_read' : 'memory_denied',

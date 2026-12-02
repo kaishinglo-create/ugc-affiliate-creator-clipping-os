@@ -71,6 +71,7 @@ import {
   getMemory,
   memoryErrorBody,
   memoryErrorStatus,
+  memoryScopeForRole,
   purgeExpiredMemory,
   queryMemory,
   recordMemory,
@@ -1482,8 +1483,12 @@ app.get('/api/memory', async (req, reply) => {
   const ctx = await requireAuthWorkspace(req, reply);
   if (!ctx) return;
   const query = (req.query ?? {}) as any;
+  // Department scope is derived from the authenticated membership role. A
+  // client-supplied departmentKey is never an authorisation basis.
+  const scope = memoryScopeForRole(ctx.role);
   const rows = await queryMemory(ctx.workspaceId, {
-    departmentKey: query.departmentKey ? String(query.departmentKey) : null,
+    departmentKey: scope.departmentKey,
+    allDepartments: scope.allDepartments,
     key: query.key ? String(query.key) : undefined,
     includeSuperseded: query.includeSuperseded === '1',
   });
@@ -1513,8 +1518,8 @@ app.post('/api/memory/purge', async (req, reply) => {
 app.get('/api/memory/:id', async (req, reply) => {
   const ctx = await requireAuthWorkspace(req, reply);
   if (!ctx) return;
-  const departmentKey = ((req.query as any)?.departmentKey) ? String((req.query as any).departmentKey) : null;
-  const memory = await getMemory(ctx.workspaceId, (req.params as any).id, departmentKey);
+  const scope = memoryScopeForRole(ctx.role);
+  const memory = await getMemory(ctx.workspaceId, (req.params as any).id, scope.departmentKey, scope.allDepartments);
   if (!memory) return reply.code(404).send({ error: 'NOT_FOUND' });
   return { memory };
 });

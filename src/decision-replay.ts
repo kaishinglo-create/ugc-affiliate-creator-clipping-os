@@ -13,6 +13,8 @@ import { writeAuditEvent } from '../lib/audit.js';
 import { isKillSwitchActive } from '../lib/security.js';
 import { validateCeoSynthesis } from './company-agents.js';
 import { stableStringify } from './skill-versioning.js';
+import { governanceDailyCap, governancePolicyFor } from './governance-policy.js';
+import { stopGateActive } from './stop-gate.js';
 
 const MAX_INPUT_BYTES = 64_000;
 
@@ -147,9 +149,32 @@ export async function simulateDecision(
     // checkedAt is wall-clock time and would break reproducibility; the
     // stored evidence keeps the real timestamp in provenance instead.
     const { checkedAt: _checkedAt, ...reproducibleValidation } = validation;
+    // Read-only policy/budget/skill/memory projection. No provider, queue,
+    // browser, publisher or external call is imported by this module.
+    const [activeSkills, visibleMemory, aiRequestsUsed] = await Promise.all([
+      tx.skillVersion.findMany({ where: { workspaceId, status: 'ACTIVE' }, select: { id: true, version: true, skill: { select: { key: true, capability: true } } }, take: 50 }),
+      tx.enterpriseMemory.findMany({ where: { workspaceId, supersededById: null }, select: { key: true, visibility: true, allowedDepartments: true }, take: 50 }),
+      tx.auditEvent.count({ where: { workspaceId, type: 'ai_request', createdAt: { gte: (() => { const day = new Date(); day.setUTCHours(0, 0, 0, 0); return day; })() } } }),
+    ]);
+    const failed = tasks.filter((task) => ['failed', 'dead_letter', 'cancelled'].includes(task.status));
     const decision = {
       validation: reproducibleValidation,
-      wouldRetry: tasks.filter((task) => ['failed', 'dead_letter', 'cancelled'].includes(task.status)).map((task) => task.id),
+      wouldRetry: failed.filter((task) => task.status !== 'cancelled').map((task) => task.id),
+      alternatives: failed.map((task) => ({
+        taskId: task.id,
+        options: [
+          { action: 'retry', condition: task.status !== 'cancelled' && aiRequestsUsed < governanceDailyCap() },
+          { action: 'escalate', condition: true },
+        ],
+      })),
+      policy: {
+        killSwitchActive: await isKillSwitchActive(workspaceId, tx),
+        stopActive: stopGateActive(),
+        approvalPolicy: governancePolicyFor('simulation'),
+      },
+      budget: { aiRequestsUsed, autonomousDailyCap: governanceDailyCap() },
+      skills: activeSkills.map((skill: any) => ({ key: skill.skill?.key ?? null, version: skill.version })),
+      memory: { visibleKeys: visibleMemory.map((entry: any) => entry.key), count: visibleMemory.length },
     };
     // contentHash stays deterministic for identical input; the key is unique so
     // repeated simulations remain separate audited records.

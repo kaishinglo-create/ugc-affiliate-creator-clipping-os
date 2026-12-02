@@ -232,13 +232,23 @@ type ActivationGuard = (context: ActivationGuardContext) => Promise<{ ok: boolea
 
 const allowActivation: ActivationGuard = async () => ({ ok: true });
 let activationGuard: ActivationGuard = allowActivation;
+const workspaceGuards = new Map<string, ActivationGuard>();
 
-/** L.3 installs an evaluation-backed guard; this keeps L.2 independently testable. */
-export function setActivationGuard(guard: ActivationGuard): void {
-  activationGuard = guard;
+/**
+ * L.3 installs an evaluation-backed guard; this keeps L.2 independently
+ * testable. Guards can be installed per workspace so one workspace can never
+ * disarm another workspace's activation policy.
+ */
+export function setActivationGuard(guard: ActivationGuard, workspaceId?: string): void {
+  if (workspaceId) workspaceGuards.set(workspaceId, guard);
+  else activationGuard = guard;
 }
-export function resetActivationGuard(): void {
-  activationGuard = allowActivation;
+export function resetActivationGuard(workspaceId?: string): void {
+  if (workspaceId) workspaceGuards.delete(workspaceId);
+  else activationGuard = allowActivation;
+}
+export function activationGuardFor(workspaceId: string): ActivationGuard {
+  return workspaceGuards.get(workspaceId) ?? activationGuard;
 }
 
 export async function activateSkillVersion(
@@ -254,7 +264,7 @@ export async function activateSkillVersion(
     if (!target) throw invalid('NOT_FOUND', 'Skill version does not exist');
     if (!verifyVersionHash(target)) throw invalid('VERSION_HASH_MISMATCH', 'Stored version hash does not match its payload');
 
-    const guard = await activationGuard({ workspaceId, skillId, version, tx });
+    const guard = await activationGuardFor(workspaceId)({ workspaceId, skillId, version, tx });
     if (!guard.ok) throw invalid('ACTIVATION_BLOCKED', guard.reason ?? 'Activation guard rejected this version');
 
     await tx.skillVersion.updateMany({

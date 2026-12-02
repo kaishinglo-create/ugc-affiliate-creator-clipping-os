@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { buildServer } from '../src/index.js';
 import { prisma, withWorkspaceTransaction } from '../lib/db.js';
-import { getMemory, memoryVisible, purgeExpiredMemory, retentionReport } from '../src/enterprise-memory.js';
+import { getMemory, memoryScopeForRole, memoryVisible, purgeExpiredMemory, queryMemory, retentionReport } from '../src/enterprise-memory.js';
 
 const workspaceIds: string[] = [];
 let app: any;
@@ -98,8 +98,8 @@ describe('Phase L.4 enterprise memory', () => {
     expect(past.statusCode).toBe(400);
   });
 
-  it('enforces department visibility without a second ACL system', async () => {
-    const { headers } = await workspace();
+  it('derives ACL from authenticated role, never from a query parameter', async () => {
+    const { workspaceId, headers } = await workspace();
     const created = await app.inject({
       method: 'POST', url: '/api/memory', headers,
       payload: memoryBody('creative-note', { visibility: 'department', allowedDepartments: ['creative'] }),
@@ -107,15 +107,36 @@ describe('Phase L.4 enterprise memory', () => {
     expect(created.statusCode).toBe(201);
     const id = created.json().memory.id as string;
 
-    const creativeList = await app.inject({ method: 'GET', url: '/api/memory?departmentKey=creative', headers });
-    expect(creativeList.json().memories.map((m: any) => m.id)).toContain(id);
-    const analyticsList = await app.inject({ method: 'GET', url: '/api/memory?departmentKey=analytics', headers });
-    expect(analyticsList.json().memories.map((m: any) => m.id)).not.toContain(id);
-    const noDepartment = await app.inject({ method: 'GET', url: '/api/memory', headers });
-    expect(noDepartment.json().memories.map((m: any) => m.id)).not.toContain(id);
+    // The library enforces department visibility for runtime consumers.
+    const creative = await queryMemory(workspaceId, { departmentKey: 'creative' });
+    const analytics = await queryMemory(workspaceId, { departmentKey: 'analytics' });
+    const unscoped = await queryMemory(workspaceId, { departmentKey: null });
+    expect(creative.map((m: any) => m.id)).toContain(id);
+    expect(analytics.map((m: any) => m.id)).not.toContain(id);
+    expect(unscoped.map((m: any) => m.id)).not.toContain(id);
 
-    const denied = await app.inject({ method: 'GET', url: `/api/memory/${id}?departmentKey=analytics`, headers });
+    // An operator sees all departments, and a client-supplied departmentKey is
+    // ignored by the API (it cannot widen or narrow the authenticated scope).
+    expect(memoryScopeForRole('OWNER')).toMatchObject({ allDepartments: true });
+    const operatorList = await app.inject({ method: 'GET', url: '/api/memory?departmentKey=analytics', headers });
+    expect(operatorList.json().memories.map((m: any) => m.id)).toContain(id);
+
+    // A MEMBER cannot self-declare a department to read the protected row.
+    const memberEmail = `member-${randomUUID()}@example.com`;
+    const signup = await app.inject({ method: 'POST', url: '/api/auth/signup',
+      payload: { email: memberEmail, password: 'password1234', workspaceName: 'Member', workspaceSlug: `member-${randomUUID()}` } });
+    const memberId = signup.json().workspace.id as string;
+    workspaceIds.push(memberId);
+    const user = await prisma.user.findUnique({ where: { email: memberEmail } });
+    await prisma.membership.create({ data: { userId: String(user?.id), workspaceId, role: 'MEMBER' } });
+    const login = await app.inject({ method: 'POST', url: '/api/auth/login', payload: { email: memberEmail, password: 'password1234' } });
+    const memberHeaders = { cookie: login.headers['set-cookie'], 'x-workspace-id': workspaceId };
+    expect(memoryScopeForRole('MEMBER')).toMatchObject({ allDepartments: false, departmentKey: null });
+    const memberList = await app.inject({ method: 'GET', url: '/api/memory?departmentKey=creative', headers: memberHeaders });
+    expect(memberList.json().memories.map((m: any) => m.id)).not.toContain(id);
+    const denied = await app.inject({ method: 'GET', url: `/api/memory/${id}?departmentKey=creative`, headers: memberHeaders });
     expect(denied.statusCode).toBe(404);
+
     expect(memoryVisible({ visibility: 'department', allowedDepartments: ['creative'] }, 'creative')).toBe(true);
     expect(memoryVisible({ visibility: 'department', allowedDepartments: ['creative'] }, null)).toBe(false);
   });
