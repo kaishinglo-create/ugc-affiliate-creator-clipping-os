@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Funktionsübersicht von UGC OS: implementierte Funktionen im Bereich UGC Affiliate, Clipping und Agent Control sowie ausdrücklich geplante Bereiche.">
+<title>UGC OS · Funktionsübersicht</title>
+<link rel="icon" href="./assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <a class="brand" href="./index.html"><img src="./assets/mark.svg" alt=""> UGC OS</a>
+    <nav class="main" aria-label="Hauptnavigation">
+      <a href="./index.html">Start</a>
+      <a href="./features.html" aria-current="page">Funktionen</a>
+      <a href="./roadmap.html">Roadmap</a>
+      <a href="./privacy.html">Datenschutz</a>
+      <a href="./terms.html">Nutzungsbedingungen</a>
+      <a href="./imprint.html">Impressum</a>
+      <a href="./contact.html">Kontakt</a>
+      <a href="./data.html">Kontotrennung &amp; Löschung</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <p class="status">Funktionsübersicht · Stand 3. Dezember 2026</p>
+    <h1>Was vorhanden ist — und was geplant bleibt</h1>
+    <p class="lede">Diese Übersicht unterscheidet streng zwischen im Repository umgesetzten Funktionen und Planungsständen. Geplante Funktionen sind überall mit <span class="badge plan">Geplant</span> markiert.</p>
+  </section>
+
+  <section>
+    <h2>Implementierte Funktionen</h2>
+
+    <h3>Arbeitsbereiche, Rollen und Zugriff</h3>
+    <ul>
+      <li><strong>Konten und Anmeldung:</strong> Registrierung mit E-Mail-Adresse, Passwort und optionalem Namen; Anmeldung erzeugt eine serverseitige Sitzung.</li>
+      <li><strong>Arbeitsbereiche (Workspaces):</strong> Jede Instanz gehört einem Arbeitsbereich zu; Daten sind über Datenbank-Ebenenberechtigung (Row-Level Security) darin getrennt.</li>
+      <li><strong>Rollen:</strong> <code>OWNER</code>, <code>ADMIN</code> und <code>MEMBER</code>. Die unwiderrufliche Löschung eines Arbeitsbereichs ist ausschließlich der Rolle <code>OWNER</code> vorbehalten.</li>
+      <li><strong>Protokollierung:</strong> Sicherheitsrelevante Ereignisse werden protokolliert; dabei werden Werte geschwärzt und keine rohen KI-Prompts abgelegt.</li>
+    </ul>
+
+    <h3>UGC Affiliate</h3>
+    <ul>
+      <li>Produkt- und Nischenrecherche inklusive Discovery-Quellen.</li>
+      <li>Kampagnen-, Kreatoren- und Skriptverwaltung („Script Studio", „Campaigns", „Creators").</li>
+      <li>Import und Auswertung von Affiliate-Daten mit Aufbewahrungs- und Bereinigungsfunktion.</li>
+      <li>Planungsansicht und Veröffentlichungskalender.</li>
+    </ul>
+
+    <h3>Clipping</h3>
+    <ul>
+      <li>Lokale Medienaufnahme und -verarbeitung im Verzeichnis <code>ugc-media/&lt;workspaceId&gt;</code>.</li>
+      <li>Transkription, Untertitelgenerierung, Thumbnail-Erzeugung und Exportformate über lokal installierte Werkzeuge (ffmpeg, whisper.cpp).</li>
+      <li>Qualitätsprüfungen und Freigabestufen vor jeder Veröffentlichung.</li>
+    </ul>
+
+    <h3>Agent Control</h3>
+    <ul>
+      <li>Agenten- und Auftragssteuerung mit Job-Warteschlange und Wiederaufnahme nach Abbruch.</li>
+      <li><strong>Globale STOP-Schaltung:</strong> Solange die STOP-Datei gesetzt ist, werden keine neuen Seiteneffekte gestartet — Automatisierung, Discovery und Veröffentlichung bleiben stehen.</li>
+      <li><strong>Veröffentlichungssperre:</strong> Live-Veröffentlichung an externe Plattformen ist über <code>PUBLISHING_LIVE_ADAPTERS=0</code> abgeschaltet; es werden keine öffentlichen Beiträge erzeugt.</li>
+      <li>Freigabepflicht für Veröffentlichungen und nachvollziehbare Entscheidungsprotokolle.</li>
+    </ul>
+
+    <h3>API-Integrationen und Zugangsdaten</h3>
+    <ul>
+      <li>Verbindungen zu YouTube, TikTok und weiteren Anbietern über OAuth.</li>
+      <li><strong>Sichere Zugangsdaten-Eingabe:</strong> Felder im Formular sind Passwortfelder, die Werte werden serverseitig mit AES-256-GCM verschlüsselt gespeichert und nie im Klartext an die Oberfläche zurückgegeben. Eine erneute Eingabe ist für die Bestätigung erforderlich.</li>
+      <li>TikTok Desktop Login mit Loopback-Callback und S256-PKCE ist vorbereitet und getestet; siehe <a href="./roadmap.html">Roadmap</a>.</li>
+      <li>Optional und derzeit deaktiviert: Ollama Cloud, YouTube-API-Schlüssel, Discovery-Anbindung, Browser-Laufzeit (nur Loopback).</li>
+    </ul>
+
+    <h3>Lokale Verarbeitung</h3>
+    <ul>
+      <li>Medienverarbeitung, Transkription und KI-Aufrufe erfolgen lokal bzw. nur bei gesetztem, optionalem Schlüssel.</li>
+      <li><strong>Keine</strong> Analyse-, Telemetrie- oder Fehlerberichtsdienste eingebunden. Es gibt keine Cookie-Banner notwendig machenden Tracker.</li>
+      <li><strong>Keine</strong> Zahlungsabwicklung, keine Rechnungsstellung, keine Speicherung roher IP-Adressen.</li>
+    </ul>
+  </section>
+
+  <hr>
+
+  <section>
+    <h2>Geplante Funktionen</h2>
+    <p>Die folgenden Punkte sind <strong>nicht</strong> in Betrieb. Sie beschreiben den Planungsstand und begründen keinen Anspruch.</p>
+
+    <div class="note planned">
+      <h3>Creator Revenue <span class="badge plan">Geplant</span></h3>
+      <p>Eine Analyseansicht für Kanäle und Inhalte ist vorhanden. Der Bereich umfasst aber zusätzlich Kanalprofile, Strategien, Community, Sponsoring und Wiederverwendung von Inhalten mit geklärten Rechten — das ist <strong>kein umgesetzter Stand</strong>. Reale Einnahmen und Rentabilität sind ausdrücklich <strong>nicht nachgewiesen</strong>.</p>
+    </div>
+
+    <div class="note planned">
+      <h3>Amazon KDP <span class="badge plan">Geplant</span></h3>
+      <p>Im Repository existieren nur Roadmap-Erwähnungen, <strong>keine KDP-Integration</strong>. Geplant sind Nischenrecherche, Buchtexte und Illustrationen, Vorbereitung von Titeln für KDP sowie Verwaltung von Veröffentlichungen. Keine Verbindung zu Amazon, kein Konto, keine Veröffentlichung.</p>
+    </div>
+
+    <div class="note planned">
+      <h3>AI Marketing Agency <span class="badge plan">Geplant</span></h3>
+      <p><strong>Im Repository nicht vorhanden</strong> — kein Modul, kein Code, keine Roadmap-Phase. Der Bereich ist ausschließlich als Konzept vermerkt, ohne Umsetzungsstand und ohne Termin.</p>
+    </div>
+
+    <div class="note planned">
+      <h3>Weitere geplante Phasen</h3>
+      <p>Creative Studio (Medienbibliothek), Finanzen und Auswertung, Hardware und Modelle, mobile Steuerung, Amazon KDP, bereichsübergreifende Steuerung und Produktionsabnahme sind in der <a href="./roadmap.html">Roadmap</a> als Phasen N bis T eingetragen und noch nicht umgesetzt.</p>
+    </div>
+  </section>
+
+  <hr>
+
+  <section>
+    <h2>Bewusst nicht vorhanden</h2>
+    <p>Diese Funktionen sind <strong>nicht implementiert</strong> und werden auch nicht behauptet:</p>
+    <ul class="plain">
+      <li><strong>E-Mail-Bestätigung</strong> bei der Registrierung — nicht vorhanden.</li>
+      <li><strong>Passwort-Wiederherstellung</strong> — nicht vorhanden.</li>
+      <li><strong>Löschung des Benutzerkontos</strong> — nicht vorhanden; nur die Löschung eines gesamten Arbeitsbereichs ist umgesetzt.</li>
+      <li><strong>Export personenbezogener Daten</strong> — nicht vorhanden.</li>
+      <li><strong>Aufbewahrungsfristen mit automatischer Löschung</strong> — nicht vorhanden; die Aufbewahrung ist manuell steuerbar.</li>
+      <li><strong>Zahlungsabwicklung</strong> — nicht vorhanden.</li>
+    </ul>
+    <p>Details dazu stehen in den <a href="./privacy.html">Datenschutzhinweisen</a> und unter <a href="./data.html">Kontotrennung &amp; Löschung</a>.</p>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="cols">
+      <div>
+        <h4>Projekt</h4>
+        <ul>
+          <li><a href="./index.html">Startseite</a></li>
+          <li><a href="./features.html">Funktionsübersicht</a></li>
+          <li><a href="./roadmap.html">Roadmap</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Rechtliches</h4>
+        <ul>
+          <li><a href="./privacy.html">Datenschutz</a></li>
+          <li><a href="./terms.html">Nutzungsbedingungen</a></li>
+          <li><a href="./imprint.html">Impressum</a></li>
+          <li><a href="./data.html">Kontotrennung &amp; Löschung</a></li>
+          <li><a href="./contact.html">Kontakt</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Quellcode</h4>
+        <ul>
+          <li><a href="https://github.com/kaishinglo-create/ugc-affiliate-creator-clipping-os">Repository auf GitHub</a></li>
+          <li><a href="https://github.com/kaishinglo-create/ugc-affiliate-creator-clipping-os/blob/main/MASTER_ROADMAP_POST_K.md">Technische Roadmap</a></li>
+          <li><a href="https://github.com/kaishinglo-create/ugc-affiliate-creator-clipping-os/blob/main/LICENSE">MIT-Lizenz</a></li>
+        </ul>
+      </div>
+    </div>
+    <p class="legal">© 2026 kaishinglo1982 · UGC Affiliate Creator Clipping OS · MIT-Lizenz. Lokales Entwicklungsprojekt, kein kommerzielles Angebot.</p>
+  </div>
+</footer>
+</body>
+</html>
