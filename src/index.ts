@@ -831,6 +831,27 @@ app.post('/api/privacy/purge', async (req, reply) => {
   }
 });
 
+/* Owner-only export of every workspace-scoped row plus own profile fields.
+ * Credential columns are never included; this is a technical export, not a
+ * legal compliance claim. */
+app.get('/api/privacy/export', async (req, reply) => {
+  const ctx = await requireAuthWorkspace(req, reply);
+  if (!ctx || !requireOwnerRole(ctx, reply)) return;
+  try {
+    const { exportWorkspaceData } = await import('./data-export.js');
+    const exported = await exportWorkspaceData({
+      workspaceId: ctx.workspaceId, actorUserId: ctx.userId,
+    });
+    return reply
+      .header('content-type', 'application/json; charset=utf-8')
+      .header('content-disposition', `attachment; filename="ugc-os-export-${ctx.workspaceId}.json"`)
+      .send(exported);
+  } catch (error: any) {
+    const status = Number.isInteger(error?.statusCode) ? error.statusCode : 500;
+    return reply.code(status).send({ error: error?.statusCode ? String(error.message) : 'EXPORT_FAILED' });
+  }
+});
+
 /* Owner-only, explicitly confirmed erasure of the entire workspace. */
 app.post('/api/privacy/workspace-erasure', async (req, reply) => {
   const ctx = await requireAuthWorkspace(req, reply);

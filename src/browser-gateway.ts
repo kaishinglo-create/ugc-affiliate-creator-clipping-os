@@ -1,6 +1,7 @@
 import { writeAuditEvent } from '../lib/audit.js';
 import { withWorkspaceTransaction } from '../lib/db.js';
 import { lookup } from 'node:dns';
+import { access, mkdir, writeFile } from 'node:fs/promises';
 import { isIP } from 'node:net';
 
 export type BrowserControllerState =
@@ -64,7 +65,7 @@ export interface BrowserRuntimeAdapter {
   type(input: { runtimeSessionId: string; tabId: string; selector: string; text: string }): Promise<{ ok: true }>;
   screenshot(input: { runtimeSessionId: string; tabId: string }): Promise<{ mimeType: string; base64: string }>;
   wait(input: { runtimeSessionId: string; tabId: string; selector?: string; ms?: number }): Promise<{ ok: true }>;
-  download(input: { runtimeSessionId: string; tabId: string; url: string }): Promise<{ fileName: string; size: number; approved: false }>;
+  download(input: { runtimeSessionId: string; tabId: string; url: string }): Promise<{ fileName: string; size: number; base64: string; approved: false }>;
   closeSession(input: { runtimeSessionId: string }): Promise<{ ok: true }>;
 }
 
@@ -187,6 +188,48 @@ const BROWSER_PERMISSIONS: Record<string, Set<string>> = {
 
 function nowIso(): string { return new Date().toISOString(); }
 
+const SAFE_DOWNLOAD_NAME_RE = /^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/;
+const DEFAULT_BROWSER_DOWNLOAD_BYTES = 20 * 1024 * 1024;
+
+/** Cap for a single browser download persisted as workspace media (default 20 MiB). */
+export function browserDownloadLimitBytes(): number {
+  const configured = Number(process.env.UGC_BROWSER_MAX_DOWNLOAD_BYTES ?? DEFAULT_BROWSER_DOWNLOAD_BYTES);
+  return Number.isFinite(configured)
+    ? Math.max(1024, Math.min(64 * 1024 * 1024, Math.trunc(configured)))
+    : DEFAULT_BROWSER_DOWNLOAD_BYTES;
+}
+
+/** Basename-only, workspace-safe file name for an untrusted runtime result. */
+export function safeDownloadFileName(raw: unknown, sourceUrl?: string): string {
+  const candidates: string[] = [];
+  if (typeof raw === 'string' && raw.trim()) candidates.push(raw);
+  if (sourceUrl) {
+    try {
+      const segment = new URL(sourceUrl).pathname.split('/').pop() ?? '';
+      try { candidates.push(decodeURIComponent(segment)); } catch { candidates.push(segment); }
+    } catch {
+      // Invalid source URLs are handled by validateBrowserUrl before this point.
+    }
+  }
+  for (const candidate of candidates) {
+    const base = candidate.split(/[\\/]/).pop() ?? '';
+    const cleaned = base
+      .replace(/[\u0000-\u001f\u007f]/g, '')
+      .replace(/\.\.+/g, '.')
+      .replace(/[^A-Za-z0-9._-]/g, '_')
+      .replace(/^[^A-Za-z0-9]+/, '')
+      .slice(0, 128);
+    if (SAFE_DOWNLOAD_NAME_RE.test(cleaned) && !cleaned.includes('..')) return cleaned;
+  }
+  return `download-${Date.now().toString(36)}`;
+}
+
+function nameWithSuffix(name: string, suffix: number): string {
+  const dot = name.lastIndexOf('.');
+  if (dot > 0) return `${name.slice(0, dot)}-${suffix}${name.slice(dot)}`;
+  return `${name}-${suffix}`;
+}
+
 export class UnavailableRuntimeAdapter implements BrowserRuntimeAdapter {
   readonly id = 'unavailable';
 
@@ -216,7 +259,7 @@ export class UnavailableRuntimeAdapter implements BrowserRuntimeAdapter {
   async type(): Promise<{ ok: true }> { this.unavailable(); }
   async screenshot(): Promise<{ mimeType: string; base64: string }> { this.unavailable(); }
   async wait(): Promise<{ ok: true }> { this.unavailable(); }
-  async download(): Promise<{ fileName: string; size: number; approved: false }> { this.unavailable(); }
+  async download(): Promise<{ fileName: string; size: number; base64: string; approved: false }> { this.unavailable(); }
   async closeSession(): Promise<{ ok: true }> { this.unavailable(); }
 }
 
@@ -244,7 +287,16 @@ export class HttpBrowserRuntimeAdapter implements BrowserRuntimeAdapter {
         signal: controller.signal,
       });
       if (!res.ok) {
-        throw new Error(`BROWSER_RUNTIME_HTTP_${res.status}`);
+        // Surface stable host error codes (e.g. DOWNLOAD_HTTP_404) instead of
+        // collapsing every failure into the transport status.
+        let code = `BROWSER_RUNTIME_HTTP_${res.status}`;
+        try {
+          const body = (await res.json()) as { error?: unknown };
+          if (body && typeof body.error === 'string' && /^[A-Z][A-Z0-9_]{1,63}$/.test(body.error)) code = body.error;
+        } catch {
+          // Non-JSON error bodies keep the generic transport code.
+        }
+        throw new Error(code);
       }
       return (await res.json()) as T;
     } finally {
@@ -318,8 +370,8 @@ export class HttpBrowserRuntimeAdapter implements BrowserRuntimeAdapter {
     return this.request<{ ok: true }>(`/sessions/${encodeURIComponent(input.runtimeSessionId)}/wait`, input);
   }
 
-  async download(input: { runtimeSessionId: string; tabId: string; url: string }): Promise<{ fileName: string; size: number; approved: false }> {
-    return this.request<{ fileName: string; size: number; approved: false }>(`/sessions/${encodeURIComponent(input.runtimeSessionId)}/download`, input);
+  async download(input: { runtimeSessionId: string; tabId: string; url: string }): Promise<{ fileName: string; size: number; base64: string; approved: false }> {
+    return this.request<{ fileName: string; size: number; base64: string; approved: false }>(`/sessions/${encodeURIComponent(input.runtimeSessionId)}/download`, input);
   }
 
   async closeSession(input: { runtimeSessionId: string }): Promise<{ ok: true }> {
@@ -674,8 +726,53 @@ export class BrowserGateway {
     const runtimeSessionId = await this.withRuntime(session);
     const normalized = await validateBrowserUrl(url);
     const result = await this.runtime.download({ runtimeSessionId, tabId: session.activeTabId, url: normalized });
-    await this.audit(workspaceId, session, actorId, 'browser_download', { url: normalized });
-    return result;
+    const stored = await this.storeDownload(workspaceId, normalized, result);
+    await this.audit(workspaceId, session, actorId, 'browser_download', {
+      url: normalized,
+      fileName: stored.fileName,
+      size: stored.size,
+      previewUrl: stored.previewUrl,
+    });
+    return stored;
+  }
+
+  /**
+   * Persist real runtime bytes in the requesting workspace's media root.
+   * Legacy `{size: 0}` responses, size mismatches and oversized payloads are
+   * rejected rather than reported as successful downloads.
+   */
+  private async storeDownload(
+    workspaceId: string,
+    url: string,
+    result: { fileName?: unknown; size?: unknown; base64?: unknown },
+  ): Promise<{ fileName: string; size: number; previewUrl: string }> {
+    const declared = Number(result?.size);
+    const encoded = typeof result?.base64 === 'string' ? result.base64 : '';
+    if (!Number.isFinite(declared) || declared <= 0 || !encoded) throw new Error('DOWNLOAD_NO_BYTES');
+    if (!/^[A-Za-z0-9+/]*={0,2}$/.test(encoded)) throw new Error('DOWNLOAD_INVALID');
+    const bytes = Buffer.from(encoded, 'base64');
+    if (bytes.length === 0) throw new Error('DOWNLOAD_NO_BYTES');
+    if (bytes.length !== declared) throw new Error('DOWNLOAD_INVALID');
+    if (bytes.length > browserDownloadLimitBytes()) throw new Error('DOWNLOAD_TOO_LARGE');
+
+    const { workspaceMediaPath, workspaceMediaRoot } = await import('./media-workspace.js');
+    const baseName = safeDownloadFileName(result?.fileName, url);
+    let name = baseName;
+    let taken = true;
+    for (let attempt = 1; attempt <= 50 && taken; attempt++) {
+      const candidate = attempt === 1 ? baseName : nameWithSuffix(baseName, attempt + 1);
+      try {
+        await access(workspaceMediaPath(workspaceId, candidate));
+      } catch {
+        name = candidate;
+        taken = false;
+      }
+    }
+    if (taken) throw new Error('DOWNLOAD_NAME_CONFLICT');
+    const target = workspaceMediaPath(workspaceId, name);
+    await mkdir(workspaceMediaRoot(workspaceId), { recursive: true });
+    await writeFile(target, bytes, { flag: 'wx' });
+    return { fileName: name, size: bytes.length, previewUrl: `/api/media/files/${encodeURIComponent(name)}` };
   }
 
   checkPermission(actorRole: string | null, action: string): boolean {

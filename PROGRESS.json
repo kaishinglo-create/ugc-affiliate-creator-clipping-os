@@ -90,7 +90,9 @@
     "platform_credentials",
     "oauth_app_approval",
     "public_host",
-    "deployment_credentials"
+    "deployment_credentials",
+    "mail_service",
+    "password_reset"
   ],
   "externalLiveVerification": "none",
   "governance": {
@@ -189,7 +191,7 @@
   "phaseL": {
     "status": "PHASE_L_LOCAL_ACCEPTANCE_COMPLETE",
     "branch": "feature/phase-l",
-    "headSha": "f8f9263731d1e04bc1f3807a4fbf8aed59c2eed4",
+    "headSha": "822cbba4ce48f04c8d24e8c5da4c8909e3deaf6e",
     "acceptance": "PHASE_L_ACCEPTANCE.md",
     "inventory": "PHASE_L_INVENTORY.md",
     "plan": "PHASE_L_IMPLEMENTATION_PLAN.md",
@@ -203,7 +205,8 @@
     "rls": "61 tables / 0 issues",
     "securityScan": "594 files / 3 values / 0 findings",
     "githubPush": false,
-    "productionRelease": false
+    "productionRelease": false,
+    "gitStatus": "822cbba (feature/phase-l)"
   },
   "phaseEvidence": {
     "J": {

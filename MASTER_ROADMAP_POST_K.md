@@ -1,11 +1,17 @@
-# Deduplizierte Master-Roadmap nach Phase K (L–T)
+# Deduplizierte Master-Roadmap nach Phase K (L–U)
 
 Datum: 2026-12-02 · Status: **L lokal abgenommen / L GitHub-Integration
 vorbereitet, nicht ausgeführt · M Analyse abgeschlossen, nicht implementiert ·
-N–T geplant**. Diese Datei ist die widerspruchsfreie Fortschreibung von
+N–U geplant**. Diese Datei ist die widerspruchsfreie Fortschreibung von
 `MASTER_ROADMAP.md` und `PHASE_M_IMPLEMENTATION_PLAN.md`. Sie autorisiert
 **keine** Implementierung, keinen Push/PR/Merge, keine Produktivfreigabe,
 kein Deployment, kein Publishing und keine kostenpflichtigen Provider.
+
+Namensänderung 2026-12-03: Der bisherige Buchstabe **T (finale
+Produktionsabnahme)** ist jetzt **U**, weil der neue Geschäftsbereich
+**AI Marketing Agency** als Phase **T** vor der finalen Abnahme eingesetzt
+wird. Historische Dokumente (`MASTER_ROADMAP.md`, `PHASE_K_PREPARATION.md`)
+bezeichnen die finale Abnahme weiterhin als T; verbindlich ist diese Datei.
 
 Grundlage: `POST_K_INVENTORY_AUDIT.md`,
 `AGENT_RUNTIME_GUARDRAILS_AUDIT.md`, `INTEGRATION_CAPABILITY_MATRIX.md`,
@@ -44,8 +50,9 @@ Freeze `1950ec57…` (K) bzw. `373ff469…` (L).
    autoritative, transaktionale Tagesgrenze zusammengeführt. Kein
    stiller Paid-Fallback.
 9. **Geschäftsbereiche fachlich, nicht technisch getrennt:** UGC Affiliate,
-   Clipping, Creator Revenue, KDP teilen Jobs, RLS, Audit, Research und
-   Finanzdienste. Keine eigene DB/Queue/Agentenarchitektur je Bereich.
+   Clipping, Creator Revenue, KDP, AI Marketing Agency teilen Jobs, RLS,
+   Audit, Research und Finanzdienste. Keine eigene DB/Queue/Agentenarchitektur
+   je Bereich.
 10. **Bestehendes zuerst verifizieren, dann erweitern.** Keine
     „Parallelimplementierung für den Fall, dass…".
 11. **Statuswahrheit:** `LOCAL_IMPLEMENTED`, `LOCAL_VERIFIED`,
@@ -66,10 +73,11 @@ K (GitHub-integriert) ──> L.0 Governance/Dedup ──> L.1–L.8 (DONE, loka
                                                                 ├──> O
                                                                 ├──> R
                                                                 └──> S
-P (Hardware/Modelle) ──> N, R, T
-Q (Mobile/Lifecycle/Approval-UI) ──> T
-M, N, O, P ──> S ──> T
-Externe Freigaben (OAuth, KDP, Hosting, Branch-Schutz) ──> T
+P (Hardware/Modelle) ──> N, R, U
+Q (Mobile/Lifecycle/Approval-UI) ──> U
+M, N, O, P ──> S ──> U
+L.9, M, N, O, S ──> T (AI Marketing Agency) ──> U
+Externe Freigaben (OAuth, KDP, Hosting, Branch-Schutz) ──> U
 ```
 
 L.9 ist die kritische Vorbedingung für echte Autonomie: ohne Laufzeitkonsumenten
@@ -400,7 +408,7 @@ Plan: `PHASE_M_IMPLEMENTATION_PLAN.md`.
 
 ### S — Cross-Business Autonomy & Synergies
 
-- **Ziel/Nutzen:** Gemeinsame Strategie und Ressourcenverteilung über vier
+- **Ziel/Nutzen:** Gemeinsame Strategie und Ressourcenverteilung über die
   Geschäftsbereiche ohne Doppelzählung.
 - **Vorhanden:** `OrchestrationRun`/`DelegationRecord`/`OperationalPolicy`,
   CEO/COO-Logik, K.3-Opportunity/Facts, Affiliate-Attribution, Kill-Switch,
@@ -419,16 +427,62 @@ Plan: `PHASE_M_IMPLEMENTATION_PLAN.md`.
   `cross-business-attribution.test.ts`, `portfolio-strategy.test.ts`,
   `improvement-engine.test.ts`.
 
-### T — Finale Produktionsabnahme (10/10)
+### T — AI Marketing Agency
+
+Status: **NICHT IMPLEMENTIERT** — im Repository existiert kein Modul, kein
+Code und kein Test für diesen Bereich (Stand 2026-12-03); er ist ausschließlich
+als Konzept eingetragen. Er ist der sechste Geschäftsbereich neben UGC
+Affiliate, Clipping, Creator Revenue, Amazon KDP und Agent Control.
+
+- **Ziel/Nutzen:** Marken- und Marketing-Leistungen als eigener
+  Geschäftsbereich anbieten und steuern: Recherche, Strategie, Content-
+  Produktion, Distribution und Auswertung als zusammenhängende
+  Agentur-Leistung — wiederverwendend auf derselben Infrastruktur, ohne
+  eigene Runtime (§0.9).
+- **Vorhandene Bausteine (werden wiederverwendet, nicht dupliziert):**
+  `Creator`/`Brand`/`Campaign` (M), Research/Scoring
+  (`src/research-scoring.ts`, `src/k3-opportunity.ts`), Content-Produktion
+  und Quality Gate (N), Analytics/Wirtschaftlichkeit (O),
+  `OrchestrationRun`/`DelegationRecord`/`OperationalPolicy` (S),
+  Approval-/Kill-Switch-Governance, Phase-L-Skills/Memory/Replay,
+  Audit/RLS. **Nicht vorhanden:** jegliche Agentur-spezifische Logik.
+- **Fehlend:** Angebots- und Leistungspakete (Scope/Preis/Ergebnis),
+  Kunden-/Mandatsverwaltung mit Rechtetrennung je Kunde, Kampagnen-
+  Orchestrierung über bestehende Jobs, Kundenreporting mit
+  Ist/Schätzung/`unknown`-Trennung, Freigabekette für externe Veröffentlichung
+  im Kundenauftrag, Leistungs-/Qualitätsnachweis je Auftrag.
+- **Abhängigkeiten:** L.9 (Agentenwirksamkeit), M (Markenführung), N
+  (Produktion), O (Wirtschaftlichkeit), S (bereichsübergreifende Steuerung);
+  externe Kunden-/Plattformzugänge nur mit Owner-Freigabe (EXT). Kein eigener
+  Scheduler, keine eigene Queue, keine eigene Datenbank.
+- **Security:** Mandatsdaten workspace-scoped/RLS; jede externe Veröffentlichung
+  im Kundenauftrag nur über die bestehende Approval-Kette; keine automatischen
+  Kunden-Posts; Rechte an Kreativen vor Auslieferung nachgewiesen; Rollen
+  (OWNER/ADMIN/MEMBER) unverändert; STOP/Kill-Switch gilt uneingeschränkt.
+- **Free-only:** freie lokale Modelle und vorhandene Open-Source-Tools; keine
+  bezahlten Agentur-Tools, Ad- oder Social-APIs; geteiltes Tagesbudget (L.0).
+- **Abnahme:** ein Auftrag durchläuft nachweislich Recherche → Strategie →
+  Produktion → Freigabe → Auswertung mit Audit- pro Schritt; Kundenreporting
+  zeigt nur echte Zeilen, Unbekanntes `null`/`—`; Negativtest: keine
+  Veröffentlichung ohne Approval; 0 neue Runtime/Queue/Scheduler (§0);
+  Cross-Workspace-Negativtest je Mandat.
+- **Tests (geplant, nicht vorhanden):** `agency-mandate.test.ts`,
+  `agency-campaign-orchestration.test.ts`, `agency-reporting.test.ts`,
+  `agency-approval-chain.test.ts`, E2E-Auftrags-Workflow.
+- **Arbeitspakete:** T.1 Mandate/Rechtetrennung, T.2 Angebots- und
+  Leistungspakete, T.3 Kampagnen-Orchestrierung auf bestehenden Jobs, T.4
+  Kundenreporting, T.5 Freigabekette für Kundenaufträge, T.6 Abnahme.
+
+### U — Finale Produktionsabnahme (10/10)
 
 - **Ziel/Nutzen:** Produktreife messen, nicht behaupten.
 - **Vorhanden:** Phase-K-Gates (446/446, 2× `qa:full`), Phase-L-Gates
   (474/474, 2× `qa:full`), RUNBOOK, Restore-Drill, Erasure-Verfahren,
   historisch grüne CI-Runs.
-- **Fehlend:** alle T.1–T.10 in Produktivumgebung; Branch-Schutz;
+- **Fehlend:** alle U.1–U.10 in Produktivumgebung; Branch-Schutz;
   externes Live-Verifikationspaket; echtes RPO/RTO; 7-/30-Tage-Soak;
   Wirtschaftlichkeitsbeleg; Freigabe.
-- **Abhängigkeiten:** L–S abgenommen; externe Zugänge; Hardware; Owner.
+- **Abhängigkeiten:** L–T abgenommen; externe Zugänge; Hardware; Owner.
 - **Security:** Keine Produktivschreibaktion ohne Freigabe; STOP bleibt bis
   ausdrücklicher Aufhebung; Branch-Schutz und Four-Eyes; kein Publishing
   ohne Autorisierung.

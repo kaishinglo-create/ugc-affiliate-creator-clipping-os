@@ -32,6 +32,7 @@ import { discoveryEnabled, enqueueDueDiscoverySchedules, executeDiscovery } from
 import { enqueueDuePublishingSchedules, recoverStalePublishingSchedules } from './publishing.js';
 import { executePhaseGPipelineJob } from './phase-g-pipeline.js';
 import { runOrchestration } from './orchestration.js';
+import { pruneExpiredSessions, runScheduledRetentionPurge } from './data-governance.js';
 import { newSpan, trace } from './qa-trace.js';
 import { stopGateActive } from './stop-gate.js';
 
@@ -80,6 +81,10 @@ export interface EngineTickSummary {
   scheduledSearchesQueued: number;
   scheduledPublishingQueued: number;
   publishingSchedulesRecovered: number;
+  /** Rows whose stated retention period expired and were deleted this tick. */
+  retentionPurged: number;
+  /** Expired login sessions reclaimed this tick (storage only). */
+  sessionsPruned: number;
   /** Workspace-level failures that would otherwise be silently swallowed. */
   errors: string[];
   jobs: { id: string; type: string; outcome: EngineOutcome; runId: string | null; error?: string }[];
@@ -278,7 +283,8 @@ export async function runEngineTick(opts: EngineTickOptions = {}): Promise<Engin
       startedAt: startedAt.toISOString(), finishedAt: new Date().toISOString(), workerId,
       claimed: 0, succeeded: 0, failed: 0, retried: 0, awaitingApproval: 0, skipped: 0,
       workflowRunsRecovered: 0, orchestrationsResumed: 0, scheduledSearchesQueued: 0,
-      scheduledPublishingQueued: 0, publishingSchedulesRecovered: 0, errors: [], jobs: [], stopped: true,
+      scheduledPublishingQueued: 0, publishingSchedulesRecovered: 0,
+      retentionPurged: 0, sessionsPruned: 0, errors: [], jobs: [], stopped: true,
     };
   }
   const summary: EngineTickSummary = {
@@ -296,6 +302,8 @@ export async function runEngineTick(opts: EngineTickOptions = {}): Promise<Engin
     scheduledSearchesQueued: 0,
     scheduledPublishingQueued: 0,
     publishingSchedulesRecovered: 0,
+    retentionPurged: 0,
+    sessionsPruned: 0,
     errors: [],
     jobs: [],
     stopped: false,
@@ -304,6 +312,11 @@ export async function runEngineTick(opts: EngineTickOptions = {}): Promise<Engin
   const workspaces = opts.workspaceId
     ? [{ id: opts.workspaceId }]
     : await selectWorkspacesForTick(clamp(Number(opts.maxWorkspaces ?? DEFAULT_ENGINE_MAX_WORKSPACES_PER_TICK), 1, 5_000));
+
+  // Expired logins are unreachable anyway (`verifySession` rejects them), so
+  // reclaiming them here is storage cleanup only. It runs once per tick and
+  // only after the STOP gate above has already returned.
+  summary.sessionsPruned += await pruneExpiredSessions(now);
 
   for (const workspace of workspaces) {
     try {
@@ -329,6 +342,8 @@ export async function runEngineTick(opts: EngineTickOptions = {}): Promise<Engin
       }
       summary.publishingSchedulesRecovered += await recoverStalePublishingSchedules(workspace.id, now);
       summary.scheduledPublishingQueued += await enqueueDuePublishingSchedules(workspace.id, now);
+      // Retention: only rows that state their own expiry are deleted here.
+      summary.retentionPurged += (await runScheduledRetentionPurge({ workspaceId: workspace.id, now })).expiredMemory;
 
       const claimed = await claimDueJobs(workspace.id, workerId, {
         now,

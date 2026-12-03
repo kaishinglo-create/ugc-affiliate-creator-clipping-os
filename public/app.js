@@ -1510,7 +1510,8 @@ async function wireEvents() {
         if (!state.browserSessionId) return;
         const url = $("#browser-download-url");
         if (!url || !url.value.trim()) { toast('Enter a download URL first'); return; }
-        await browserPost('/api/browser/sessions/'+encodeURIComponent(state.browserSessionId)+'/download', { url:url.value }, 'Download requested');
+        const res = await browserPost('/api/browser/sessions/'+encodeURIComponent(state.browserSessionId)+'/download', { url:url.value }, null);
+        if (res && res.fileName) toast('Downloaded ' + res.fileName + ' (' + (res.size || 0) + ' bytes) — ' + res.previewUrl);
         return;
       }
       if (name === "browser-close-session") {

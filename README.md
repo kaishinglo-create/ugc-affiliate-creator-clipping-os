@@ -19,7 +19,7 @@ Das Ziel ist ein agentengestützter Ablauf von der Recherche bis zur freigegeben
 | Geprüfte Code-Basis auf main | `20866bc02aff3fe94847d7472bfd106a65033e08` | Stand vor dieser README-Aktualisierung; [CI erfolgreich](https://github.com/kaishinglo-create/ugc-affiliate-creator-clipping-os/actions/runs/46533571939) |
 | Phase L: Skills, Memory, Transfer, Replay | Lokal abgenommen, GitHub-Integration ausstehend | Lokaler Branch `feature/phase-l`, gemeldeter HEAD `d89b85329653571f467b974704531e661fa24970`; kein Bestandteil der oben genannten main-Code-Basis |
 | Phase M | Analyse abgeschlossen | Implementierung laut lokalem Audit noch nicht gestartet |
-| Phasen N–T | Geplant | Weitere Produkt-, Integrations- und Betriebsarbeiten |
+| Phasen N–U | Geplant | Weitere Produkt-, Integrations- und Betriebsarbeiten; die finale Produktionsabnahme ist jetzt Phase U, da AI Marketing Agency als Phase T dazukam |
 | Produktionsreife | **Nicht erreicht** | `POST_K_PRODUCT_READINESS_NOT_MET` |
 | Laufender Betrieb | Zuletzt lokal gestoppt gemeldet | STOP aktiv, Controller/Supervisor und App-Dienste gestoppt; keine aktuelle Remote-Messung des lokalen Rechners |
 

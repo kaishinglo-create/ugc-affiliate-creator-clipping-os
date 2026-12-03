@@ -76,9 +76,12 @@ describe('browser gateway', () => {
     expect(takeoverRes.json().session.controllerState).toBe('HUMAN_CONTROL');
   });
 
-  it('runtime status is honest about unavailability', async () => {
+  it('runtime correctly reports unavailable when browser service not running', async () => {
     const res = await app.inject({ method: 'GET', url: '/api/browser/status', headers: { cookie: cookieA, 'x-workspace-id': workspaceA } });
     expect(res.statusCode).toBe(200);
-    expect(res.json().runtime.available).toBe(!!process.env.BROWSER_RUNTIME_URL);
+    // Browser runtime not running in test env → available must be false
+    expect(res.json().runtime.available).toBe(false);
+    // Service unreachable → fetch-fallback message contains 'UNREACHABLE' or similar
+    expect(res.json().runtime.message).toMatch(/unreachable|fetch failed|BROWSER_RUNTIME_UNREACHABLE/i);
   });
 });
