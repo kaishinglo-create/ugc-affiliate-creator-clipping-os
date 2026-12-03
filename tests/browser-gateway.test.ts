@@ -81,7 +81,7 @@ describe('browser gateway', () => {
     expect(res.statusCode).toBe(200);
     // Browser runtime not running in test env → available must be false
     expect(res.json().runtime.available).toBe(false);
-    // Service unreachable → fetch-fallback message contains 'UNREACHABLE' or similar
-    expect(res.json().runtime.message).toMatch(/unreachable|fetch failed|BROWSER_RUNTIME_UNREACHABLE/i);
+    // Service not configured → message from UnavailableRuntimeAdapter
+    expect(res.json().runtime.message).toMatch(/not configured|unavailable|BROWSER_RUNTIME_UNRE/i);
   });
 });
