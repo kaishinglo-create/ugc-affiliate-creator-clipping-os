@@ -1,5 +1,6 @@
 import 'dotenv/config';
 import { chmod, mkdir, writeFile } from 'node:fs/promises';
+import { rmSync, writeFileSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
 import path from 'node:path';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
@@ -239,6 +240,51 @@ describe('Phase E media jobs, batch export and files', () => {
       expect(tooLarge.statusCode).toBe(413);
     } finally {
       vi.unstubAllEnvs();
+    }
+  });
+
+  it('stops a running media job when the global STOP gate is raised mid-run', async () => {
+    const { workspaceId, headers } = await workspace();
+    await createSource(workspaceId);
+    await installDoubles(workspaceMediaRoot(workspaceId));
+    const stopFile = `/tmp/opencode/media-stop-${process.pid}-${randomUUID()}`;
+    vi.stubEnv('FAKE_FFMPEG_SLEEP', '2');
+    try {
+      const enqueued = await app.inject({
+        method: 'POST',
+        url: '/api/media/jobs',
+        headers,
+        payload: { sourceName: 'source.mp4', clips: [{ name: 'stop.mp4', start: 0, duration: 2 }] },
+      });
+      expect(enqueued.statusCode).toBe(201);
+      const id = enqueued.json().job.id;
+
+      const processing = app.inject({ method: 'POST', url: `/api/media/jobs/${id}/process`, headers });
+      // Raise STOP only after the worker really owns the lease, otherwise the
+      // request would be rejected before it ever starts media work.
+      const deadline = Date.now() + 10_000;
+      let claimed = false;
+      while (Date.now() < deadline) {
+        const current: any = await withWorkspaceTransaction(workspaceId, (tx: any) =>
+          tx.job.findUnique({ where: { id } }));
+        if (current?.status === 'RUNNING') { claimed = true; break; }
+        if (current && current.status !== 'QUEUED') break;
+        await new Promise((resolve) => setTimeout(resolve, 50));
+      }
+      expect(claimed).toBe(true);
+
+      writeFileSync(stopFile, '');
+      vi.stubEnv('UGC_STOP_FILE', stopFile);
+
+      const processed = await processing;
+      expect(processed.json().cancelled).toBe(true);
+      expect(processed.json().job.status).not.toBe('SUCCEEDED');
+      expect(processed.json().job.payload.stage).toBe('cancelled');
+      expect(processed.body).not.toContain(workspaceMediaRoot(workspaceId));
+    } finally {
+      vi.unstubAllEnvs();
+      rmSync(stopFile, { force: true });
+      await withWorkspaceTransaction(workspaceId, (tx: any) => tx.job.deleteMany({ where: { workspaceId } }));
     }
   });
 });

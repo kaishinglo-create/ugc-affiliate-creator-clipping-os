@@ -13,6 +13,7 @@ import { isKillSwitchActive } from '../lib/security.js';
 import { autoRankClips, generateThumbnail } from './media-composition.js';
 import { requestClipRelease } from './media-release.js';
 import { workspaceMediaPath, workspaceMediaRoot } from './media-workspace.js';
+import { stopGateActive } from './stop-gate.js';
 import { profileDimensions, suggestCopy } from './content-production.js';
 import { completeJob, createJob, failJob, getJob, heartbeatJob } from './jobs.js';
 import { exportVideo, probeMedia } from './video/clipping.js';
@@ -43,6 +44,10 @@ export async function enqueuePhaseGPipeline(
   const parsed = pipelinePayload.safeParse(payload);
   if (!parsed.success) throw Object.assign(new Error('INVALID_INPUT'), { statusCode: 400 });
   workspaceMediaPath(workspaceId, parsed.data.sourceName);
+  // Rights are verified here from stored MediaSource rows. The UI assertion
+  // alone is never sufficient to enqueue a production pipeline job.
+  const { assertMediaRights } = await import('./media-ingest.js');
+  await assertMediaRights(workspaceId, parsed.data.sourceName);
   return createJob({
     workspaceId,
     type: 'PHASE_G_PIPELINE',
@@ -109,6 +114,10 @@ export async function runPhaseGPipeline(
     atSeconds: 1,
   });
   const copy = suggestCopy({ title: best.text || payload.topic, topic: payload.topic });
+  // The generated clip inherits rights from the verified source, never from
+  // the caller's rightsStatus field.
+  const { registerDerivedMedia } = await import('./media-ingest.js');
+  await registerDerivedMedia(workspaceId, clipName, payload.sourceName);
   const quality = await requestClipRelease({
     workspaceId,
     clipName,
@@ -148,6 +157,7 @@ export async function executePhaseGPipelineJob(
     `;
     return rows.length === 1;
   };
+  if (stopGateActive()) return { outcome: 'skipped' as const, error: 'STOP_ACTIVE' };
   const blocked = await withWorkspaceTransaction(workspaceId, async (tx: any) => {
     if (!(await fence(tx))) return 'lost';
     if (await isKillSwitchActive(workspaceId, tx)) return 'blocked';

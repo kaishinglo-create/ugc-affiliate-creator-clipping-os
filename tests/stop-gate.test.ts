@@ -4,10 +4,13 @@ import { rmSync, writeFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { prisma, withWorkspaceTransaction } from '../lib/db.js';
 import { assertStopClear, stopGateActive, stopGateStatus } from '../src/stop-gate.js';
-import { recoveryStopped } from '../src/recovery-engine.js';
+import { recoveryStopped, approveRecovery, executeRecovery, planRecovery } from '../src/recovery-engine.js';
 import { claimDueJobs, createJob } from '../src/jobs.js';
 import { runEngineTick } from '../src/engine.js';
 import { assertAutonomousAction } from '../src/k4-governance.js';
+import { executePhaseGPipelineJob } from '../src/phase-g-pipeline.js';
+import { recordIncident } from '../src/incident-monitor.js';
+import { refreshStopped } from '../src/account-refresh-scheduler.js';
 
 const createdWorkspaces: string[] = [];
 const stopFiles: string[] = [];
@@ -70,5 +73,54 @@ describe('authoritative global STOP gate', () => {
   it('never rewrites the repository STOP flag', () => {
     raiseStop();
     expect(stopGateStatus().source).toMatch(/^\/tmp\/opencode\//);
+  });
+
+  it('skips a leased Phase G pipeline job instead of starting media work', async () => {
+    const workspaceId = await workspace();
+    const created = await createJob({
+      workspaceId,
+      type: 'PHASE_G_PIPELINE',
+      category: 'MEDIA',
+      payload: {
+        stage: 'queued',
+        progress: 0,
+        input: { sourceName: 'source.mp4', outputPrefix: 'studio', profile: '9:16', rightsStatus: 'AUTHORIZED', highlights: [] },
+      },
+    });
+    const [claimed] = await claimDueJobs(workspaceId, 'phase-g-worker', { types: ['PHASE_G_PIPELINE'], leaseTtlMs: 60_000 });
+    expect(claimed?.id).toBe(created.id);
+
+    raiseStop();
+    const outcome = await executePhaseGPipelineJob(
+      workspaceId,
+      { id: claimed.id, leaseId: claimed.leaseId, payload: claimed.payload },
+      'phase-g-worker',
+      60_000,
+    );
+    expect(outcome).toEqual({ outcome: 'skipped', error: 'STOP_ACTIVE' });
+    const after: any = await withWorkspaceTransaction(workspaceId, (tx: any) => tx.job.findUnique({ where: { id: created.id } }));
+    expect(after.status).toBe('RUNNING');
+    expect(after.payload.stage).toBe('queued');
+  });
+
+  it('blocks a recovery execution that has no time window while STOP is active', async () => {
+    const workspaceId = await workspace();
+    const incident = await recordIncident({ workspaceId, kind: 'INC-PH-01', severity: 'warning', evidence: { stopGate: true } });
+    const plan = await planRecovery({ workspaceId, incidentId: incident.incident.id, actor: 'operator' });
+    expect(plan.windowStart ?? null).toBeNull();
+    const approved = await approveRecovery({ workspaceId, recoveryRunId: plan.id, actor: 'operator' });
+
+    raiseStop();
+    await expect(executeRecovery({ workspaceId, recoveryRunId: approved.id, actor: 'operator' }))
+      .rejects.toThrow('RECOVERY_STOPPED');
+    const after: any = await withWorkspaceTransaction(workspaceId, (tx: any) => tx.recoveryRun.findUnique({ where: { id: approved.id } }));
+    expect(after.status).toBe('approved');
+  });
+
+  it('reports the account refresh scan as stopped under the same isolated gate', async () => {
+    const file = raiseStop();
+    expect(refreshStopped()).toBe(true);
+    rmSync(file, { force: true });
+    expect(refreshStopped()).toBe(false);
   });
 });

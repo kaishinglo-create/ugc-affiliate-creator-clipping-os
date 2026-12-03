@@ -1,11 +1,12 @@
-import { existsSync } from 'node:fs';
 import { withWorkspaceTransaction } from '../lib/db.js';
 import { isKillSwitchActive } from '../lib/security.js';
 import { writeAuditEvent } from '../lib/audit.js';
 import { refreshPublishingAccount } from './api-integration-center/service.js';
+import { stopGateActive } from './stop-gate.js';
 
+/** One authoritative gate: the repository STOP flag plus the isolated test override. */
 export function refreshStopped(): boolean {
-  return ['STOP','docs/completion/controller/STOP','docs/completion/CONTROLLER_STOP_REQUESTED'].some(path => existsSync(path));
+  return stopGateActive();
 }
 
 /** Explicit workspace scope; reserve attempts durably before calling a provider. */

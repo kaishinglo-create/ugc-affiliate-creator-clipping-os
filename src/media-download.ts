@@ -20,6 +20,7 @@ import { isIP } from 'node:net';
 import { dirname } from 'node:path';
 import { Agent, fetch as undiciFetch } from 'undici';
 import { withWorkspaceTransaction } from '../lib/db.js';
+import { stopGateActive } from './stop-gate.js';
 import { validateSourceUrl } from './media-ingest.js';
 import { mediaUploadLimitBytes, workspaceMediaPath } from './media-workspace.js';
 import { probeMedia } from './video/clipping.js';
@@ -233,6 +234,10 @@ function legacyTransport(fetchImpl: typeof fetch): PinnedTransport {
 
 /** Download an authorized URL source into the workspace scratch directory. */
 export async function downloadUrlSource(workspaceId: string, id: string, deps: DownloadDeps = {}): Promise<any | null> {
+  // STOP blocks outbound media fetches before any lookup or DNS work starts.
+  if (stopGateActive()) {
+    throw Object.assign(new Error('STOP_ACTIVE'), { statusCode: 409 });
+  }
   const row: any = await withWorkspaceTransaction(workspaceId, (tx: any) =>
     tx.mediaSource.findFirst({ where: { id: String(id ?? ''), workspaceId } }));
   if (!row) return null;

@@ -230,9 +230,10 @@ export async function executeRecovery(input: {
     if (!incident) throw invalid('INCIDENT_NOT_FOUND', 404);
     const plan = run.plan as RecoveryPlan;
     if (plan.incidentId !== incident.id) throw invalid('PLAN_MISMATCH', 409);
-    if (run.windowStart) {
-      if (recoveryStopped()) throw invalid('RECOVERY_STOPPED', 409);
-      if (now < run.windowStart || now >= run.windowEnd) throw invalid('OUTSIDE_RECOVERY_WINDOW', 409);
+    // STOP blocks every recovery execution, with or without a time window.
+    if (recoveryStopped()) throw invalid('RECOVERY_STOPPED', 409);
+    if (run.windowStart && (now < run.windowStart || now >= run.windowEnd)) {
+      throw invalid('OUTSIDE_RECOVERY_WINDOW', 409);
     }
     // Keep the job mutation, rollback snapshot and audit in one transaction.
     await tx.$executeRawUnsafe('SAVEPOINT recovery_action');

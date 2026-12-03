@@ -972,6 +972,11 @@ export async function claimJobById(jobId: string, workerId: string, opts: ClaimJ
   const started = Date.now();
   trace('job_claim.start', { span, workspaceId: requestedWorkspaceId, jobId, workerId, leaseTtlMs });
   if (!requestedWorkspaceId) return null;
+  // STOP is authoritative over every claim path, not just the batch poller.
+  if (stopGateActive()) {
+    trace('job_claim.end', { span, workspaceId: requestedWorkspaceId, jobId, workerId, claimed: false, reason: 'stop_active', durationMs: Date.now() - started });
+    return null;
+  }
   const job = transaction
     ? await transaction.job.findFirst({ where: { id: jobId, workspaceId: requestedWorkspaceId } })
     : await readJob(jobId, requestedWorkspaceId);
@@ -990,6 +995,9 @@ export async function claimJobById(jobId: string, workerId: string, opts: ClaimJ
   const leaseId = randomUUID();
   const leaseExpiresAt = new Date(now.getTime() + leaseTtlMs);
   const result: any = await withJobTransaction(transaction, job.workspaceId, async (tx) => {
+    // Second, immediate check closes the window between the gate above and the
+    // write that takes ownership of a job.
+    if (stopGateActive()) return { count: 0 };
     return tx.job.updateMany({
       where: {
         id: jobId,
