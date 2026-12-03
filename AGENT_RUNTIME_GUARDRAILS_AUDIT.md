@@ -5,6 +5,11 @@ Freeze `373ff469…` (323 Dateien, Code unverändert seit `f8f9263…`).
 Keine Runtime- oder Governance-Änderung, kein Controller-Start,
 kein Paid-Provider. `docs/completion/controller/STOP` bleibt aktiv.
 
+**Stand 2026-12-03:** Das Post-L-Reparaturpaket (uncommitted, HEAD
+`1b50efa…`) hat die unten als PARTIAL bewerten Guardrails-/STOP-/Budget-
+Befunde behoben — Details und Nachweise in §9; die Klassen unten bleiben die
+Dokumentation des Audit-Stands vom 2026-12-02.
+
 ## 1. Executive Summary
 
 | Bereich | Klasse | Begründung |
@@ -163,3 +168,33 @@ Laufzeitwirkung gemessen wird.
 
 Details und Arbeitspakete: `MASTER_ROADMAP_POST_K.md` und
 `POST_K_INVENTORY_AUDIT.md` §3.
+
+## 9. Post-L-Reparaturpaket (2026-12-03, uncommitted) — Wirkung auf §1/§8
+
+Status: **POST_L_REMEDIATION_LOCAL_ACCEPTANCE_COMPLETE**; Branch
+`feature/phase-l`, HEAD `1b50efa…`, `origin/main` = `68de13a…`; 35 modified +
+3 untracked, absichtlich uncommitted (kein Commit/Push/PR). STOP aktiv.
+Verifikation: `tsc`/`eslint`/Build je 0, **519/519 Tests in 129 Dateien**,
+**2× qa:full PASSED** (`qa-full-2026-12-03T01-03-56-833Z-11053`,
+`qa-full-2026-12-03T02-13-49-532Z-20226`).
+
+| §1-Klasse (alt) | Änderung | Nachweis |
+|---|---|---|
+| STOP kein globaler Runtime-Stopp → **behoben** | STOP-Gate jetzt in `discovery.ts` (Reservierung + externer Call), `media-download.ts` (409 vor DNS), `publishing.ts` (Check neben Kill-Switch), `jobs.ts::claimJobById` (Gate + zweiter Check vor Lease-Write), `phase-g-pipeline.ts` (Preflight → `skipped/STOP_ACTIVE`), `recovery-engine.ts` (`recoveryStopped()` ohne Fenster), `account-refresh-scheduler.ts` (`refreshStopped()` → `stopGateActive()`), Media-Prozess in `index.ts`. Engine/Orchestration prüfen `stopGateActive()` bereits auf HEAD. | `tests/stop-gate.test.ts` (7/7, u. a. Phase-G-Skip, `RECOVERY_STOPPED`, `refreshStopped()`), `tests/media-jobs.test.ts` (STOP mid-run → `cancelled`) |
+| K4-Gate aufrufersteuerbar/TOCTOU → **behoben** | Kill-Switch-Recheck **vor** dem Reservierungs-Write; fremde Approvals (anderes Workspace) werden abgelehnt; Cap-Race bei `K4_DAILY_ACTION_CAP=1` → genau 1 erlaubt, 1 `BUDGET_EXCEEDED`, 1 Audit-Row. | `tests/k4-governance.test.ts` (+2) |
+| Free-only nicht im Runtime-Pfad / zwei Budgets → **behoben** | `isFreeModel`-Check der Gateway-Antwort; `/api/ollama/chat` über `reserveRequest`/`recordRequestUsage(…, extra)` statt eigenem Zähler — beide KI-Pfade teilen ein Tagesbudget (`ai_request`); `agent-runtime` übergibt nur `input.provider`. | `tests` der AI-Gateway-/Ollama-Pfade grün in qa:full; K4-Budget-Tests |
+| Budgets/Scheduler-Aliase/`src/ollama.ts`-Dublette (§8.1) | **teilweise offen:** Budgets vereinheitlicht; Scheduler-Aliase und `src/ollama.ts`-Dublette nicht in diesem Paket angefasst. | — |
+| `refreshImprovements()`-Field-Mismatch (§8.2) | **auf Branch-HEAD beantwortet** (L9-Commit `1b50efa`); neue Regression sichert Persistenz + Idempotenz (3× `approval_rejected` → `created≥1`, zweiter Lauf `created=0`). | `tests/phase-i.test.ts` (+1) |
+| Quality-Gate-Containment (§8.3) → **behoben** | `evaluateClip` nutzt `assertWorkspaceMediaPath`; `realpath`-Prüfung gilt für Basename **und** absolute Pfade (Symlink-Flucht → 400); Report speichert nur den Basenamen. | `tests/quality-route.test.ts` (5/5), `tests/quality-gate.test.ts` |
+| `revenueFeedback`-Attribution (§8.3) → **behoben** | `clickId`-Attribution, `unattributed`-Bucket, Provision nur aus `approved`/`paid`. | `tests/k3-opportunity.test.ts` (+1: 530 Cent) |
+| Operator-Gate/Approvals (§8.3) → **serverseitig behoben** | `requireOperatorRole` auf Memory POST/supersede/purge, Approvals decide, Orchestration-Approve, Browser-Control-Approve → MEMBER 403 `INSUFFICIENT_ROLE`. Frontend-Approve/Reject-UI bleibt offen. | `tests/member-role-403.test.ts` (6/6) |
+| Memory-ACL aus Query (§8.2) → **behoben** | `supersedeMemory` nutzt rollenbasierte Sichtbarkeit wie die Read-Pfade (Scope-Negativfall → `null`). | `tests/enterprise-memory.test.ts` (+1) |
+| B1 FE/BE-Verträge → **behoben** | `public/app.js` an echte Upload-/Job-/Result-Verträge angepasst; statischer Vertragstest deckt 102 FE-Calls gegen 269 BE-Routen. | `tests/fe-be-contract.test.ts` (4/4), `tests/frontend-controls.test.ts` |
+| §8.4 Security-Reste | **offen** (Audit-Hashkette, Env-in-argv, Four-Eyes, Browser-Crash-Recovery u. a.) — nicht Teil des Pakets. | — |
+| §8.5 Abnahme | **erfüllt:** negative STOP-/Budget-/Cross-Workspace-/Symlink-/Rollen-Tests, 2× `qa:full` grün; Playwright/MECE/Frontend-Suiten unverändert in der Gesamtzahl enthalten. | siehe Run-IDs oben |
+
+Offen bleiben aus §1/§8 unverändert: Browser-`/download`-No-op und
+in-memory-Sessions, UI-Ehrlichkeits-Remainders, Konsolidierungsschuld
+(Scheduler-Aliase, `src/ollama.ts`-Dublette, zweite Queue-/Registry-Pfade),
+externe Live-Nachweise, Branch-Schutz/PR #80. Nächster Schritt: Phase-L-
+GitHub-Integration nach expliziter Freigabe (`GITHUB_INTEGRATION_PLAN_POST_K.md` §11).

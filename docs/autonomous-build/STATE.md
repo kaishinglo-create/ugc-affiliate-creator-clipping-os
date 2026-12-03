@@ -1,5 +1,168 @@
 # STATE
 
+## TikTok-Sandbox-Blocker & öffentliche Website (2026-12-03)
+
+- Status: **TIKTOK_DESKTOP_OAUTH_READY · PUBLIC_WEBSITE_LIVE · EXTERNAL_BLOCKERS_OPEN**.
+  Vollständiger Bericht: `TIKTOK_SANDBOX_COMPLETION_REPORT.md`.
+  Branch `feature/phase-l`, HEAD `1b50efa` — **kein Commit, kein Push, kein Merge**
+  auf dem Arbeitsbaum; alle 44 uncommitted-Pfade erhalten.
+- **Sicherheitsvorgaben unverändert:** `docs/completion/controller/STOP` aktiv,
+  `PUBLISHING_LIVE_ADAPTERS=0`, `TRUST_PROXY=0`,
+  `API_INTEGRATIONS_OAUTH_BASE_URL` unset, kein Tunnel, kein öffentliches
+  Backend, keine Kostenstellen, keine Secrets in Git/Logs/Frontend, keine
+  öffentlichen TikTok-Posts, kein Audit-Umgehen, keine destruktiven
+  Git-Operationen, keine vorgetäuschten Testergebnisse, keine
+  Agentenaktivierung.
+- **TikTok Desktop Login Kit** umgesetzt und getestet:
+  `TIKTOK_OAUTH_MODE` (opt-in, Default `web`, Fail-Closed →
+  `INVALID_TIKTOK_OAUTH_MODE`), Loopback-Redirect aus dem Request-Origin
+  (Fail-Closed → `TIKTOK_DESKTOP_LOOPBACK_REQUIRED`, beide 503), S256-PKCE im
+  von TikTok geforderten **hex**-Encoding, Encoding reist als `hex:<64hex>` im
+  gespeicherten Challenge. Session-, Rollen- und State-Prüfungen unverändert;
+  State wird erst nach allen lokalen Prüfungen verbraucht.
+  `code_verifier` nur bei PKCE → YouTube-Flows unberührt.
+- **Callback-URI bestätigt:**
+  `http://127.0.0.1:3000/api/api-integrations/oauth/tiktok/callback`
+  (Codepfad + Live-Antwort `400 INVALID_OAUTH_CALLBACK`, kein 404).
+- **Live verifiziert** gegen den laufenden Server: Redirect-URI loopback,
+  `code_challenge` 64 Zeichen hex (`hex64=true`) — nur im Desktop-Modus
+  möglich, Scope `user.info.basic,video.publish`, Cookie
+  `ugc_api_oauth` `Path=/; HttpOnly; SameSite=Lax; Max-Age=600`.
+- **Lokale Konfiguration:** `.env:77 TIKTOK_OAUTH_MODE=desktop` (gitignored,
+  nicht im Status). Dienst neu gestartet, damit `dotenv/config` den Wert lädt.
+- **Credential-Eingabe geprüft, nicht doppelt implementiert:**
+  `api-integration-credential-form` mit `type="password"`,
+  serverseitig AES-256-GCM (`encryptCredential`),
+  `POST /api/api-integrations/:provider/credentials` (Rate-limit 20/min,
+  Operator-Rolle); Antwort liefert nur `credentialHint`, nie das Secret.
+- **Öffentliche Website (kostenlos, GitHub Pages):**
+  `https://kaishinglo-create.github.io/ugc-affiliate-creator-clipping-os/`
+  — 8 Seiten (`index`, `features`, `roadmap`, `privacy`, `terms`, `imprint`,
+  `contact`, `data`) + `styles.css` + `assets/mark.svg`. Alle 11 Pfade auf
+  HTTP 200 geprüft, HTTPS erzwungen (301). Veröffentlicht über **neuen,
+  separaten Branch `gh-pages`** aus einem temporären Verzeichnis außerhalb
+  des Arbeitsbaums — der Arbeitsbaum wurde nicht committet, nicht gestasht.
+  Quelle liegt neu unter `website/` (untracked).
+- **Bestehende Vercel-Seite geprüft, nicht dupliziert:** kein `vercel.json`,
+  kein `.vercel`, `vercel whoami` = Logged out, keine Vercel-Konfiguration
+  jemals im Repository; `https://ugc-affiliate-creator-clipping-os.vercel.app`
+  liefert weiterhin 200, ist aber nicht pflegbar. Deren Farbwelt und Wortmarke
+  wurden als Designvorlage **übernommen**, nicht neu erfunden. Als
+  `homepageUrl` unverändert gelassen.
+- **Branding:** Im Repository existiert **kein** offizielles Logo-Asset.
+  Verwendet wird eine neu erstellte typografische Wortmarke „UGC OS" plus
+  geometrische Bildmarke — **ausdrücklich nicht als offiziell bestätigt**
+  gekennzeichnet.
+- **Rechtstexte** strikt aus der tatsächlichen Datenverarbeitung (bcrypt 12,
+  genau 2 Cookies, FORCE-RLS, Audit-Redaktion, lokale Medien, keine Telemetrie,
+  keine Zahlungsabwicklung). Nicht behauptet: E-Mail-Verifikation,
+  Passwort-Reset, Kontolöschung, Datenexport, GDPR-Konformität
+  (`legalComplianceClaimed: false`), KDP-Integration, „AI Marketing Agency",
+  Impressumsangaben.
+- **Sechs Geschäftsbereiche** abgebildet, Status ehrlich: UGC Affiliate /
+  Clipping / Agent Control = vorhanden; Creator Revenue / Amazon KDP /
+  AI Marketing Agency = **geplant** und als solches gekennzeichnet.
+- **Gates:** `tsc --noEmit` 0 · `eslint .` 0 · Build 0 (240 JS-Dateien) ·
+  `tests/api-integrations-oauth.test.ts` **15/15** · 7 API-Integration-Suiten
+  **24/24** · `qa-full` über den finalen Stand **passed, exit 0,
+  519/519 Tests in 129 Dateien, 0 failures**
+  (`/tmp/opencode/qa-full-run3.log`,
+  Report `…/qa-full-2026-12-03T02-13-49-532Z-20226/report.json`).
+  Vor den Gates geprüft: keine parallelen Schreibarbeiten (15-Min-Fenster).
+- **Externe Blocker (nicht technisch lösbar):**
+  **B1** Anbieter-/Impressumsangaben fehlen vollständig (im Repo nur
+  `LICENSE:3 Copyright (c) 2026 kaishinglo1982` und GitHub-Handle
+  `kaishinglo-create`) — nichts erfunden, auf `imprint.html` einzeln als
+  „Offen" ausgewiesen. **B2** keine Kontakt-E-Mail hinterlegt; einziger Weg
+  sind öffentliche GitHub-Issues. **B3** `TIKTOK_CLIENT_KEY`/`SECRET` fehlen →
+  echter TikTok-Autorisierungslauf noch nicht möglich. **B4** Sandbox nur für
+  private Videos bis App-Audit (nicht umgangen). **B5** kein offizielles
+  Logo. **B6** Vercel nicht pflegbar (ausgeloggt). **B7** Kontolöschung,
+  Datenexport, E-Mail-Verifikation, Passwort-Reset, automatische Fristen
+  nicht implementiert und auch nicht behauptet.
+- **TikTok-Portal-Formularwerte** vollständig vorbereitet (Bericht Abschnitt 7):
+  Authorize/Token-URLs, Redirect-URI, Scopes, PKCE-Regeln, `client_key`,
+  Website-/Datenschutz-/Nutzungsbedingungs-/Impressums-/Kontakt-URL,
+  Beschreibungstext.
+
+## Post-L Reparatur- & Sicherheitspaket — lokale Abnahme (2026-12-03)
+
+- Status: **POST_L_REMEDIATION_LOCAL_ACCEPTANCE_COMPLETE**.
+- Branch `feature/phase-l`, HEAD `1b50efa1dc94fd2c0478705b2dcf1c03a8896e0a`,
+  `origin/main` = `68de13a…` (lokaler Branch voraus; kein Push/PR/Merge/Commit).
+  Arbeitsbaum: 43 uncommitted-Pfade = 39 modified + 4 untracked (35 Code-/Test-
+  Pfade des Pakets, 4 Dokumentationsdateien dieser Abnahme, 3 neue Tests,
+  `website/` aus einer fremden parallelen Quelle — alles erhalten, nichts
+  committet).
+  `docs/completion/controller/STOP` bleibt aktiv; kein Controller-/Supervisor-
+  Start, kein Deployment, Publishing, Paid-Provider oder externer KI-Aufruf.
+- Behobene Befunde (Code + Tests, alles uncommitted):
+  - **STOP global:** `discovery.ts` (Reservierung und externer Call),
+    `media-download.ts` (409 vor DNS/Lookup), `publishing.ts` (Check direkt
+    neben dem Kill-Switch), `jobs.ts::claimJobById` (Gate + zweiter Check vor
+    dem Lease-Write), `phase-g-pipeline.ts` (Preflight →
+    `skipped`/`STOP_ACTIVE`), `recovery-engine.ts` (`recoveryStopped()` ohne
+    Fensterbedingung), `account-refresh-scheduler.ts` (`refreshStopped()` →
+    `stopGateActive()`), Media-Prozess in `index.ts` (zweiter STOP-Check).
+    Engine/Orchestration prüfen `stopGateActive()` bereits auf Branch-HEAD.
+  - **K4-Governance:** Kill-Switch-Recheck vor dem Reservierungs-Write
+    (TOCTOU), Workspace-Binding fremder Approvals, Cap-Race → genau 1 Gewinner.
+  - **Free-only/Budget:** `isFreeModel`-Check der Gateway-Antwort;
+    `/api/ollama/chat` läuft über `reserveRequest`/`recordRequestUsage(…,
+    extra)` — beide KI-Pfade teilen jetzt ein Tagesbudget (`ai_request`);
+    `agent-runtime` übergibt nur `input.provider`.
+  - **B2 Quality-Gate-Containment:** `evaluateClip` nutzt
+    `assertWorkspaceMediaPath`; `realpath`-Prüfung gilt jetzt auch für
+    Basenamen → Symlink-Flucht aus dem Workspace-Root wird mit 400 abgelehnt;
+    der Report persistiert nur den Basenamen.
+  - **B1 FE/BE-Verträge:** Clipping-/Media-Studio in `public/app.js` an die
+    echten Verträge angepasst (Upload `{name,contentBase64}`, Job
+    `sourceName+clips[]`, Result `payload.result.items/transcription`,
+    durationMs→Sekunden); Test-Verträge in `frontend-controls.test.ts` korrigiert.
+  - **Operator-Rolle:** Memory POST/supersede/purge, Approvals decide,
+    Orchestration-Approve, Browser-Control-Approve → MEMBER erhält 403
+    `INSUFFICIENT_ROLE`; Owner/ADMIN bleiben erlaubt.
+  - **Memory-ACL:** `supersedeMemory` erzwingt dieselbe rollenbasierte
+    Sichtbarkeit wie die Read-Pfade (Scope-Negativfall → `null`).
+  - **K3-Revenue-Attribution:** `revenueFeedback()` attribuiert über
+    `clickId`, eigener `unattributed`-Bucket, Provision nur aus
+    `approved`/`paid` (Test: 530 Cent korrekt aufgeteilt).
+  - **Media-Rights:** `mediaRightsStatus`/`assertMediaRights`/
+    `registerDerivedMedia` — Rechte sind eine gespeicherte Fakt über die
+    Quelle, nie eine UI-Assertion; unbekannt → fail closed; Release und
+    Quality-Evaluate nutzen die Fakt statt `body.rightsStatus`.
+  - **TikTok Desktop-OAuth opt-in:** `TIKTOK_OAUTH_MODE` (web-Default,
+    fail-closed bei Tippfehler, hex-S256-PKCE, Loopback-Redirect), in
+    `.env.example` dokumentiert; bestehende Web-Verbindungen unberührt.
+- Tests: **519/519 in 129 Dateien**. Neu: `fe-be-contract` (4: 102 FE-Calls
+  gegen 269 BE-Routen, 0 unmatched, 0 Method-Mismatch), `member-role-403` (6),
+  `quality-route` (5: erlaubter Pfad + `/etc/passwd` + `../` + Basename- und
+  absoluter Symlink-Flucht + leerer Pfad). Erweitert: `stop-gate` (7),
+  `media-jobs` (6, inkl. STOP mid-run → `cancelled`), `k4-governance` (+2),
+  `phase-i` (+1 Idempotenz), `k3-opportunity` (+1 Attribution),
+  `enterprise-memory` (+1 Supersede-Scope). Gates: `tsc --noEmit` 0,
+  `eslint .` 0, Build 0.
+- qa:full: **2 gültige grüne Läufe** über den finalen Stand —
+  `qa-full-2026-12-03T01-03-56-833Z-11053` (PASSED, 519/519, exit 0) und
+  `qa-full-2026-12-03T02-13-49-532Z-20226` (PASSED, 519/519, exit 0, nach der
+  Race-Fix-Iteration). Lauf `01-30-58-765Z-15076` scheiterte ausschließlich am
+  Claim-Race des neuen Media-STOP-Tests (200-ms-Sleep) und wurde durch
+  Polling bis `RUNNING` behoben; seither 3× lokal + `--maxWorkers=1` wiederholt
+  grün. Zwischenlauf-1-und-3 änderte sich nur diese Testdatei, der Quellcode
+  ist identisch.
+- Dienste nach Abnahme: `ugc` läuft (pid 24654, `/health` 200), `control` und
+  `browser` gestoppt; STOP verhindert die Job-Ausführung.
+- Offene Blocker: Vercel-MCP-/CLI-Auth wartet auf User-OAuth (alter
+  Device-Code ungültig); finale Passwort-Rotation
+  (`~/.local/share/opencode/rotate-service-password.sh`) erst nach
+  Sitzungsende; `origin/main` ≠ lokaler HEAD → **Phase-L-GitHub-Integration**
+  (Plan `GITHUB_INTEGRATION_PLAN_POST_K.md` §11) ist der nächste externe
+  Schritt und erfordert explizite Freigabe.
+- Nicht behoben (bewusst außerhalb des Pakets, in den Audit-Berichten als offen
+  vermerkt): Browser-`/download`-No-op und in-memory-Sessions, UI-Ehrlichkeits-
+  Reste, Sicherheitsreste (Audit-Hashkette, Env-in-argv, Four-Eyes),
+  Konsolidierungsschuld/Duplikate, externe Live-Nachweise, Branch-Schutz/PR #80.
+
 ## Post-K-Master-Audit & Phasen-K-Finalisierung (2026-12-02)
 
 - Status: **PHASE_K_GITHUB_INTEGRATION_COMPLETE / PHASE_L_LOCAL_ACCEPTANCE_COMPLETE /

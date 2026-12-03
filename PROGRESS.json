@@ -1,11 +1,11 @@
 {
   "phase": "L",
-  "status": "phase_l_local_acceptance_complete_github_integration_prepared_not_executed",
+  "status": "post_l_remediation_local_acceptance_complete_github_integration_pending",
   "branch": "feature/phase-l",
   "baseSha": "20866bc02aff3fe94847d7472bfd106a65033e08",
-  "headSha": "d89b85329653571f467b974704531e661fa24970",
+  "headSha": "1b50efa1dc94fd2c0478705b2dcf1c03a8896e0a",
   "uncommittedChanges": true,
-  "uncommittedScope": "documentation only: five post-K audit/roadmap docs, GITHUB_INTEGRATION_PLAN_POST_K.md §11, STATE.md; no code or schema change",
+  "uncommittedScope": "post-L remediation: 43 uncommitted paths = 39 modified + 4 untracked (35 src/tests/public paths of the repair package, 4 documentation files updated by this acceptance, 3 new test files, website/ from an unrelated concurrent source); intentionally uncommitted; no commit/push/PR",
   "workPackages": {
     "H.0": "completed",
     "H.1": "completed_locally",
@@ -50,8 +50,8 @@
     "stopFlag": "present"
   },
   "tests": {
-    "testFiles": 117,
-    "tests": 446
+    "testFiles": 129,
+    "tests": 519
   },
   "localGates": {
     "typecheck": "pass",
@@ -111,11 +111,27 @@
     "mergedAt": "2026-11-30T22:51:01Z",
     "mergeMethod": "merge",
     "prChecks": [
-      { "name": "check", "conclusion": "SUCCESS", "runId": 46530264283 },
-      { "name": "monitoring", "conclusion": "SUCCESS", "runId": 46530264235 }
+      {
+        "name": "check",
+        "conclusion": "SUCCESS",
+        "runId": 46530264283
+      },
+      {
+        "name": "monitoring",
+        "conclusion": "SUCCESS",
+        "runId": 46530264235
+      }
     ],
-    "postMergeCi": { "runId": 46531114625, "conclusion": "success", "headSha": "84728dd4d0cb8188539268521eb1dee54d12ed83" },
-    "pr100": { "state": "CLOSED", "handling": "superseded", "closedAt": "2026-11-30T22:56:58Z" },
+    "postMergeCi": {
+      "runId": 46531114625,
+      "conclusion": "success",
+      "headSha": "84728dd4d0cb8188539268521eb1dee54d12ed83"
+    },
+    "pr100": {
+      "state": "CLOSED",
+      "handling": "superseded",
+      "closedAt": "2026-11-30T22:56:58Z"
+    },
     "productionRelease": false
   },
   "previousPhaseG": {
@@ -150,7 +166,9 @@
     "build": "pass",
     "qaFullRuns": [
       "qa-full-2026-11-28T01-31-56-944Z-87083",
-      "qa-full-2026-11-28T01-44-48-061Z-89801"
+      "qa-full-2026-11-28T01-44-48-061Z-89801",
+      "qa-full-2026-12-03T01-03-56-833Z-11053",
+      "qa-full-2026-12-03T02-13-49-532Z-20226"
     ],
     "playwright": "9/9",
     "mece": "30/30",
@@ -305,5 +323,68 @@
     },
     "externalLiveVerification": "none",
     "productionApproval": "open"
+  },
+  "postLRemediation": {
+    "status": "POST_L_REMEDIATION_LOCAL_ACCEPTANCE_COMPLETE",
+    "date": "2026-12-03",
+    "branch": "feature/phase-l",
+    "head": "1b50efa1dc94fd2c0478705b2dcf1c03a8896e0a",
+    "originMain": "68de13afd97788e27cefe50a6d0c00a43435f875",
+    "commit": "none (43 uncommitted paths preserved: 39 modified + 4 untracked)",
+    "fixedFindings": [
+      "STOP gate: discovery, media-download, publishing, claimJobById, phase-g preflight, recovery (no window condition), refreshStopped, media process re-check",
+      "K4 TOCTOU: kill-switch recheck before budget reservation; approval workspace binding; cap race yields exactly one winner",
+      "free-only + unified budget: isFreeModel response check; /api/ollama/chat via reserveRequest/recordRequestUsage (ai_request); agent-runtime passes input.provider only",
+      "B2 quality containment: assertWorkspaceMediaPath realpath for basenames and absolute paths; report stores basename only",
+      "B1 frontend/backend contracts: media/clipping studio aligned to real upload, job and result projections (public/app.js)",
+      "operator role gate: memory POST/supersede/purge, approvals decide, orchestration approve, browser control approve -> MEMBER 403",
+      "memory ACL: supersedeMemory uses role-derived visibility like read paths (scope miss -> null)",
+      "k3 revenue attribution: clickId attribution, unattributed bucket, commission only from approved/paid",
+      "media rights: mediaRightsStatus/assertMediaRights/registerDerivedMedia as stored fact, fail closed; release and quality gate consume it",
+      "tiktok desktop oauth opt-in: TIKTOK_OAUTH_MODE fail-closed, hex PKCE, loopback redirect, documented in .env.example"
+    ],
+    "newTests": [
+      "fe-be-contract (4)",
+      "member-role-403 (6)",
+      "quality-route (5)"
+    ],
+    "extendedTests": [
+      "stop-gate (7)",
+      "media-jobs (6)",
+      "k4-governance (+2)",
+      "phase-i (+1)",
+      "k3-opportunity (+1)",
+      "enterprise-memory (+1)"
+    ],
+    "gates": {
+      "typecheck": "pass (0)",
+      "eslint": "pass (0)",
+      "build": "pass (0)",
+      "tests": "519/519 in 129 files"
+    },
+    "qaFullRunsPassed": [
+      "qa-full-2026-12-03T01-03-56-833Z-11053",
+      "qa-full-2026-12-03T02-13-49-532Z-20226"
+    ],
+    "qaFullRunFailedAndFixed": "qa-full-2026-12-03T01-30-58-765Z-15076 (claim race in new media STOP test; fixed via polling until RUNNING)",
+    "services": {
+      "ugc": "running pid 24654 health 200",
+      "control": "stopped",
+      "browser": "stopped",
+      "stopFlag": "active"
+    },
+    "openBlockers": [
+      "vercel mcp/cli auth awaits user OAuth",
+      "service password rotation executes after session end",
+      "origin/main != HEAD -> phase L github integration is next external step (approval required)"
+    ],
+    "stillOpenFindings": [
+      "browser download no-op / in-memory sessions",
+      "ui honesty leftovers",
+      "security leftovers (audit hash chain, env-in-argv, four-eyes)",
+      "duplicate/consolidation debt",
+      "external live verification",
+      "branch protection / PR #80"
+    ]
   }
 }

@@ -243,3 +243,36 @@ noch ohne Laufzeitwirkung, vier echte Bugs und mehrere Sicherheitslücken sind
 offen, externe Live-Nachweise fehlen vollständig. Bewertung:
 `PRODUCT_READINESS_REPORT.md`; deduplizierte Fortschreibung:
 `MASTER_ROADMAP_POST_K.md`.
+
+## 5. Post-L-Reparaturpaket (2026-12-03, uncommitted) — Befund-Update
+
+Status: **POST_L_REMEDIATION_LOCAL_ACCEPTANCE_COMPLETE**, Branch
+`feature/phase-l`, HEAD `1b50efa…`, `origin/main` = `68de13a…`; 35 modified +
+3 untracked, absichtlich uncommitted (kein Commit/Push/PR/Merge). STOP aktiv.
+Verifikation: `tsc`/`eslint`/Build je 0, **519/519 Tests in 129 Dateien**,
+**2× qa:full PASSED** (`qa-full-2026-12-03T01-03-56-833Z-11053`,
+`qa-full-2026-12-03T02-13-49-532Z-20226`); ein Zwischenlauf scheiterte nur am
+Claim-Race des neuen Media-STOP-Tests und wurde behoben.
+
+Aktualisierung der §3-Findings:
+
+| §3 | Befund | Stand 2026-12-03 |
+|---|---|---|
+| 1 | Clipping Studio gegen echte API funktionslos | **behoben** — `public/app.js` an echte Verträge (Upload `{name,contentBase64}`, Job `sourceName+clips[]`, Result `payload.result.items/transcription`, durationMs→s); Test-Verträge korrigiert; statischer FE/BE-Vertragstest `tests/fe-be-contract.test.ts` (102 Calls/269 Routen, 0 Fehler). |
+| 2 | `/api/quality/evaluate` Pfad-Escaping | **behoben** — `assertWorkspaceMediaPath` mit `realpath` für Basename und absolute Pfade (Symlink-Flucht → 400), Report speichert Basenamen; `tests/quality-route.test.ts` (5/5: `/etc/passwd`, `../`, Basename-Symlink, absoluter Symlink, leerer Pfad). |
+| 3 | `revenueFeedback()` Attribution kaputt | **behoben** — `clickId`-Attribution, `unattributed`-Bucket, Provision nur `approved`/`paid`; `tests/k3-opportunity.test.ts` (+1, 530 Cent). |
+| 4 | `refreshImprovements()` No-op | **behoben auf Branch-HEAD** (L9-Commit `1b50efa`); Regression `tests/phase-i.test.ts` (+1: Persistenz + Idempotenz). |
+| 5 | STOP kein globaler Runtime-Stopp | **behoben** — `stopGateActive()`/STOP-Checks jetzt in `discovery`, `media-download`, `publishing`, `claimJobById`, Phase-G-Preflight, `recoveryStopped()` ohne Fenster, `refreshStopped()`, Media-Prozess; Engine/Orchestration auf HEAD. Nachweise: `tests/stop-gate.test.ts` (7/7), `tests/media-jobs.test.ts` (STOP mid-run → `cancelled`). |
+| 6 | Phase L storage-first / keine Laufzeitkonsumenten | **auf Branch-HEAD beantwortet** (L9: Runtime-Konsum von Skills/Memory/Transfers/Replay; `skill-*`, `knowledge-transfer`, `decision-replay` grün in qa:full). |
+| 7 | Memory-ACL aus Query | **behoben** — Sichtbarkeit aus authentifizierter Rolle; `supersedeMemory` erzwingt dieselbe Regel (Scope-Negativfall → `null`), `tests/enterprise-memory.test.ts` (+1). |
+| 8 | K4-Gate aufrufersteuerbar / TOCTOU | **behoben** — Kill-Switch-Recheck vor dem Reservierungs-Write, Approval-Workspace-Binding, Cap-Race → genau 1 Gewinner, `tests/k4-governance.test.ts` (+2). |
+| 9 | Approval-Schwächen (keine Operator-Rolle) | **serverseitig behoben** — `requireOperatorRole` auf Memory POST/supersede/purge, Approvals decide, Orchestration-Approve, Browser-Control-Approve; `tests/member-role-403.test.ts` (6/6). Frontend-Approve/Reject-UI und Four-Eyes bleiben offen. |
+| 10 | Browser no-op / Sessions in-memory | **offen** (nicht Teil des Pakets). |
+| 11 | UI-Ehrlichkeit | **teilweise** — Rechte kommen jetzt als gespeicherte Fakt statt Assertion in die Pfade (`mediaRightsStatus`/`assertMediaRights`/`registerDerivedMedia`, Release + Quality-Gate); übrige UI-Texte/Fallback-Nullen offen. |
+| 12 | Sicherheitsreste | **offen** — ergänzt um behobene Teile: Symlink-Realpath vollständig gehärtet (B2), K4-TOCTOU behoben; Audit-Hashkette, Env-in-argv, Four-Eyes, OAuth-Host-Allowlist u. a. bleiben offen. |
+| 13 | Duplikate/Konsolidierungsschuld | **offen** — aber AI-Budget-Pfade vereinheitlicht (`reserveRequest`/`ai_request` für Chat + Agent); Scheduler-Aliase/`src/ollama.ts`-Dublette unverändert. |
+| 14/15 | Externe Blockaden, Branch-Schutz/PR #80 | **unverändert offen** (kein Push/PR in diesem Auftrag). |
+
+Zusätzlich behoben: TikTok Desktop-OAuth als striktes Opt-in
+(`TIKTOK_OAUTH_MODE`, fail-closed, hex-S256-PKCE, Loopback-Redirect,
+`.env.example` dokumentiert) — bestehende Web-Verbindungen unberührt.
