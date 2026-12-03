@@ -282,7 +282,14 @@ export async function probeProvider(key: string, credential: CredentialPayload, 
   return last;
 }
 
-export function buildAuthorizationUrl(def: ProviderDefinition, input: { clientId: string; redirectUri: string; state: string; codeChallenge?: string | null; scopes?: string[] }): string {
+/**
+ * S256 encodings. RFC 7636 (Google, Meta) uses base64url, while TikTok's
+ * Desktop Login Kit explicitly requires hex-encoded SHA256. Both are the same
+ * digest; only the text encoding differs.
+ */
+export type PkceEncoding = 'base64url' | 'hex';
+
+export function buildAuthorizationUrl(def: ProviderDefinition, input: { clientId: string; redirectUri: string; state: string; codeChallenge?: string | null; scopes?: string[]; pkce?: boolean }): string {
   if (!def.oauth) throw new Error('OAUTH_NOT_SUPPORTED');
   const url = new URL(def.oauth.authorizeUrl);
   const params = url.searchParams;
@@ -293,15 +300,18 @@ export function buildAuthorizationUrl(def: ProviderDefinition, input: { clientId
   const scopes = input.scopes?.length ? input.scopes : def.oauth.scopes;
   params.set('scope', scopes.join(def.oauth.scopeSeparator ?? ' '));
   for (const [key, value] of Object.entries(def.oauth.authorizeParams ?? {})) params.set(key, value);
-  if (def.oauth.pkce && input.codeChallenge) {
+  // `input.pkce` lets an opt-in mode (TikTok desktop) enable PKCE on a provider
+  // whose documented web flow does not use it. Absent means "provider default".
+  const pkceEnabled = input.pkce ?? def.oauth.pkce;
+  if (pkceEnabled && input.codeChallenge) {
     params.set('code_challenge', input.codeChallenge);
     params.set('code_challenge_method', 'S256');
   }
   return url.toString();
 }
 
-export function pkceChallenge(verifier: string): string {
-  return createHash('sha256').update(verifier).digest('base64url');
+export function pkceChallenge(verifier: string, encoding: PkceEncoding = 'base64url'): string {
+  return createHash('sha256').update(verifier).digest(encoding === 'hex' ? 'hex' : 'base64url');
 }
 
 async function tokenExchange(def: ProviderDefinition, params: URLSearchParams, ctx: ProbeContext, useGet: boolean): Promise<OAuthTokenResult> {
@@ -330,13 +340,14 @@ function tokenClientParams(def: ProviderDefinition, clientId: string, clientSecr
   return params;
 }
 
-export async function exchangeAuthorizationCode(def: ProviderDefinition, input: { code: string; clientId: string; clientSecret: string; redirectUri: string; codeVerifier?: string | null }, ctx: ProbeContext = {}): Promise<OAuthTokenResult> {
+export async function exchangeAuthorizationCode(def: ProviderDefinition, input: { code: string; clientId: string; clientSecret: string; redirectUri: string; codeVerifier?: string | null; pkce?: boolean }, ctx: ProbeContext = {}): Promise<OAuthTokenResult> {
   if (!def.oauth) throw new Error('OAUTH_NOT_SUPPORTED');
   const params = tokenClientParams(def, input.clientId, input.clientSecret);
   params.set('grant_type', 'authorization_code');
   params.set('code', input.code);
   params.set('redirect_uri', input.redirectUri);
-  if (def.oauth.pkce && input.codeVerifier) params.set('code_verifier', input.codeVerifier);
+  const pkceEnabled = input.pkce ?? def.oauth.pkce;
+  if (pkceEnabled && input.codeVerifier) params.set('code_verifier', input.codeVerifier);
   // Meta's token endpoint documents query parameters; Google/TikTok use a POST body.
   return tokenExchange(def, params, ctx, def.key === 'instagram_meta');
 }

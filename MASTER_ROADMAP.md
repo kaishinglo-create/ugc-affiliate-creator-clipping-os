@@ -189,6 +189,19 @@
   24/7-Betrieb weiterhin offen; STOP aktiv, kein Deployment/Publishing,
   keine Paid-Provider.
 
+## Phase L — Agent Skill & Knowledge Ecosystem (2026-12-01)
+
+- L.0–L.8 lokal abgeschlossen: Skill-Registry, Versionierung/Dependencies,
+  lokale Evaluation/Aktivierungsgate, Enterprise Memory, Wissenstransfer,
+  Decision Replay/Simulation, truth-first UI und Gesamtabnahme.
+- 6 neue Migrationen/RLS-Tabellen, 28 neue Tests; vollständige Suite
+  **474/474 in 123 Dateien**, 2× `qa:full` 474/474, RLS 61/0,
+  Security-Scan 0 Findings, Source-Freeze `373ff469…` (323 Dateien).
+- Nachweise: `PHASE_L_INVENTORY.md`, `PHASE_L_IMPLEMENTATION_PLAN.md`,
+  `PHASE_L_ACCEPTANCE.md`, `docs/testing/evidence/phase-l/`.
+- Status: **PHASE_L_LOCAL_ACCEPTANCE_COMPLETE**. Kein Push/PR/Merge, keine
+  Produktivfreigabe, STOP aktiv, kein Deployment/Publishing/Paid-Provider.
+
 ## Post-K master roadmap L–T (2026-11-29)
 
 Status: PLANNED, not implemented. Start only after evidenced K acceptance and separate implementation approval. Existing A–K scope and gates remain unchanged; see PHASE_K_PREPARATION.md and PHASE_K1_CLOSEOUT.md for detailed K status. Four independent business areas: UGC Affiliate, Clipping, Creator Revenue, Amazon KDP. Shared CEO/COO, runtime, queues, scheduler, credentials, RLS, audit, browser, MCP/API Anything, research, creative and finance infrastructure.

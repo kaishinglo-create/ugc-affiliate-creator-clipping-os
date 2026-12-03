@@ -83,6 +83,12 @@ model Workspace {
   mediaSources         MediaSource[]
   researchReports      ResearchReport[]
   qualityReports       QualityReport[]
+  skills               Skill[]
+  skillVersions        SkillVersion[]
+  skillEvaluations     SkillEvaluation[]
+  memories             EnterpriseMemory[]
+  knowledgeTransfers   KnowledgeTransfer[]
+  decisionReplays      DecisionReplay[]
 }
 
 enum MembershipRole {
@@ -1176,4 +1182,143 @@ model PublishingAccountCredential {
   account     PublishingAccount @relation(fields: [workspaceId, accountId], references: [workspaceId, id], onDelete: Cascade)
 
   @@unique([workspaceId, accountId])
+}
+
+/// Phase L.1: workspace-scoped central skill registry. A skill is a reusable
+/// capability definition; versions and evaluations are added in L.2/L.3.
+model Skill {
+  id          String   @id @default(cuid())
+  workspaceId String
+  key         String
+  name        String
+  description String?
+  capability  String
+  enabled     Boolean  @default(true)
+  definition  Json
+  createdBy   String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  versions    SkillVersion[]
+
+  @@unique([workspaceId, key])
+  @@unique([workspaceId, id])
+  @@index([workspaceId, enabled])
+}
+
+/// Phase L.2: immutable, hash-bound skill versions with a checked dependency
+/// graph. Only one version per skill may be ACTIVE at a time.
+model SkillVersion {
+  id          String   @id @default(cuid())
+  workspaceId String
+  skillId     String
+  version     Int
+  contentHash String
+  payload     Json
+  dependencies Json
+  status      String   @default("DRAFT")
+  createdBy   String?
+  createdAt   DateTime @default(now())
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  skill       Skill     @relation(fields: [workspaceId, skillId], references: [workspaceId, id], onDelete: Cascade)
+  evaluations SkillEvaluation[]
+  transfers   KnowledgeTransfer[]
+
+  @@unique([workspaceId, skillId, version])
+  @@unique([workspaceId, id])
+  @@index([workspaceId, skillId, status])
+}
+
+/// Phase L.3: deterministic, local-only evaluation of a skill version.
+model SkillEvaluation {
+  id             String   @id @default(cuid())
+  workspaceId    String
+  skillVersionId String
+  outcome        String
+  score          Int
+  checks         Json
+  evidence       Json
+  createdBy      String?
+  createdAt      DateTime @default(now())
+  workspace      Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  version        SkillVersion @relation(fields: [workspaceId, skillVersionId], references: [workspaceId, id], onDelete: Cascade)
+
+  @@index([workspaceId, skillVersionId, outcome])
+}
+
+/// Phase L.4: long-term workspace memory with provenance, retention and ACL.
+model EnterpriseMemory {
+  id                String            @id @default(cuid())
+  workspaceId       String
+  key               String
+  content           Json
+  sourceType        String
+  sourceId          String?
+  provenance        Json
+  visibility        String            @default("workspace")
+  allowedDepartments Json
+  sensitivity       String            @default("internal")
+  retentionUntil    DateTime?
+  supersededById    String?
+  createdBy         String?
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
+  workspace         Workspace         @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  supersededBy      EnterpriseMemory? @relation("MemorySupersedes", fields: [supersededById], references: [id], onDelete: SetNull)
+  supersedes        EnterpriseMemory[] @relation("MemorySupersedes")
+  transfers         KnowledgeTransfer[]
+
+  @@unique([workspaceId, key])
+  @@unique([workspaceId, id])
+  @@index([workspaceId, visibility, sensitivity])
+  @@index([workspaceId, retentionUntil])
+}
+
+/// Phase L.5: explicit, audited transfer of existing knowledge between two
+/// agents in the same workspace. It never copies memory or skill rows.
+model KnowledgeTransfer {
+  id             String            @id @default(cuid())
+  workspaceId    String
+  key            String
+  fromAgentKey   String
+  toAgentKey     String
+  memoryId       String?
+  skillVersionId String?
+  status         String            @default("proposed")
+  note           String?
+  provenance     Json
+  createdBy      String?
+  createdAt      DateTime          @default(now())
+  decidedBy      String?
+  decidedAt      DateTime?
+  workspace      Workspace         @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  memory         EnterpriseMemory? @relation(fields: [workspaceId, memoryId], references: [workspaceId, id], onDelete: SetNull)
+  skillVersion   SkillVersion?     @relation(fields: [workspaceId, skillVersionId], references: [workspaceId, id], onDelete: SetNull)
+
+  @@unique([workspaceId, key])
+  @@index([workspaceId, status])
+  @@index([workspaceId, toAgentKey])
+}
+
+/// Phase L.6: isolated decision replay/simulation. Read-only with respect to
+/// the source rows; never calls a provider, browser, publisher or queue.
+model DecisionReplay {
+  id         String   @id @default(cuid())
+  workspaceId String
+  key        String
+  mode       String
+  sourceType String
+  sourceId   String?
+  input      Json
+  decision   Json
+  contentHash String
+  outcome    String
+  evidence   Json
+  provenance Json
+  createdBy  String?
+  createdAt  DateTime @default(now())
+  workspace  Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@unique([workspaceId, key])
+  @@index([workspaceId, mode, outcome])
 }

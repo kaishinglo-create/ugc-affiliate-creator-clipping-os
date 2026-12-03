@@ -158,6 +158,30 @@ describe('Phase I improvements, sandbox and agent context', () => {
     expect(first.examined).toBeGreaterThanOrEqual(0);
   });
 
+  it('persists repeated audit evidence as an improvement task exactly once', async () => {
+    if (!app) app = await buildServer();
+    const { workspaceId } = await workspace();
+    await withWorkspaceTransaction(workspaceId, async (tx: any) => {
+      for (const index of [0, 1, 2]) {
+        await tx.auditEvent.create({
+          data: { workspaceId, type: 'approval_rejected', actor: 'tester', data: { index } },
+        });
+      }
+    });
+
+    const first = await refreshImprovements({ workspaceId, actor: 'operator' });
+    expect(first.examined).toBeGreaterThanOrEqual(3);
+    expect(first.created).toBeGreaterThanOrEqual(1);
+
+    const tasks = await listImprovements(workspaceId);
+    expect(tasks).toHaveLength(first.created);
+    expect(tasks.some((task: any) => /approval rejection/i.test(String(task.title)))).toBe(true);
+
+    const second = await refreshImprovements({ workspaceId, actor: 'operator' });
+    expect(second.created).toBe(0);
+    expect(await listImprovements(workspaceId)).toHaveLength(tasks.length);
+  });
+
   it('binds the human handoff to a reviewed patch and isolates it from other workspaces', async () => {
     vi.stubEnv('PHASE_I_SANDBOX_ENABLED', '1');
     const { workspaceId, headers } = await workspace();

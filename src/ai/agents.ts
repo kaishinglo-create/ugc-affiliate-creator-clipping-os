@@ -1,19 +1,8 @@
 import { z } from 'zod';
+import { AGENT_KEYS, type AgentKey } from '../agent-registry.js';
 
-export const AGENT_KEYS = [
-  'ceo',
-  'research',
-  'analytics',
-  'strategy',
-  'creative',
-  'video',
-  'growth',
-  'qa',
-  'publishing',
-  'security',
-] as const;
-
-export type AgentKey = (typeof AGENT_KEYS)[number];
+export { AGENT_KEYS };
+export type { AgentKey };
 
 export interface AgentPromptContext {
   action: string;

@@ -41,6 +41,11 @@ export interface OAuthConfig {
   tokenUrl: string;
   /** S256 PKCE is only enabled where the platform's documented web flow uses it. */
   pkce: boolean;
+  /**
+   * Text encoding of the S256 digest. TikTok documents hex for the Desktop
+   * Login Kit; RFC 7636 providers use base64url. Defaults to base64url.
+   */
+  pkceEncoding?: 'base64url' | 'hex';
   scopes: string[];
   defaultRedirectPath: string;
   /** Provider-specific authorize parameters, e.g. Google's access_type=offline. */
@@ -160,6 +165,7 @@ export const PROVIDER_DEFINITIONS: readonly ProviderDefinition[] = [
       authorizeUrl: 'https://www.tiktok.com/v2/auth/authorize/',
       tokenUrl: 'https://open.tiktokapis.com/v2/oauth/token/',
       pkce: false,
+      pkceEncoding: 'hex',
       scopes: ['user.info.basic', 'video.publish'],
       defaultRedirectPath: '/api/api-integrations/oauth/tiktok/callback',
       clientIdParam: 'client_key',

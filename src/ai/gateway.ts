@@ -5,6 +5,8 @@ import { AGENT_KEYS } from './agents.js';
 import { AIConfigurationError, AIGatewayError, AIUsageLimitError, AIValidationError } from './errors.js';
 import { resolveAgentModel } from './models.js';
 import { OllamaCloudProvider, type AIProvider, type AIUsage } from './provider.js';
+import { assertFreeModel, resolveFreeAgentModel } from './free-models.js';
+import { stopGateActive } from '../stop-gate.js';
 
 export type AgentAIMode = 'auto' | 'off' | 'required';
 
@@ -52,7 +54,9 @@ async function countTodayRequests(workspaceId: string): Promise<number> {
  * advisory lock. The audit row is the durable reservation and is never deleted:
  * even a failed provider request consumes one daily request slot.
  */
-async function reserveRequest(workspaceId: string, context: AIUsageContext, provider: string, model: string): Promise<string> {
+export async function reserveRequest(workspaceId: string, context: AIUsageContext, provider: string, model: string, enforceFreeModel = true): Promise<string> {
+  if (stopGateActive()) throw new AIConfigurationError('AI_STOPPED', { provider });
+  if (enforceFreeModel) assertFreeModel(model);
   const limit = dailyRequestLimit();
   if (limit <= 0) throw new AIConfigurationError('AI_BUDGET_DISABLED', { limit });
   const day = startOfUtcDay();
@@ -93,8 +97,12 @@ function parseJsonObject(content: string): { ok: true; value: unknown } | { ok: 
   }
 }
 
-/** Complete the durable reservation. Audit failures are never silently ignored. */
-async function recordUsage(
+/**
+ * Complete the durable reservation. Audit failures are never silently ignored.
+ * `extra` carries route-specific audit fields (HTTP status, prompt length);
+ * canonical gateway fields always win if a key collides.
+ */
+export async function recordRequestUsage(
   context: AIUsageContext,
   reservationId: string,
   data: {
@@ -103,6 +111,7 @@ async function recordUsage(
     latencyMs: number;
     outcome: 'success' | 'error' | 'invalid_output';
     errorCode: string | null;
+    extra?: Record<string, unknown>;
   },
   usage: AIUsage | null,
 ): Promise<void> {
@@ -110,6 +119,7 @@ async function recordUsage(
     const updated = await tx.auditEvent.updateMany({
       where: { id: reservationId, workspaceId: context.workspaceId, type: AUDIT_TYPE },
       data: { data: {
+        ...(data.extra ?? {}),
         agent: context.agentKey, department: context.departmentKey,
         action: context.action, provider: data.provider, model: data.model,
         latencyMs: data.latencyMs, outcome: data.outcome,
@@ -156,7 +166,11 @@ export async function generateStructured<T>(input: GenerateStructuredInput<T>): 
   const provider = input.provider ?? defaultProvider();
   if (!provider.configured) throw new AIConfigurationError('AI_NOT_CONFIGURED', { provider: provider.name });
 
-  const model = input.model?.trim() || resolveAgentModel(input.agentKey);
+  const usingDefaultProvider = !input.provider;
+  const resolvedModel = usingDefaultProvider ? resolveFreeAgentModel(input.agentKey) : null;
+  if (usingDefaultProvider && !resolvedModel) throw new AIConfigurationError('AI_MODEL_NOT_FREE', { agentKey: input.agentKey });
+  const model = input.model?.trim() || resolvedModel || resolveAgentModel(input.agentKey);
+  if (usingDefaultProvider) assertFreeModel(model);
   const usageContext: AIUsageContext = {
     workspaceId: input.workspaceId,
     agentKey: input.agentKey,
@@ -165,7 +179,7 @@ export async function generateStructured<T>(input: GenerateStructuredInput<T>): 
     goalLength: input.goal.length,
   };
 
-  const reservationId = await reserveRequest(input.workspaceId, usageContext, provider.name, model);
+  const reservationId = await reserveRequest(input.workspaceId, usageContext, provider.name, model, usingDefaultProvider);
   const startedAt = Date.now();
   let result;
   try {
@@ -181,7 +195,7 @@ export async function generateStructured<T>(input: GenerateStructuredInput<T>): 
     });
   } catch (error) {
     const code = error instanceof AIGatewayError ? error.code : 'AI_UPSTREAM_ERROR';
-    await recordUsage(usageContext, reservationId, { provider: provider.name, model, latencyMs: Date.now() - startedAt, outcome: 'error', errorCode: code }, null);
+    await recordRequestUsage(usageContext, reservationId, { provider: provider.name, model, latencyMs: Date.now() - startedAt, outcome: 'error', errorCode: code }, null);
     throw error;
   }
 
@@ -189,7 +203,7 @@ export async function generateStructured<T>(input: GenerateStructuredInput<T>): 
   const parsed = parseJsonObject(result.content);
   if (!parsed.ok) {
     const error = new AIValidationError({ reason: parsed.reason });
-    await recordUsage(usageContext, reservationId, { provider: provider.name, model: result.model, latencyMs, outcome: 'invalid_output', errorCode: error.code }, result.usage);
+    await recordRequestUsage(usageContext, reservationId, { provider: provider.name, model: result.model, latencyMs, outcome: 'invalid_output', errorCode: error.code }, result.usage);
     throw error;
   }
 
@@ -198,11 +212,11 @@ export async function generateStructured<T>(input: GenerateStructuredInput<T>): 
     const error = new AIValidationError({
       issues: validated.error.issues.map((issue) => ({ path: issue.path.join('.'), message: issue.message })),
     });
-    await recordUsage(usageContext, reservationId, { provider: provider.name, model: result.model, latencyMs, outcome: 'invalid_output', errorCode: error.code }, result.usage);
+    await recordRequestUsage(usageContext, reservationId, { provider: provider.name, model: result.model, latencyMs, outcome: 'invalid_output', errorCode: error.code }, result.usage);
     throw error;
   }
 
-  await recordUsage(usageContext, reservationId, { provider: provider.name, model: result.model, latencyMs, outcome: 'success', errorCode: null }, result.usage);
+  await recordRequestUsage(usageContext, reservationId, { provider: provider.name, model: result.model, latencyMs, outcome: 'success', errorCode: null }, result.usage);
   return { data: validated.data as T, model: result.model, provider: provider.name, usage: result.usage, latencyMs };
 }
 
@@ -223,6 +237,6 @@ export async function getAIStatus(workspaceId: string): Promise<AIStatus> {
     configured: provider.configured && limit > 0,
     mode: agentMode(),
     budget: { limit, used, remaining: Math.max(0, limit - used), window: 'utc_day' },
-    agents: AGENT_KEYS.map((key) => ({ agentKey: key, departmentKey: key, model: resolveAgentModel(key) })),
+    agents: AGENT_KEYS.map((key) => ({ agentKey: key, departmentKey: key, model: resolveFreeAgentModel(key) ?? 'NOT_FREE_CONFIGURED' })),
   };
 }

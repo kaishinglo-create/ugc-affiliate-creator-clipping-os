@@ -2,6 +2,7 @@ import { getAgentSpec } from './agents.js';
 import { agentMode, defaultProvider, generateStructured, isAIConfigured } from './gateway.js';
 import { AIConfigurationError, AIUsageLimitError } from './errors.js';
 import type { AIProvider } from './provider.js';
+import { loadAcceptedTransfers, loadActiveSkills, loadMemoryContext } from '../skill-runtime.js';
 
 export type AgentOutputSource = 'ai' | 'deterministic_planner';
 export type AgentFallbackReason = 'mode_off' | 'ai_unconfigured' | 'budget_exhausted';
@@ -54,8 +55,22 @@ export function markDeterministicOutput(output: any, fallbackReason: AgentFallba
  */
 export async function runAgentTask(input: AgentTaskInput): Promise<any> {
   const mode = agentMode();
+  // Phase L.9: active skills, visible memory and accepted transfers are loaded
+  // through the existing workspace-scoped services and become explicit runtime
+  // context for both AI and deterministic decisions.
+  const [skills, memory, transfers] = await Promise.all([
+    loadActiveSkills(input.workspaceId, input.departmentKey),
+    loadMemoryContext(input.workspaceId, input.departmentKey),
+    loadAcceptedTransfers(input.workspaceId, input.departmentKey),
+  ]);
+  const runtimeContext = {
+    skills: skills.map((skill) => ({ key: skill.key, version: skill.version, steps: skill.steps })),
+    memory: memory.map((entry) => entry.key),
+    transfers: transfers.map((transfer) => transfer.id),
+  };
+  const withRuntime = (output: any) => ({ ...output, _runtime: runtimeContext });
   // The deterministic planner may read real workspace rows asynchronously.
-  const deterministicOutput = await Promise.resolve(input.deterministic());
+  const deterministicOutput = withRuntime(await Promise.resolve(input.deterministic()));
   if (mode === 'off') return markDeterministicOutput(deterministicOutput, 'mode_off');
 
   const provider = input.provider ?? defaultProvider();
@@ -78,11 +93,15 @@ export async function runAgentTask(input: AgentTaskInput): Promise<any> {
       userPrompt: spec.buildUserPrompt({ action: input.action, goal: input.goal }),
       schema: spec.schema,
       timeoutMs: input.timeoutMs,
-      provider,
+      // Only forward an explicitly injected provider. Substituting the default
+      // provider here would hide the gateway's free-model resolution behind
+      // `usingDefaultProvider` and let `resolveAgentModel` (an operator env
+      // value, never allowlist-checked) reach a provider call.
+      provider: input.provider,
     });
 
     return {
-      ...generated.data,
+      ...withRuntime(generated.data),
       _meta: {
         source: 'ai',
         provider: generated.provider,

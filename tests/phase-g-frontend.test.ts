@@ -22,7 +22,9 @@ describe('Phase K rights confirmation wiring', () => {
   it('requires confirmation before release and pipeline dispatch and avoids duplicate output IDs', () => {
     expect(js).toContain('if (!window.confirm(');
     expect(js).toContain('if (!rightsFile) throw new Error("MEDIA_FILE_REQUIRED")');
-    expect(js).toContain('clipName: rightsFile, rightsStatus:"AUTHORIZED"');
+    expect(js).toContain('throw new Error("RIGHTS_NOT_VERIFIED")');
+    expect(js).toContain('phasegHighlights');
+    expect(js).not.toContain('highlights: []');
     expect(js).toContain('sourceName: rightsFile, outputPrefix: "studio"');
     expect(js.match(/id="phaseg-output"/g)).toHaveLength(1);
   });

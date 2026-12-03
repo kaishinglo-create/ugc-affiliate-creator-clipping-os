@@ -1,7 +1,7 @@
 ---
 description: Führt unabhängige Regressionstests und Verifikation durch
 mode: subagent
-model: ollama-cloud/beam
+model: opencode/beam-free
 permission:
   edit: deny
   bash: allow

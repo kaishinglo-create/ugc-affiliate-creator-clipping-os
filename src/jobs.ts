@@ -3,6 +3,7 @@ import { prisma, withWorkspaceTransaction } from '../lib/db.js';
 import { writeAuditEvent } from '../lib/audit.js';
 import { isKillSwitchActive } from '../lib/security.js';
 import { newSpan, trace } from './qa-trace.js';
+import { stopGateActive } from './stop-gate.js';
 
 export const DEFAULT_JOB_MAX_ATTEMPTS = 3;
 export const DEFAULT_JOB_LEASE_TTL_MS = 30_000;
@@ -244,6 +245,9 @@ export async function claimJob(workspaceId: string, workerId: string, opts: Clai
 }
 
 export async function claimDueJobs(workspaceId: string, workerId: string, opts: ClaimJobsOptions = {}): Promise<any[]> {
+  // STOP blocks every new claim. Settlement, heartbeat, cancellation and
+  // crash recovery remain available so already-running work can shut down safely.
+  if (stopGateActive()) return [];
   const now = toNow(opts.now);
   const limit = Math.max(1, Math.min(100, Number(opts.limit ?? 1) || 1));
   const leaseTtlMs = Math.max(1, Number(opts.leaseTtlMs ?? DEFAULT_JOB_LEASE_TTL_MS) || DEFAULT_JOB_LEASE_TTL_MS);
@@ -260,6 +264,9 @@ export async function claimDueJobs(workspaceId: string, workerId: string, opts: 
   const typeFilter = (opts.types?.length ? opts.types : ['WORKFLOW_RUN', 'AGENT_TASK']).join(',');
 
   const rows = await withWorkspaceTransaction(workspaceId, async (tx) => {
+    // Second, immediate check closes the window between the first gate and
+    // the write that takes ownership of a job.
+    if (stopGateActive()) return [];
     return tx.$queryRaw`
       UPDATE "Job" AS j
       SET status = 'RUNNING'::"JobStatus",
@@ -826,33 +833,8 @@ export async function runSchedulerOnce(opts: SchedulerOptions = {}): Promise<any
   return claimed;
 }
 
-export async function runScheduler(opts: SchedulerOptions = {}): Promise<any[]> {
-  return runSchedulerOnce(opts);
-}
-
-export async function scheduleDueJobs(opts: SchedulerOptions = {}): Promise<any[]> {
-  return runSchedulerOnce(opts);
-}
-
-export async function pollJobs(opts: SchedulerOptions = {}): Promise<any[]> {
-  return runSchedulerOnce(opts);
-}
-
-export async function processDueJobs(opts: SchedulerOptions = {}): Promise<any[]> {
-  return runSchedulerOnce(opts);
-}
-
-export async function processJobQueue(opts: SchedulerOptions = {}): Promise<any[]> {
-  return runSchedulerOnce(opts);
-}
-
-export async function tickScheduler(opts: SchedulerOptions = {}): Promise<any[]> {
-  return runSchedulerOnce(opts);
-}
-
-export async function runWorkerOnce(opts: SchedulerOptions = {}): Promise<any[]> {
-  return runSchedulerOnce(opts);
-}
+// Canonical internal helper is runSchedulerOnce only. Seven redundant aliases
+// were removed; there is exactly one scheduler implementation in this process.
 
 export function leaseExpired(job: any, now: Date = new Date()): boolean {
   if (!job) return false;
@@ -913,8 +895,6 @@ export {
   createJob as submitJob,
   getJob as findJob,
   listJobs as findJobs,
-  runSchedulerOnce as schedulerTick,
-  runSchedulerOnce as workerTick,
 };
 
 export async function transitionJob(jobId: string, toStatus: string, opts: JobActionOptions): Promise<any> {
@@ -992,6 +972,11 @@ export async function claimJobById(jobId: string, workerId: string, opts: ClaimJ
   const started = Date.now();
   trace('job_claim.start', { span, workspaceId: requestedWorkspaceId, jobId, workerId, leaseTtlMs });
   if (!requestedWorkspaceId) return null;
+  // STOP is authoritative over every claim path, not just the batch poller.
+  if (stopGateActive()) {
+    trace('job_claim.end', { span, workspaceId: requestedWorkspaceId, jobId, workerId, claimed: false, reason: 'stop_active', durationMs: Date.now() - started });
+    return null;
+  }
   const job = transaction
     ? await transaction.job.findFirst({ where: { id: jobId, workspaceId: requestedWorkspaceId } })
     : await readJob(jobId, requestedWorkspaceId);
@@ -1010,6 +995,9 @@ export async function claimJobById(jobId: string, workerId: string, opts: ClaimJ
   const leaseId = randomUUID();
   const leaseExpiresAt = new Date(now.getTime() + leaseTtlMs);
   const result: any = await withJobTransaction(transaction, job.workspaceId, async (tx) => {
+    // Second, immediate check closes the window between the gate above and the
+    // write that takes ownership of a job.
+    if (stopGateActive()) return { count: 0 };
     return tx.job.updateMany({
       where: {
         id: jobId,

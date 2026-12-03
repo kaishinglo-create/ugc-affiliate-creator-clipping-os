@@ -44,16 +44,20 @@ export async function accountCredentialStatus(workspaceId: string, accountId: st
   return withWorkspaceTransaction(workspaceId, async (tx) => {
     const account = await tx.publishingAccount.findFirst({
       where: { workspaceId, id: accountId },
-      select: { status: true, credential: { select: { expiresAt: true } } },
+      select: { id: true, status: true, platform: true, accountKey: true, credential: { select: { expiresAt: true, ciphertext: true, iv: true, tag: true } } },
     });
     if (!account) return null;
     const expiresAt = account.credential?.expiresAt ?? null;
+    // One credential resolver: the metadata helper performs the real,
+    // fail-closed identity check instead of a hard-coded false.
+    const metadata = accountCredentialMetadata(workspaceId, account);
     return {
-      configured: Boolean(account.credential),
+      configured: metadata.credentialConfigured,
       active: account.status === 'ACTIVE',
       expiresAt,
       expired: expiresAt !== null && expiresAt.getTime() <= Date.now(),
-      identityVerified: false,
+      credentialReadable: metadata.credentialReadable,
+      identityVerified: metadata.identityVerified,
     };
   });
 }

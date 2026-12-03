@@ -1,4 +1,6 @@
 import { AIConfigurationError, AIUpstreamError } from './errors.js';
+import { assertFreeModel, isFreeModel } from './free-models.js';
+import { assertStopClear } from '../stop-gate.js';
 
 export type AITaskRole = 'system' | 'user' | 'assistant';
 
@@ -41,6 +43,13 @@ export interface OllamaProviderOptions {
   apiKey?: string;
   baseUrl?: string;
   fetchImpl?: typeof fetch;
+  /** Default true: no generation until an explicitly enabled, allowlisted free mode exists. */
+  freeOnly?: boolean;
+}
+
+/** Explicit operator opt-in for a technically enforced free operating mode. */
+export function freeModeEnabled(env: NodeJS.ProcessEnv = process.env): boolean {
+  return String(env.OLLAMA_FREE_MODE_ENABLED ?? '').trim() === '1';
 }
 
 /** Ollama Cloud (`/api/chat`, non-streaming). Reads OLLAMA_API_KEY server-side only. */
@@ -49,25 +58,33 @@ export class OllamaCloudProvider implements AIProvider {
   private readonly apiKey: string;
   private readonly baseUrl: string;
   private readonly fetchImpl: typeof fetch;
+  private readonly freeOnly: boolean;
 
   constructor(options: OllamaProviderOptions = {}) {
     this.apiKey = String(options.apiKey ?? process.env.OLLAMA_API_KEY ?? '').trim();
     this.baseUrl = String(options.baseUrl ?? process.env.OLLAMA_BASE_URL ?? OLLAMA_DEFAULT_BASE_URL).replace(/\/+$/, '');
     this.fetchImpl = options.fetchImpl ?? fetch;
+    this.freeOnly = options.freeOnly !== false;
   }
 
   get configured(): boolean {
-    return this.apiKey.length > 0;
+    // Without an explicit, operator-verified free mode the paid cloud endpoint
+    // is never considered configured; the runtime degrades deterministically.
+    return this.apiKey.length > 0 && (!this.freeOnly || freeModeEnabled());
   }
 
   async chat(request: AIRequest): Promise<AIResult> {
     if (!this.configured) throw new AIConfigurationError('AI_NOT_CONFIGURED', { provider: this.name });
+    if (this.freeOnly) assertFreeModel(request.model);
+    assertStopClear('provider_call');
 
     const timeoutMs = request.timeoutMs && request.timeoutMs > 0 ? Math.min(request.timeoutMs, 120000) : DEFAULT_TIMEOUT_MS;
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), timeoutMs);
 
     try {
+      // Second STOP check immediately before the network side effect.
+      assertStopClear('provider_request');
       const response = await this.fetchImpl(`${this.baseUrl}/api/chat`, {
         method: 'POST',
         headers: {
@@ -106,8 +123,15 @@ export class OllamaCloudProvider implements AIProvider {
 
       const promptTokens = Number.isFinite(data?.prompt_eval_count) ? Number(data.prompt_eval_count) : null;
       const completionTokens = Number.isFinite(data?.eval_count) ? Number(data.eval_count) : null;
+      // Free-only also covers what the upstream says it answered with: a
+      // substituted or renamed model is rejected fail-closed instead of being
+      // recorded and returned as if it were the requested allowlisted model.
+      const reportedModel = typeof data?.model === 'string' && data.model ? data.model : request.model;
+      if (this.freeOnly && !isFreeModel(reportedModel)) {
+        throw new AIConfigurationError('AI_MODEL_NOT_FREE', { model: reportedModel, provider: this.name });
+      }
       return {
-        model: typeof data?.model === 'string' && data.model ? data.model : request.model,
+        model: reportedModel,
         content,
         usage: {
           promptTokens,

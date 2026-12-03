@@ -63,6 +63,9 @@ describe('Phase G autonomous agent pipeline', () => {
     await writeFile(ffprobe, FFPROBE_DOUBLE, { mode: 0o755 });
     vi.stubEnv('FFMPEG_BIN', ffmpeg);
     vi.stubEnv('FFPROBE_BIN', ffprobe);
+    await withWorkspaceTransaction(workspaceId, (tx: any) => tx.mediaSource.create({
+      data: { workspaceId, kind: 'UPLOAD', name: 'source.mp4', mimeType: 'video/mp4', sizeBytes: 24, sha256: 'test', storagePath: 'source.mp4', rightsStatus: 'AUTHORIZED' },
+    }));
 
     const queued = await app.inject({
       method: 'POST',

@@ -7,6 +7,7 @@ import { workspaceMediaPath } from './media-workspace.js';
 import { writeAuditEvent } from '../lib/audit.js';
 import { redactText } from '../lib/redaction.js';
 import { isKillSwitchActive } from '../lib/security.js';
+import { stopGateActive } from './stop-gate.js';
 import { persistPublishingTokenRefresh, resolvePublishingCredentials } from './api-integration-center/service.js';
 import {
   executeLivePublishing,
@@ -1474,6 +1475,17 @@ export async function processPublishingJob(
   // before any external action, inside a fresh workspace transaction. A
   // switch flipped between claim and upload therefore prevents the upload.
   const preflight = await withWorkspaceTransaction(workspaceId, async (tx): Promise<{ok:boolean;code?:string;namedToken?:string;namedAccountKey?:string}> => {
+    // STOP is checked at call time right next to the kill switch, so a
+    // raised stop flag blocks the upload even after a successful claim.
+    if (stopGateActive()) {
+      await failJob(
+        jobId,
+        { error: 'STOP_ACTIVE', retryable: false },
+        { workspaceId, leaseId: claimed.leaseId, workerId },
+        tx,
+      ).catch(() => undefined);
+      return { ok: false, code: 'STOP_ACTIVE' };
+    }
     if (await isKillSwitchActive(workspaceId, tx)) {
       await failJob(
         jobId,

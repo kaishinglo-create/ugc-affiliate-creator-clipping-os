@@ -1,0 +1,61 @@
+{
+  "at": "2026-11-30T23:21:33Z",
+  "purpose": "Phase L baseline before any Phase L code or schema change.",
+  "repository": "kaishinglo-create/ugc-affiliate-creator-clipping-os",
+  "branch": "feature/phase-l",
+  "baseSha": "20866bc02aff3fe94847d7472bfd106a65033e08",
+  "phaseK": {
+    "status": "PHASE_K_GITHUB_INTEGRATION_COMPLETE",
+    "githubIntegrated": true,
+    "productionRelease": false,
+    "integrationPr": 103,
+    "integrationMergeSha": "84728dd4d0cb8188539268521eb1dee54d12ed83",
+    "statusPr": 104,
+    "finalMainSha": "20866bc02aff3fe94847d7472bfd106a65033e08"
+  },
+  "workingTree": { "dirtyFiles": 0, "gitDiffCheck": "clean" },
+  "governance": {
+    "stopFile": "docs/completion/controller/STOP",
+    "stopActive": true,
+    "controllerProcesses": 0,
+    "supervisorProcesses": 0,
+    "ugcRunning": false,
+    "controlRunning": false,
+    "browserRunning": true
+  },
+  "counts": {
+    "migrations": 51,
+    "testFiles": 117,
+    "documentedTests": "446/446",
+    "documentedQaFullRuns": 2,
+    "prismaModelsBeforePhaseL": 60
+  },
+  "documentedPhaseKAcceptance": {
+    "typecheck": "PASS",
+    "eslint": "PASS",
+    "build": "PASS",
+    "vitest": "446/446 in 117 files",
+    "qaFull1": "qa-full-2026-11-30T21-41-34-649Z-84476 446/446 exit 0 watchdog off",
+    "qaFull2": "qa-full-2026-11-30T21-55-38-126Z-87526 446/446 exit 0 watchdog off",
+    "playwright": "9/9",
+    "mece": "30/30",
+    "frontend": "23/23",
+    "media": "PASS",
+    "rls": "55 tables / 0 issues",
+    "securityScan": "574 files / 3 values / 0 findings",
+    "freeze": "1950ec57084bc4573e89c09930145b4ce618fc5001fd9e1337f404783c2f6fc7 305 files"
+  },
+  "phaseLRelevantTestsBefore": [
+    "tests/company-agents.test.ts",
+    "tests/multi-agent.test.ts",
+    "tests/orchestration.test.ts",
+    "tests/orchestration-runtime.test.ts",
+    "tests/orchestration-recovery.test.ts",
+    "tests/self-improving.test.ts",
+    "tests/deterministic-agent-output.test.ts",
+    "tests/k4-governance.test.ts",
+    "tests/workspace-isolation.test.ts",
+    "tests/phase-i-deep.test.ts"
+  ],
+  "note": "Phase K acceptance values are documented evidence from the merged integration, not re-run for the Phase L baseline. No Phase L code or schema had been changed when this file was written."
+}

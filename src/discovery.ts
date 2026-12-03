@@ -7,6 +7,7 @@ import { writeAuditEvent } from '../lib/audit.js';
 import { withWorkspaceTransaction } from '../lib/db.js';
 import { redactError, redactText } from '../lib/redaction.js';
 import { isKillSwitchActive } from '../lib/security.js';
+import { stopGateActive } from './stop-gate.js';
 import { cancelJob, completeJob, createJob, failJob, getJob, heartbeatJob } from './jobs.js';
 import { McpStdioClient } from './mcp-client.js';
 import { resolveMcpCapability, mcpDiscoveryPolicyEnabled, MCP_DISCOVERY_POLICY_KEY } from './mcp-registry.js';
@@ -312,6 +313,12 @@ export async function executeDiscovery(workspaceId: string, job: { id: string; l
     day.setUTCHours(0, 0, 0, 0);
     await tx.$queryRaw`SELECT 1 FROM pg_advisory_xact_lock(hashtextextended(${reservationType + ':' + workspaceId}, 0))`;
     if (!(await fence(tx))) return 'lost';
+    // STOP blocks the reservation exactly like the kill switch: no external
+    // discovery call may start while the repository stop flag is present.
+    if (stopGateActive()) {
+      await cancelJob(job.id, { ...lease, reason: 'STOP_ACTIVE' }, tx);
+      return 'blocked';
+    }
     if (await isKillSwitchActive(workspaceId, tx)) {
       await cancelJob(job.id, { ...lease, reason: 'KILL_SWITCH_ACTIVE' }, tx);
       return 'blocked';
@@ -335,7 +342,7 @@ export async function executeDiscovery(workspaceId: string, job: { id: string; l
   timer.unref();
   try {
     const permitted=()=>withWorkspaceTransaction(workspaceId,async tx=>{
-      if(!(await fence(tx)) || await isKillSwitchActive(workspaceId,tx))return false;
+      if(!(await fence(tx)) || stopGateActive() || await isKillSwitchActive(workspaceId,tx))return false;
       const policy=await tx.operationalPolicy.findUnique({where:{workspaceId_key:{workspaceId,key:MCP_DISCOVERY_POLICY_KEY}}});
       return mcpDiscoveryPolicyEnabled(policy) && await discoveryJobPrincipalAllowed(tx,workspaceId,job.id);
     });

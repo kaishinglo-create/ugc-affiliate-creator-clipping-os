@@ -3,6 +3,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import { withWorkspaceTransaction } from '../lib/db.js';
 import { writeAuditEvent } from '../lib/audit.js';
 import { isKillSwitchActive } from '../lib/security.js';
+import { stopGateActive } from './stop-gate.js';
 import { runAgentTask } from './ai/agent-runtime.js';
 import { phaseHAgentContext } from './phase-h-agent-context.js';
 import {
@@ -31,17 +32,8 @@ import {
   markWaitingForApproval,
 } from './jobs.js';
 
-export const DEPARTMENT_KEYS = [
-  'research',
-  'strategy',
-  'creative',
-  'video',
-  'growth',
-  'publishing',
-  'analytics',
-  'qa',
-  'security',
-] as const;
+import { DEPARTMENT_KEYS, seededAgentDefinitions } from './agent-registry.js';
+export { DEPARTMENT_KEYS };
 
 export const DEPARTMENT_NAMES: Record<string, string> = {
   research: 'Research & Market Intelligence',
@@ -141,20 +133,15 @@ export async function ensureDepartments(workspaceId: string): Promise<any[]> {
 
 export async function ensureCompanyAgents(workspaceId: string): Promise<any[]> {
   return withWorkspaceTransaction(workspaceId, async (tx) => {
-    const seed = [
-      { name: 'CEO Orchestrator', role: 'CEO', capabilities: ['decompose', 'delegate', 'synthesize', 'approve'] },
-      { name: 'COO Operations', role: 'COO', capabilities: ['schedule', 'route', 'monitor', 'retry', 'escalate'] },
-    ];
     const created: any[] = [];
-    for (const item of seed) {
-      let row = await tx.agentDefinition.findFirst({ where: { workspaceId, name: item.name } });
-      if (!row) row = await tx.agentDefinition.create({ data: { workspaceId, name: item.name, role: item.role, capabilities: item.capabilities, enabled: true } });
-      created.push(row);
-    }
-    for (const key of DEPARTMENT_KEYS) {
-      const name = `${DEPARTMENT_NAMES[key]} Lead`;
-      let row = await tx.agentDefinition.findFirst({ where: { workspaceId, name } });
-      if (!row) row = await tx.agentDefinition.create({ data: { workspaceId, name, role: key, capabilities: DEPARTMENT_ALLOWED_TOOLS[key], enabled: true } });
+    // One authoritative registry supplies every seeded identity. Existing rows
+    // are matched by their stable name, so no data or relation is rewritten.
+    for (const entry of seededAgentDefinitions()) {
+      const capabilities = entry.departmentKey ? DEPARTMENT_ALLOWED_TOOLS[entry.departmentKey] : entry.capabilities;
+      let row = await tx.agentDefinition.findFirst({ where: { workspaceId, name: entry.name } });
+      if (!row) row = await tx.agentDefinition.create({
+        data: { workspaceId, name: entry.name, role: entry.role === 'department' ? entry.key : entry.role, capabilities: [...capabilities], enabled: true },
+      });
       created.push(row);
     }
     return created;
@@ -432,6 +419,11 @@ async function processOrchestrationJob(workspaceId: string, runId: string, jobId
     await withRunLease(lease, (tx) => cancelJob(jobId, { reason: 'KILL_SWITCH_ACTIVE', leaseId, workerId, workspaceId }, tx));
     return;
   }
+  if (stopGateActive()) {
+    await withRunLease(lease, (tx) => tx.orchestrationTask.update({ where: { id: task.id }, data: { status: 'cancelled', error: 'STOP_ACTIVE', finishedAt: now() } }));
+    await withRunLease(lease, (tx) => cancelJob(jobId, { reason: 'STOP_ACTIVE', leaseId, workerId, workspaceId }, tx));
+    return;
+  }
 
   await withRunLease(lease, (tx) => tx.orchestrationTask.update({ where: { id: task.id }, data: { status: 'running', startedAt: now(), attemptCount: { increment: 1 } } }));
   const updatedTask: any = await withRunLease(lease, (tx) => tx.orchestrationTask.findUnique({ where: { id: task.id } }));
@@ -553,6 +545,11 @@ export async function runOrchestration(workspaceId: string, runId: string): Prom
   const driverStarted = Date.now();
   const owner = randomUUID();
   trace('orchestration.driver.start', { span: driverSpan, workspaceId, runId, owner });
+  if (stopGateActive()) {
+    const stoppedRun = await getRun(workspaceId, runId);
+    trace('orchestration.driver.stopped', { span: driverSpan, workspaceId, runId });
+    return stoppedRun;
+  }
   await ensureDepartments(workspaceId);
   await ensureCompanyAgents(workspaceId);
 
@@ -599,6 +596,11 @@ async function driveOrchestration(lease: OrchestrationLease): Promise<any> {
     trace('orchestration.drive.iteration', { span: driveSpan, runId, workerId, iteration: guard, elapsedMs: Date.now() - driveStarted, epoch: lease.epoch });
     if (await withRunLease(lease, (tx) => isKillSwitchActive(workspaceId, tx))) {
       return cancelOrchestrationRun(workspaceId, runId, 'KILL_SWITCH_ACTIVE', lease);
+    }
+    // Re-check on every iteration: a STOP raised mid-run blocks all further
+    // task creation/dispatch, while lease heartbeat and cleanup continue.
+    if (stopGateActive()) {
+      return cancelOrchestrationRun(workspaceId, runId, 'STOP_ACTIVE', lease);
     }
     const run: any = await getRun(workspaceId, runId);
     if (!run) throw new Error('RUN_NOT_FOUND');
@@ -755,6 +757,7 @@ export async function decideOrchestrationTaskApproval(workspaceId: string, runId
   await ensureDepartments(workspaceId);
   const killActive = await withWorkspaceTransaction(workspaceId, (tx) => isKillSwitchActive(workspaceId, tx));
   if (killActive) throw Object.assign(new Error('KILL_SWITCH_ACTIVE'), { statusCode: 409 });
+  if (stopGateActive()) throw Object.assign(new Error('STOP_ACTIVE'), { statusCode: 409 });
   return withWorkspaceTransaction(workspaceId, async (tx) => {
     const task = await tx.orchestrationTask.findUnique({ where: { id: taskId } });
     if (!task || task.runId !== runId) throw Object.assign(new Error('TASK_NOT_FOUND'), { statusCode: 404 });

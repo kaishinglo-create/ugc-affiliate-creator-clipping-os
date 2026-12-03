@@ -8,6 +8,9 @@
 import { withWorkspaceTransaction } from '../lib/db.js';
 import { writeAuditEvent } from '../lib/audit.js';
 import { collectSelfImprovement } from './self-improving.js';
+import { assertStopClear } from './stop-gate.js';
+// Self-improving suggestions always carry `reason`/`evidence.count`; the old
+// `title`/`occurrences` names are accepted only for older callers.
 
 function invalid(code: string, status = 400): Error {
   return Object.assign(new Error(code), { statusCode: status });
@@ -21,12 +24,15 @@ export async function refreshImprovements(input: {
   actor?: string | null;
   now?: Date;
 }): Promise<{ created: number; examined: number; tasks: any[] }> {
+  assertStopClear('improvement_refresh');
   const report = await collectSelfImprovement(input.workspaceId, { now: input.now ?? new Date() });
   return withWorkspaceTransaction(input.workspaceId, async (tx: any) => {
     await tx.$queryRaw`SELECT id FROM "Workspace" WHERE id = ${input.workspaceId} FOR UPDATE`;
     let created = 0;
     for (const suggestion of report.suggestions) {
-      const title = String((suggestion as any).title ?? (suggestion as any).summary ?? '').slice(0, 300);
+      // self-improving emits `reason`; older callers used `title`. Accept both
+      // so real suggestions can no longer be silently skipped.
+      const title = String((suggestion as any).title ?? (suggestion as any).reason ?? (suggestion as any).summary ?? '').slice(0, 300);
       if (!title) continue;
       const evidence = (suggestion as any).evidence ?? (suggestion as any);
       const existing: any = await tx.improvementTask.findFirst({
@@ -35,7 +41,7 @@ export async function refreshImprovements(input: {
       if (existing) continue;
       const risk = String((suggestion as any).risk ?? 'low');
       const effort = String((suggestion as any).effort ?? 'small');
-      const occurrences = Number((suggestion as any).occurrences ?? (evidence as any)?.occurrences ?? 1);
+      const occurrences = Number((suggestion as any).occurrences ?? (evidence as any)?.count ?? (evidence as any)?.occurrences ?? 1);
       const score = Math.max(0, Math.min(1000,
         Math.round(occurrences * (RISK_WEIGHT[risk] ?? 1) * (EFFORT_WEIGHT[effort] ?? 1))));
       await tx.improvementTask.create({

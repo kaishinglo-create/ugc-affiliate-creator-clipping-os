@@ -1,98 +1,112 @@
-# Integration Capability Matrix (Post-K)
+# Integration Capability Matrix (Post-K / Phase-L-Stand)
 
-Datum: 2026-11-30 · Read-only · Keine Live-Calls, kein Publishing, kein
-Deployment. `EXTERNAL_BLOCKED` bedeutet: Codepfad vorhanden, aber ohne echte
-Zugangsdaten/Freigabe nicht als funktionsfähig zu bewerten.
+Datum: 2026-12-02 · Read-only · Keine Live-Calls, kein Publishing, kein
+Deployment, kein Paid-Provider. `EXTERNAL_BLOCKED` bedeutet: Codepfad vorhanden,
+aber ohne echte, autorisierte Zugangsdaten nicht als funktionsfähig zu bewerten.
+Testzahlen sind deklarierte Fälle aus den Testdateien; Laufstatus ist
+`NOT_VERIFIED` in diesem Audit (letzter dokumentierter Playwright-Lauf:
+`test-results/.last-run.json` = `passed`).
 
 ## 1. Matrix
 
 | Integration / Fähigkeit | Klasse | Codepfad (Beleg) | Tests | Live-Status / Lücke |
 |---|---|---|---|---|
-| Google/YouTube OAuth (State, CSRF, PKCE, Hash, Cookie) | IMPLEMENTED (lokal) / EXTERNAL_BLOCKED (live) | `src/api-integration-center/service.ts::startOAuth/completeOAuth/readOAuthCookie`; `catalog.ts:79,116` | `tests/api-integrations-oauth.test.ts`, `tests/youtube-account-identity.test.ts` | Keine Google-OAuth-App-Freigabe; kein echter Code-Exchange. |
-| YouTube Data API (Suche/Trending/Creators/Keywords) | IMPLEMENTED (Adapter) / EXTERNAL_BLOCKED | `src/youtube.ts::youtubeSearch/youtubeTrending/youtubeCreators/youtubeKeywords`, `YOUTUBE_API_KEY_ENV` | `tests/youtube.test.ts` (fail-closed ohne Key) | `YOUTUBE_API_KEY` fehlt; `NOT_CONFIGURED`, keine Live-Daten. |
-| YouTube Analytics | PARTIAL / EXTERNAL_BLOCKED | `src/provider-analytics.ts`, `catalog.ts:116` | `tests/analytics*.test.ts`, `tests/phase-h-provider-analytics.test.ts` | Nur Request-/Response-Parser; keine echten Metriken. |
-| TikTok Developer API (OAuth, Identity, Refresh, Revoke) | PARTIAL / EXTERNAL_BLOCKED | `catalog.ts:152`, `src/social-account-binding.ts::verifySocialIdentity`, `service.ts::refreshPublishingAccount/revokePublishingAccount` | `tests/social-account-identity.test.ts`, `tests/cross-platform.test.ts` | Keine TikTok-Developer-App; `open.tiktokapis.com` nur im Code. |
-| Instagram/Meta Graph (OAuth, Pages → Business Account, Reels) | PARTIAL / EXTERNAL_BLOCKED | `catalog.ts:189`, `social-account-binding.ts` (Me/Accounts), `publishing-adapters.ts::PLATFORM_FORMATS.instagram` | `tests/social-account-identity.test.ts`, `tests/publishing-adapters.test.ts` | Keine Meta-App-Freigabe; `NOT_CONFIGURED`. |
-| Multi-Account-Onboarding | PARTIAL / EXTERNAL_BLOCKED | `prisma/schema.prisma::PublishingAccount/PushingAccountCredential`, `unique([workspaceId,platform,accountKey])`, `/api/publishing/accounts` | `tests/account-publishing-credentials.test.ts`, `tests/publishing-account-credentials.test.ts` | Pro-Account-Speicher statt einem Slot pro Provider; aber kein geführter Wizard und keine echten Konten. |
-| Identity-Binding pro Account (YouTube channelId, TikTok open_id, IG professional id) | IMPLEMENTED (logisch) / EXTERNAL_BLOCKED | `src/youtube-account-binding.ts`, `src/youtube-account-identity.ts`, `src/social-account-binding.ts::bindSocialAccountToken` (Optimistic Lock auf `updatedAt`) | `tests/youtube-account-identity.test.ts`, `tests/social-account-identity.test.ts` | Echte API-Validierung im Code, nie gegen Live ausgeführt. |
-| Credential Store (AES-256-GCM, AAD, IV/Tag, fail-closed) | IMPLEMENTED | `src/api-integration-center/crypto.ts`, `publishing-account-credentials.ts` | `tests/api-integrations-*.test.ts`, `tests/credential-rotation-db.test.ts`, `tests/credential-key-transition.test.ts` | Fingerprint unkeyed SHA-256 (Residualrisiko Offline-Guessing); Key-Dateirechte in K.2 gehärtet. |
-| Token-Refresh + Scheduler + Backoff + Lease | IMPLEMENTED (lokal) / EXTERNAL_BLOCKED (live) | `service.ts::refreshConnection/refreshPublishingAccount`; `src/account-refresh-scheduler.ts`, `account-refresh-backoff.ts`; `PublishingAccountCredential.refreshLease*` | `tests/account-refresh-*.test.ts`, `tests/publishing-token-strategy.test.ts` | `ACCOUNT_REFRESH_ENABLED=1` erforderlich; STOP aktiv; keine echten Tokens. |
-| Token-Revocation | IMPLEMENTED (lokal) / EXTERNAL_BLOCKED | `service.ts::revokeYouTubeAccount/revokePublishingAccount`; `publishing-account-credentials.ts::disconnectAccountCredential` | `tests/api-integrations-oauth.test.ts`, `tests/publishing-account-credentials.test.ts` | Provider-Revocation hängt von Live-Response ab; lokales Disconnect immer möglich und korrekt gekennzeichnet. |
-| MCP-Connector + API Anything | PARTIAL / EXTERNAL_BLOCKED | `src/mcp-registry.ts` (1 Connector `youtube_search`, `readOnly`, `dailyLimit:10`), `src/mcp-client.ts` (JSON-RPC stdio), `mcp-management.ts` | `tests/mcp-*.test.ts` (8 Dateien) | `DISCOVERY_MCP_SERVER` nicht gesetzt; `connectivity:"UNVERIFIED"`, `configured:false`. |
-| MCP-Sandbox/Fences | IMPLEMENTED (lokal) | `mcp-child-env.ts`, `mcp-filesystem-sandbox.ts`, `mcp-resource-limits.ts`, `mcp-network-policy`, `mcp-cgroup-limits.ts`, `mcp-agent-policy.ts` | `tests/mcp-child-env.test.ts`, `mcp-filesystem-sandbox.test.ts`, `mcp-resource-limits.test.ts`, `mcp-network-policy.test.ts`, `mcp-cgroup-limits.test.ts`, `mcp-agent-policy.test.ts` | cgroup-Profil ist opt-in und PR #100 (Draft/open). Kein realer Provider-Server. |
-| Browser-Integration (Sessions, Tabs, Read/Click/Type, Screenshot, Download) | IMPLEMENTED (lokal) | `src/browser-gateway.ts`, `browser-runtime-host/*`, `/api/browser/*` | `tests/browser-gateway.test.ts`, `tests/browser-ssrf-hardening.test.ts`, `tests/e2e/*` | Browser-Dienst :3200 ohne Auth erreichbar (401 auf `/health`), Controller gestoppt. Keine echten Plattform-Logins. |
-| Browser Control/Takeover/Owner | IMPLEMENTED | `BrowserGateway.createSession` (ownerUserId), `requestControl/approveControl/releaseControl/takeover`, Audit | `tests/browser-gateway.test.ts` | Human darf immer übernehmen; Agent braucht Freigabe. |
-| MECE | IMPLEMENTED (Audit-/Control-Ebene) | `.mece-control/server.mjs`, `scripts/phase-g-mece-browsercheck.mjs`, `tests/mece-runtime.test.ts`, `.mece/*` | `verify:mece-browser` 30/30 (dokumentiert) | Kein zweites Runtime/Dashboard-DB; liest dieselben Dienste. |
-| Kontogebundenes Publishing (Approval + Checksum + Target + Account) | IMPLEMENTED (Lokal) / EXTERNAL_BLOCKED (Live) | `src/publishing.ts`, `src/publishing-adapters.ts::executeLivePublishing`, `/api/publishing/jobs/*`, `/api/approvals/*` | `tests/publishing*.test.ts`, `tests/phase-h-*.test.ts` | `PUBLISHING_LIVE_ADAPTERS` Opt-in; ohne Credentials `NOT_CONFIGURED`; keine Fake-Uploads. |
-| Upload-Formate YouTube Shorts / TikTok / IG Reels | IMPLEMENTED im Code / EXTERNAL_BLOCKED | `PLATFORM_FORMATS` (`youtube/tiktok: standard,shorts`, `instagram: standard,reels`); `executeLivePublishing` | `tests/publishing-adapters.test.ts` | YouTube entscheidet Shorts selbst; `#shorts` nur Metadata, keine Bestätigung. |
-| Unbekannte Upload-Ergebnisse | IMPLEMENTED (Fail-closed) | `publishing-adapters.ts` `PLATFORM_TEMPORARY_ERROR`/`PLATFORM_VALIDATION_ERROR`, `publishing.ts` „unknown outcome non-retryable, manual reconciliation" | `tests/publishing*.test.ts` | Kein blindes Retry, keine Erfolgsbehauptung. |
-| Affiliate-Netzwerk-Webhooks | PARTIAL / EXTERNAL_BLOCKED | `src/affiliate-webhook.ts` (Raw-Body-Signatur, Workspace/Provider-Bindung), `/api/affiliate/webhooks/:provider` | `tests/affiliate.test.ts` | Kein echtes Netzwerk-Signaturschema; lokale HMAC-Prüfung mit konfiguriertem Secret. |
-| Provider-Analytics (YouTube/TikTok/Instagram) | PARTIAL / EXTERNAL_BLOCKED | `src/provider-analytics.ts`, `src/analytics-sources.ts`, `/api/analytics/sources`, `/api/publishing/provider-analytics` | `tests/analytics-sources.test.ts`, `tests/phase-h-provider-analytics.test.ts` | Performance ≠ Revenue; `NOT_CONFIGURED` ohne Tokens. |
-| Affiliate-Links/Klicks/Conversions/Payouts | IMPLEMENTED (lokal) / EXTERNAL_BLOCKED (Netzwerk) | `src/affiliate.ts`, `AffiliateLink/Click/Conversion`, `/api/affiliate/*`, `formatCents(null)="—"` | `tests/affiliate.test.ts`, `tests/analytics.test.ts` | Provisionen nur aus echten importierten Zeilen; `null` bleibt `null`. |
-| Ollama Cloud (einziger AI-Provider) | IMPLEMENTED (lokal) / NOT_MEASURED (Quoten) | `src/ai/provider.ts::OllamaCloudProvider`, `gateway.ts::dailyRequestLimit`, `scripts/free-models.json` | `tests/k7-free-only.test.ts`, `tests/ai-gateway.test.ts`, `tests/ollama-security.test.ts` | 402 = keine Credits; kein Paid-Fallback; Quoten nicht gemessen. |
-| API Anything (Firecrawl, AutoClip, Awesome-Selfhosted) | MISSING | Kein Code/Config/Test; nur `MASTER_ROADMAP.md` „External tool candidates" | — | Nicht installiert oder evaluiert. |
-| Amazon KDP | MISSING | Kein `kdp`/`kindle`/`amazon`-Symbol in src/lib/prisma/public/tests | — | Nur Roadmap R.0–R.16; keine API-/ToS-Prüfung, kein Upload-Pfad. |
-| Deployment/Hosting | EXTERNAL_BLOCKED | Keine Deployment-Credentials, kein Branch-Schutz | — | Kein Push/Merge/Deploy erlaubt. |
+| Google/YouTube OAuth (State, HMAC-Cookie, PKCE-Flag, One-Time-Consume) | IMPL (lokal) / EXT | `api-integration-center/service.ts:41-107,676-813`; `catalog.ts:79-150`; `index.ts:4326-4378` | `api-integrations-oauth.test.ts` 8 | Keine Google-App-Freigabe; Cookie-HMAC teilt `SESSION_JWT_SECRET`; Decrypt-Fehler → `OAUTH_CLIENT_ID_REQUIRED` maskiert. |
+| YouTube Data API (Suche/Trending/Creators) | IMPL (Adapter) / EXT | `src/youtube.ts:10-118`, `index.ts:2368-2411` | `youtube.test.ts` 4 | Ohne `YOUTUBE_API_KEY` fail-closed; dritter Discovery-Pfad neben OAuth und MCP. |
+| YouTube Analytics | PART / EXT | `src/provider-analytics.ts:22-182`, `catalog.ts:116-150` | `phase-h-provider-analytics.test.ts` 5 | Nur Request-/Response-Parser; Metriken ≠ Revenue. |
+| TikTok Developer API (OAuth, Identity, Refresh, Revoke) | IMPL (Code) / EXT | `catalog.ts:151-185`, `adapters.ts:165-181`, `social-account-binding.ts:8-44`, `service.ts:923-955` | `social-account-identity.test.ts` 2, OAuth-Test 1 | Keine Developer-App; Provider-Revocation bei Disconnect lokal (`providerRevoked:false`). |
+| Instagram/Meta Graph (OAuth, Pages, Reels) | IMPL (Code) / EXT | `catalog.ts:189-222`, `social-account-binding.ts`, `publishing-adapters.ts:761-807` | `social-account-identity.test.ts` 2, `publishing-adapters.test.ts` 11 | Keine Meta-App; Probe nur `/me`, Professional-Check im Binding. |
+| TikTok/Instagram/YouTube Publishing Adapter | IMPL / EXT | `publishing-adapters.ts:693-846`, `publishing.ts:83-113,1186-1192` | `publishing-adapters.test.ts` 11 (Injected Fetch) | `PUBLISHING_LIVE_ADAPTERS=1` + echte Tokens erforderlich; nicht belegt. |
+| Multi-Account-Onboarding | IMPL (Struktur) / EXT | `schema.prisma:453-470,1168-1185`, `src/publishing.ts:858-932`, `index.ts:2044-2103`, `public/app.js:1333-1354` | `publishing-account-credentials.test.ts` 1, `publishing-adapters.test.ts` 11 | Kein Wizard, keine echten Konten; `accountCredentialStatus().identityVerified` hart `false`. |
+| Identity-Binding pro Account | IMPL (logisch) / EXT | `src/youtube-account-binding.ts`, `youtube-account-identity.ts`, `social-account-binding.ts` (Optimistic Lock) | `youtube-account-identity.test.ts` 2, `social-account-identity.test.ts` 2 | Echte API-Logik im Code, nie gegen Live ausgeführt. |
+| Credential Store (AES-256-GCM, AAD, Fail-Closed) | IMPL | `api-integration-center/crypto.ts:12-118`, `publishing-account-credentials.ts`, `rotation.ts` | `api-integrations-redaction.test.ts` 4, `credential-key-transition.test.ts` 1, `credential-rotation-db.test.ts` 1 | Unkeyed HMAC-Hint; Rotation nur CLI, kein HTTP/Schedule; Decrypt-Fehler maskiert. |
+| Token-Refresh + Lease + Backoff | IMPL / PART (Opt-in) | `service.ts:611-641,845-900`, `account-refresh-scheduler.ts:12-46`, `account-refresh-backoff.ts` | `account-refresh-scheduler.test.ts` 3, `account-refresh-backoff.test.ts` 1 | `ACCOUNT_REFRESH_ENABLED=1` + externes Cron-Skript; nicht in `engine.ts`-Tick verdrahtet. |
+| Token-Revocation | IMPL (lokal) / EXT | `service.ts:902-955`, `disconnectAccountCredential` | `api-integrations-oauth.test.ts` 8 | Provider-Seite ohne Live-Call nicht widerrufen; korrekt gekennzeichnet. |
+| MCP-Connector + API Anything | PART / EXT | `src/mcp-client.ts:53-205` (stdio JSON-RPC), `mcp-registry.ts` (1 Connector `youtube_search`), `src/discovery.ts:88-406`, `pilots/api-anything/server.mjs` | `mcp-*.test.ts` (8 Dateien), `discovery-*.test.ts` 9 | `DISCOVERY_MCP_SERVER` fehlt → `connectivity:'UNVERIFIED'`; Pilot = Tier-1-Scrape, `cursor` bewusst No-op; kein Live-Nachweis. |
+| MCP-Sandbox/Fences | IMPL (lokal) / PART | `mcp-child-env.ts`, `mcp-filesystem-sandbox.ts`, `mcp-resource-limits.ts`, `mcp-network-policy.ts`, `mcp-cgroup-limits.ts:13-40`, `mcp-agent-policy.ts` | je 1–3 Fälle in `mcp-*.test.ts` | Opt-in; `systemd-run`-argv enthält volle Env (Prozesslist-Leak). |
+| Browser-Integration (Sessions, Tabs, Read/Click/Type, Screenshot) | IMPL (lokal) / EXT | `src/browser-gateway.ts:51-716`, `index.ts:3729-4110` | `browser-gateway.test.ts` 5, `browser-ssrf-hardening.test.ts` 3 | Sessions nur `Map` im Prozess → Verlust bei Restart; Chromium live blockiert. |
+| Browser-Runtime-Hosts | PART / EXT | `browser-runtime-host/server.mjs:43-186` (Playwright), `cdp-server.mjs:30-45` (CDP) | keine direkten; E2E braucht live Host | `/download` in **beiden** Hosts No-op (`size:0`, keine Bytes). |
+| MECE | IMPL (Audit/Control) | `.mece-control/server.mjs:204-226` (Token), `:302-423` (MCP), `:1077-1357` (Routen) | `mece-runtime.test.ts` 2, `e2e/mece.spec.ts` 9, Browsercheck 30/30 | Kein zweites Runtime/DB; `shutdown()` nutzt `process.kill(-pid)` entgegen eigenem Kommentar; `.mece/*.md` teilweise veraltet. |
+| Kontogebundenes Publishing (Approval + Checksum + Target + Account) | IMPL (lokal) / EXT | `src/publishing.ts:132-193,641-816,962-1742`, `index.ts:1908-2172` | `publishing.test.ts` 7, `phase-h-*.test.ts` | Kein automatischer Background-Publisher (manuell `/process`); unbekannte Ergebnisse nicht auto-retried. |
+| Human Approval Chain | IMPL (API) / PART (UI) | `index.ts:1122-1211,1970-2042`, `publishing.ts:547-615` | `publishing.test.ts` 7, `jobs-approval-regression.test.ts` 1 | `/api/approvals/:id/decide` nur Membership, kein Operator-Gate; **kein Approve/Reject-Button** im Frontend (nur Revoke). |
+| Upload-Formate Shorts/Reels | IMPL (Code) / EXT | `publishing-adapters.ts::PLATFORM_FORMATS` | `publishing-adapters.test.ts` 11 | YouTube entscheidet Shorts selbst; `#shorts` nur Metadata. |
+| Unbekannte Upload-Ergebnisse | IMPL (fail-closed) | `publishing.ts:1583-1594` | `publishing.test.ts` 7 | Kein blindes Retry; manuelle Reconciliation. |
+| Affiliate-Webhooks | IMPL / EXT | `src/affiliate-webhook.ts`, `index.ts:708-759` (HMAC, 256 KB Cap) | `affiliate.test.ts` 4 (State Machine) | Kein Secret konfiguriert → 503; keine echten Provider-Payloads. |
+| Provider-Analytics | PART / EXT | `src/provider-analytics.ts`, `analytics-sources.ts`, `index.ts:761-786` | `phase-h-provider-analytics.test.ts` 5, `analytics-sources.test.ts` 5 | Metriken ≠ Einnahmen; `NOT_CONFIGURED` ohne Tokens. |
+| Affiliate-Links/Klicks/Conversions/Payouts | IMPL (lokal) / EXT | `src/affiliate.ts:13-442`, `AffiliateLink/Click/Conversion`, `index.ts:854-972` | `affiliate.test.ts` 4, `analytics.test.ts` 2 | Provisionen nur aus importierten Zeilen; `null` bleibt `—`; keine Netzwerk-Adapter (`catalog.ts:311-329`). |
+| Legacy Integrationen (Yaps/Klap/OpusClip/ClippingMini) | MISS (live) / IMPL (Status) | `src/integrations.ts:13-33` (`liveAdapter` fehlt), `index.ts:319-353`, `catalog.ts:356-426` | `integrations.test.ts` 3 | Nur `NOT_CONFIGURED|CREDENTIALS_ONLY`; doppelte Oberfläche zum API Integration Center. |
+| Ollama Cloud (AI-Provider) | IMPL (Code) / EXT / PART (Free-only) | `src/ai/provider.ts:37,46-56`, `src/ollama.ts:14-24`, `scripts/free-models.json` | `k7-free-only.test.ts` 8, `ollama-security.test.ts` 8 | Katalog: „Ollama Cloud is a paid service"; 402 = keine Credits; Free-Allowlist nicht im Gateway. |
+| API Anything (Firecrawl, AutoClip, Awesome-Selfhosted) | MISS | Nur Roadmap/PR #80; null Treffer in `src/lib/prisma/public/tests` | — | Nicht installiert/evaluiert. |
+| Amazon KDP | MISS | Kein `kdp|kindle|amazon`-Symbol im Code | — | Nur Roadmap R; keine ToS-/API-Prüfung. |
+| Deployment/Hosting | EXT / APPROVAL_PENDING | Keine Deployment-Credentials; Branch-Schutz `main` nicht konfiguriert | — | Kein Push/Merge/Deploy freigegeben. |
 
 ## 2. Doppelimplementierungen und parallele Pfade
 
-1. **Scheduler-Aliase:** `/api/scheduler/run`, `/api/jobs/scheduler/run`,
-   `/api/engine/tick` → identischer `engineTickHandler` in `src/index.ts`.
-   Kein zweiter Hintergrundscheduler. Empfehlung: einen kanonischen Endpunkt
-   behalten, Aliase in L.0 entfernen und Tests umstellen.
-2. **Controller-Skripte:** `controller-core.mjs` + `autonomous-controller.mjs`
-   + `autonomous-controller.sh`/`controller-supervisor.sh`/
-   `controller-watchdog*.sh`. Alle nicht laufend; in Q.5 auf einen
-   Node-Controller reduzieren.
-3. **Zwei Credential-Speicher:** `ApiCredential` (Provider-Level) und
-   `PublishingAccountCredential` (Account-Level). Beide sind RLS-geschützt
-   und AES-256-GCM, aber Rotation/Revocation/Status sind getrennt
-   implementiert. In L.0/M.0 auf gemeinsame Krypto-/Revoke-Primitiven
-   heben, ohne die Account-Trennung aufzugeben.
-4. **MECE/Control:** `.mece-control/server.mjs` und `src/index.ts`
-   `/api/control/status` liefern beide Controller-Status; MECE ist ein
-   Betrachter/Steuerclient, keine zweite App-Logik. Kein Datenbank-Duplikat.
-5. **Discovery:** YouTube-Adapter (`src/youtube.ts`) und MCP-Connector
-   (`api_anything/youtube_search`) liefern beide Suchergebnisse. Der MCP-Pfad
-   ist read-only, policy-gesteuert und nicht konfiguriert; keine parallele
-   aktive Pipeline.
+1. **Scheduler:** `/api/scheduler/run`, `/api/jobs/scheduler/run`,
+   `/api/engine/tick` → identischer `engineTickHandler` (`src/index.ts:2476,
+   2483,2498`); plus sieben `runSchedulerOnce`-Aliase (`src/jobs.ts:829-855`).
+   Kein zweiter aktiver Scheduler, aber Konsolidierungsbedarf.
+2. **Controller-Skripte:** `controller-core.mjs` + `autonomous-controller.mjs` +
+   alte `*.sh`. Alle gestoppt; in Q.5 auf einen Node-Controller reduzieren.
+3. **Zwei Credential-Speicher/Resolver:** `ApiCredential` vs
+   `PublishingAccountCredential`; drei Resolver-Schichten
+   (`publishing-account-credentials.ts`, `account-publishing-credentials.ts`,
+   `service.ts:306-346`). Gemeinsame Primitive, getrennte Daten behalten.
+4. **Zwei AI-HTTP-Pfade:** `src/ai/provider.ts` und `src/ollama.ts` mit zwei
+   Tagesbudgets; K.7-Test sieht nur den `AIProvider`.
+5. **Drei Discovery-Pfade:** YouTube-API-Key (`src/youtube.ts`), OAuth-Probe,
+   MCP `youtube_search`; nur letzterer read-only/policy-gesteuert, keiner live.
+6. **Zwei Browser-Hosts:** Playwright und CDP, beide mit No-op-`/download`.
+7. **MECE/Control:** `.mece-control/server.mjs` und `/api/control/status`
+   liefern beide Controller-Status; MECE ist Betrachter, keine zweite App-DB.
+8. **Analytics:** `/api/analytics/summary` (alle Snapshots summiert) vs
+   `/api/analytics/sources` (truth-first `NO_ROWS`/`NOT_CONFIGURED`);
+   `revenueFeedback` vs `summarizeAffiliateRevenue`.
 
 ## 3. Nicht-funktionsfähige / irreführende Elemente
 
-- `public/app.js` Phase-G-Aktionen setzen `rightsStatus:"AUTHORIZED"` ohne
-  Nachweis; UI zeigt zwar „operator assertion", sendet den Wert aber dennoch.
-- `phaseg-auto-clips` und `phaseg-pipeline` übergeben `highlights: []`;
-  `autoRankClips` wird in diesem Pfad nicht mit echten Eingaben versorgt.
-- Mehrere UI-Lader (`loadAgentsData`, `loadAnalyticsData`, weitere) machen aus
-  Fehlern leere Listen; „keine Daten" und „Request fehlgeschlagen" sind
-  nicht unterscheidbar.
-- Providerkarten zeigen `not implemented`, wo kein Live-Adapter existiert;
-  das ist korrekt, aber global nicht als Systemzustand sichtbar.
-- `api-integrations/catalog.ts` affiliate_networks:
-  `ADAPTER_NOT_IMPLEMENTED` ist korrekt gekennzeichnet, kein Fake-Erfolg.
-- Keine echten Konten/Tokens/Quoten → alle Live-Fähigkeiten bleiben
-  `EXTERNAL_BLOCKED` oder `NOT_VERIFIED`; die lokalen Tests dürfen nicht als
-  Live-Nachweis zitiert werden.
+- **Clipping Studio (verifiziert):** `public/app.js:811` sendet
+  `{basename,file}` statt `{name,contentBase64}`; `:822` sendet `{name,language}`
+  statt `clips[]`+`sourceName`; `:798-805` liest `result` statt `payload.result`.
+  `tests/frontend-controls.test.ts:341-389` mockt die falschen Verträge.
+- **Phase G:** `rightsStatus:"AUTHORIZED"` (`public/app.js:1275,1277`) ohne
+  echten Rechtenachweis; `highlights: []` (`:1272`) → leeres Ranking.
+- **Fallback-Nullen:** Overview/Analytics/AI-Budget/Engine-Zähler zeigen `0`,
+  wo `—` korrekt wäre (`public/app.js:453-455,644-645,718,736`).
+- **Unbedingt-Claim:** „Frontend connected to backend API" (`:457`) auch bei
+  fehlgeschlagenem `/api/system/status`.
+- **Legacy-Text:** `:763-764` behauptet „No live adapter connected", obwohl
+  der Katalog `liveAdapter:true` meldet.
+- **MECE-Publishing:** Kalender zeigt Freigaben, erlaubt aber nur Revoke.
+- **Browser `/download`:** no-op ohne Bytes; `EXTERNAL_LIVE_VERIFIED`-Tag im
+  UI praktisch unreachable, weil Backend `externalLiveVerified:false`
+  hart setzt (`src/index.ts:2179`) — das ist konservativ und ehrlich.
+- **Agent-Task-Run:** bewusst absent (`POST /api/agent-tasks/:id/run` → 501).
+- Keine echten Konten/Tokens/Quoten → alle Live-Fähigkeiten bleiben EXT oder
+  `NOT_VERIFIED`; lokale Tests sind keine Live-Nachweise.
 
 ## 4. Security-Bewertung der Integrationen
 
-- Positiv: Workspace-Bindung an fast allen Routen, RLS, Server-side Secrets,
-  AES-GCM mit AAD, PKCE/State-Hash/Cookie-Bindung, Refresh-Leases,
-  IP-Pinning/SSRF-Schutz beim Mediendownload, MCP-Prozess-Isolation,
-  Sandbox-/Netzwerk-Policies, Audit für alle sensiblen Aktionen.
-- Residual: kein Four-Eyes-Approval; unkeyed Credential-Fingerprint;
-  DNS-Rebinding/Symlink-Realpath nicht vollständig gehärtet; Browser-Dienst
-  :3200 ohne Auth; MECE/Control-Status ohne eigene Absicherung im
-  Auditpfad; keine Branch-Schutzregel; keine echte
-  Plattform-Webhook-Signatur; keine Live-Revocation-Verifikation.
-- Keine externen Exploit-Tests, keine Live-Calls, keine Zugangsdaten
-  verwendet.
+- **Positiv:** Workspace-Bindung/RLS; AES-GCM mit AAD; Session-Cookie;
+  State-Cookie-HMAC; Einmal-State; Refresh-Leases; IP-Pinning/SSRF-Prüfung;
+  Redaction in Logs/Audit/API; MCP-Prozess-Isolation; Approval-Fence mit
+  Checksum/Target/Account; Audit sensibler Aktionen.
+- **Residual:** beliebiger Pfad in `/api/quality/evaluate`; `/api/approvals/:id/decide`
+  ohne Operator-Rolle; OAuth-Cookie nutzt `SESSION_JWT_SECRET`; Decrypt-
+  Fehler maskiert; unkeyed Credential-Fingerprint; Browser-Sessions nur im
+  Prozess; MECE `process.kill(-pid)`; Frontend-OAuth-Redirect ohne
+  Host-Allowlist (`public/app.js:1326-1329`); `portalUrl`/Screenshot ohne
+  Schema-Prüfung; kein CSP/CSRF-Token im Frontend; kein Four-Eyes;
+  kein Branch-Schutz; keine Live-Revocation-Prüfung.
+- Keine externen Exploit-Tests, keine Live-Calls, keine Zugangsdaten verwendet.
 
 ## 5. Gate für die Freigabe
 
 Eine Integration darf erst dann von `IMPLEMENTED (lokal)` auf
 `EXTERNAL_LIVE_VERIFIED` gehoben werden, wenn mit echten, autorisierten
-Zugangsdaten in einer isolierten Testumgebung nachgewiesen wurde:
-Identität des Kontos, scopes, Refresh/Revoke, Idempotency, Audit,
-Checksum-/Approval-Bindung, kein Dublettenupload, korrekte
-Fehlerbehandlung und Workspace-Isolation. Bis dahin gilt die Matrix oben.
+Zugangsdaten in einer isolierten Testumgebung nachgewiesen sind: Kontenidentität,
+Scopes, Refresh/Revoke, Idempotenz, Audit, Checksum-/Approval-Bindung, kein
+Dublettenupload, korrekte Fehlerbehandlung, Workspace-Isolation und
+Rücknahme. Bis dahin gilt die Matrix oben. STOP bleibt aktiv; Controller und
+Supervisor bleiben gestoppt; kein Deployment, kein Publishing, keine
+kostenpflichtigen Provider.

@@ -1,5 +1,6 @@
 import 'dotenv/config';
 import { randomUUID } from 'node:crypto';
+import { rmSync, writeFileSync } from 'node:fs';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { buildServer } from '../src/index.js';
 import { prisma, withWorkspaceTransaction } from '../lib/db.js';
@@ -61,16 +62,20 @@ describe('K.4 consolidated governance gate', () => {
     expect(valid.checks).toEqual({ killSwitch: true, stopPolicy: true, approval: true, budget: true, sandbox: true });
   });
 
-  it('enforces a hard daily budget and writes audit evidence', async () => {
+  it('enforces the server-derived daily budget and writes audit evidence', async () => {
     const { workspaceId } = await workspace();
-    const action = `budgeted-${randomUUID()}`;
-    const first = await assertAutonomousAction({ workspaceId, actor: 'operator', actionType: action, requireApproval: false, budgetCap: 1 });
+    vi.stubEnv('K4_DAILY_ACTION_CAP', '1');
+    const action = 'local_inspection';
+    const first = await assertAutonomousAction({ workspaceId, actor: 'operator', actionType: action });
     expect(first.allowed).toBe(true);
-    const second = await assertAutonomousAction({ workspaceId, actor: 'operator', actionType: action, requireApproval: false, budgetCap: 1 });
+    expect(first.policy).toMatchObject({ requireApproval: false, dailyCap: 1 });
+    const second = await assertAutonomousAction({ workspaceId, actor: 'operator', actionType: action });
     expect(second.reason).toBe('BUDGET_EXCEEDED');
     const audit: any[] = await withWorkspaceTransaction<any[]>(workspaceId, (tx: any) =>
       tx.auditEvent.findMany({ where: { workspaceId, type: `autonomous_action:${action}` } }));
     expect(audit).toHaveLength(1);
+    vi.unstubAllEnvs();
+    vi.stubEnv('PHASE_K_RECOVERY_STOP_FILE', `/tmp/opencode/k4-no-stop-${process.pid}`);
   });
 
   it('blocks on kill switch and on forbidden sandbox commands', async () => {
@@ -78,11 +83,11 @@ describe('K.4 consolidated governance gate', () => {
     await withWorkspaceTransaction(workspaceId, (tx: any) => tx.killSwitch.upsert({
       where: { workspaceId }, create: { workspaceId, active: true }, update: { active: true },
     }));
-    const killed = await assertAutonomousAction({ workspaceId, actor: 'operator', actionType: 'kill-test', requireApproval: false });
+    const killed = await assertAutonomousAction({ workspaceId, actor: 'operator', actionType: 'kill_switch_check' });
     expect(killed.reason).toBe('KILL_SWITCH_ACTIVE');
     await withWorkspaceTransaction(workspaceId, (tx: any) => tx.killSwitch.updateMany({ where: { workspaceId }, data: { active: false } }));
     const forbidden = await assertAutonomousAction({
-      workspaceId, actor: 'operator', actionType: 'sandbox-test', requireApproval: false,
+      workspaceId, actor: 'operator', actionType: 'sandbox_command',
       sandboxCommand: { command: 'git', args: ['commit', '-m', 'x'] },
     });
     expect(forbidden.reason).toBe('SANDBOX_COMMAND_BLOCKED');
@@ -100,5 +105,81 @@ describe('K.4 consolidated governance gate', () => {
     });
     expect(denied.statusCode).toBe(403);
     expect(denied.json().decision.reason).toBe('APPROVAL_REQUIRED');
+  });
+
+  it('ignores caller-supplied approval and budget overrides', async () => {
+    const { workspaceId, headers } = await workspace();
+    const bypass = await app.inject({
+      method: 'POST', url: '/api/k4/governance/check', headers,
+      payload: { actionType: 'route-bypass', requireApproval: false, budgetCap: 1_000_000 },
+    });
+    expect(bypass.statusCode).toBe(403);
+    expect(bypass.json().decision.reason).toBe('APPROVAL_REQUIRED');
+    expect(bypass.json().decision.policy).toMatchObject({ requireApproval: true });
+    const direct = await assertAutonomousAction({
+      workspaceId, actor: 'operator', actionType: 'route-bypass',
+      ...({ requireApproval: false, budgetCap: 1_000_000 } as any),
+    });
+    expect(direct.allowed).toBe(false);
+    expect(direct.reason).toBe('APPROVAL_REQUIRED');
+  });
+
+  it('denies every autonomous action while the authoritative STOP file exists', async () => {
+    const { workspaceId } = await workspace();
+    const stopFile = `/tmp/opencode/k4-stop-${process.pid}-${randomUUID()}`;
+    writeFileSync(stopFile, '');
+    try {
+      vi.stubEnv('UGC_STOP_FILE', stopFile);
+      const decision = await assertAutonomousAction({ workspaceId, actor: 'operator', actionType: 'local_inspection' });
+      expect(decision.allowed).toBe(false);
+      expect(decision.reason).toBe('STOP_POLICY_ACTIVE');
+      expect((await governanceStatus(workspaceId)).stopPolicyActive).toBe(true);
+    } finally {
+      rmSync(stopFile, { force: true });
+      vi.unstubAllEnvs();
+      vi.stubEnv('UGC_STOP_FILE', `/tmp/opencode/k4-no-stop-${process.pid}`);
+      vi.stubEnv('PHASE_K_RECOVERY_STOP_FILE', `/tmp/opencode/k4-no-stop-${process.pid}`);
+    }
+  });
+
+  it('never accepts an approval that belongs to another workspace', async () => {
+    const first = await workspace();
+    const second = await workspace();
+    const action = `action-${randomUUID()}`;
+    const foreignApproval = await approve(first.workspaceId, action);
+
+    const decision = await assertAutonomousAction({
+      workspaceId: second.workspaceId, actor: 'operator', actionType: action, approvalId: foreignApproval,
+    });
+    expect(decision.allowed).toBe(false);
+    expect(decision.reason).toBe('APPROVAL_REQUIRED');
+
+    const ownApproval = await approve(second.workspaceId, action);
+    const accepted = await assertAutonomousAction({
+      workspaceId: second.workspaceId, actor: 'operator', actionType: action, approvalId: ownApproval,
+    });
+    expect(accepted.allowed).toBe(true);
+  });
+
+  it('grants exactly one reservation when two calls race under a cap of one', async () => {
+    const { workspaceId } = await workspace();
+    vi.stubEnv('K4_DAILY_ACTION_CAP', '1');
+    try {
+      const [first, second] = await Promise.all([
+        assertAutonomousAction({ workspaceId, actor: 'operator', actionType: 'local_inspection' }),
+        assertAutonomousAction({ workspaceId, actor: 'operator', actionType: 'local_inspection' }),
+      ]);
+      const decisions = [first, second];
+      expect(decisions.filter((decision) => decision.allowed)).toHaveLength(1);
+      expect(decisions.filter((decision) => decision.reason === 'BUDGET_EXCEEDED')).toHaveLength(1);
+
+      const audit: any[] = await withWorkspaceTransaction<any[]>(workspaceId, (tx: any) =>
+        tx.auditEvent.findMany({ where: { workspaceId, type: 'autonomous_action:local_inspection' } }));
+      expect(audit).toHaveLength(1);
+    } finally {
+      vi.unstubAllEnvs();
+      vi.stubEnv('UGC_STOP_FILE', `/tmp/opencode/k4-no-stop-${process.pid}`);
+      vi.stubEnv('PHASE_K_RECOVERY_STOP_FILE', `/tmp/opencode/k4-no-stop-${process.pid}`);
+    }
   });
 });

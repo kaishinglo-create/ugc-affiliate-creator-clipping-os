@@ -33,6 +33,7 @@ import { enqueueDuePublishingSchedules, recoverStalePublishingSchedules } from '
 import { executePhaseGPipelineJob } from './phase-g-pipeline.js';
 import { runOrchestration } from './orchestration.js';
 import { newSpan, trace } from './qa-trace.js';
+import { stopGateActive } from './stop-gate.js';
 
 export const DEFAULT_ENGINE_POLL_INTERVAL_MS = 3_000;
 export const DEFAULT_ENGINE_BATCH_SIZE = 10;
@@ -82,6 +83,8 @@ export interface EngineTickSummary {
   /** Workspace-level failures that would otherwise be silently swallowed. */
   errors: string[];
   jobs: { id: string; type: string; outcome: EngineOutcome; runId: string | null; error?: string }[];
+  /** True when the authoritative STOP gate prevented new work in this tick. */
+  stopped: boolean;
 }
 
 function clamp(value: number, min: number, max: number): number {
@@ -267,6 +270,17 @@ export async function runEngineTick(opts: EngineTickOptions = {}): Promise<Engin
 
   const tickSpan = newSpan();
   trace('engine_tick.start', { span: tickSpan, workerId, workspaceId: opts.workspaceId ?? null, batchSize, concurrency, leaseTtlMs, resumeOrchestrations: Boolean(opts.resumeOrchestrations) });
+  // STOP is checked before any new side effect. Safe crash recovery below is
+  // still allowed so a stopped system can settle its own abandoned work.
+  if (stopGateActive()) {
+    trace('engine_tick.stopped', { span: tickSpan, workerId });
+    return {
+      startedAt: startedAt.toISOString(), finishedAt: new Date().toISOString(), workerId,
+      claimed: 0, succeeded: 0, failed: 0, retried: 0, awaitingApproval: 0, skipped: 0,
+      workflowRunsRecovered: 0, orchestrationsResumed: 0, scheduledSearchesQueued: 0,
+      scheduledPublishingQueued: 0, publishingSchedulesRecovered: 0, errors: [], jobs: [], stopped: true,
+    };
+  }
   const summary: EngineTickSummary = {
     startedAt: startedAt.toISOString(),
     finishedAt: startedAt.toISOString(),
@@ -284,6 +298,7 @@ export async function runEngineTick(opts: EngineTickOptions = {}): Promise<Engin
     publishingSchedulesRecovered: 0,
     errors: [],
     jobs: [],
+    stopped: false,
   };
 
   const workspaces = opts.workspaceId
@@ -302,6 +317,12 @@ export async function runEngineTick(opts: EngineTickOptions = {}): Promise<Engin
       await recoverExpiredJobs(workspace.id, { now });
       const killActive = await withWorkspaceTransaction(workspace.id, (tx) => isKillSwitchActive(workspace.id, tx));
       if (killActive) continue;
+      // Re-check immediately before scheduling/claiming (TOCTOU): STOP may have
+      // been raised while crash recovery for this workspace was running.
+      if (stopGateActive()) {
+        trace('engine_tick.workspace_stopped', { span: tickSpan, workerId, workspaceId: workspace.id });
+        continue;
+      }
 
       if (discoveryEnabled()) {
         summary.scheduledSearchesQueued += await enqueueDueDiscoverySchedules(workspace.id, now);
@@ -342,7 +363,7 @@ export async function runEngineTick(opts: EngineTickOptions = {}): Promise<Engin
     }
   }
 
-  if (opts.resumeOrchestrations) {
+  if (opts.resumeOrchestrations && !stopGateActive()) {
     try {
       summary.orchestrationsResumed = await resumeStaleOrchestrations({
         workspaceId: opts.workspaceId ?? null,

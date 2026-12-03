@@ -1,5 +1,212 @@
 # STATE
 
+## TikTok-Sandbox-Blocker & öffentliche Website (2026-12-03)
+
+- Status: **TIKTOK_DESKTOP_OAUTH_READY · PUBLIC_WEBSITE_LIVE · EXTERNAL_BLOCKERS_OPEN**.
+  Vollständiger Bericht: `TIKTOK_SANDBOX_COMPLETION_REPORT.md`.
+  Branch `feature/phase-l`, HEAD `1b50efa` — **kein Commit, kein Push, kein Merge**
+  auf dem Arbeitsbaum; alle 44 uncommitted-Pfade erhalten.
+- **Sicherheitsvorgaben unverändert:** `docs/completion/controller/STOP` aktiv,
+  `PUBLISHING_LIVE_ADAPTERS=0`, `TRUST_PROXY=0`,
+  `API_INTEGRATIONS_OAUTH_BASE_URL` unset, kein Tunnel, kein öffentliches
+  Backend, keine Kostenstellen, keine Secrets in Git/Logs/Frontend, keine
+  öffentlichen TikTok-Posts, kein Audit-Umgehen, keine destruktiven
+  Git-Operationen, keine vorgetäuschten Testergebnisse, keine
+  Agentenaktivierung.
+- **TikTok Desktop Login Kit** umgesetzt und getestet:
+  `TIKTOK_OAUTH_MODE` (opt-in, Default `web`, Fail-Closed →
+  `INVALID_TIKTOK_OAUTH_MODE`), Loopback-Redirect aus dem Request-Origin
+  (Fail-Closed → `TIKTOK_DESKTOP_LOOPBACK_REQUIRED`, beide 503), S256-PKCE im
+  von TikTok geforderten **hex**-Encoding, Encoding reist als `hex:<64hex>` im
+  gespeicherten Challenge. Session-, Rollen- und State-Prüfungen unverändert;
+  State wird erst nach allen lokalen Prüfungen verbraucht.
+  `code_verifier` nur bei PKCE → YouTube-Flows unberührt.
+- **Callback-URI bestätigt:**
+  `http://127.0.0.1:3000/api/api-integrations/oauth/tiktok/callback`
+  (Codepfad + Live-Antwort `400 INVALID_OAUTH_CALLBACK`, kein 404).
+- **Live verifiziert** gegen den laufenden Server: Redirect-URI loopback,
+  `code_challenge` 64 Zeichen hex (`hex64=true`) — nur im Desktop-Modus
+  möglich, Scope `user.info.basic,video.publish`, Cookie
+  `ugc_api_oauth` `Path=/; HttpOnly; SameSite=Lax; Max-Age=600`.
+- **Lokale Konfiguration:** `.env:77 TIKTOK_OAUTH_MODE=desktop` (gitignored,
+  nicht im Status). Dienst neu gestartet, damit `dotenv/config` den Wert lädt.
+- **Credential-Eingabe geprüft, nicht doppelt implementiert:**
+  `api-integration-credential-form` mit `type="password"`,
+  serverseitig AES-256-GCM (`encryptCredential`),
+  `POST /api/api-integrations/:provider/credentials` (Rate-limit 20/min,
+  Operator-Rolle); Antwort liefert nur `credentialHint`, nie das Secret.
+- **Öffentliche Website (kostenlos, GitHub Pages):**
+  `https://kaishinglo-create.github.io/ugc-affiliate-creator-clipping-os/`
+  — 8 Seiten (`index`, `features`, `roadmap`, `privacy`, `terms`, `imprint`,
+  `contact`, `data`) + `styles.css` + `assets/mark.svg`. Alle 11 Pfade auf
+  HTTP 200 geprüft, HTTPS erzwungen (301). Veröffentlicht über **neuen,
+  separaten Branch `gh-pages`** aus einem temporären Verzeichnis außerhalb
+  des Arbeitsbaums — der Arbeitsbaum wurde nicht committet, nicht gestasht.
+  Quelle liegt neu unter `website/` (untracked).
+- **Bestehende Vercel-Seite geprüft, nicht dupliziert:** kein `vercel.json`,
+  kein `.vercel`, `vercel whoami` = Logged out, keine Vercel-Konfiguration
+  jemals im Repository; `https://ugc-affiliate-creator-clipping-os.vercel.app`
+  liefert weiterhin 200, ist aber nicht pflegbar. Deren Farbwelt und Wortmarke
+  wurden als Designvorlage **übernommen**, nicht neu erfunden. Als
+  `homepageUrl` unverändert gelassen.
+- **Branding:** Im Repository existiert **kein** offizielles Logo-Asset.
+  Verwendet wird eine neu erstellte typografische Wortmarke „UGC OS" plus
+  geometrische Bildmarke — **ausdrücklich nicht als offiziell bestätigt**
+  gekennzeichnet.
+- **Rechtstexte** strikt aus der tatsächlichen Datenverarbeitung (bcrypt 12,
+  genau 2 Cookies, FORCE-RLS, Audit-Redaktion, lokale Medien, keine Telemetrie,
+  keine Zahlungsabwicklung). Nicht behauptet: E-Mail-Verifikation,
+  Passwort-Reset, Kontolöschung, Datenexport, GDPR-Konformität
+  (`legalComplianceClaimed: false`), KDP-Integration, „AI Marketing Agency",
+  Impressumsangaben.
+- **Sechs Geschäftsbereiche** abgebildet, Status ehrlich: UGC Affiliate /
+  Clipping / Agent Control = vorhanden; Creator Revenue / Amazon KDP /
+  AI Marketing Agency = **geplant** und als solches gekennzeichnet.
+- **Gates:** `tsc --noEmit` 0 · `eslint .` 0 · Build 0 (240 JS-Dateien) ·
+  `tests/api-integrations-oauth.test.ts` **15/15** · 7 API-Integration-Suiten
+  **24/24** · `qa-full` über den finalen Stand **passed, exit 0,
+  519/519 Tests in 129 Dateien, 0 failures**
+  (`/tmp/opencode/qa-full-run3.log`,
+  Report `…/qa-full-2026-12-03T02-13-49-532Z-20226/report.json`).
+  Vor den Gates geprüft: keine parallelen Schreibarbeiten (15-Min-Fenster).
+- **Externe Blocker (nicht technisch lösbar):**
+  **B1** Anbieter-/Impressumsangaben fehlen vollständig (im Repo nur
+  `LICENSE:3 Copyright (c) 2026 kaishinglo1982` und GitHub-Handle
+  `kaishinglo-create`) — nichts erfunden, auf `imprint.html` einzeln als
+  „Offen" ausgewiesen. **B2** keine Kontakt-E-Mail hinterlegt; einziger Weg
+  sind öffentliche GitHub-Issues. **B3** `TIKTOK_CLIENT_KEY`/`SECRET` fehlen →
+  echter TikTok-Autorisierungslauf noch nicht möglich. **B4** Sandbox nur für
+  private Videos bis App-Audit (nicht umgangen). **B5** kein offizielles
+  Logo. **B6** Vercel nicht pflegbar (ausgeloggt). **B7** Kontolöschung,
+  Datenexport, E-Mail-Verifikation, Passwort-Reset, automatische Fristen
+  nicht implementiert und auch nicht behauptet.
+- **TikTok-Portal-Formularwerte** vollständig vorbereitet (Bericht Abschnitt 7):
+  Authorize/Token-URLs, Redirect-URI, Scopes, PKCE-Regeln, `client_key`,
+  Website-/Datenschutz-/Nutzungsbedingungs-/Impressums-/Kontakt-URL,
+  Beschreibungstext.
+
+## Post-L Reparatur- & Sicherheitspaket — lokale Abnahme (2026-12-03)
+
+- Status: **POST_L_REMEDIATION_LOCAL_ACCEPTANCE_COMPLETE**.
+- Branch `feature/phase-l`, HEAD `1b50efa1dc94fd2c0478705b2dcf1c03a8896e0a`,
+  `origin/main` = `68de13a…` (lokaler Branch voraus; kein Push/PR/Merge/Commit).
+  Arbeitsbaum: 43 uncommitted-Pfade = 39 modified + 4 untracked (35 Code-/Test-
+  Pfade des Pakets, 4 Dokumentationsdateien dieser Abnahme, 3 neue Tests,
+  `website/` aus einer fremden parallelen Quelle — alles erhalten, nichts
+  committet).
+  `docs/completion/controller/STOP` bleibt aktiv; kein Controller-/Supervisor-
+  Start, kein Deployment, Publishing, Paid-Provider oder externer KI-Aufruf.
+- Behobene Befunde (Code + Tests, alles uncommitted):
+  - **STOP global:** `discovery.ts` (Reservierung und externer Call),
+    `media-download.ts` (409 vor DNS/Lookup), `publishing.ts` (Check direkt
+    neben dem Kill-Switch), `jobs.ts::claimJobById` (Gate + zweiter Check vor
+    dem Lease-Write), `phase-g-pipeline.ts` (Preflight →
+    `skipped`/`STOP_ACTIVE`), `recovery-engine.ts` (`recoveryStopped()` ohne
+    Fensterbedingung), `account-refresh-scheduler.ts` (`refreshStopped()` →
+    `stopGateActive()`), Media-Prozess in `index.ts` (zweiter STOP-Check).
+    Engine/Orchestration prüfen `stopGateActive()` bereits auf Branch-HEAD.
+  - **K4-Governance:** Kill-Switch-Recheck vor dem Reservierungs-Write
+    (TOCTOU), Workspace-Binding fremder Approvals, Cap-Race → genau 1 Gewinner.
+  - **Free-only/Budget:** `isFreeModel`-Check der Gateway-Antwort;
+    `/api/ollama/chat` läuft über `reserveRequest`/`recordRequestUsage(…,
+    extra)` — beide KI-Pfade teilen jetzt ein Tagesbudget (`ai_request`);
+    `agent-runtime` übergibt nur `input.provider`.
+  - **B2 Quality-Gate-Containment:** `evaluateClip` nutzt
+    `assertWorkspaceMediaPath`; `realpath`-Prüfung gilt jetzt auch für
+    Basenamen → Symlink-Flucht aus dem Workspace-Root wird mit 400 abgelehnt;
+    der Report persistiert nur den Basenamen.
+  - **B1 FE/BE-Verträge:** Clipping-/Media-Studio in `public/app.js` an die
+    echten Verträge angepasst (Upload `{name,contentBase64}`, Job
+    `sourceName+clips[]`, Result `payload.result.items/transcription`,
+    durationMs→Sekunden); Test-Verträge in `frontend-controls.test.ts` korrigiert.
+  - **Operator-Rolle:** Memory POST/supersede/purge, Approvals decide,
+    Orchestration-Approve, Browser-Control-Approve → MEMBER erhält 403
+    `INSUFFICIENT_ROLE`; Owner/ADMIN bleiben erlaubt.
+  - **Memory-ACL:** `supersedeMemory` erzwingt dieselbe rollenbasierte
+    Sichtbarkeit wie die Read-Pfade (Scope-Negativfall → `null`).
+  - **K3-Revenue-Attribution:** `revenueFeedback()` attribuiert über
+    `clickId`, eigener `unattributed`-Bucket, Provision nur aus
+    `approved`/`paid` (Test: 530 Cent korrekt aufgeteilt).
+  - **Media-Rights:** `mediaRightsStatus`/`assertMediaRights`/
+    `registerDerivedMedia` — Rechte sind eine gespeicherte Fakt über die
+    Quelle, nie eine UI-Assertion; unbekannt → fail closed; Release und
+    Quality-Evaluate nutzen die Fakt statt `body.rightsStatus`.
+  - **TikTok Desktop-OAuth opt-in:** `TIKTOK_OAUTH_MODE` (web-Default,
+    fail-closed bei Tippfehler, hex-S256-PKCE, Loopback-Redirect), in
+    `.env.example` dokumentiert; bestehende Web-Verbindungen unberührt.
+- Tests: **519/519 in 129 Dateien**. Neu: `fe-be-contract` (4: 102 FE-Calls
+  gegen 269 BE-Routen, 0 unmatched, 0 Method-Mismatch), `member-role-403` (6),
+  `quality-route` (5: erlaubter Pfad + `/etc/passwd` + `../` + Basename- und
+  absoluter Symlink-Flucht + leerer Pfad). Erweitert: `stop-gate` (7),
+  `media-jobs` (6, inkl. STOP mid-run → `cancelled`), `k4-governance` (+2),
+  `phase-i` (+1 Idempotenz), `k3-opportunity` (+1 Attribution),
+  `enterprise-memory` (+1 Supersede-Scope). Gates: `tsc --noEmit` 0,
+  `eslint .` 0, Build 0.
+- qa:full: **2 gültige grüne Läufe** über den finalen Stand —
+  `qa-full-2026-12-03T01-03-56-833Z-11053` (PASSED, 519/519, exit 0) und
+  `qa-full-2026-12-03T02-13-49-532Z-20226` (PASSED, 519/519, exit 0, nach der
+  Race-Fix-Iteration). Lauf `01-30-58-765Z-15076` scheiterte ausschließlich am
+  Claim-Race des neuen Media-STOP-Tests (200-ms-Sleep) und wurde durch
+  Polling bis `RUNNING` behoben; seither 3× lokal + `--maxWorkers=1` wiederholt
+  grün. Zwischenlauf-1-und-3 änderte sich nur diese Testdatei, der Quellcode
+  ist identisch.
+- Dienste nach Abnahme: `ugc` läuft (pid 24654, `/health` 200), `control` und
+  `browser` gestoppt; STOP verhindert die Job-Ausführung.
+- Offene Blocker: Vercel-MCP-/CLI-Auth wartet auf User-OAuth (alter
+  Device-Code ungültig); finale Passwort-Rotation
+  (`~/.local/share/opencode/rotate-service-password.sh`) erst nach
+  Sitzungsende; `origin/main` ≠ lokaler HEAD → **Phase-L-GitHub-Integration**
+  (Plan `GITHUB_INTEGRATION_PLAN_POST_K.md` §11) ist der nächste externe
+  Schritt und erfordert explizite Freigabe.
+- Nicht behoben (bewusst außerhalb des Pakets, in den Audit-Berichten als offen
+  vermerkt): Browser-`/download`-No-op und in-memory-Sessions, UI-Ehrlichkeits-
+  Reste, Sicherheitsreste (Audit-Hashkette, Env-in-argv, Four-Eyes),
+  Konsolidierungsschuld/Duplikate, externe Live-Nachweise, Branch-Schutz/PR #80.
+
+## Post-K-Master-Audit & Phasen-K-Finalisierung (2026-12-02)
+
+- Status: **PHASE_K_GITHUB_INTEGRATION_COMPLETE / PHASE_L_LOCAL_ACCEPTANCE_COMPLETE /
+  PHASE_M_ANALYSIS_COMPLETE / POST_K_PRODUCT_READINESS_NOT_MET**.
+- Read-only, ohne Push/PR/Merge, Deployment, Publishing, Paid-Provider oder
+  Controller-Start. `docs/completion/controller/STOP` aktiv; Controller/
+  Supervisor und `ugc`/`control` gestoppt (`services.sh status`: `pid=none`).
+- „41 uncommittete Änderungen" abschließend geklärt: historisch 9 modifizierte
+  + 32 untracked Pfade auf `a159c83` (`POST_K_INVENTORY_AUDIT.md:33-36`,
+  Fassung 2026-11-30), vollständig über PR #103/#104 in `main` integriert.
+  Bei Auditsbeginn `git status --porcelain` = 0; 11 lokale Commits / 32 Dateien
+  auf `feature/phase-l` sind ein anderer Datensatz. Nach dem Audit sind nur
+  Dokumentationsdateien uncommitted (Scope in `PROGRESS.json` vermerkt).
+- Freeze verifiziert: K `1950ec57…` (305 Dateien), L `373ff469…` (323 Dateien,
+  HEAD `f8f9263…`); seit L-Freeze nur zwei Docs-Commits, Code-Diff leer.
+- Job-Differenz bestätigt: 6.863 eindeutige Zeilen (6.713 SUCCEEDED + 150
+  DEAD_LETTER), 7.556 Ereignisse = +600 DL-Retries + 93 Re-Claims; unabhängiger
+  ID-Abgleich 530/530/527/0, 9/9 Checks, `outcome=passed`.
+- GitHub live geprüft: PR #100 CLOSED/Draft/`CONFLICTING` (superseded), #103
+  und #104 MERGED, PR #80 OPEN/`CONFLICTING`, `main` = `origin/main` =
+  `20866bc…`, CI `46533571939` SUCCESS, Branch-Schutz `main` fehlt (404).
+  `feature/phase-l` hat keinen Remote-Branch/PR; `main` ist direkter Vorfahre
+  → keine Merge-Konflikte. Kein Push/PR/Merge ausgeführt.
+- Vollständige GitHub-Integrationsvorbereitung für Phase L (9 Schritte und
+  Abnahmekriterien) in `GITHUB_INTEGRATION_PLAN_POST_K.md` §11 — trocken,
+  nicht ausgeführt; Freigabe weiterhin erforderlich.
+- Fünf geforderte Dokumente erstellt/fortgeschrieben: `POST_K_INVENTORY_AUDIT.md`,
+  `AGENT_RUNTIME_GUARDRAILS_AUDIT.md`, `INTEGRATION_CAPABILITY_MATRIX.md`,
+  `MASTER_ROADMAP_POST_K.md`, `PRODUCT_READINESS_REPORT.md`; `PROGRESS.json`
+  Top-Level-Status synchronisiert.
+- Vier im Code verifizierte Bugs als `CODE_BLOCKED` dokumentiert: Clipping-
+  Studio-Verträge (`public/app.js:811,822,798-805`), `/api/quality/evaluate`
+  ohne Pfad-Containment, `revenueFeedback()` ohne `id` im Select,
+  `refreshImprovements()`-Field-Mismatch. Weitere Lücken: STOP kein globaler
+  Runtime-Stopp, Free-only nicht im Runtime-Pfad, Phase-L-Artefakte ohne
+  Laufzeitkonsument, Memory-ACL aus Query, K4-Check vom Aufrufer steuerbar.
+- Roadmap widerspruchsfrei dedupliziert: ein Runtime/Queue/Scheduler, eine
+  DB, ein Agentenmodell, ein STOP-Gate, ein Budget, ein Secret-Pfad, ein
+  Browser-/MECE-Pfad. L.0/L.9/L.10, N.8–N.10, O.9, Q.5 als konkrete
+  Arbeitspakete mit Zielen, Bausteinen, Lücken, Abhängigkeiten, Security,
+  Free-only, Abnahme und Tests beschrieben. Keine neuen parallelen Systeme.
+- STOP bleibt aktiv, Controller/Supervisor gestoppt; kein Deployment,
+  Publishing, Paid-Provider, 24/7-Betrieb oder Produktivfreigabe.
+
 ## README aktualisiert (2026-12-02)
 
 - Auf ausdrücklichen Wunsch des Projektinhabers README auf GitHub aktualisiert:
@@ -20,6 +227,55 @@
 - Keine Phase-L-Codeintegration, kein Deployment, Publishing, Provider-Aufruf
   oder Controller-Start durch diese Änderung. Produktionsreife nicht erreicht.
   Letzter gemeldeter lokaler STOP-/Dienstestatus bleibt eine Audit-Angabe.
+
+## Phase M — Analyse abgeschlossen, Implementierung nicht gestartet (2026-12-01)
+
+- Status: **PHASE_M_ANALYSIS_COMPLETE / IMPLEMENTATION_NOT_STARTED**.
+- Read-only Bestandsaufnahme und Deduplizierung gegen Phase-L-Stand und
+  bestehende Plattform-Infrastruktur in `PHASE_M_IMPLEMENTATION_PLAN.md`.
+- M.0 erledigt; M.1/M.2/M.5/M.6 PART (bestehende Modelle/Routen/Views
+  erweiterbar); M.3/M.4/M.7 MISSING; keine DUPLICATE-Funktionen geplant.
+- Keine zweite Runtime, Queue, Credential-, Browser-, Memory- oder
+  Audit-Architektur. Öffentliche Antworten/Verträge/Reuse nur über bestehende
+  Approval-/Kill-Switch-Gates. Keine Paid-Provider, kein Push/PR/Merge.
+
+## Phase L — lokale Gesamtabnahme abgeschlossen (2026-12-01)
+
+- Status: **PHASE_L_LOCAL_ACCEPTANCE_COMPLETE**; Branch `feature/phase-l`,
+  HEAD `f8f9263731d1e04bc1f3807a4fbf8aed59c2eed4`. Working Tree sauber,
+  `git diff --check` sauber, kein Push/PR/Merge.
+- L.1–L.8 abgeschlossen: Registry, Versionierung, Evaluation, Memory,
+  Wissenstransfer, Replay/Simulation, UI, Abnahme. Nachweis
+  `PHASE_L_ACCEPTANCE.md`; Plan `PHASE_L_IMPLEMENTATION_PLAN.md`;
+  Inventar `PHASE_L_INVENTORY.md`.
+- Gates: Typecheck/ESLint/Build Exit 0; Vitest **474/474 in 123 Dateien**
+  (0 failed, 0 skipped); 28 neue Phase-L-Tests; Playwright 9/9; MECE 30/30;
+  Frontend 23/23; Medienregression PASS; RLS 61/0; Security-Scan 594/3/0;
+  2× `qa:full` 474/474, Exit 0, Watchdog aus.
+- 57 Migrationen (6 neue), Source-Freeze `373ff469…` (323 Dateien,
+  reproduzierbar geprüft).
+- STOP aktiv, Controller/Supervisor gestoppt, `ugc`/`control` gestoppt; kein
+  Deployment/Publishing/Paid-Provider/24-7; keine Produktivfreigabe.
+
+## Phase L — Implementierung in_progress (2026-12-01, historisch)
+
+- Branch `feature/phase-l`, Basis `20866bc02aff3fe94847d7472bfd106a65033e08`,
+  HEAD `78b227a`. Kein Push/PR/Merge, kein Deployment/Publishing.
+- L.1 `6a85df3` Skill-Registry (Skill-Tabelle+RLS, Service, `/api/skills`, 4 Tests).
+- L.2 `223655b` Versionierung/Dependencies (SkillVersion, Hash, Zyklen-/Cross-
+  Workspace-Sperre, 5 Tests).
+- L.3 `85666a0` lokale Evaluation + Aktivierungsgate (SkillEvaluation, 6 Checks,
+  4 Tests; keine externen Calls).
+- L.4 `78b227a` Enterprise Memory (Provenance/Retention/ACL, `/api/memory*`,
+  5 Tests). Kein zweites Memory-System.
+- Gates nach L.4: Typecheck/ESLint/`git diff --check` grün; neue Tests 18/18;
+  vollständige Suite **464/464 in 121 Dateien**, Exit 0, 995,71 s, 0 Fehler;
+  RLS **59 Tabellen/0 Issues** mit `ugc_os_app`; 55 Migrationen.
+- Status: **PHASE_L_IMPLEMENTATION_IN_PROGRESS**. L.5–L.8, Phase-L-Abnahme,
+  2× `qa:full` und Browser-Gates stehen aus.
+- STOP aktiv, Controller/Supervisor gestoppt, keine externe Live-Aktion,
+  keine Paid-Provider. Details: `PHASE_L_IMPLEMENTATION_PLAN.md` §12–13,
+  `PHASE_L_INVENTORY.md`, `docs/testing/evidence/phase-l/baseline.json`.
 
 ## Phase K — GitHub-Integration abgeschlossen (2026-11-30)
 

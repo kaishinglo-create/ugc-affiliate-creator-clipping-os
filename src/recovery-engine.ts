@@ -10,6 +10,7 @@ import { z } from 'zod';
 import { withWorkspaceTransaction } from '../lib/db.js';
 import { writeAuditEvent } from '../lib/audit.js';
 import { isKillSwitchActive } from '../lib/security.js';
+import { stopGateActive } from './stop-gate.js';
 
 export type RecoveryAction = 'report_only' | 'clear_stale_lease' | 'promote_due_retry_wait';
 
@@ -76,10 +77,18 @@ function parseWindow(value: unknown) {
 }
 
 export function recoveryStopped() {
-  // Production default is unchanged; the override exists solely so isolated
-  // tests can use their own stop file instead of mutating the repository one.
-  const stopFile = String(process.env.PHASE_K_RECOVERY_STOP_FILE || 'docs/completion/controller/STOP');
-  return existsSync(stopFile) || existsSync('docs/completion/CONTROLLER_STOP_REQUESTED');
+  // One authoritative gate. `UGC_STOP_FILE` (isolated tests) wins; the legacy
+  // override is still honoured when no new-style override is present. The
+  // production repository flag remains the default and is never rewritten.
+  if (!String(process.env.UGC_STOP_FILE || '').trim() && String(process.env.PHASE_K_RECOVERY_STOP_FILE || '').trim()) {
+    const stopFile = String(process.env.PHASE_K_RECOVERY_STOP_FILE);
+    try {
+      return existsSync(stopFile) || existsSync('docs/completion/CONTROLLER_STOP_REQUESTED');
+    } catch {
+      return true;
+    }
+  }
+  return stopGateActive();
 }
 
 export async function planRecovery(input: {
@@ -221,9 +230,10 @@ export async function executeRecovery(input: {
     if (!incident) throw invalid('INCIDENT_NOT_FOUND', 404);
     const plan = run.plan as RecoveryPlan;
     if (plan.incidentId !== incident.id) throw invalid('PLAN_MISMATCH', 409);
-    if (run.windowStart) {
-      if (recoveryStopped()) throw invalid('RECOVERY_STOPPED', 409);
-      if (now < run.windowStart || now >= run.windowEnd) throw invalid('OUTSIDE_RECOVERY_WINDOW', 409);
+    // STOP blocks every recovery execution, with or without a time window.
+    if (recoveryStopped()) throw invalid('RECOVERY_STOPPED', 409);
+    if (run.windowStart && (now < run.windowStart || now >= run.windowEnd)) {
+      throw invalid('OUTSIDE_RECOVERY_WINDOW', 409);
     }
     // Keep the job mutation, rollback snapshot and audit in one transaction.
     await tx.$executeRawUnsafe('SAVEPOINT recovery_action');

@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Kontotrennung und Datenlöschung in UGC OS: Trennung von Arbeitsbereichen über Rollen und Datenbank-Ebenenberechtigung, sowie die tatsächlich vorhandenen Löschmöglichkeiten.">
+<title>UGC OS · Kontotrennung &amp; Datenlöschung</title>
+<link rel="icon" href="./assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <a class="brand" href="./index.html"><img src="./assets/mark.svg" alt=""> UGC OS</a>
+    <nav class="main" aria-label="Hauptnavigation">
+      <a href="./index.html">Start</a>
+      <a href="./features.html">Funktionen</a>
+      <a href="./roadmap.html">Roadmap</a>
+      <a href="./privacy.html">Datenschutz</a>
+      <a href="./terms.html">Nutzungsbedingungen</a>
+      <a href="./imprint.html">Impressum</a>
+      <a href="./contact.html">Kontakt</a>
+      <a href="./data.html" aria-current="page">Kontotrennung &amp; Löschung</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <p class="status">Kontotrennung und Datenlöschung · Stand 3. Dezember 2026</p>
+    <h1>Trennung, Rollen und Löschung</h1>
+    <p class="lede">Wie Arbeitsbereiche voneinander getrennt sind, welche Rollen welche Befugnisse haben und welche Löschmöglichkeiten tatsächlich vorhanden sind — inklusive dessen, was fehlt.</p>
+  </section>
+
+  <section>
+    <h2>1. Trennung von Arbeitsbereichen</h2>
+    <ul>
+      <li><strong>Arbeitsbereiche (Workspaces)</strong> sind die Grundeinheit. Jede Person gehört einem oder mehreren Arbeitsbereichen an, jeder Datensatz gehört genau einem Arbeitsbereich.</li>
+      <li><strong>Datenbank-Ebenenberechtigung (Row-Level Security)</strong> erzwingt die Trennung auf Datenbankebene. Jede Datenbankabfrage wird im Kontext des aktiven Arbeitsbereichs ausgeführt; Daten anderer Arbeitsbereiche sind damit auch bei einem Programmierfehler nicht abrufbar.</li>
+      <li><strong>Alle Datenzugriffe laufen über eine zentrale Transaktionsfunktion</strong>, die den Arbeitsbereichskontext setzt und die Ebenenberechtigung durchsetzt. Es gibt keinen Datenzugriff außerhalb dieses Weges.</li>
+      <li><strong>Medien sind getrennt abgelegt</strong> — jedes Arbeitsbereich besitzt eigenes Verzeichnis <code>ugc-media/&lt;Arbeitsbereich-ID&gt;</code>.</li>
+      <li><strong>Schlüssel und Zugangsdaten</strong> werden je Arbeitsbereich verwaltet und verschlüsselt gespeichert.</li>
+      <li><strong>Protokolleinträge</strong> sind dem Arbeitsbereich zugeordnet und werden mit dessen Löschung entfernt.</li>
+    </ul>
+
+    <div class="note">
+      <h3>Hinweis zur Prüfung</h3>
+      <p>Die Trennung wird durch automatisierte Tests abgedeckt, die den Zugriff über Arbeitsbereichsgrenzen hinweg prüfen und bei Verstößen abbrechen. In einer Umgebung mit erweiterten Datenbankrechten können einzelne Prüfungen dieses Verfahrens nicht sichtbar greifen — die Anwendungsebene erzwingt die Trennung in jedem Fall.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>2. Rollen und Befugnisse</h2>
+    <table>
+      <thead><tr><th>Rolle</th><th>Befugnisse</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><code>OWNER</code></td>
+          <td>Vollzugriff auf den Arbeitsbereich. <strong>Einzige Rolle</strong> für die unwiderrufliche Löschung des gesamten Arbeitsbereichs. Auch Administratoren dürfen den Arbeitsbereich nicht löschen.</td>
+        </tr>
+        <tr>
+          <td><code>ADMIN</code></td>
+          <td>Verwaltungsaufgaben, Verbindung externer Plattformen, Aufbewahrungs- und Bereinigungsvorgänge sowie Einwilligungsverwaltung. <strong>Nicht</strong> berechtigt zur Löschung des Arbeitsbereichs.</td>
+        </tr>
+        <tr>
+          <td><code>MEMBER</code></td>
+          <td>Mitarbeit innerhalb des Arbeitsbereichs. Keine administrativen, keine löschenden Befugnisse.</td>
+        </tr>
+      </tbody>
+    </table>
+    <p>Jede Zugriffsprüfung erfolgt gegen die Rolle im aktuellen Kontext; fehlende Berechtigung führt zu einer Ablehnung mit dem Fehlercode <code>INSUFFICIENT_ROLE</code>.</p>
+  </section>
+
+  <section>
+    <h2>3. Vorhandene Löschmöglichkeiten</h2>
+
+    <h3>3.1 Löschung eines gesamten Arbeitsbereichs</h3>
+    <ul>
+      <li><strong>Wer:</strong> ausschließlich die Rolle <code>OWNER</code>.</li>
+      <li><strong>Wie:</strong> ausdrückliche Bestätigung mit zwei unabhängigen Schritten — eine ausdrückliche Bestätigungsmarkierung <em>und</em> die Eingabe des Arbeitsbereichs-Slug. Ohne beide Angaben wird der Vorgang abgelehnt.</li>
+      <li><strong>Was gelöscht wird:</strong> alle Arbeitsbereichsdaten — Einträge, Aufgaben, Medienquellen, Mitgliedschaften, Agentenläufe, Protokolle und der Arbeitsbereich selbst.</li>
+      <li><strong>Mediendateien:</strong> werden ausschließlich aus dem Verzeichnis des betroffenen Arbeitsbereichs entfernt. Dateien außerhalb dieses Verzeichnisses werden <strong>nicht</strong> angerührt; der Pfad wird vor dem Löschen geprüft.</li>
+      <li><strong>Unwiderruflich:</strong> der Vorgang ist endgültig. Ein Wiederherstellen ist nicht vorgesehen.</li>
+    </ul>
+
+    <h3>3.2 Aufbewahrungsübersicht</h3>
+    <ul>
+      <li>Zeigt den Bestand und die Zusammensetzung der Daten je Kategorie im Arbeitsbereich.</li>
+      <li>Verfügbar für angemeldete Mitglieder.</li>
+      <li>Gibt den Rechtsstatus ausdrücklich als <strong>nicht beansprucht</strong> zurück — es wird keine rechtliche Konformität behauptet.</li>
+      <li>Es gibt <strong>keine automatische Aufbewahrungsfrist</strong> und keine automatische Löschung nach Fristablauf.</li>
+    </ul>
+
+    <h3>3.3 Bereinigung veralteter Affiliate-Daten</h3>
+    <ul>
+      <li><strong>Wer:</strong> Rollen <code>OWNER</code> und <code>ADMIN</code>.</li>
+      <li><strong>Steuerung:</strong> manuell über ein Mindestalter in Tagen sowie eine ausdrückliche Bestätigung. Ohne Bestätigung wird nichts gelöscht.</li>
+      <li><strong>Umfang:</strong> ausschließlich importierte Affiliate-Daten, die das eingestellte Alter überschreiten.</li>
+    </ul>
+
+    <h3>3.4 Einwilligungen</h3>
+    <ul>
+      <li><strong>Wer:</strong> Rollen <code>OWNER</code> und <code>ADMIN</code>.</li>
+      <li>Einwilligungen können erteilt und <strong>widerrufen</strong> werden; beide Entscheidungen werden protokolliert.</li>
+      <li>Es handelt sich um ein technisches Protokoll von Entscheidungen, nicht um ein Einwilligungsmanagement mit vorgeschriebenen Formularen.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>4. Nicht vorhandene Möglichkeiten</h2>
+    <div class="note blocker">
+      <h3><span class="badge block">Nicht implementiert</span></h3>
+      <ul class="plain">
+        <li><strong>Löschung des Benutzerkontos</strong> — es gibt keinen Weg, das eigene Konto zu löschen. Gelöscht werden kann nur ein gesamter Arbeitsbereich; verbleibende Konten ohne Arbeitsbereich bleiben bestehen.</li>
+        <li><strong>Export personenbezogener Daten</strong> — kein automatisierter Auskunfts- oder Datenexport. Eine Auskunft ist nur über den in <a href="./contact.html">Kontakt</a> beschriebenen Weg möglich.</li>
+        <li><strong>Teil-Löschung einzelner Datensätze</strong> — nur die Bereinigung importierter Affiliate-Daten nach Alter ist vorgesehen.</li>
+        <li><strong>Wiederherstellung nach Löschung</strong> — nicht vorgesehen; der Vorgang ist endgültig.</li>
+        <li><strong>Automatische Löschung nach Frist</strong> — nicht vorgesehen.</li>
+      </ul>
+      <p>Diese Punkte sind bewusst ausgewiesen, weil sie ansonsten leicht den Eindruck erwecken würden, sie seien vorhanden.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>5. Vorgehen in der Praxis</h2>
+    <table>
+      <thead><tr><th>Ziel</th><th>Schritt</th></tr></thead>
+      <tbody>
+        <tr><td>Arbeitsbereich endgültig entfernen</td><td>Als <code>OWNER</code> anmelden, im Bereich Datenschutz die Arbeitsbereichslöschung auslösen, Bestätigung setzen und den Arbeitsbereichs-Slug eingeben.</td></tr>
+        <tr><td>Bestand prüfen</td><td>Aufbewahrungsübersicht im Bereich Datenschutz aufrufen.</td></tr>
+        <tr><td>Importierte Affiliate-Daten bereinigen</td><td>Bereinigung mit Mindestalter in Tagen auslösen und ausdrücklich bestätigen.</td></tr>
+        <tr><td>Einwilligung widerrufen</td><td>Entscheidung im Bereich Datenschutz auf „widerrufen" umstellen; die Änderung wird protokolliert.</td></tr>
+        <tr><td>Konto löschen oder Daten exportieren</td><td><strong>Nicht möglich.</strong> Bitte über den in <a href="./contact.html">Kontakt</a> beschriebenen Weg anfragen.</td></tr>
+      </tbody>
+    </table>
+
+    <div class="note">
+      <h3>Vor der Löschung</h3>
+      <p>Exportieren Sie erforderliche Unterlagen vorab selbst. Nach der Löschung sind die Daten weder wiederherstellbar noch über einen Export zugänglich.</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="cols">
+      <div>
+        <h4>Projekt</h4>
+        <ul>
+          <li><a href="./index.html">Startseite</a></li>
+          <li><a href="./features.html">Funktionsübersicht</a></li>
+          <li><a href="./roadmap.html">Roadmap</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Rechtliches</h4>
+        <ul>
+          <li><a href="./privacy.html">Datenschutz</a></li>
+          <li><a href="./terms.html">Nutzungsbedingungen</a></li>
+          <li><a href="./imprint.html">Impressum</a></li>
+          <li><a href="./data.html">Kontotrennung &amp; Löschung</a></li>
+          <li><a href="./contact.html">Kontakt</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Quellcode</h4>
+        <ul>
+          <li><a href="https://github.com/kaishinglo-create/ugc-affiliate-creator-clipping-os">Repository auf GitHub</a></li>
+          <li><a href="https://github.com/kaishinglo-create/ugc-affiliate-creator-clipping-os/blob/main/MASTER_ROADMAP_POST_K.md">Technische Roadmap</a></li>
+          <li><a href="https://github.com/kaishinglo-create/ugc-affiliate-creator-clipping-os/blob/main/LICENSE">MIT-Lizenz</a></li>
+        </ul>
+      </div>
+    </div>
+    <p class="legal">© 2026 kaishinglo1982 · UGC Affiliate Creator Clipping OS · MIT-Lizenz. Kontolöschung und Datenexport sind nicht implementiert.</p>
+  </div>
+</footer>
+</body>
+</html>
