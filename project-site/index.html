@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="UGC OS ist ein lokales Entwicklungsprojekt für UGC Affiliate, Creator Revenue, Clipping und geplante KDP-Workflows.">
+<title>UGC OS · Projektübersicht</title>
+<style>
+:root{color-scheme:dark;--bg:#101819;--panel:#172324;--line:#354849;--text:#eff6ed;--muted:#b3c5bd;--accent:#d9fc91}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:1rem/1.6 system-ui,sans-serif}
+.wrap{width:min(70rem,calc(100% - 3rem));margin:auto}header{border-bottom:1px solid var(--line)}header .wrap{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1.1rem 0}a{color:inherit;text-underline-offset:.25em}a:focus-visible{outline:2px solid var(--accent);outline-offset:.25rem}.brand{font-weight:750;color:var(--accent);letter-spacing:.07em}
+.hero{padding:clamp(3rem,9vw,7.5rem) 0 3rem}.status{color:var(--accent);font-size:.875rem;font-weight:650}h1{font-size:clamp(2.6rem,7vw,6.1rem);letter-spacing:-.07em;line-height:1;margin:.9rem 0 1.4rem;max-width:12ch}h2{font-size:clamp(1.7rem,3vw,2.4rem);line-height:1.15;letter-spacing:-.04em}p{color:var(--muted);max-width:63ch}.hero p{font-size:1.15rem}.button{display:inline-block;margin-top:.85rem;padding:.65rem 1rem;background:var(--accent);color:var(--bg);border-radius:.35rem;text-decoration:none;font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}.card{padding:1.45rem;border:1px solid var(--line);border-radius:.6rem;background:var(--panel)}h3{margin:0;font-size:1.2rem}.card p{margin:.5rem 0 0}footer{border-top:1px solid var(--line);padding:1rem 0 2rem}@media(max-width:40rem){.grid{grid-template-columns:1fr}}
+
+header nav{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:.45rem 1.2rem}
+header .wrap{flex-wrap:wrap}
+.section{margin:clamp(3rem,7vw,5rem) 0}
+.flow{list-style:none;padding:0;margin:1.75rem 0;counter-reset:workflow}
+.flow>li{position:relative;counter-increment:workflow;margin:0 0 1.4rem;padding:1.15rem 1.25rem 1.15rem 3.8rem;border:1px solid var(--line);border-radius:.6rem;background:var(--panel)}
+.flow>li::before{content:counter(workflow);position:absolute;top:1.1rem;left:1.05rem;width:1.9rem;line-height:1.9rem;text-align:center;border-radius:50%;background:var(--accent);color:var(--bg);font-weight:750}
+.flow>li:not(:last-child)::after{content:"";position:absolute;left:1.95rem;top:100%;height:1.45rem;border-left:2px solid var(--accent)}
+.flow p{margin:.35rem 0 0}
+.branches,.roadmap{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem}
+.branches{margin-top:.85rem}
+.branch{border-left:2px solid var(--line);padding-left:.8rem}
+.branch:first-child{border-color:var(--accent)}
+.roadmap{list-style:none;padding:0;margin:1.5rem 0}
+.phase,.phase-status{font-size:.875rem;font-weight:650;color:var(--accent)}
+.phase{display:block;margin-bottom:.3rem}
+.phase-status{display:inline-block;margin-top:.35rem;padding:.1rem .5rem;border:1px solid var(--line);border-radius:.3rem}
+@media(max-width:40rem){.branches,.roadmap{grid-template-columns:1fr}}
+.hero-actions{display:flex;flex-wrap:wrap;align-items:center;gap:.7rem 1.15rem;margin-top:1.2rem}
+.hero-actions .button{margin-top:0}
+.hero .local-note{font-size:.9rem;margin:.75rem 0 0}
+</style>
+</head>
+<body>
+<header><div class="wrap"><span class="brand">UGC OS</span><nav aria-label="Seitennavigation"><a href="#module">Module</a><a href="#funktionsschema">Funktionsschema</a><a href="#roadmap">Roadmap</a></nav></div></header>
+<main class="wrap">
+<section class="hero">
+<div class="status">Entwicklungsprojekt · Lokaler Betrieb</div>
+<h1>UGC Affiliate Creator Clipping OS</h1>
+<p>Eine lokale Arbeitsumgebung für agentengestützte Recherche, Medienproduktion und Auswertung. Das System verbindet Content-Workflows mit nachvollziehbaren Freigaben.</p>
+<div class="hero-actions">
+  <a class="button" href="http://127.0.0.1:3000/" target="_blank" rel="noopener noreferrer" aria-describedby="local-dashboard-note">Lokales Dashboard öffnen</a>
+  <a href="https://github.com/kaishinglo-create/ugc-affiliate-creator-clipping-os">Quellcode auf GitHub</a>
+</div>
+<p id="local-dashboard-note" class="local-note">Öffnet die UGC-OS-App auf diesem Gerät. Der lokale UGC-Dienst muss auf Port 3000 laufen.</p>
+</section>
+<section id="module" aria-labelledby="module-title">
+<h2 id="module-title">Projektmodule</h2>
+<div class="grid">
+<article class="card"><h3>UGC Affiliate</h3><p>Produkte und Nischen recherchieren, Skripte und Kampagnen vorbereiten und importierte Affiliate-Daten auswerten.</p></article>
+<article class="card"><h3>Creator Revenue</h3><p>Kanäle und Inhalte organisieren und ihre Leistung auswerten. Reale Einnahmen und Rentabilität sind noch nicht nachgewiesen.</p></article>
+<article class="card"><h3>Clipping</h3><p>Autorisierte Quellvideos lokal zu Clips mit Transkription, Untertiteln, Thumbnails und passenden Exportformaten verarbeiten.</p></article>
+<article class="card"><h3>Amazon KDP · geplant</h3><p>Nischen, Märkte und Zielgruppen recherchieren. Buchtexte und Illustrationen erstellen und Publikationsabläufe vorbereiten.</p></article>
+</div>
+</section>
+<section class="section" id="funktionsschema" aria-labelledby="workflow-title">
+<h2 id="workflow-title">Funktionsschema</h2>
+<p>Der geplante Ablauf für Content-Aufträge. Die Agentenleitung priorisiert den Auftrag, die Fachagenten erledigen die Arbeitsschritte und die Job-Warteschlange verfolgt den Bearbeitungsstand.</p>
+<ol class="flow">
+  <li><h3>Auftrag und Quellen erfassen</h3><p>Ein Produkt, ein Kanalziel oder ein autorisiertes Quellvideo gibt den Auftrag vor.</p></li>
+  <li><h3>Recherchieren und produzieren</h3><p>Fachagenten recherchieren und erstellen Skripte oder verarbeiten Quellvideos zu Clips mit Untertiteln, Thumbnails und Exportformaten.</p></li>
+  <li><h3>Qualität prüfen</h3><p>Das System prüft die Ergebnisse und legt sie zur Freigabe für das vorgesehene Konto und Ziel vor.</p></li>
+  <li><h3>Über die Freigabe entscheiden</h3>
+    <div class="branches">
+      <div class="branch"><strong>Freigegeben</strong><p>Die Veröffentlichung kann über das zugeordnete Konto angestoßen werden.</p></div>
+      <div class="branch"><strong>Freigabe fehlt oder abgelehnt</strong><p>Der Auftrag bleibt ausstehend oder geht zur Überarbeitung zurück.</p></div>
+    </div>
+  </li>
+  <li><h3>Veröffentlichte Inhalte auswerten</h3><p>Verfügbare Leistungs- und Affiliate-Daten fließen in die Planung weiterer Inhalte ein.</p></li>
+</ol>
+<p>Die lokale Medienpipeline und Freigabelogik sind vorhanden. Der Nachweis für die vollständige Veröffentlichung und Auswertung mit echten Plattformkonten steht aus.</p>
+</section>
+<section class="section" id="roadmap" aria-labelledby="roadmap-title">
+<h2 id="roadmap-title">Roadmap</h2>
+<p>Dokumentierter Stand vom 2. Dezember 2026. Die Phasen zeigen die geplante Entwicklung bis zur Produktionsabnahme.</p>
+<ul class="roadmap">
+  <li class="card"><span class="phase">Phase K</span><h3>Betriebsgrundlage</h3><span class="phase-status">Auf GitHub integriert</span><p>Job-Warteschlange mit Wiederaufnahme, lokale Medienverarbeitung sowie Konto- und Freigabegrundlagen.</p></li>
+  <li class="card"><span class="phase">Phase L</span><h3>Agentenwissen</h3><span class="phase-status">Lokal abgenommen</span><p>Versionierte Skills, gemeinsames Wissen und die Wiedergabe früherer Entscheidungen. GitHub-Integration und Anbindung an die laufende Agentenausführung stehen aus.</p></li>
+  <li class="card"><span class="phase">Phase M</span><h3>Creator Revenue und Markenführung</h3><span class="phase-status">Analyse abgeschlossen</span><p>Kanalprofile, Strategien, Community, Sponsoring und Wiederverwendung von Inhalten mit geklärten Rechten.</p></li>
+  <li class="card"><span class="phase">Phase N</span><h3>Creative Studio</h3><span class="phase-status">Geplant</span><p>Zentrale Medienbibliothek und wiederverwendbare Produktionsabläufe für mehrsprachige Inhalte.</p></li>
+  <li class="card"><span class="phase">Phase O</span><h3>Finanzen und Auswertung</h3><span class="phase-status">Geplant</span><p>Einnahmen und Kosten pro Kanal, Produkt und Video zuordnen und Rentabilität auswerten.</p></li>
+  <li class="card"><span class="phase">Phase P</span><h3>Hardware und Modelle</h3><span class="phase-status">Geplant</span><p>Lokale Hardware einplanen und Modelle anhand verfügbarer Ressourcen auswählen.</p></li>
+  <li class="card"><span class="phase">Phase Q</span><h3>Mobile Steuerung und Wartung</h3><span class="phase-status">Geplant</span><p>Freigaben und Meldungen mobil bearbeiten sowie Updates kontrolliert einspielen.</p></li>
+  <li class="card"><span class="phase">Phase R</span><h3>Amazon KDP</h3><span class="phase-status">Geplant</span><p>Nischen recherchieren, Buchtexte und Illustrationen produzieren, Titel für KDP vorbereiten und Veröffentlichungen verwalten.</p></li>
+  <li class="card"><span class="phase">Phase S</span><h3>Bereichsübergreifende Steuerung</h3><span class="phase-status">Geplant</span><p>Prioritäten und Ressourcen für die vier Geschäftsbereiche gemeinsam planen.</p></li>
+  <li class="card"><span class="phase">Phase T</span><h3>Produktionsabnahme</h3><span class="phase-status">Geplant</span><p>Freigegebene Abläufe mit autorisierten Konten, Dauerbetrieb und Wiederherstellung im Betrieb nachweisen.</p></li>
+</ul>
+<p><a href="https://github.com/kaishinglo-create/ugc-affiliate-creator-clipping-os/blob/main/MASTER_ROADMAP_POST_K.md">Technische Roadmap auf GitHub</a> · <a href="https://github.com/kaishinglo-create/ugc-affiliate-creator-clipping-os#projektstatus-und-nachweise">Projektstand und Nachweise</a></p>
+</section>
+</main>
+<footer><div class="wrap">UGC Affiliate Creator Clipping OS</div></footer>
+</body>
+</html>
