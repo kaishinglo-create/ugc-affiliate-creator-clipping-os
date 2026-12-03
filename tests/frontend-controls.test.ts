@@ -338,16 +338,15 @@ describe('frontend controls regression', () => {
     expect(hooksFormat(h.hooks)).toBe('€12.50');
   });
 
-  it('calls the media job contract endpoints and exposes real controls', async () => {
+  it('uses the real media API contracts and exposes real controls', async () => {
     const h = createHarness({
-      '/api/media/upload': { body: { asset: { name: 'clip.mp4' } } },
+      '/api/media/upload': { body: { upload: { name: 'clip.mp4', bytes: 3 } } },
       '/api/media/jobs': { body: { job: { id: 'job-1', name: 'clip.mp4' } } },
       '/api/media/jobs/job-1/process': { body: { job: { id: 'job-1', stage: 'processing' } } },
-      '/api/media/jobs/job-1': { body: { job: { id: 'job-1', stage: 'succeeded', progress: 1, result: {
-        clips: [{ name: 'clip-1.mp4', startMs: 0, endMs: 5000 }],
+      '/api/media/jobs/job-1': { body: { job: { id: 'job-1', stage: 'succeeded', progress: 1, payload: { result: {
+        items: [{ outputName: 'clip-1.mp4', ok: true, durationMs: 5000 }],
         cues: [{ start: 0, end: 1, text: 'hello' }],
-        subtitles: 'hello',
-      } } } },
+      } } } } },
       '/api/media/files/clip.mp4': { body: 'preview', contentType: 'video/mp4' },
       '/api/jobs/job-1/cancel': { body: { ok: true } },
       '/api/jobs/job-1/retry': { body: { ok: true } },
@@ -359,23 +358,28 @@ describe('frontend controls regression', () => {
 
     await h.hooks.uploadMedia({ name: 'clip.mp4', content: 'QUJD' });
     const upload = h.calls.find((call) => call.url === '/api/media/upload')!;
-    expect(upload.body).toEqual({ basename: 'clip.mp4', file: 'QUJD' });
+    expect(upload.body).toEqual({ name: 'clip.mp4', contentBase64: 'QUJD' });
     expect(upload.opts.headers['X-Workspace-Id']).toBe('ws-1');
     expect(upload.opts.credentials).toBe('include');
 
     await h.hooks.createMediaJob('clip.mp4', 'de');
-    expect(h.calls.find((call) => call.url === '/api/media/jobs')!.body).toEqual({ name: 'clip.mp4', language: 'de' });
+    expect(h.calls.find((call) => call.url === '/api/media/jobs')!.body).toEqual({
+      sourceName: 'clip.mp4', language: 'de',
+      clips: [{ name: 'clip-draft-1.mp4', start: 0, duration: 10, vertical: true }],
+    });
 
     await h.hooks.processMediaJob('job-1');
     await h.hooks.pollMediaJob('job-1');
     await h.hooks.previewMediaFile('clip.mp4');
     await h.hooks.cancelMediaJob('job-1');
     await h.hooks.retryMediaJob('job-1');
+    h.hooks.mediaState().subtitles = 'hello';
     await h.hooks.detectHighlights();
     await h.hooks.writeSubtitles();
 
     const media = h.hooks.mediaState();
     expect(media.clips).toHaveLength(1);
+    expect(media.clips[0].name).toBe('clip-1.mp4');
     media.selectedClips = [0];
     media.asset = { name: 'clip.mp4' };
     await h.hooks.exportSelectedClips();

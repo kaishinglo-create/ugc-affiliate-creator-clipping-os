@@ -797,20 +797,35 @@ function readFileAsBase64(file) {
 
 function extractMediaResult(result) {
   const media = mediaState();
-  media.clips = result && Array.isArray(result.clips) ? result.clips : [];
-  media.highlights = result && Array.isArray(result.highlights) ? result.highlights : [];
-  media.subtitles = result && typeof result.subtitles === "string" ? result.subtitles : (result && result.transcript && typeof result.transcript.text === "string" ? result.transcript.text : "");
+  // The backend persists exported clips in `result.items` (and a transcription
+  // projection in `result.transcription`), not in `result.clips`.
+  const items = result && Array.isArray(result.items) ? result.items : (result && Array.isArray(result.clips) ? result.clips : []);
+  media.clips = items.map((item, index) => ({
+    name: item && (item.outputName || item.name) || "clip-" + (index + 1) + ".mp4",
+    ok: item && item.ok === true,
+    error: item && item.error || null,
+    durationMs: item && item.durationMs || 0,
+  }));
+  const transcription = result && result.transcription;
+  media.highlights = transcription && Array.isArray(transcription.highlights) ? transcription.highlights : (result && Array.isArray(result.highlights) ? result.highlights : []);
+  // Full transcript text is intentionally not returned by the job result.
+  media.subtitles = transcription && transcription.textLength ? "Transcript available (" + transcription.textLength + " characters); full text via the transcription endpoint." : "";
   media.subtitlesCues = result && Array.isArray(result.cues) ? result.cues : [];
   media.selectedClips = media.selectedClips.filter((i) => i < media.clips.length);
+}
+
+function mediaResult(job) {
+  return job && job.payload && job.payload.result ? job.payload.result : (job && job.result ? job.result : null);
 }
 
 async function uploadMedia(file) {
   const basename = fileNameFrom(file);
   if (!basename) throw new Error("INVALID_FILE_NAME");
   const content = await readFileAsBase64(file);
-  const res = await api("/api/media/upload", { method:"POST", body: JSON.stringify({ basename, file: content }) });
+  // Backend contract: { name, contentBase64 } -> { upload: { name, bytes, previewUrl } }.
+  const res = await api("/api/media/upload", { method:"POST", body: JSON.stringify({ name: basename, contentBase64: content }) });
   const media = mediaState();
-  media.asset = res && (res.asset || res.file) || null;
+  media.asset = res && (res.upload || res.asset || res.file) || null;
   media.error = null;
   return media.asset;
 }
@@ -819,8 +834,22 @@ async function createMediaJob(name, language) {
   const clean = String(name || "").trim();
   if (!clean) throw new Error("FILE_NAME_REQUIRED");
   const lang = MEDIA_LANGUAGES.indexOf(language) >= 0 ? language : "auto";
-  const res = await api("/api/media/jobs", { method:"POST", body: JSON.stringify({ name: clean, language: lang }) });
   const media = mediaState();
+  // Backend contract: sourceName + clips[] (each with name/start/duration).
+  // Use real detected highlights when present; otherwise start from a bounded
+  // local draft clip and let the backend report CLIP_OUT_OF_RANGE honestly.
+  const highlights = Array.isArray(media.highlights) ? media.highlights : [];
+  const clips = highlights.length
+    ? highlights.slice(0, 12).map((highlight, index) => ({
+        name: clean.replace(/\.[^.]+$/, "") + "-highlight-" + (index + 1) + ".mp4",
+        start: clipTime(highlight, "start"),
+        duration: Math.max(0.1, clipTime(highlight, "end") - clipTime(highlight, "start")),
+        vertical: true,
+      }))
+    : [{ name: clean.replace(/\.[^.]+$/, "") + "-draft-1.mp4", start: 0, duration: 10, vertical: true }];
+  const body = { sourceName: clean, language: lang, clips };
+  if (media.subtitlesName) body.subtitlesName = media.subtitlesName;
+  const res = await api("/api/media/jobs", { method:"POST", body: JSON.stringify(body) });
   media.job = res && (res.job || res) || null;
   media.error = null;
   return media.job;
@@ -832,7 +861,8 @@ async function processMediaJob(id) {
   const res = await api("/api/media/jobs/" + encodeURIComponent(jobId) + "/process", { method:"POST", body: JSON.stringify({}) });
   const media = mediaState();
   media.job = res && (res.job || res) || media.job;
-  if (media.job && media.job.result) extractMediaResult(media.job.result);
+  const result = mediaResult(media.job);
+  if (result) extractMediaResult(result);
   return media.job;
 }
 
@@ -842,7 +872,8 @@ async function pollMediaJob(id) {
   const res = await api("/api/media/jobs/" + encodeURIComponent(jobId));
   const media = mediaState();
   media.job = res && (res.job || res) || null;
-  if (media.job && media.job.result) extractMediaResult(media.job.result);
+  const result = mediaResult(media.job);
+  if (result) extractMediaResult(result);
   return media.job;
 }
 
@@ -872,7 +903,17 @@ async function retryMediaJob(id) {
 
 async function detectHighlights() {
   const media = mediaState();
-  const text = media.subtitles || (media.job && media.job.result && media.job.result.text) || "";
+  // Job results already carry bounded highlight projections from the real
+  // transcript. Reuse them; only fall back to an explicit text analysis when
+  // the caller supplies transcript text (the job deliberately omits full text).
+  const jobResult = mediaResult(media.job);
+  const existing = jobResult && jobResult.transcription && Array.isArray(jobResult.transcription.highlights)
+    ? jobResult.transcription.highlights : [];
+  if (existing.length) {
+    media.highlights = existing;
+    return media.highlights;
+  }
+  const text = media.subtitles && !media.subtitles.startsWith("Transcript available") ? media.subtitles : "";
   if (!String(text).trim()) throw new Error("NO_TRANSCRIPT_TO_ANALYZE");
   const keywords = $("#media-keywords") ? String($("#media-keywords").value || "").split(",").map((k) => k.trim()).filter(Boolean) : [];
   const res = await api("/api/media/transcription/highlights", { method:"POST", body: JSON.stringify({ text:String(text), keywords:keywords, limit:5 }) });
@@ -909,7 +950,12 @@ async function exportSelectedClips() {
     const clip = media.clips[i];
     const start = clipTime(clip, "start");
     const end = clipTime(clip, "end");
-    const duration = end > start ? end - start : Number(clip && clip.durationSec || clip && clip.duration);
+    // Job results report durationMs; export expects seconds. Accept both real
+    // projections and older second-based shapes, never fabricate a duration.
+    const ms = Number(clip && clip.durationMs);
+    const duration = end > start ? end - start
+      : Number.isFinite(ms) && ms > 0 ? ms / 1000
+      : Number(clip && clip.durationSec || clip && clip.duration);
     if (!Number.isFinite(duration) || duration <= 0) throw new Error("CLIP_" + i + "_HAS_NO_DURATION");
     const outputName = fileNameFrom(clip.name || clip.fileName || "clip-" + (i + 1) + ".mp4") || "clip-" + (i + 1) + ".mp4";
     const body = { inputName, outputName, start, duration, vertical:true };
@@ -1257,8 +1303,15 @@ async function wireEvents() {
           const field = name === "phaseg-release" ? "phaseg-output" : "phaseg-source";
           rightsFile = String(document.getElementById(field)?.value || "").trim();
           if (!rightsFile) throw new Error("MEDIA_FILE_REQUIRED");
+          // Rights are read from stored MediaSource facts. The confirmation is
+          // informational only; an unverified source is blocked here and again
+          // on the server.
           if (!window.confirm("Confirm that you have the necessary rights to process and release this media: " + rightsFile + ". This is your rights declaration, not independent verification.")) return;
+          const sources = await api("/api/media/sources");
+          const source = Array.isArray(sources && sources.sources) ? sources.sources.find((s) => fileNameFrom(s && s.name) === fileNameFrom(rightsFile)) : null;
+          if (!source || source.rightsStatus !== "AUTHORIZED") throw new Error("RIGHTS_NOT_VERIFIED");
         }
+        const phasegHighlights = Array.isArray(mediaState().highlights) ? mediaState().highlights.slice(0, 12) : [];
         let res;
         if (name === "phaseg-youtube") res = await api("/api/discovery/youtube/search?query=" + encodeURIComponent(query));
         else if (name === "phaseg-trending") res = await api("/api/discovery/youtube/trending?regionCode=DE");
@@ -1269,12 +1322,15 @@ async function wireEvents() {
         else if (name === "phaseg-quality") res = await api("/api/quality/reports");
         else if (name === "phaseg-score-save") res = await api("/api/discovery/score", {method:"POST", body: JSON.stringify({title:query, rightsStatus:"UNKNOWN", persist:true})});
         else if (name === "phaseg-scores") res = await api("/api/discovery/scores");
-        else if (name === "phaseg-auto-clips") res = await api("/api/media/clip-candidates/auto", {method:"POST", body: JSON.stringify({sourceName: (document.getElementById("phaseg-source")||{}).value||"source.mp4", highlights: [], targetDurationSeconds: 15})});
+        else if (name === "phaseg-auto-clips") {
+          if (!phasegHighlights.length) throw new Error("NO_HIGHLIGHTS_AVAILABLE");
+          res = await api("/api/media/clip-candidates/auto", {method:"POST", body: JSON.stringify({sourceName: (document.getElementById("phaseg-source")||{}).value||"source.mp4", highlights: phasegHighlights, targetDurationSeconds: 15})});
+        }
         else if (name === "phaseg-thumbnail") res = await api("/api/media/thumbnail", {method:"POST", body: JSON.stringify({sourceName: (document.getElementById("phaseg-source")||{}).value||"source.mp4", outputName: "thumbnail-9x16.png", profile:"9:16", atSeconds:1})});
         else if (name === "phaseg-vtt") res = await api("/api/media/subtitles/vtt", {method:"POST", body: JSON.stringify({srtName: (document.getElementById("phaseg-srt")||{}).value||"captions.srt"})});
         else if (name === "phaseg-release") res = await api("/api/media/releases/request", {method:"POST", body: JSON.stringify({clipName: rightsFile, rightsStatus:"AUTHORIZED"})});
         else if (name === "phaseg-releases") res = await api("/api/media/releases");
-        else if (name === "phaseg-pipeline") res = await api("/api/phase-g/pipeline", {method:"POST", body: JSON.stringify({sourceName: rightsFile, outputPrefix: "studio", profile:"9:16", rightsStatus:"AUTHORIZED", highlights: [], topic: query})});
+        else if (name === "phaseg-pipeline") res = await api("/api/phase-g/pipeline", {method:"POST", body: JSON.stringify({sourceName: rightsFile, outputPrefix: "studio", profile:"9:16", rightsStatus:"AUTHORIZED", highlights: phasegHighlights, topic: query})});
         else throw new Error("UNKNOWN_PHASEG_ACTION");
         state.data.phasegOutput = res;
         render();
