@@ -30,6 +30,7 @@ import {
   probeProvider,
   refreshAccessToken,
   type CredentialPayload,
+  type PkceEncoding,
   type ProbeContext,
   type ProbeResult,
 } from './adapters.js';
@@ -66,6 +67,60 @@ function oauthRedirectUri(defaultPath: string, requestOrigin?: string): string {
   const target = new URL(defaultPath, base);
   if (target.origin !== base.origin || target.search || target.hash) throw new Error('INVALID_OAUTH_REDIRECT_BASE_URL');
   return target.toString();
+}
+
+/**
+ * TikTok Desktop Login Kit is strictly opt-in: it stays off unless
+ * TIKTOK_OAUTH_MODE=desktop, so the documented web flow (no PKCE, no loopback
+ * restriction) remains the default and existing connections are unaffected.
+ */
+export type TikTokOAuthMode = 'web' | 'desktop';
+
+export function tiktokOAuthMode(): TikTokOAuthMode {
+  const raw = String(process.env.TIKTOK_OAUTH_MODE ?? '').trim().toLowerCase();
+  if (raw === '' || raw === 'web') return 'web';
+  if (raw === 'desktop') return 'desktop';
+  // Fail closed: a typo must not silently downgrade to the web flow.
+  throw new Error('INVALID_TIKTOK_OAUTH_MODE');
+}
+
+function isTiktokDesktop(providerKey: string): boolean {
+  return providerKey === 'tiktok' && tiktokOAuthMode() === 'desktop';
+}
+
+/**
+ * TikTok registers only absolute, static loopback redirect URIs that carry an
+ * explicit port (e.g. `http://127.0.0.1:3000/api/...`). Derive it from the
+ * request origin and fail closed rather than handing TikTok a URI it rejects.
+ */
+function desktopLoopbackRedirectUri(defaultPath: string, requestOrigin?: string): string {
+  const uri = oauthRedirectUri(defaultPath, requestOrigin);
+  const target = new URL(uri);
+  if (!LOOPBACK_HOSTS.has(target.hostname) || !target.port) throw new Error('TIKTOK_DESKTOP_LOOPBACK_REQUIRED');
+  return uri;
+}
+
+function pkceEncodingFor(providerKey: string): PkceEncoding {
+  if (isTiktokDesktop(providerKey)) return 'hex';
+  return getProviderDefinition(providerKey)?.oauth?.pkceEncoding ?? 'base64url';
+}
+
+/**
+ * The encoding travels with the stored challenge, so a configuration change
+ * between start and callback can never silently mismatch: verification reuses
+ * whatever produced the value and fails closed on an unknown marker.
+ */
+function packChallenge(encoding: PkceEncoding, digest: string): string {
+  return `${encoding}:${digest}`;
+}
+
+function unpackChallenge(stored: string): { encoding: PkceEncoding; digest: string } {
+  const sep = stored.indexOf(':');
+  if (sep > 0) {
+    const encoding = stored.slice(0, sep);
+    if (encoding === 'base64url' || encoding === 'hex') return { encoding, digest: stored.slice(sep + 1) };
+  }
+  return { encoding: 'base64url', digest: stored };
 }
 
 interface OAuthCookiePayload {
@@ -709,11 +764,18 @@ export async function startOAuth(workspaceId: string, providerKey: string, userI
   const resolved = await resolveCredential(workspaceId, def);
   const clientId = String(resolved.payload.clientId ?? resolved.payload.clientKey ?? resolved.payload.appId ?? '').trim();
   if (!clientId) throw new Error('OAUTH_CLIENT_ID_REQUIRED');
+  const desktop = isTiktokDesktop(providerKey);
   const state = randomBytes(24).toString('base64url');
-  const verifier = def.oauth.pkce ? randomBytes(32).toString('base64url') : null;
-  const challenge = verifier ? pkceChallenge(verifier) : null;
+  // TikTok's Desktop Login Kit requires a fresh PKCE pair on every request.
+  const pkce = desktop || def.oauth.pkce;
+  const verifier = pkce ? randomBytes(32).toString('base64url') : null;
+  const encoding = pkce ? pkceEncodingFor(providerKey) : 'base64url';
+  const digest = verifier ? pkceChallenge(verifier, encoding) : null;
+  const challenge = digest ? packChallenge(encoding, digest) : null;
   const expiresAt = new Date(Date.now() + OAUTH_TTL_SECONDS * 1000);
-  const targetRedirect = oauthRedirectUri(def.oauth.defaultRedirectPath, requestOrigin);
+  const targetRedirect = desktop
+    ? desktopLoopbackRedirectUri(def.oauth.defaultRedirectPath, requestOrigin)
+    : oauthRedirectUri(def.oauth.defaultRedirectPath, requestOrigin);
   await withWorkspaceTransaction(workspaceId, async (tx) => {
     if (publishingAccountId) {
       const platform=providerKey==='youtube_google'?'youtube':providerKey==='tiktok'?'tiktok':providerKey==='instagram_meta'?'instagram':null;
@@ -734,7 +796,7 @@ export async function startOAuth(workspaceId: string, providerKey: string, userI
     });
     await writeEvent(workspaceId, providerKey, 'oauth_started', userId, 'ok', { expiresAt: expiresAt.toISOString(), pkce: Boolean(challenge) }, tx);
   });
-  const authorizationUrl = buildAuthorizationUrl(def, { clientId, redirectUri: targetRedirect, state, codeChallenge: challenge });
+  const authorizationUrl = buildAuthorizationUrl(def, { clientId, redirectUri: targetRedirect, state, codeChallenge: digest, pkce });
   const cookieValue = signOAuthCookie({ state, verifier, workspaceId });
   return {
     authorizationUrl,
@@ -766,7 +828,8 @@ export async function completeOAuth(workspaceId: string, providerKey: string, st
   const cookie = readOAuthCookie(cookieValue);
   if (!cookie || cookie.state !== state || cookie.workspaceId !== workspaceId) throw new Error('OAUTH_COOKIE_MISMATCH');
   if (record.codeChallenge) {
-    if (!cookie.verifier || pkceChallenge(cookie.verifier) !== record.codeChallenge) throw new Error('PKCE_VERIFICATION_FAILED');
+    const { encoding, digest } = unpackChallenge(record.codeChallenge);
+    if (!cookie.verifier || pkceChallenge(cookie.verifier, encoding) !== digest) throw new Error('PKCE_VERIFICATION_FAILED');
   }
 
   // Consume only after all local validations succeeded. This prevents a
@@ -787,6 +850,7 @@ export async function completeOAuth(workspaceId: string, providerKey: string, st
     clientSecret: String(resolved.payload.clientSecret ?? resolved.payload.appSecret ?? ''),
     redirectUri: record.redirectUri,
     codeVerifier: cookie.verifier ?? null,
+    pkce: Boolean(record.codeChallenge),
   }, probeContext());
 
   if(record.publishingAccountId && providerKey==='instagram_meta'){
