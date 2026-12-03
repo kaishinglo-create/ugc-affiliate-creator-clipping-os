@@ -132,6 +132,59 @@ export async function registerUrlSource(input: {
   }));
 }
 
+/**
+ * Rights are a stored fact about the source, never an operator assertion from
+ * the UI. Unknown or missing sources fail closed with a bounded error.
+ */
+export async function mediaRightsStatus(workspaceId: string, rawName: unknown): Promise<string> {
+  const name = String(rawName ?? '').split(/[\\/]/).pop() ?? '';
+  if (!/^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/.test(name)) return 'UNKNOWN';
+  const row: any = await withWorkspaceTransaction(workspaceId, (tx: any) =>
+    tx.mediaSource.findFirst({ where: { workspaceId, name }, select: { rightsStatus: true } }));
+  return row ? String(row.rightsStatus) : 'UNKNOWN';
+}
+
+/**
+ * Bind a generated derivative to the rights of its source. This is the only
+ * way an output clip becomes AUTHORIZED: the source fact is copied, never the
+ * caller's assertion. Unknown sources fail closed.
+ */
+export async function registerDerivedMedia(
+  workspaceId: string,
+  outputName: string,
+  sourceName: string,
+): Promise<any> {
+  const source = await assertMediaRights(workspaceId, sourceName);
+  const name = String(outputName ?? '').split(/[\\/]/).pop() ?? '';
+  if (!/^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/.test(name)) {
+    throw Object.assign(new Error('INVALID_MEDIA_NAME'), { statusCode: 400 });
+  }
+  return withWorkspaceTransaction(workspaceId, async (tx: any) => {
+    const existing: any = await tx.mediaSource.findFirst({ where: { workspaceId, name } });
+    const data = {
+      workspaceId, name, kind: 'DERIVED', mimeType: 'video/mp4', sizeBytes: 0,
+      sha256: `derived:${source.id}`, storagePath: name,
+      sourceUrl: null, rightsStatus: source.rightsStatus,
+      licenseNote: `derived from authorized source ${source.name}`, status: 'READY',
+    };
+    if (existing) return tx.mediaSource.update({ where: { id: existing.id }, data });
+    return tx.mediaSource.create({ data });
+  });
+}
+
+export async function assertMediaRights(workspaceId: string, rawName: unknown): Promise<{ id: string; name: string; rightsStatus: string }> {
+  const name = String(rawName ?? '').split(/[\\/]/).pop() ?? '';
+  if (!/^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/.test(name)) {
+    throw Object.assign(new Error('RIGHTS_NOT_VERIFIED'), { statusCode: 400 });
+  }
+  const source: any = await withWorkspaceTransaction(workspaceId, (tx: any) =>
+    tx.mediaSource.findFirst({ where: { workspaceId, name }, select: { id: true, name: true, rightsStatus: true } }));
+  if (!source || source.rightsStatus !== 'AUTHORIZED') {
+    throw Object.assign(new Error('RIGHTS_NOT_VERIFIED'), { statusCode: 403 });
+  }
+  return source;
+}
+
 export async function listMediaSources(workspaceId: string, take = 100): Promise<any[]> {
   return withWorkspaceTransaction<any[]>(workspaceId, (tx: any) => tx.mediaSource.findMany({
     where: { workspaceId }, orderBy: { createdAt: 'desc' }, take: Math.min(500, Math.max(1, take)),

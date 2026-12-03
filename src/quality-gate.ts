@@ -4,6 +4,7 @@
 import { createHash } from 'node:crypto';
 import { createReadStream } from 'node:fs';
 import { stat } from 'node:fs/promises';
+import { basename } from 'node:path';
 import { withWorkspaceTransaction } from '../lib/db.js';
 import { probeMedia } from './video/clipping.js';
 
@@ -42,14 +43,16 @@ export async function evaluateClip(input: {
   const checks: QualityCheck[] = [];
   let metadata: any = null;
   let bytes = 0;
+  const { assertWorkspaceMediaPath } = await import('./media-workspace.js');
+  const clipPath = assertWorkspaceMediaPath(input.workspaceId, input.clipPath);
   try {
-    metadata = await probeMedia(input.clipPath);
-    const info = await stat(input.clipPath);
+    metadata = await probeMedia(clipPath);
+    const info = await stat(clipPath);
     bytes = info.size;
   } catch {
     checks.push({ key: 'file_integrity', passed: false, detail: 'Clip file could not be probed or read.' });
     const failed: any = await withWorkspaceTransaction(input.workspaceId, (tx: any) => tx.qualityReport.create({
-      data: { workspaceId: input.workspaceId, jobId: input.jobId ?? null, clipPath: input.clipPath, passed: false, checksJson: checks },
+      data: { workspaceId: input.workspaceId, jobId: input.jobId ?? null, clipPath: basename(clipPath), passed: false, checksJson: checks },
     }));
     return { passed: false, checks, reportId: failed.id };
   }
@@ -76,12 +79,12 @@ export async function evaluateClip(input: {
   });
 
   const passed = checks.every((check) => check.passed);
-  const checksum = passed ? await clipChecksum(input.clipPath) : null;
+  const checksum = passed ? await clipChecksum(clipPath) : null;
   const report: any = await withWorkspaceTransaction(input.workspaceId, (tx: any) => tx.qualityReport.create({
     data: {
       workspaceId: input.workspaceId,
       jobId: input.jobId ?? null,
-      clipPath: input.clipPath,
+      clipPath: basename(clipPath),
       checksum,
       passed,
       checksJson: checks,

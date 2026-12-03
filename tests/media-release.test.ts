@@ -33,10 +33,26 @@ async function workspace(): Promise<string> {
   const ffprobe = path.join(root, 'ffprobe-release');
   await writeFile(ffprobe, FFPROBE_DOUBLE, { mode: 0o755 });
   vi.stubEnv('FFPROBE_BIN', ffprobe);
+  await withWorkspaceTransaction(id, (tx: any) => tx.mediaSource.create({
+    data: { workspaceId: id, kind: 'UPLOAD', name: 'clip.mp4', mimeType: 'video/mp4', sizeBytes: 20, sha256: 'test', storagePath: 'clip.mp4', rightsStatus: 'AUTHORIZED' },
+  }));
   return id;
 }
 
+async function authorizeApiSource(id: string) {
+  await withWorkspaceTransaction(id, (tx: any) => tx.mediaSource.create({
+    data: { workspaceId: id, kind: 'UPLOAD', name: 'clip.mp4', mimeType: 'video/mp4', sizeBytes: 20, sha256: 'test', storagePath: 'clip.mp4', rightsStatus: 'AUTHORIZED' },
+  }));
+}
+
 describe('Phase G manual release gate', () => {
+  it('rejects a caller-supplied AUTHORIZED assertion without a stored rights fact', async () => {
+    const workspaceId = await workspace();
+    await withWorkspaceTransaction(workspaceId, (tx: any) => tx.mediaSource.deleteMany({ where: { workspaceId } }));
+    await expect(requestClipRelease({ workspaceId, clipName: 'clip.mp4', rightsStatus: 'AUTHORIZED' }))
+      .rejects.toThrow('RIGHTS_NOT_VERIFIED');
+  });
+
   it('creates a pending approval only for a passing quality report', async () => {
     const workspaceId = await workspace();
     const root = workspaceMediaRoot(workspaceId);
@@ -93,6 +109,7 @@ describe('Phase G manual release gate', () => {
     expect(signup.statusCode).toBe(201);
     const apiWorkspaceId = signup.json().workspace.id;
     workspaceIds.push(apiWorkspaceId);
+    await authorizeApiSource(apiWorkspaceId);
     const login = await app.inject({ method: 'POST', url: '/api/auth/login', payload: { email, password: 'password1234' } });
     const headers = { cookie: login.headers['set-cookie'], 'x-workspace-id': apiWorkspaceId };
     const apiRoot = workspaceMediaRoot(apiWorkspaceId);

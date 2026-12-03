@@ -1,6 +1,7 @@
 /** Workspace-scoped media scratch paths and client-safe error/projection helpers. */
+import { existsSync, realpathSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { isAbsolute, join, resolve } from 'node:path';
+import { isAbsolute, join, resolve, sep } from 'node:path';
 import { redactText } from '../lib/redaction.js';
 
 const NAME_RE = /^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/;
@@ -27,6 +28,41 @@ export function workspaceMediaPath(workspaceId: string, name: unknown): string {
     throw Object.assign(new Error('INVALID_MEDIA_NAME'), { statusCode: 400 });
   }
   return join(workspaceMediaRoot(workspaceId), name);
+}
+
+/**
+ * Contain an operator-supplied media path to this workspace's media root.
+ * Basenames are preferred; absolute paths are allowed only when they already
+ * resolve inside the workspace root. Existing symlinks are followed with
+ * realpath and rejected when they escape the root. No absolute path is returned
+ * to callers in an error message.
+ */
+export function assertWorkspaceMediaPath(workspaceId: string, raw: unknown): string {
+  if (typeof raw !== 'string' || !raw.trim()) throw Object.assign(new Error('INVALID_MEDIA_NAME'), { statusCode: 400 });
+  const input = raw.trim();
+  const root = resolve(workspaceMediaRoot(workspaceId));
+  let target: string;
+  if (NAME_RE.test(input) && !input.includes('..')) {
+    target = join(root, input);
+  } else if (isAbsolute(input)) {
+    target = resolve(input);
+    if (target !== root && !target.startsWith(root + sep)) {
+      throw Object.assign(new Error('INVALID_MEDIA_NAME'), { statusCode: 400 });
+    }
+  } else {
+    throw Object.assign(new Error('INVALID_MEDIA_NAME'), { statusCode: 400 });
+  }
+  // An existing target is resolved with realpath for both basenames and
+  // absolute inputs: a symlink inside the root must not read outside it.
+  if (existsSync(target)) {
+    const realRoot = realpathSync(root);
+    const realTarget = realpathSync(target);
+    if (realTarget !== realRoot && !realTarget.startsWith(realRoot + sep)) {
+      throw Object.assign(new Error('INVALID_MEDIA_NAME'), { statusCode: 400 });
+    }
+    return realTarget;
+  }
+  return target;
 }
 
 /** Map pipeline error codes to honest HTTP statuses. */

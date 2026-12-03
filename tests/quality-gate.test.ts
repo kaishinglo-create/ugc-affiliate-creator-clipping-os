@@ -15,11 +15,13 @@ describe('Phase G quality gate', () => {
     const workspaceId = randomUUID();
     workspaceIds.push(workspaceId);
     await prisma.workspace.create({ data: { id: workspaceId, name: 'Quality test', slug: workspaceId } });
-    const result = await evaluateClip({ workspaceId, clipPath: '/tmp/definitely-missing-phase-g.mp4', rightsStatus: 'AUTHORIZED' });
+    const result = await evaluateClip({ workspaceId, clipPath: 'definitely-missing-phase-g.mp4', rightsStatus: 'AUTHORIZED' });
     expect(result.passed).toBe(false);
     expect(result.checks.some((check) => check.key === 'file_integrity' && !check.passed)).toBe(true);
     const reports = await listQualityReports(workspaceId);
     expect(reports).toHaveLength(1);
     expect(reports[0].passed).toBe(false);
+    expect(reports[0].clipPath).toBe('definitely-missing-phase-g.mp4');
+    await expect(evaluateClip({ workspaceId, clipPath: '/etc/passwd', rightsStatus: 'AUTHORIZED' })).rejects.toThrow();
   });
 });
