@@ -93,7 +93,11 @@ export async function runAgentTask(input: AgentTaskInput): Promise<any> {
       userPrompt: spec.buildUserPrompt({ action: input.action, goal: input.goal }),
       schema: spec.schema,
       timeoutMs: input.timeoutMs,
-      provider,
+      // Only forward an explicitly injected provider. Substituting the default
+      // provider here would hide the gateway's free-model resolution behind
+      // `usingDefaultProvider` and let `resolveAgentModel` (an operator env
+      // value, never allowlist-checked) reach a provider call.
+      provider: input.provider,
     });
 
     return {

@@ -141,4 +141,45 @@ describe('K.4 consolidated governance gate', () => {
       vi.stubEnv('PHASE_K_RECOVERY_STOP_FILE', `/tmp/opencode/k4-no-stop-${process.pid}`);
     }
   });
+
+  it('never accepts an approval that belongs to another workspace', async () => {
+    const first = await workspace();
+    const second = await workspace();
+    const action = `action-${randomUUID()}`;
+    const foreignApproval = await approve(first.workspaceId, action);
+
+    const decision = await assertAutonomousAction({
+      workspaceId: second.workspaceId, actor: 'operator', actionType: action, approvalId: foreignApproval,
+    });
+    expect(decision.allowed).toBe(false);
+    expect(decision.reason).toBe('APPROVAL_REQUIRED');
+
+    const ownApproval = await approve(second.workspaceId, action);
+    const accepted = await assertAutonomousAction({
+      workspaceId: second.workspaceId, actor: 'operator', actionType: action, approvalId: ownApproval,
+    });
+    expect(accepted.allowed).toBe(true);
+  });
+
+  it('grants exactly one reservation when two calls race under a cap of one', async () => {
+    const { workspaceId } = await workspace();
+    vi.stubEnv('K4_DAILY_ACTION_CAP', '1');
+    try {
+      const [first, second] = await Promise.all([
+        assertAutonomousAction({ workspaceId, actor: 'operator', actionType: 'local_inspection' }),
+        assertAutonomousAction({ workspaceId, actor: 'operator', actionType: 'local_inspection' }),
+      ]);
+      const decisions = [first, second];
+      expect(decisions.filter((decision) => decision.allowed)).toHaveLength(1);
+      expect(decisions.filter((decision) => decision.reason === 'BUDGET_EXCEEDED')).toHaveLength(1);
+
+      const audit: any[] = await withWorkspaceTransaction<any[]>(workspaceId, (tx: any) =>
+        tx.auditEvent.findMany({ where: { workspaceId, type: 'autonomous_action:local_inspection' } }));
+      expect(audit).toHaveLength(1);
+    } finally {
+      vi.unstubAllEnvs();
+      vi.stubEnv('UGC_STOP_FILE', `/tmp/opencode/k4-no-stop-${process.pid}`);
+      vi.stubEnv('PHASE_K_RECOVERY_STOP_FILE', `/tmp/opencode/k4-no-stop-${process.pid}`);
+    }
+  });
 });

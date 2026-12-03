@@ -99,6 +99,13 @@ export async function assertAutonomousAction(input: {
     } catch {
       return denied('STOP_POLICY_ACTIVE', checks, policy);
     }
+    // Kill switch is re-checked inside the same transaction immediately before
+    // the reservation write, so an activation raised during this transaction is
+    // honoured instead of being observed only at entry.
+    if (await isKillSwitchActive(input.workspaceId, tx)) {
+      checks.killSwitch = false;
+      return denied('KILL_SWITCH_ACTIVE', checks, policy);
+    }
 
     await writeAuditEvent({
       tx,

@@ -1,5 +1,5 @@
 import { AIConfigurationError, AIUpstreamError } from './errors.js';
-import { assertFreeModel } from './free-models.js';
+import { assertFreeModel, isFreeModel } from './free-models.js';
 import { assertStopClear } from '../stop-gate.js';
 
 export type AITaskRole = 'system' | 'user' | 'assistant';
@@ -123,8 +123,15 @@ export class OllamaCloudProvider implements AIProvider {
 
       const promptTokens = Number.isFinite(data?.prompt_eval_count) ? Number(data.prompt_eval_count) : null;
       const completionTokens = Number.isFinite(data?.eval_count) ? Number(data.eval_count) : null;
+      // Free-only also covers what the upstream says it answered with: a
+      // substituted or renamed model is rejected fail-closed instead of being
+      // recorded and returned as if it were the requested allowlisted model.
+      const reportedModel = typeof data?.model === 'string' && data.model ? data.model : request.model;
+      if (this.freeOnly && !isFreeModel(reportedModel)) {
+        throw new AIConfigurationError('AI_MODEL_NOT_FREE', { model: reportedModel, provider: this.name });
+      }
       return {
-        model: typeof data?.model === 'string' && data.model ? data.model : request.model,
+        model: reportedModel,
         content,
         usage: {
           promptTokens,
