@@ -88,17 +88,26 @@
       <li>Zeigt den Bestand und die Zusammensetzung der Daten je Kategorie im Arbeitsbereich.</li>
       <li>Verfügbar für angemeldete Mitglieder.</li>
       <li>Gibt den Rechtsstatus ausdrücklich als <strong>nicht beansprucht</strong> zurück — es wird keine rechtliche Konformität behauptet.</li>
-      <li>Es gibt <strong>keine automatische Aufbewahrungsfrist</strong> und keine automatische Löschung nach Fristablauf.</li>
+      <li>Eine automatische Löschung greift <strong>nur</strong> für Daten, die selbst eine Aufbewahrungsfrist (<code>retentionUntil</code>) tragen, sowie für abgelaufene Anmeldesitzungen. Daten ohne angegebene Frist bleiben erhalten.</li>
     </ul>
 
-    <h3>3.3 Bereinigung veralteter Affiliate-Daten</h3>
+    <h3>3.3 Export gespeicherter Daten</h3>
+    <ul>
+      <li><strong>Wer:</strong> ausschließlich die Rolle <code>OWNER</code>; Administratoren und Mitglieder erhalten <code>403</code>.</li>
+      <li><strong>Was:</strong> alle im Arbeitsbereich gespeicherten Datensätze als JSON, ergänzt um die eigenen Kontostammdaten (E-Mail, Name, Zeitstempel).</li>
+      <li><strong>Nicht enthalten:</strong> Passwort-Hash, Sitzungs-Token und verschlüsselte Zugangsinhalte — diese verlassen die Datenbank auch in einem Export nicht.</li>
+      <li><strong>Nachweis:</strong> jeder Export erzeugt einen Protokolleintrag vom Typ <code>data_export_created</code>.</li>
+      <li>Der Export ist eine technische Auskunftsfunktion, <strong>keine</strong> rechtliche Auskunft und keine Konformitätsbehauptung.</li>
+    </ul>
+
+    <h3>3.4 Bereinigung veralteter Affiliate-Daten</h3>
     <ul>
       <li><strong>Wer:</strong> Rollen <code>OWNER</code> und <code>ADMIN</code>.</li>
       <li><strong>Steuerung:</strong> manuell über ein Mindestalter in Tagen sowie eine ausdrückliche Bestätigung. Ohne Bestätigung wird nichts gelöscht.</li>
       <li><strong>Umfang:</strong> ausschließlich importierte Affiliate-Daten, die das eingestellte Alter überschreiten.</li>
     </ul>
 
-    <h3>3.4 Einwilligungen</h3>
+    <h3>3.5 Einwilligungen</h3>
     <ul>
       <li><strong>Wer:</strong> Rollen <code>OWNER</code> und <code>ADMIN</code>.</li>
       <li>Einwilligungen können erteilt und <strong>widerrufen</strong> werden; beide Entscheidungen werden protokolliert.</li>
@@ -112,10 +121,9 @@
       <h3><span class="badge block">Nicht implementiert</span></h3>
       <ul class="plain">
         <li><strong>Löschung des Benutzerkontos</strong> — es gibt keinen Weg, das eigene Konto zu löschen. Gelöscht werden kann nur ein gesamter Arbeitsbereich; verbleibende Konten ohne Arbeitsbereich bleiben bestehen.</li>
-        <li><strong>Export personenbezogener Daten</strong> — kein automatisierter Auskunfts- oder Datenexport. Eine Auskunft ist nur über den in <a href="./contact.html">Kontakt</a> beschriebenen Weg möglich.</li>
+        <li><strong>E-Mail-Verifizierung und Passwort-Wiederherstellung</strong> — nicht vorhanden. Es existiert kein E-Mail-Versandweg im Projekt; beide Funktionen werden daher nicht behauptet.</li>
         <li><strong>Teil-Löschung einzelner Datensätze</strong> — nur die Bereinigung importierter Affiliate-Daten nach Alter ist vorgesehen.</li>
         <li><strong>Wiederherstellung nach Löschung</strong> — nicht vorgesehen; der Vorgang ist endgültig.</li>
-        <li><strong>Automatische Löschung nach Frist</strong> — nicht vorgesehen.</li>
       </ul>
       <p>Diese Punkte sind bewusst ausgewiesen, weil sie ansonsten leicht den Eindruck erwecken würden, sie seien vorhanden.</p>
     </div>
@@ -130,13 +138,14 @@
         <tr><td>Bestand prüfen</td><td>Aufbewahrungsübersicht im Bereich Datenschutz aufrufen.</td></tr>
         <tr><td>Importierte Affiliate-Daten bereinigen</td><td>Bereinigung mit Mindestalter in Tagen auslösen und ausdrücklich bestätigen.</td></tr>
         <tr><td>Einwilligung widerrufen</td><td>Entscheidung im Bereich Datenschutz auf „widerrufen" umstellen; die Änderung wird protokolliert.</td></tr>
-        <tr><td>Konto löschen oder Daten exportieren</td><td><strong>Nicht möglich.</strong> Bitte über den in <a href="./contact.html">Kontakt</a> beschriebenen Weg anfragen.</td></tr>
+        <tr><td>Gespeicherte Daten exportieren</td><td>Als <code>OWNER</code> die Exportfunktion im Bereich Datenschutz aufrufen; die Daten werden als JSON-Datei heruntergeladen.</td></tr>
+        <tr><td>Eigenes Benutzerkonto löschen</td><td><strong>Nicht möglich.</strong> Ein eigenständiger Kontolöschweg ist nicht vorhanden; siehe Abschnitt 4.</td></tr>
       </tbody>
     </table>
 
     <div class="note">
       <h3>Vor der Löschung</h3>
-      <p>Exportieren Sie erforderliche Unterlagen vorab selbst. Nach der Löschung sind die Daten weder wiederherstellbar noch über einen Export zugänglich.</p>
+      <p>Exportieren Sie erforderliche Unterlagen vorab über die Exportfunktion. Nach der Löschung eines Arbeitsbereichs sind die Daten weder wiederherstellbar noch über einen Export zugänglich.</p>
     </div>
   </section>
 </main>
@@ -171,7 +180,7 @@
         </ul>
       </div>
     </div>
-    <p class="legal">© 2026 kaishinglo1982 · UGC Affiliate Creator Clipping OS · MIT-Lizenz. Kontolöschung und Datenexport sind nicht implementiert.</p>
+    <p class="legal">© 2026 kaishinglo1982 · UGC Affiliate Creator Clipping OS · MIT-Lizenz. Arbeitsbereichs-Löschung und Datenexport sind vorhanden; die Löschung des einzelnen Benutzerkontos nicht.</p>
   </div>
 </footer>
 </body>

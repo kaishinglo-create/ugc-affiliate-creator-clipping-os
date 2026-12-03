@@ -132,19 +132,21 @@
   <section>
     <h2>5. Aufbewahrung</h2>
     <ul>
-      <li>Kontodaten verbleiben, bis ein Arbeitsbereich gelöscht wird. Eine automatische Löschung nach Frist findet <strong>nicht</strong> statt.</li>
-      <li>Ein vollständige Löschung eines Arbeitsbereichs ist umgesetzt und setzt eine ausdrückliche Bestätigung durch die Rolle <code>OWNER</code> voraus — siehe <a href="./data.html">Kontotrennung &amp; Löschung</a>.</li>
-      <li><strong>Nicht vorhanden:</strong> Löschung des Benutzerkontos und Export personenbezogener Daten. Diese Funktionen sind nicht implementiert.</li>
+      <li>Kontodaten verbleiben, bis ein Arbeitsbereich gelöscht wird. Zeilen, die selbst eine Aufbewahrungsfrist (<code>retentionUntil</code>) tragen, werden nach deren Ablauf automatisch entfernt; dasselbe gilt für abgelaufene Anmeldesitzungen. Daten <strong>ohne</strong> angegebene Frist werden <strong>nicht</strong> automatisch gelöscht.</li>
+      <li>Eine vollständige Löschung eines Arbeitsbereichs ist umgesetzt und setzt eine ausdrückliche Bestätigung durch die Rolle <code>OWNER</code> voraus — siehe <a href="./data.html">Kontotrennung &amp; Löschung</a>.</li>
+      <li><strong>Nicht vorhanden:</strong> Löschung des einzelnen Benutzerkontos, E-Mail-Adresse-Verifizierung und Passwort-Wiederherstellung. Für die beiden Letzten fehlt ein E-Mail-Versandweg; sie werden hier nicht behauptet.</li>
+      <li><strong>Vorhanden:</strong> Export der gespeicherten Arbeitsbereichsdaten als JSON — siehe Abschnitt 6.</li>
     </ul>
   </section>
 
   <section>
     <h2>6. Rechte der betroffenen Person</h2>
-    <p>Gesetzliche Rechte — Auskunft, Berichtigung, Löschung, Einschränkung, Widerspruch und Datenübertragbarkeit — richten sich an den in Abschnitt 1 genannten Verantwortlichen. Das Projekt selbst stellt dafür <strong>keinen automatisierten Auskunfts- oder Exportmechanismus</strong> bereit. Umsetzbare Schritte im laufenden Betrieb sind:</p>
+    <p>Gesetzliche Rechte — Auskunft, Berichtigung, Löschung, Einschränkung, Widerspruch und Datenübertragbarkeit — richten sich an den in Abschnitt 1 genannten Verantwortlichen. Das Projekt stellt einen <strong>technischen Datenexport</strong> und eine <strong>Löschung des Arbeitsbereichs</strong> bereit; beides ist keine Rechtsdurchsetzung und begründet keine Konformitätsbehauptung. Umsetzbare Schritte im laufenden Betrieb sind:</p>
     <ul class="plain">
+      <li><strong>Datenübertragbarkeit (Export)</strong> — die Rolle <code>OWNER</code> lädt alle gespeicherten Arbeitsbereichsdaten als JSON über <code>GET /api/privacy/export</code> herunter. Zugangsdaten und verschlüsselte Inhalte sind darin <strong>nicht</strong> enthalten.</li>
       <li><strong>Löschung eines Arbeitsbereichs</strong> — durch die Rolle <code>OWNER</code> in der Anwendung, mit doppelter Bestätigung.</li>
       <li><strong>Einwilligung widerrufen</strong> — protokollierte Einwilligungsentscheidungen können in der Anwendung zurückgezogen werden.</li>
-      <li><strong>Auskunft und Berichtigung</strong> — über den in <a href="./contact.html">Kontakt</a> beschriebenen Weg.</li>
+      <li><strong>Berichtigung</strong> — über den in <a href="./contact.html">Kontakt</a> beschriebenen Weg.</li>
     </ul>
     <p>Das Repository kennzeichnet den Rechtsstatus der Governance-Funktionen ausdrücklich mit <code>legalComplianceClaimed: false</code>. <strong>Es wird keine Konformität mit besonderen Datenschutzvorschriften behauptet.</strong></p>
   </section>
