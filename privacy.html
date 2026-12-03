@@ -98,7 +98,7 @@
       <li>Jede Person gehört Arbeitsbereichen mit der Rolle <code>OWNER</code>, <code>ADMIN</code> oder <code>MEMBER</code> an.</li>
       <li>Daten sind je Arbeitsbereich durch Datenbank-Ebenenberechtigung (Row-Level Security) getrennt; die Zuordnung wird bei jeder Abfrage erzwungen.</li>
       <li>Sicherheitsrelevante Ereignisse werden protokolliert (Anmeldung, Änderungen, Löschvorgänge). Protokolleinträge werden geschwärzt; <strong>rohe KI-Prompts werden nicht abgelegt</strong>.</li>
-      <li>Für Protokolle gibt es <strong>keine automatische Aufbewahrungsfrist</strong> und keine automatische Löschung. Die Bereinigung erfolgt manuell.</li>
+      <li>Für Protokolle gibt es <strong>keine automatische Aufbewahrungsfrist</strong> und keine automatische Löschung. Sie werden entfernt, wenn der zugehörige Arbeitsbereich gelöscht wird — also ausschließlich manuell und OWNER-bestätigt; ein eigenständiges Bereinigungswerkzeug gibt es nicht.</li>
     </ul>
 
     <h3>3.5 Inhalte und Medien</h3>
