@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="UGC OS Bildmarke">
+  <title>UGC OS</title>
+  <rect x="2" y="2" width="44" height="44" rx="11" fill="#172324" stroke="#354849" stroke-width="2"/>
+  <path d="M15 14v14a9 9 0 0 0 18 0V14" fill="none" stroke="#d9fc91" stroke-width="4.5" stroke-linecap="round"/>
+  <path d="M15 32.5 33 14" fill="none" stroke="#d9fc91" stroke-width="4.5" stroke-linecap="round" opacity=".55"/>
+</svg>

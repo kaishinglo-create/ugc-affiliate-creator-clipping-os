@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Datenschutzhinweise von UGC OS: tatsächlich verarbeitete Daten, Cookies, Speicherorte, optionale Dienste und die offenen Angaben zum Verantwortlichen.">
+<title>UGC OS · Datenschutz</title>
+<link rel="icon" href="./assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <a class="brand" href="./index.html"><img src="./assets/mark.svg" alt=""> UGC OS</a>
+    <nav class="main" aria-label="Hauptnavigation">
+      <a href="./index.html">Start</a>
+      <a href="./features.html">Funktionen</a>
+      <a href="./roadmap.html">Roadmap</a>
+      <a href="./privacy.html" aria-current="page">Datenschutz</a>
+      <a href="./terms.html">Nutzungsbedingungen</a>
+      <a href="./imprint.html">Impressum</a>
+      <a href="./contact.html">Kontakt</a>
+      <a href="./data.html">Kontotrennung &amp; Löschung</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <p class="status">Datenschutzhinweise · Stand 3. Dezember 2026</p>
+    <h1>Was tatsächlich verarbeitet wird</h1>
+    <p class="lede">Diese Hinweise beschreiben ausschließlich die im Quellcode nachweisbare Datenverarbeitung. Es wird weder ein Konformitätszertifikat noch die Einhaltung besonderer Datenschutznormen behauptet — die Anwendung selbst kennzeichnet ihren Rechtsstatus ausdrücklich als nicht beansprucht.</p>
+  </section>
+
+  <section>
+    <h2>1. Verantwortlicher</h2>
+    <div class="note blocker">
+      <h3>Offener Punkt — Anbieterangaben fehlen</h3>
+      <p>Die Anbieterangaben (Name oder Firmenname, ladungsfähige Anschrift, Kontaktmöglichkeit, ggf. Umsatzsteuer-Identifikationsnummer) sind <strong>bisher nicht hinterlegt</strong> und werden hier nicht erfunden. Solange diese Angaben fehlen, sind die Hinweise und das <a href="./imprint.html">Impressum</a> unvollständig. Bekannt aus dem Repository sind ausschließlich der Urhebervermerk „Copyright (c) 2026 kaishinglo1982" sowie das GitHub-Konto <code>kaishinglo-create</code>.</p>
+      <p>Verantwortlicher für die Verarbeitung ist die Person oder das Unternehmen, das die Anwendung betreibt — im lokalen Betrieb also der Betreiber des jeweiligen Geräts, nicht das Projekt an sich.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>2. Geltungsbereich</h2>
+    <ul>
+      <li><strong>Die Anwendung</strong> läuft lokal auf dem Gerät des Betreibers. Daten werden in dessen lokaler PostgreSQL-Datenbank und dessen Dateisystem abgelegt. Es findet keine Übertragung an einen gehosteten Dienst des Projekts statt.</li>
+      <li><strong>Diese Website</strong> ist eine statische Informationsseite ohne Konto, ohne Formulare, ohne Cookies und ohne Einbindungen von Analysediensten. Siehe Abschnitt 7.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>3. Welche Daten die Anwendung verarbeitet</h2>
+
+    <h3>3.1 Registrierung und Anmeldung</h3>
+    <p>Bei der Registrierung werden erhoben:</p>
+    <table>
+      <thead><tr><th>Feld</th><th>Umfang</th><th>Pflicht</th></tr></thead>
+      <tbody>
+        <tr><td>E-Mail-Adresse</td><td>maximal 254 Zeichen, formatgeprüft, gespeichert in Kleinschreibung</td><td>ja</td></tr>
+        <tr><td>Passwort</td><td>10 bis 200 Zeichen; gespeichert ausschließlich als bcrypt-Hash mit 12 Runden — <strong>nicht</strong> im Klartext</td><td>ja</td></tr>
+        <tr><td>Name</td><td>1 bis 120 Zeichen</td><td>nein, optional</td></tr>
+        <tr><td>Arbeitsbereichs-Name und Slug</td><td>Bezeichnung und URL-Kürzel des Arbeitsbereichs</td><td>ja</td></tr>
+      </tbody>
+    </table>
+    <p>Weitere personenbezogene Angaben — Telefonnummer, Anschrift, Geburtsdatum, Zahlungsdaten — werden <strong>nicht</strong> erhoben. Es gibt keine Profilbildung, kein Adressbuch, keine Kontaktdatenvervollständigung.</p>
+
+    <h3>3.2 Sitzung und Anmeldungstechnik</h3>
+    <ul>
+      <li>Nach der Anmeldung wird eine serverseitige Sitzung mit Ablaufdatum angelegt; gespeichert wird ein Hash des Sitzungstokens, nicht das Token selbst.</li>
+      <li>Das Anmelde-Token wird als JWT übertragen und in einem Cookie abgelegt.</li>
+      <li><strong>Keine E-Mail-Bestätigung</strong> der Registrierung, <strong>keine Passwort-Wiederherstellung</strong>. Beides ist nicht implementiert.</li>
+    </ul>
+
+    <h3>3.3 Cookies</h3>
+    <p>Die Anwendung setzt genau zwei Cookies:</p>
+    <table>
+      <thead><tr><th>Name</th><th>Zweck</th><th>Dauer</th><th>Merkmale</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><code>ugc_session</code></td>
+          <td>Anmeldungssitzung</td>
+          <td>7 Tage</td>
+          <td><code>HttpOnly</code>, <code>SameSite=Lax</code>, <code>Secure</code> nur im Produktionsbetrieb; <code>Path=/</code></td>
+        </tr>
+        <tr>
+          <td><code>ugc_api_oauth</code></td>
+          <td>Sicherer Zwischenzustand bei der Anbindung externer Plattformen (OAuth)</td>
+          <td>10 Minuten</td>
+          <td><code>HttpOnly</code>, <code>SameSite=Lax</code>, signiert; <code>Path=/</code></td>
+        </tr>
+      </tbody>
+    </table>
+    <p>Es gibt <strong>keine</strong> Werbe-, Analyse- oder Tracking-Cookies. Ein Einwilligungsdialog für Cookies ist deshalb nicht vorgesehen, weil keine nicht notwendigen Cookies gesetzt werden.</p>
+
+    <h3>3.4 Arbeitsbereiche, Rollen und Protokollierung</h3>
+    <ul>
+      <li>Jede Person gehört Arbeitsbereichen mit der Rolle <code>OWNER</code>, <code>ADMIN</code> oder <code>MEMBER</code> an.</li>
+      <li>Daten sind je Arbeitsbereich durch Datenbank-Ebenenberechtigung (Row-Level Security) getrennt; die Zuordnung wird bei jeder Abfrage erzwungen.</li>
+      <li>Sicherheitsrelevante Ereignisse werden protokolliert (Anmeldung, Änderungen, Löschvorgänge). Protokolleinträge werden geschwärzt; <strong>rohe KI-Prompts werden nicht abgelegt</strong>.</li>
+      <li>Für Protokolle gibt es <strong>keine automatische Aufbewahrungsfrist</strong> und keine automatische Löschung. Die Bereinigung erfolgt manuell.</li>
+    </ul>
+
+    <h3>3.5 Inhalte und Medien</h3>
+    <ul>
+      <li>Hochgeladene oder importierte Medien liegen lokal im Verzeichnis <code>ugc-media/&lt;Arbeitsbereich-ID&gt;</code> und gehören dem jeweiligen Arbeitsbereich.</li>
+      <li>Transkription, Untertitel, Thumbnails und Exporte werden <strong>lokal</strong> mit ffmpeg und whisper.cpp erzeugt.</li>
+      <li>Affiliate-Daten können importiert und nach Alter bereinigt werden (manuelle Auslösung, nicht automatisch).</li>
+    </ul>
+
+    <h3>3.6 Verbindungen zu externen Plattformen (freiwillig)</h3>
+    <p>Externe Plattformen werden nur dann kontaktiert, wenn der Betreiber eine Verbindung selbst einrichtet:</p>
+    <ul>
+      <li><strong>YouTube / Google</strong> und <strong>TikTok</strong> über OAuth. Dabei werden diese Anbieter über den Autorisierungslink und den Token-Austausch kontaktiert; welche Angaben dort verarbeitet werden, bestimmt der jeweilige Anbieter unter dessen Datenschutzhinweisen.</li>
+      <li><strong>Ollama Cloud</strong> für KI-Aufrufe — nur bei gesetztem, optionalem Schlüssel. Derzeit nicht aktiv.</li>
+      <li><strong>Discovery-Anbindung</strong> (Datenquellen) — derzeit nicht aktiv.</li>
+      <li><strong>Live-Veröffentlichung</strong> an externe Plattformen ist über die Konfiguration abgeschaltet; es werden keine öffentlichen Beiträge erzeugt.</li>
+    </ul>
+    <p>Es werden <strong>keine</strong> Drittanbieter für Analyse, Werbe-Technologie, Fehlerberichterstattung oder Nutzungsverfolgung eingebunden. Es findet keine Speicherung roher IP-Adressen statt. Es gibt keine Zahlungsabwicklung.</p>
+  </section>
+
+  <section>
+    <h2>4. Speicherorte und Empfänger</h2>
+    <ul>
+      <li><strong>Datenbank und Medien:</strong> ausschließlich lokal auf dem Gerät des Betreibers.</li>
+      <li><strong>Schlüssel und Zugangsdaten:</strong> in der lokalen Konfiguration bzw. verschlüsselt in der Datenbank (AES-256-GCM). Sie werden nie an die Oberfläche zurückgegeben und nie protokolliert.</li>
+      <li><strong>Quellcode:</strong> öffentlich auf GitHub, ohne personenbezogene Daten aus dem Betrieb.</li>
+      <li><strong>Diese Website:</strong> gehostet über GitHub Pages, siehe Abschnitt 7.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>5. Aufbewahrung</h2>
+    <ul>
+      <li>Kontodaten verbleiben, bis ein Arbeitsbereich gelöscht wird. Eine automatische Löschung nach Frist findet <strong>nicht</strong> statt.</li>
+      <li>Ein vollständige Löschung eines Arbeitsbereichs ist umgesetzt und setzt eine ausdrückliche Bestätigung durch die Rolle <code>OWNER</code> voraus — siehe <a href="./data.html">Kontotrennung &amp; Löschung</a>.</li>
+      <li><strong>Nicht vorhanden:</strong> Löschung des Benutzerkontos und Export personenbezogener Daten. Diese Funktionen sind nicht implementiert.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>6. Rechte der betroffenen Person</h2>
+    <p>Gesetzliche Rechte — Auskunft, Berichtigung, Löschung, Einschränkung, Widerspruch und Datenübertragbarkeit — richten sich an den in Abschnitt 1 genannten Verantwortlichen. Das Projekt selbst stellt dafür <strong>keinen automatisierten Auskunfts- oder Exportmechanismus</strong> bereit. Umsetzbare Schritte im laufenden Betrieb sind:</p>
+    <ul class="plain">
+      <li><strong>Löschung eines Arbeitsbereichs</strong> — durch die Rolle <code>OWNER</code> in der Anwendung, mit doppelter Bestätigung.</li>
+      <li><strong>Einwilligung widerrufen</strong> — protokollierte Einwilligungsentscheidungen können in der Anwendung zurückgezogen werden.</li>
+      <li><strong>Auskunft und Berichtigung</strong> — über den in <a href="./contact.html">Kontakt</a> beschriebenen Weg.</li>
+    </ul>
+    <p>Das Repository kennzeichnet den Rechtsstatus der Governance-Funktionen ausdrücklich mit <code>legalComplianceClaimed: false</code>. <strong>Es wird keine Konformität mit besonderen Datenschutzvorschriften behauptet.</strong></p>
+  </section>
+
+  <section>
+    <h2>7. Diese Website</h2>
+    <ul>
+      <li>Statische Seiten ohne Konto, ohne Formulare und ohne Skripte zur Nutzungsverfolgung.</li>
+      <li><strong>Keine Cookies</strong>, keine Local-Storage-Einträge, keine eingebetteten Dritten-Ressourcen. Schriftart und Darstellung stammen aus dem System des jeweiligen Browsers.</li>
+      <li><strong>Hosting:</strong> GitHub Pages. Beim Aufruf verarbeitet GitHub technische Zugriffsdaten (u. a. IP-Adresse, Zeitpunkt, angeforderte Adresse) gemäß den Datenschutzhinweisen von GitHub.</li>
+      <li>Externe Verlinkungen führen zu GitHub und den jeweiligen Plattformen; dort gelten deren Datenschutzhinweise.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>8. Änderungen</h2>
+    <p>Die Hinweise werden angepasst, sobald sich die tatsächlich implementierte Datenverarbeitung ändert. Maßgeblich ist jeweils die Fassung, die dem im Repository dokumentierten Stand entspricht.</p>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="cols">
+      <div>
+        <h4>Projekt</h4>
+        <ul>
+          <li><a href="./index.html">Startseite</a></li>
+          <li><a href="./features.html">Funktionsübersicht</a></li>
+          <li><a href="./roadmap.html">Roadmap</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Rechtliches</h4>
+        <ul>
+          <li><a href="./privacy.html">Datenschutz</a></li>
+          <li><a href="./terms.html">Nutzungsbedingungen</a></li>
+          <li><a href="./imprint.html">Impressum</a></li>
+          <li><a href="./data.html">Kontotrennung &amp; Löschung</a></li>
+          <li><a href="./contact.html">Kontakt</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Quellcode</h4>
+        <ul>
+          <li><a href="https://github.com/kaishinglo-create/ugc-affiliate-creator-clipping-os">Repository auf GitHub</a></li>
+          <li><a href="https://github.com/kaishinglo-create/ugc-affiliate-creator-clipping-os/blob/main/MASTER_ROADMAP_POST_K.md">Technische Roadmap</a></li>
+          <li><a href="https://github.com/kaishinglo-create/ugc-affiliate-creator-clipping-os/blob/main/LICENSE">MIT-Lizenz</a></li>
+        </ul>
+      </div>
+    </div>
+    <p class="legal">© 2026 kaishinglo1982 · UGC Affiliate Creator Clipping OS · MIT-Lizenz. Hinweise ohne Rechtsberatung; Verantwortlicher noch offen, siehe <a href="./imprint.html">Impressum</a>.</p>
+  </div>
+</footer>
+</body>
+</html>

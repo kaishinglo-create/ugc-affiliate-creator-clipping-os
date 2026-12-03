@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="UGC OS ist ein lokales Entwicklungsprojekt für UGC Affiliate, Clipping und Agent Control. Diese Seite beschreibt den tatsächlich implementierten Stand, die Rechtstexte und die geplanten Geschäftsbereiche.">
+<title>UGC OS · Startseite</title>
+<link rel="icon" href="./assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <a class="brand" href="./index.html"><img src="./assets/mark.svg" alt=""> UGC OS</a>
+    <nav class="main" aria-label="Hauptnavigation">
+      <a href="./index.html" aria-current="page">Start</a>
+      <a href="./features.html">Funktionen</a>
+      <a href="./roadmap.html">Roadmap</a>
+      <a href="./privacy.html">Datenschutz</a>
+      <a href="./terms.html">Nutzungsbedingungen</a>
+      <a href="./imprint.html">Impressum</a>
+      <a href="./contact.html">Kontakt</a>
+      <a href="./data.html">Kontotrennung &amp; Löschung</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="wrap hero">
+    <p class="status">Entwicklungsprojekt · Lokaler Betrieb · Stand 3. Dezember 2026</p>
+    <h1>UGC Affiliate Creator Clipping OS</h1>
+    <p class="lede">Eine lokale Arbeitsumgebung für agentengestützte Recherche, Medienproduktion und Auswertung. Das System verbindet Content-Workflows mit nachvollziehbaren Freigaben und hält Datenverarbeitung, Zugriffsrechte und Löschung nachvollziehbar im eigenen Betrieb.</p>
+    <div class="actions">
+      <a class="btn primary" href="http://127.0.0.1:3000/">Lokales Dashboard öffnen</a>
+      <a class="btn" href="https://github.com/kaishinglo-create/ugc-affiliate-creator-clipping-os">Quellcode auf GitHub</a>
+      <a class="btn" href="./features.html">Funktionsübersicht</a>
+    </div>
+
+    <div class="note">
+      <h3>Betriebsmodell</h3>
+      <p>Die Anwendung läuft ausschließlich auf dem eigenen Gerät und ist <strong>nicht öffentlich über das Internet erreichbar</strong>. Es gibt keine gehostete Datenbank, keine kostenpflichtigen Dienste und keine Werbe- oder Analyse-Tracker. Öffentlich erreichbar sind ausschließlich diese statischen Informationsseiten und das öffentliche Repository.</p>
+    </div>
+  </section>
+
+  <section class="wrap">
+    <h2>Geschäftsbereiche</h2>
+    <p>Sechs Bereiche sind vorgesehen. Der Status bezeichnet den tatsächlich im Repository vorhandenen Stand — geplante Funktionen sind ausdrücklich als solche gekennzeichnet.</p>
+
+    <div class="grid">
+      <div class="card">
+        <p><span class="badge live">Vorhanden</span></p>
+        <h3>UGC Affiliate</h3>
+        <p>Produkt- und Nischenrecherche, Skripte, Kampagnen und Auswertung importierter Affiliate-Daten. Recherchepipeline, Datenspeicherung und Auswertungsansicht sind implementiert.</p>
+      </div>
+
+      <div class="card">
+        <p><span class="badge live">Vorhanden</span></p>
+        <h3>Clipping</h3>
+        <p>Authorisierte Quellvideos werden lokal zu Clips verarbeitet: Transkription, Untertitel, Thumbnails und Exportformate über lokale Werkzeuge (ffmpeg, whisper.cpp).</p>
+      </div>
+
+      <div class="card">
+        <p><span class="badge live">Vorhanden</span></p>
+        <h3>Agent Control</h3>
+        <p>Agenten- und Auftragssteuerung mit globaler STOP-Schaltung, Job-Warteschlange, Freigabestufen und Rollenprüfung. Eine Übersicht ist in der App unter <em>Agent Control</em> verfügbar.</p>
+      </div>
+
+      <div class="card">
+        <p><span class="badge plan">Geplant</span></p>
+        <h3>Creator Revenue</h3>
+        <p>Kanal- und Inhaltsauswertung. Eine Analyseansicht ist vorhanden; <strong>reale Einnahmen und Rentabilität sind nicht nachgewiesen</strong> und die Bereichsumsetzung steht aus.</p>
+      </div>
+
+      <div class="card">
+        <p><span class="badge plan">Geplant</span></p>
+        <h3>Amazon KDP</h3>
+        <p>Nischen-, Markt- und Zielgruppenrecherche, Buchtexte und Illustrationen, Vorbereitung von Publikationsabläufen. <strong>Keine KDP-Integration implementiert</strong> — rein planerischer Stand.</p>
+      </div>
+
+      <div class="card">
+        <p><span class="badge plan">Geplant</span></p>
+        <h3>AI Marketing Agency</h3>
+        <p>Agentengestützte Marketing-Agentur-Funktionen. <strong>Im Repository nicht vorhanden</strong>; es existiert weder ein Modul noch eine Roadmap-Phase. Als Idee gekennzeichnet, ohne Umsetzungsstand.</p>
+      </div>
+    </div>
+
+    <div class="note planned">
+      <h3>Geplante Funktionen</h3>
+      <p>Alles, was in den Bereichen <strong>Creator Revenue</strong>, <strong>Amazon KDP</strong> und <strong>AI Marketing Agency</strong> beschrieben wird, ist geplant und nicht in Betrieb. Dasselbe gilt für die Roadmap-Phasen M bis T. Es werden keine Funktionen zugesichert, die nicht im Code nachweisbar sind.</p>
+    </div>
+  </section>
+
+  <section class="wrap">
+    <h2>Rechtliches und Transparenz</h2>
+    <div class="grid">
+      <div class="card">
+        <h3><a href="./privacy.html">Datenschutz</a></h3>
+        <p>Welche Daten bei Registrierung und Betrieb tatsächlich anfallen, wo sie liegen und welche Dienste nicht eingebunden sind.</p>
+      </div>
+      <div class="card">
+        <h3><a href="./terms.html">Nutzungsbedingungen</a></h3>
+        <p>Erlaubte Nutzung, Eigentumsrechte an Inhalten und Grenzen des Entwicklungsprojekts.</p>
+      </div>
+      <div class="card">
+        <h3><a href="./imprint.html">Impressum</a></h3>
+        <p>Anbieterkennzeichnung. <span class="badge block">Unvollständig</span> — Angaben sind noch offen und werden hier nicht erfunden.</p>
+      </div>
+      <div class="card">
+        <h3><a href="./data.html">Kontotrennung &amp; Löschung</a></h3>
+        <p>Trennung von Arbeitsbereichen, Rollen und die vorhandenen Löschmöglichkeiten — inklusive dessen, was noch nicht umgesetzt ist.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="cols">
+      <div>
+        <h4>Projekt</h4>
+        <ul>
+          <li><a href="./index.html">Startseite</a></li>
+          <li><a href="./features.html">Funktionsübersicht</a></li>
+          <li><a href="./roadmap.html">Roadmap</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Rechtliches</h4>
+        <ul>
+          <li><a href="./privacy.html">Datenschutz</a></li>
+          <li><a href="./terms.html">Nutzungsbedingungen</a></li>
+          <li><a href="./imprint.html">Impressum</a></li>
+          <li><a href="./data.html">Kontotrennung &amp; Löschung</a></li>
+          <li><a href="./contact.html">Kontakt</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Quellcode</h4>
+        <ul>
+          <li><a href="https://github.com/kaishinglo-create/ugc-affiliate-creator-clipping-os">Repository auf GitHub</a></li>
+          <li><a href="https://github.com/kaishinglo-create/ugc-affiliate-creator-clipping-os/blob/main/MASTER_ROADMAP_POST_K.md">Technische Roadmap</a></li>
+          <li><a href="https://github.com/kaishinglo-create/ugc-affiliate-creator-clipping-os/blob/main/LICENSE">MIT-Lizenz</a></li>
+        </ul>
+      </div>
+    </div>
+    <p class="legal">© 2026 kaishinglo1982 · UGC Affiliate Creator Clipping OS · MIT-Lizenz. Lokales Entwicklungsprojekt, kein kommerzielles Angebot. Impressum derzeit unvollständig — siehe <a href="./imprint.html">Anbieterinformationen</a>.</p>
+  </div>
+</footer>
+</body>
+</html>

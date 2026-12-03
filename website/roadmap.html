@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Roadmap von UGC OS: Phasen K bis T mit dem jeweiligen Umsetzungsstand und der Zuordnung zu den sechs Geschäftsbereichen.">
+<title>UGC OS · Roadmap</title>
+<link rel="icon" href="./assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <a class="brand" href="./index.html"><img src="./assets/mark.svg" alt=""> UGC OS</a>
+    <nav class="main" aria-label="Hauptnavigation">
+      <a href="./index.html">Start</a>
+      <a href="./features.html">Funktionen</a>
+      <a href="./roadmap.html" aria-current="page">Roadmap</a>
+      <a href="./privacy.html">Datenschutz</a>
+      <a href="./terms.html">Nutzungsbedingungen</a>
+      <a href="./imprint.html">Impressum</a>
+      <a href="./contact.html">Kontakt</a>
+      <a href="./data.html">Kontotrennung &amp; Löschung</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <p class="status">Roadmap · Dokumentierter Stand vom 2. Dezember 2026</p>
+    <h1>Geplante Entwicklung bis zur Produktionsabnahme</h1>
+    <p class="lede">Die Phasen beschreiben den geplanten Ausbau. Ein Eintrag in der Roadmap bedeutet <strong>nicht</strong>, dass die Funktion vorhanden ist — verbindlich ist ausschließlich der in der <a href="./features.html">Funktionsübersicht</a> nachgewiesene Codestand.</p>
+  </section>
+
+  <section>
+    <h2>Phasen</h2>
+    <table>
+      <thead>
+        <tr><th>Phase</th><th>Schwerpunkt</th><th>Status</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>K</strong></td>
+          <td>Betriebsgrundlage — Job-Warteschlange mit Wiederaufnahme, lokale Medienverarbeitung, Konto- und Freigabegrundlagen.</td>
+          <td><span class="badge live">Auf GitHub integriert</span></td>
+        </tr>
+        <tr>
+          <td><strong>L</strong></td>
+          <td>Agentenwissen — versionierte Skills, gemeinsames Wissen, Wiedergabe früherer Entscheidungen. GitHub-Integration und Anbindung an die laufende Agentenausführung stehen aus.</td>
+          <td><span class="badge live">Lokal abgenommen</span></td>
+        </tr>
+        <tr>
+          <td><strong>M</strong></td>
+          <td>Creator Revenue und Markenführung — Kanalprofile, Strategien, Community, Sponsoring, Wiederverwendung mit geklärten Rechten. Analyse abgeschlossen, Umsetzung steht aus.</td>
+          <td><span class="badge plan">Analyse abgeschlossen</span></td>
+        </tr>
+        <tr>
+          <td><strong>N</strong></td>
+          <td>Creative Studio — zentrale Medienbibliothek und wiederverwendbare Produktionsabläufe für mehrsprachige Inhalte.</td>
+          <td><span class="badge plan">Geplant</span></td>
+        </tr>
+        <tr>
+          <td><strong>O</strong></td>
+          <td>Finanzen und Auswertung — Einnahmen und Kosten pro Kanal, Produkt und Video zuordnen, Rentabilität auswerten.</td>
+          <td><span class="badge plan">Geplant</span></td>
+        </tr>
+        <tr>
+          <td><strong>P</strong></td>
+          <td>Hardware und Modelle — lokale Hardware einplanen und Modelle anhand verfügbarer Ressourcen auswählen.</td>
+          <td><span class="badge plan">Geplant</span></td>
+        </tr>
+        <tr>
+          <td><strong>Q</strong></td>
+          <td>Mobile Steuerung und Wartung — Freigaben und Meldungen mobil bearbeiten, Updates kontrolliert einspielen.</td>
+          <td><span class="badge plan">Geplant</span></td>
+        </tr>
+        <tr>
+          <td><strong>R</strong></td>
+          <td>Amazon KDP — Nischen recherchieren, Buchtexte und Illustrationen produzieren, Titel vorbereiten, Veröffentlichungen verwalten.</td>
+          <td><span class="badge plan">Geplant</span></td>
+        </tr>
+        <tr>
+          <td><strong>S</strong></td>
+          <td>Bereichsübergreifende Steuerung — Prioritäten und Ressourcen für die Geschäftsbereiche gemeinsam planen.</td>
+          <td><span class="badge plan">Geplant</span></td>
+        </tr>
+        <tr>
+          <td><strong>T</strong></td>
+          <td>Produktionsabnahme — freigegebene Abläufe mit autorisierten Konten, Dauerbetrieb und Wiederherstellung nachweisen.</td>
+          <td><span class="badge plan">Geplant</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>Zuordnung zu den Geschäftsbereichen</h2>
+    <table>
+      <thead>
+        <tr><th>Bereich</th><th>Stand</th><th>Einordnung</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>UGC Affiliate</strong></td>
+          <td><span class="badge live">Vorhanden</span></td>
+          <td>Recherche, Kampagnen, Skripte, Affiliate-Auswertung und Kalender sind im laufenden Code umgesetzt.</td>
+        </tr>
+        <tr>
+          <td><strong>Clipping</strong></td>
+          <td><span class="badge live">Vorhanden</span></td>
+          <td>Lokale Clip-Pipeline mit Transkription, Untertiteln, Thumbnails und Exportformaten umgesetzt.</td>
+        </tr>
+        <tr>
+          <td><strong>Agent Control</strong></td>
+          <td><span class="badge live">Vorhanden</span></td>
+          <td>Agentensteuerung, Job-Queue, STOP-Gate, Rollen und Freigaben umgesetzt; Erweiterung der Agentenausgabe an die laufende Ausführung folgt in Phase L.</td>
+        </tr>
+        <tr>
+          <td><strong>Creator Revenue</strong></td>
+          <td><span class="badge plan">Geplant</span></td>
+          <td>Phase M. Analyseansicht vorhanden, Bereichsumsetzung und Evidenz echter Einnahmen stehen aus.</td>
+        </tr>
+        <tr>
+          <td><strong>Amazon KDP</strong></td>
+          <td><span class="badge plan">Geplant</span></td>
+          <td>Phase R. Keine Integration vorhanden, ausschließlich Roadmap-Eintrag.</td>
+        </tr>
+        <tr>
+          <td><strong>AI Marketing Agency</strong></td>
+          <td><span class="badge plan">Geplant</span></td>
+          <td>Keine eigene Phase, kein Code. Konzept ohne Umsetzungsstand.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="note blocker">
+      <h3>Offener Nachweis für alle Bereiche</h3>
+      <p>Der Nachweis für eine <strong>vollständige Veröffentlichung und Auswertung mit echten Plattformkonten</strong> steht aus. Die lokale Medienpipeline und die Freigabelogik sind vorhanden; obere Ebenen — echte Konten, echte Reichweiten, echte Einnahmen — sind es nicht.</p>
+    </div>
+
+    <p>Weitere Einzelheiten zur technischen Planung stehen im <a href="https://github.com/kaishinglo-create/ugc-affiliate-creator-clipping-os/blob/main/MASTER_ROADMAP_POST_K.md">MASTER_ROADMAP_POST_K.md im Repository</a>.</p>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="cols">
+      <div>
+        <h4>Projekt</h4>
+        <ul>
+          <li><a href="./index.html">Startseite</a></li>
+          <li><a href="./features.html">Funktionsübersicht</a></li>
+          <li><a href="./roadmap.html">Roadmap</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Rechtliches</h4>
+        <ul>
+          <li><a href="./privacy.html">Datenschutz</a></li>
+          <li><a href="./terms.html">Nutzungsbedingungen</a></li>
+          <li><a href="./imprint.html">Impressum</a></li>
+          <li><a href="./data.html">Kontotrennung &amp; Löschung</a></li>
+          <li><a href="./contact.html">Kontakt</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Quellcode</h4>
+        <ul>
+          <li><a href="https://github.com/kaishinglo-create/ugc-affiliate-creator-clipping-os">Repository auf GitHub</a></li>
+          <li><a href="https://github.com/kaishinglo-create/ugc-affiliate-creator-clipping-os/blob/main/MASTER_ROADMAP_POST_K.md">Technische Roadmap</a></li>
+          <li><a href="https://github.com/kaishinglo-create/ugc-affiliate-creator-clipping-os/blob/main/LICENSE">MIT-Lizenz</a></li>
+        </ul>
+      </div>
+    </div>
+    <p class="legal">© 2026 kaishinglo1982 · UGC Affiliate Creator Clipping OS · MIT-Lizenz. Roadmap-Einträge sind Planung, kein Leistungsversprechen.</p>
+  </div>
+</footer>
+</body>
+</html>
