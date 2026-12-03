@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { buildServer } from '../src/index.js';
 import { prisma, withWorkspaceTransaction } from '../lib/db.js';
-import { getMemory, memoryScopeForRole, memoryVisible, purgeExpiredMemory, queryMemory, retentionReport } from '../src/enterprise-memory.js';
+import { getMemory, memoryScopeForRole, memoryVisible, purgeExpiredMemory, queryMemory, retentionReport, supersedeMemory } from '../src/enterprise-memory.js';
 
 const workspaceIds: string[] = [];
 let app: any;
@@ -139,6 +139,28 @@ describe('Phase L.4 enterprise memory', () => {
 
     expect(memoryVisible({ visibility: 'department', allowedDepartments: ['creative'] }, 'creative')).toBe(true);
     expect(memoryVisible({ visibility: 'department', allowedDepartments: ['creative'] }, null)).toBe(false);
+  });
+
+  it('fails closed when a supersession falls outside the department scope', async () => {
+    const { workspaceId, headers } = await workspace();
+    const created = await app.inject({
+      method: 'POST', url: '/api/memory', headers,
+      payload: memoryBody('dept-note', { visibility: 'department', allowedDepartments: ['creative'] }),
+    });
+    expect(created.statusCode).toBe(201);
+    const id = created.json().memory.id as string;
+
+    // An unscoped caller and a non-matching department never see the row, so
+    // they cannot replace it with their own content.
+    expect(await supersedeMemory(workspaceId, id, memoryBody('dept-note-v2'), 'operator', null, false)).toBeNull();
+    expect(await supersedeMemory(workspaceId, id, memoryBody('dept-note-v2'), 'operator', 'analytics', false)).toBeNull();
+
+    // The owning department scope does.
+    const scoped = await supersedeMemory(workspaceId, id, memoryBody('dept-note-v2'), 'operator', 'creative', false);
+    expect(scoped?.key).toBe('dept-note-v2');
+
+    const list = await app.inject({ method: 'GET', url: '/api/memory', headers });
+    expect(list.json().memories.map((m: any) => m.key)).toContain('dept-note-v2');
   });
 
   it('blocks cross-workspace reads and supports audited supersession', async () => {

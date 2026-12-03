@@ -177,12 +177,15 @@ export async function supersedeMemory(
   input: unknown,
   actor: string | null = null,
   departmentKey?: string | null,
+  allDepartments = false,
 ): Promise<any | null> {
   const parsed = parse(input);
   const content = validateContent(parsed.content);
   return withWorkspaceTransaction(workspaceId, async (tx: any) => {
     const old: any = await tx.enterpriseMemory.findFirst({ where: { id, workspaceId } });
-    if (!old || !memoryVisible(old, departmentKey)) return null;
+    // Same role-derived visibility rule as read paths: the caller never
+    // supplies the scope, and operators see department rows.
+    if (!old || !memoryVisible(old, departmentKey, allDepartments)) return null;
     if (old.key === parsed.key) throw invalid('DUPLICATE_MEMORY_KEY', 'Superseding memory needs a distinct key');
     const created: any = await tx.enterpriseMemory.create({
       data: {

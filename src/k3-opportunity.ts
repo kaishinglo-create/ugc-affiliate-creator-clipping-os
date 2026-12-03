@@ -6,6 +6,7 @@
  * unauthorised source.
  */
 import { withWorkspaceTransaction } from '../lib/db.js';
+import { summarizeAffiliateRevenue } from './affiliate.js';
 
 export type Fact<T> = { value: T; source: 'stored_rows' } | { value: null; source: 'NO_ROWS' };
 
@@ -122,22 +123,45 @@ export async function competitorIntelligence(workspaceId: string): Promise<Recor
 
 export async function revenueFeedback(workspaceId: string): Promise<Record<string, unknown>> {
   return withWorkspaceTransaction(workspaceId, async (tx: any) => {
-    const [clicks, conversions] = await Promise.all([
-      tx.affiliateClick.findMany({ where: { workspaceId }, select: { contentId: true, linkId: true, offerId: true, campaignId: true, clickedAt: true }, take: 1000 }),
-      tx.affiliateConversion.findMany({ where: { workspaceId }, select: { clickId: true, amountCents: true, commissionCents: true, status: true, convertedAt: true }, take: 1000 }),
+    const [clicks, conversions, links] = await Promise.all([
+      // `id` is required for click -> conversion attribution; omitting it made
+      // every conversion look unattributed.
+      tx.affiliateClick.findMany({ where: { workspaceId }, take: 1000 }),
+      tx.affiliateConversion.findMany({ where: { workspaceId }, take: 1000 }),
+      tx.affiliateLink.findMany({ where: { workspaceId }, take: 1000 }),
     ]);
+    // One authoritative revenue calculation shared with analytics.
+    const revenue = summarizeAffiliateRevenue({ clicks, conversions, links });
+    const clickById = new Map(clicks.map((click: any) => [String(click.id), click]));
     const approved = conversions.filter((row: any) => ['approved', 'paid'].includes(String(row.status)));
-    const byContent = new Map<string, number>();
+    let unattributedCommissionCents = 0;
+    let unattributedConversions = 0;
     for (const conversion of approved) {
-      const click = clicks.find((row: any) => row.id === conversion.clickId);
-      const key = String(click?.contentId ?? 'unattributed');
-      byContent.set(key, (byContent.get(key) ?? 0) + Number(conversion.commissionCents ?? 0));
+      if (conversion.clickId && clickById.has(String(conversion.clickId))) continue;
+      unattributedConversions += 1;
+      if (typeof conversion.commissionCents === 'number' && Number.isFinite(conversion.commissionCents)) {
+        unattributedCommissionCents += conversion.commissionCents;
+      }
+    }
+    const byContent = revenue.byClip.map((row) => ({
+      contentId: row.key,
+      conversions: row.conversions,
+      revenueCents: row.revenueCents,
+      commissionCents: row.commissionCents,
+      source: 'stored_conversions',
+    }));
+    if (unattributedConversions > 0) {
+      byContent.push({
+        contentId: 'unattributed', conversions: unattributedConversions, revenueCents: 0,
+        commissionCents: unattributedCommissionCents, source: 'stored_conversions',
+      });
     }
     return {
       clicks: fact(clicks.length),
       conversions: fact(conversions.length),
-      confirmedCommissionCents: fact(approved.reduce((sum: number, row: any) => sum + Number(row.commissionCents ?? 0), 0)),
-      byContent: [...byContent.entries()].map(([contentId, commissionCents]) => ({ contentId, commissionCents, source: 'stored_conversions' })),
+      confirmedCommissionCents: revenue.totalCommissionCents === null ? { value: null, source: 'NO_ROWS' } : { value: revenue.totalCommissionCents, source: 'stored_rows' },
+      byContent,
+      unattributedConversions,
       estimates: null,
       dataAvailable: conversions.length > 0,
     };

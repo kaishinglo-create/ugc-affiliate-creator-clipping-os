@@ -110,4 +110,43 @@ describe('K.3 evidence-only opportunity scoring', () => {
     expect(variant.average).toBe(5);
     expect(variant.totalSamples).toBe(10);
   });
+
+  it('attributes stored conversions to clicks, to content and to the unattributed bucket', async () => {
+    if (!app) app = await buildServer();
+    const { workspaceId } = await workspace();
+
+    // Attributable: an approved conversion that points at a stored click.
+    const click: any = await withWorkspaceTransaction(workspaceId, (tx: any) => tx.affiliateClick.create({
+      data: { workspaceId, contentId: 'content-positive' },
+    }));
+    await withWorkspaceTransaction(workspaceId, (tx: any) => tx.affiliateConversion.create({
+      data: { workspaceId, clickId: click.id, amountCents: 5000, commissionCents: 500, status: 'approved' },
+    }));
+    // Not counted: a pending conversion never becomes revenue.
+    await withWorkspaceTransaction(workspaceId, (tx: any) => tx.affiliateConversion.create({
+      data: { workspaceId, clickId: click.id, amountCents: 700, commissionCents: 70, status: 'pending' },
+    }));
+    // Approved but with no stored click to attribute it to.
+    await withWorkspaceTransaction(workspaceId, (tx: any) => tx.affiliateConversion.create({
+      data: { workspaceId, amountCents: 300, commissionCents: 30, status: 'approved' },
+    }));
+
+    const feedback: any = await revenueFeedback(workspaceId);
+    const byContent = feedback.byContent as any[];
+
+    const attributed = byContent.find((row) => row.contentId === 'content-positive');
+    expect(attributed).toMatchObject({
+      conversions: 1, revenueCents: 5000, commissionCents: 500, source: 'stored_conversions',
+    });
+
+    const unattributed = byContent.find((row) => row.contentId === 'unattributed');
+    expect(unattributed).toMatchObject({ conversions: 1, revenueCents: 0, commissionCents: 30 });
+
+    expect(feedback.unattributedConversions).toBe(1);
+    expect(feedback.clicks).toEqual({ value: 1, source: 'stored_rows' });
+    expect(feedback.conversions).toEqual({ value: 3, source: 'stored_rows' });
+    expect(feedback.confirmedCommissionCents).toEqual({ value: 530, source: 'stored_rows' });
+    expect(feedback.estimates).toBeNull();
+    expect(feedback.dataAvailable).toBe(true);
+  });
 });

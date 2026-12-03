@@ -1138,7 +1138,9 @@ app.post('/api/approvals', async (req, reply) => {
 });
 app.post('/api/approvals/:id/decide', async (req, reply) => {
   const ctx = await requireAuthWorkspace(req, reply);
-  if (!ctx) return;
+  // Deciding an approval is an operator action; a MEMBER may never grant or
+  // revoke authority through this route.
+  if (!ctx || !requireOperatorRole(ctx, reply)) return;
   const id = (req.params as any).id;
   const body = (req.body ?? {}) as any;
   const status = body.status === 'approved' ? 'approved' : body.status === 'rejected' ? 'rejected' : null;
@@ -1526,8 +1528,9 @@ app.get('/api/memory/:id', async (req, reply) => {
 app.post('/api/memory/:id/supersede', async (req, reply) => {
   const ctx = await requireAuthWorkspace(req, reply);
   if (!ctx || !requireOperatorRole(ctx, reply)) return;
+  const scope = memoryScopeForRole(ctx.role);
   try {
-    const memory = await supersedeMemory(ctx.workspaceId, (req.params as any).id, req.body ?? {}, ctx.userId);
+    const memory = await supersedeMemory(ctx.workspaceId, (req.params as any).id, req.body ?? {}, ctx.userId, scope.departmentKey, scope.allDepartments);
     if (!memory) return reply.code(404).send({ error: 'NOT_FOUND' });
     return { memory };
   } catch (error) {
@@ -2910,8 +2913,9 @@ app.post('/api/media/jobs/:id/process', async (req, reply) => {
   };
 
   const assertActive = async (): Promise<void> => {
+    const { stopGateActive } = await import('./stop-gate.js');
     const fresh = await getJob(id, ctx.workspaceId);
-    if (!fresh || fresh.status !== 'RUNNING' || controller.signal.aborted) {
+    if (!fresh || fresh.status !== 'RUNNING' || controller.signal.aborted || stopGateActive()) {
       controller.abort();
       throw new MediaJobCancelled();
     }
@@ -3229,8 +3233,11 @@ app.post('/api/quality/evaluate', async (req, reply) => {
   if (!clipPath) return reply.code(400).send({ error: 'INVALID_INPUT' });
   try {
     const { evaluateClip } = await import('./quality-gate.js');
+    const { mediaRightsStatus } = await import('./media-ingest.js');
+    // Rights come from stored MediaSource facts, never from the request body.
+    const rightsStatus = await mediaRightsStatus(ctx.workspaceId, clipPath);
     return await evaluateClip({
-      workspaceId: ctx.workspaceId, clipPath, rightsStatus: body.rightsStatus,
+      workspaceId: ctx.workspaceId, clipPath, rightsStatus,
       minWidth: body.minWidth, minHeight: body.minHeight,
       minDurationSeconds: body.minDurationSeconds, jobId: body.jobId,
     });
@@ -3711,7 +3718,8 @@ app.post('/api/orchestrations/:id/cancel', async (req, reply) => {
 
 app.post('/api/orchestrations/:id/tasks/:taskId/approve', async (req, reply) => {
   const ctx = await requireAuthWorkspace(req, reply);
-  if (!ctx) return;
+  // Task approval is an operator action (same gate as the approvals route).
+  if (!ctx || !requireOperatorRole(ctx, reply)) return;
   const body = (req.body ?? {}) as any;
   if (body.status !== 'approved' && body.status !== 'rejected') return reply.code(400).send({ error: 'INVALID_INPUT' });
   const mod = await import('./orchestration.js');
@@ -3937,7 +3945,8 @@ app.post('/api/browser/sessions/:id/control/request', async (req, reply) => {
 
 app.post('/api/browser/sessions/:id/control/approve', async (req, reply) => {
   const ctx = await requireAuthWorkspace(req, reply);
-  if (!ctx) return;
+  // Handing browser control to an agent requires an operator decision.
+  if (!ctx || !requireOperatorRole(ctx, reply)) return;
   const body = (req.body ?? {}) as any;
   const agentId = String(body.agentId ?? '').trim();
   if (!agentId) return reply.code(400).send({ error: 'INVALID_AGENT' });
@@ -4185,8 +4194,12 @@ app.post('/api/ollama/chat', { config: { rateLimit: { max: 20, timeWindow: '1 mi
   if (!prompt || prompt.length > 4000) return reply.code(400).send({ error: 'INVALID_INPUT' });
 
   // One authoritative daily budget shared with the AI gateway. The historical
-  // `ai_request` counter is gone; both paths now reserve `ai_request`.
-  const { dailyRequestLimit } = await import('./ai/gateway.js');
+  // `ai_request` counter is gone; both paths reserve through `reserveRequest`,
+  // which serialises count + write behind a transaction-scoped advisory lock
+  // and leaves the durable reservation row before any provider call.
+  const { dailyRequestLimit, reserveRequest, recordRequestUsage } = await import('./ai/gateway.js');
+  const { resolveFreeAgentModel } = await import('./ai/free-models.js');
+  const { AIConfigurationError, AIUsageLimitError } = await import('./ai/errors.js');
   const maxDailyRequests = dailyRequestLimit();
   if (maxDailyRequests <= 0) return reply.code(503).send({ error: 'OLLAMA_BUDGET_NOT_CONFIGURED', message: 'OLLAMA_BUDGET_NOT_CONFIGURED' });
 
@@ -4194,38 +4207,46 @@ app.post('/api/ollama/chat', { config: { rateLimit: { max: 20, timeWindow: '1 mi
   const quote = await withWorkspaceTransaction(ctx.workspaceId, async (tx) => isKillSwitchActive(ctx.workspaceId, tx));
   if (quote) return reply.code(423).send({ error: 'OPERATION_DISABLED_BY_KILL_SWITCH', message: 'OPERATION_DISABLED_BY_KILL_SWITCH' });
 
-  const startOfDay = new Date();
-  startOfDay.setUTCHours(0, 0, 0, 0);
-  const advisoryKey = `ollama:${ctx.workspaceId}:${startOfDay.toISOString().slice(0, 10)}`;
-    try {
-    await withWorkspaceTransaction(ctx.workspaceId, async (tx) => {
-      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${advisoryKey}))`;
-      const used = await tx.auditEvent.count({ where: { workspaceId: ctx.workspaceId, type: 'ai_request', createdAt: { gte: startOfDay } } });
-      if (used >= maxDailyRequests) throw new Error('OLLAMA_BUDGET_EXCEEDED');
-    });
+  const model = resolveFreeAgentModel('ollama');
+  if (!model) return reply.code(503).send({ error: 'OLLAMA_NOT_CONFIGURED', message: 'OLLAMA_NOT_CONFIGURED' });
+  const usageContext = {
+    workspaceId: ctx.workspaceId, agentKey: 'ollama', departmentKey: 'chat',
+    action: 'chat', goalLength: prompt.length,
+  };
+  let reservationId: string;
+  try {
+    reservationId = await reserveRequest(usageContext.workspaceId, usageContext, 'ollama-chat', model, true);
   } catch (err) {
-    const errMessage = (err as Error)?.message ?? '';
-    if (errMessage === 'OLLAMA_BUDGET_EXCEEDED') {
+    if (err instanceof AIUsageLimitError) {
       try {
-        await writeAuditEvent({ workspaceId: ctx.workspaceId, userId: ctx.userId, runId: null, type: 'ai_request', actor: ctx.userId, data: { outcome: 'budget_exceeded', status: 'budget_exceeded', model: (process.env.OLLAMA_MODEL?.trim() || 'Base 1-flash'), promptLength: prompt.length } });
+        await writeAuditEvent({ workspaceId: ctx.workspaceId, userId: ctx.userId, runId: null, type: 'ai_request', actor: ctx.userId, data: { outcome: 'budget_exceeded', status: 'budget_exceeded', model, promptLength: prompt.length } });
       } catch (auditErr) {
         req.log.error(auditErr);
       }
       return reply.code(429).send({ error: 'OLLAMA_BUDGET_EXCEEDED', message: 'OLLAMA_BUDGET_EXCEEDED' });
+    }
+    // STOP, a disabled budget or a non-allowlisted model: fail closed with the
+    // historic "not configured" contract instead of reaching the provider.
+    if (err instanceof AIConfigurationError) {
+      return reply.code(503).send({ error: 'OLLAMA_NOT_CONFIGURED', message: 'OLLAMA_NOT_CONFIGURED' });
     }
     req.log.error(err);
     return reply.code(500).send({ error: 'OLLAMA_REQUEST_FAILED', message: 'OLLAMA_REQUEST_FAILED' });
   }
 
   const startTime = Date.now();
-  let outcome = 'success';
+  let outcome: 'success' | 'error' = 'success';
   let status = 200;
   let errorCode: string | null = null;
   try {
     const { ollamaChat } = await import('./ollama.js');
     const result = await ollamaChat({ prompt });
     try {
-      await writeAuditEvent({ workspaceId: ctx.workspaceId, userId: ctx.userId, runId: null, type: 'ai_request', actor: ctx.userId, data: { outcome: 'success', status, model: (result as any)?.model ?? (process.env.OLLAMA_MODEL?.trim() || 'Base 1-flash'), promptLength: prompt.length, durationMs: Date.now() - startTime, costMetadata: 'not-supplied-by-provider' } });
+      await recordRequestUsage(usageContext, reservationId, {
+        provider: 'ollama-chat', model: (result as any)?.model ?? model,
+        latencyMs: Date.now() - startTime, outcome: 'success', errorCode: null,
+        extra: { status, promptLength: prompt.length, durationMs: Date.now() - startTime, costMetadata: 'not-supplied-by-provider' },
+      }, null);
     } catch (auditErr) {
       req.log.error(auditErr);
     }
@@ -4240,7 +4261,11 @@ app.post('/api/ollama/chat', { config: { rateLimit: { max: 20, timeWindow: '1 mi
     else { status = 502; mappedStatus = 502; errorCode = 'OLLAMA_REQUEST_FAILED'; }
     outcome = 'error';
     try {
-      await writeAuditEvent({ workspaceId: ctx.workspaceId, userId: ctx.userId, runId: null, type: 'ai_request', actor: ctx.userId, data: { outcome, status: mappedStatus, model: (process.env.OLLAMA_MODEL?.trim() || 'Base 1-flash'), promptLength: prompt.length, durationMs: Date.now() - startTime, errorCode, costMetadata: 'not-supplied-by-provider' } });
+      await recordRequestUsage(usageContext, reservationId, {
+        provider: 'ollama-chat', model,
+        latencyMs: Date.now() - startTime, outcome, errorCode,
+        extra: { status: mappedStatus, promptLength: prompt.length, durationMs: Date.now() - startTime, costMetadata: 'not-supplied-by-provider' },
+      }, null);
     } catch (auditErr) {
       req.log.error(auditErr);
     }
@@ -4267,7 +4292,7 @@ function apiIntegrationError(reply: any, error: unknown): any {
   if (code.startsWith('MISSING_FIELD_') || ['PROVIDER_HAS_NO_CREDENTIAL_FIELDS', 'INVALID_REDIRECT_URI', 'INVALID_INPUT', 'INVALID_WORKSPACE_ID', 'INVALID_OAUTH_CALLBACK', 'NO_REFRESH_TOKEN', 'NO_STORED_OAUTH_CREDENTIAL'].includes(code)) {
     return reply.code(400).send({ error: code });
   }
-  if (['OAUTH_REDIRECT_BASE_URL_REQUIRED', 'INVALID_OAUTH_REDIRECT_BASE_URL'].includes(code)) {
+  if (['OAUTH_REDIRECT_BASE_URL_REQUIRED', 'INVALID_OAUTH_REDIRECT_BASE_URL', 'INVALID_TIKTOK_OAUTH_MODE', 'TIKTOK_DESKTOP_LOOPBACK_REQUIRED'].includes(code)) {
     return reply.code(503).send({ error: code });
   }
   if (['INVALID_OAUTH_STATE', 'OAUTH_COOKIE_MISMATCH', 'PKCE_VERIFICATION_FAILED', 'NOT_A_WORKSPACE_MEMBER'].includes(code)) {
