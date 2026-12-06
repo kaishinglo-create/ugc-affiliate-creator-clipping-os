@@ -37,7 +37,7 @@ function frontendCalls(source: string): ApiCall[] {
 
 function backendRoutes(source: string): Route[] {
   const routes: Route[] = [];
-  for (const match of source.matchAll(/\bapp\.(get|post|put|patch|delete)\(\s*(["'`])(\/[^"'`]*)\2/g)) {
+  for (const match of source.matchAll(/\bapp\.(get|post|put|patch|delete)(?:<[^>]*>)?\(\s*(["'`])(\/[^"'`]*)\2/g)) {
     routes.push({ method: match[1].toUpperCase(), path: match[3] });
   }
   return routes;

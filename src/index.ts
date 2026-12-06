@@ -3114,10 +3114,10 @@ app.get('/api/media/files/:name', async (req, reply) => {
   return reply.send(createReadStream(filePath));
 });
 
-const mediaUploadLimit = mediaUploadLimitBytes();
+const mediaUploadBodyLimit = Math.ceil(mediaUploadLimitBytes() / 3) * 4 + 1024;
 app.post<{ Querystring: { name?: string; source?: string } }>('/api/media/upload', {
   // Leave room for base64 and the JSON envelope used by existing clients.
-  bodyLimit: Math.ceil(mediaUploadLimit / 3) * 4 + 1024,
+  bodyLimit: mediaUploadBodyLimit,
   config: { rateLimit: { max: 30, timeWindow: '1 minute' } },
   onRequest: async (req, reply) => {
     if (!await verifySession(readSessionCookie(req))) {
@@ -3152,7 +3152,7 @@ app.post<{ Querystring: { name?: string; source?: string } }>('/api/media/upload
       bytes = Buffer.from(encoded, 'base64');
     }
     if (!bytes.length) return reply.code(400).send({ error: 'INVALID_UPLOAD' });
-    if (bytes.length > mediaUploadLimit) return reply.code(413).send({ error: 'UPLOAD_TOO_LARGE' });
+    if (bytes.length > mediaUploadLimitBytes()) return reply.code(413).send({ error: 'UPLOAD_TOO_LARGE' });
     const root = workspaceMediaRoot(ctx.workspaceId);
     await mkdir(root, { recursive: true });
     const staging = await mkdtemp(join(root, '.upload-'));

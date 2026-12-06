@@ -1,5 +1,8 @@
 # K.7 — Free-only Betrieb
 
+Der manuelle Textchat verwendet eigene, verschlüsselt gespeicherte API-Keys pro Workspace. Workspace-Admins und -Owner lösen jeden Chat-Aufruf oder Verbindungstest selbst aus. Die Abrechnung erfolgt über das jeweilige Anbieterkonto. Für den autonomen Betrieb gilt weiterhin die Free-only-Policy.
+
+
 Stand: 2026-11-30 · Branch `main` mit uncommitteten Phase-K-Änderungen ·
 Basis `a159c83`.
 
