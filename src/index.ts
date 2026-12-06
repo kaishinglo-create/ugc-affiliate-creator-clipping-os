@@ -1371,6 +1371,25 @@ app.post('/api/agent-tasks', async (req, reply) => {
   if (!t) return reply.code(400).send({ error: 'INVALID_OR_DISABLED_AGENT' });
   reply.code(201).send({ task: t }); return;
 });
+// Read the linked orchestration without mutating task state or claiming execution.
+app.get('/api/agent-tasks/:id/execution', async (req, reply) => {
+  const ctx = await requireAuthWorkspace(req, reply);
+  if (!ctx) return;
+  const id = (req.params as any).id;
+  const result = await withWorkspaceTransaction(ctx.workspaceId, async (tx) => {
+    const task = await tx.agentTask.findFirst({ where: { id, workspaceId: ctx.workspaceId } });
+    if (!task) return null;
+    const orchestration = await tx.orchestrationRun.findUnique({
+      where: { workspaceId_idempotencyKey: { workspaceId: ctx.workspaceId, idempotencyKey: `agent-task:${id}` } },
+      include: { tasks: true }, omit: { leaseToken: true },
+    });
+    return { task, orchestration, executionStatus: orchestration?.status ?? task.status };
+  });
+  if (!result) return reply.code(404).send({ error: 'NOT_FOUND' });
+  reply.header('cache-control', 'no-store');
+  return result;
+});
+
 app.post('/api/agent-tasks/:id/run', { config: { rateLimit: { max: 12, timeWindow: '1 minute' } } }, async (req, reply) => {
   const ctx = await requireAuthWorkspace(req, reply);
   if (!ctx || !requireOperatorRole(ctx, reply)) return;
