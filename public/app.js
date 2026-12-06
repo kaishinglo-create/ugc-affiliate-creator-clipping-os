@@ -385,9 +385,11 @@ function knowledgeRow(source, row) {
     if (definition?.catalog !== "ugc-agent-skills") return '<li>'+label+'</li>';
     const version = row.versions?.[0];
     const versionLabel = version ? ' · v'+esc(version.version)+' '+esc(version.status) : '';
+    const canActivate = row.enabled && version?.status === "DRAFT";
     return '<li><details><summary>'+label+versionLabel+'</summary><p>Eingaben: '+esc(definition.inputs)+'</p><p>Ergebnis: '+esc(definition.output)+'</p><ol>'+
       (Array.isArray(definition.checklist) ? definition.checklist.map(item=>'<li>'+esc(item)+'</li>').join("") : '')+
-      '</ol></details></li>';
+      '</ol>'+(canActivate?'<button class="btn" type="button" data-action="skill-evaluate-activate" data-id="'+esc(row.id)+'" data-version="'+esc(version.version)+'">Prüfen und aktivieren</button>':'')+
+      '</details></li>';
   }
   if (source === "memory") {
     return '<li><b>'+esc(row.key)+'</b> · '+esc(row.sourceType)+' · '+esc(row.sensitivity)+' · provenance: '+esc(row.provenance && row.provenance.source ? row.provenance.source : "missing")+'</li>';
@@ -797,7 +799,22 @@ function specialistReport(key) {
 function agents() {
   const agents = state.data.agents || [];
   const tasks = state.data.agentTasks || [];
-  const agentOptions = agents.map(a=>'<option value="'+esc(a.id)+'">'+esc(a.name)+'</option>').join("");
+  const runnableAgents = agents.filter(a=>a.runnable);
+  const agentOptions = runnableAgents.map(a=>'<option value="'+esc(a.id)+'">'+esc(a.name)+'</option>').join("");
+  const runnableIds = new Set(runnableAgents.map(a=>a.id));
+  const taskList = tasks.map(task=>{
+    const ready = runnableIds.has(task.agentId) && (["queued","failed"].includes(task.status)
+      || (task.status==="running" && Date.now()-Date.parse(task.startedAt)>120000));
+    const output = task.output;
+    const source = output?._meta?.source;
+    const label = source === "ai" ? "KI-Ergebnis" : source === "workspace_data" ? "Workspace-Bericht"
+      : source === "deterministic_planner" ? "Planungsentwurf" : "Ergebnis";
+    return '<article><p><strong>'+esc(task.name)+'</strong> · '+esc(task.status)+' '+
+      (ready?'<button class="btn" type="button" data-action="agent-task-run" data-id="'+esc(task.id)+'">Ausführen</button>':'')+'</p>'+
+      (task.error?'<p role="alert">'+esc(task.error)+'</p>':'')+
+      (output?'<details><summary>'+esc(label)+'</summary><pre style="white-space:pre-wrap;overflow-wrap:anywhere">'+esc(JSON.stringify(output,null,2))+'</pre></details>':'')+
+      '</article>';
+  }).join("");
   const specialists = agents.filter(a=>a.enabled && ["finance", "affiliate-monitoring"].includes(a.role));
   return heading("Agent Control","Persisted agents/tasks from /api/agents and /api/agent-tasks plus publishing agent status.") +
   enginePanel() +
@@ -809,7 +826,11 @@ function agents() {
   knowledgePanel() +
   specialists.map(a=>'<section class="panel"><h2>'+esc(a.name)+'</h2><button class="btn" type="button" data-action="specialist-report" data-agent-role="'+esc(a.role)+'">Bericht abrufen</button>'+specialistReport(a.role)+'</section>').join("") +
   '<section class="panel"><h2>Add agent</h2><form id="agent-form" class="field-grid"><div class="field"><label>Name</label><input name="name" required></div><div class="field"><label>Role</label><input name="role" required></div><div class="field"><button class="btn primary" type="submit">Create agent</button></div></form>' + (agents.length ? agents.map(a=>'<p>'+esc(a.name)+' — '+esc(a.role)+'</p>').join("") : '<p class="sub">No agents yet.</p>') + '</section>' +
-  '<section class="panel"><h2>Add agent task</h2><form id="agent-task-form" class="field-grid"><div class="field"><label>Name</label><input name="name" required></div><div class="field"><label>Agent</label><select name="agentId"><option value="">(none)</option>'+agentOptions+'</select></div><div class="field full"><label>Input (optional)</label><input name="input"></div><div class="field"><button class="btn" type="submit">Create task</button></div></form>' + (tasks.length ? tasks.map(t=>'<p>'+esc(t.name)+' — '+esc(t.status)+'</p>').join("") : '<p class="sub">No tasks yet.</p>') + '<p class="sub">No run button is offered: POST /api/agent-tasks/:id/run currently returns 501 AGENT_RUNTIME_NOT_CONNECTED.</p>' + '</section>' + loadingBlock();
+  '<section class="panel"><h2>Agentenaufträge</h2><form id="agent-task-form" class="field-grid"><div class="field"><label for="agent-task-name">Auftrag</label><input id="agent-task-name" name="name" maxlength="160" required></div>'+
+  '<div class="field"><label for="agent-task-agent">Agent</label><select id="agent-task-agent" name="agentId" required><option value="">Agent wählen</option>'+agentOptions+'</select></div>'+
+  '<div class="field full"><label for="agent-task-input">Briefing</label><textarea id="agent-task-input" name="input" maxlength="4000" rows="3"></textarea></div>'+
+  '<div class="field"><button class="btn primary" type="submit"'+(agentOptions?'':' disabled')+'>Auftrag anlegen</button></div></form>'+
+  (taskList||'<p class="sub">Noch keine Aufträge.</p>')+'</section>'+loadingBlock();
 }
 
 function integrations() {
@@ -1414,6 +1435,43 @@ async function wireEvents() {
         if (name === "chat-provider" && chat.providers.some(provider=>provider.key===a.dataset.provider)) chat.selected = a.dataset.provider;
         if (name === "chat-clear" && !chatThread(chat, chat.selected).pending) delete chat.threads[chat.selected];
         render();
+        return;
+      }
+      if (name === "skill-evaluate-activate") {
+        if (a.disabled) return;
+        a.disabled = true;
+        const workspaceId = state.workspaceId;
+        const id = encodeURIComponent(a.dataset.id);
+        const version = encodeURIComponent(a.dataset.version);
+        try {
+          const result = await api(`/api/skills/${id}/versions/${version}/evaluate`, { method:"POST" });
+          if (state.workspaceId !== workspaceId || state.view !== "agents") return;
+          if (result.evaluation?.outcome !== "passed") { toast("Skill-Prüfung fehlgeschlagen"); return; }
+          const activated = await api(`/api/skills/${id}/versions/${version}/activate`, { method:"POST" });
+          if (state.workspaceId !== workspaceId || state.view !== "agents") return;
+          const row = state.data.knowledge?.skills?.rows.find(skill=>skill.id === a.dataset.id);
+          if (row && activated.version) row.versions = [activated.version];
+          render();
+          toast("Skill aktiviert");
+        } finally {
+          a.disabled = false;
+        }
+        return;
+      }
+      if (name === "agent-task-run") {
+        if (a.disabled) return;
+        a.disabled = true;
+        const workspaceId = state.workspaceId;
+        try {
+          const result = await api(`/api/agent-tasks/${encodeURIComponent(a.dataset.id)}/run`, { method:"POST" });
+          if (state.workspaceId !== workspaceId || state.view !== "agents") return;
+          const task = result.task;
+          state.data.agentTasks = (state.data.agentTasks || []).map(item=>item.id === task.id ? task : item);
+          render();
+          toast(task.status === "succeeded" ? "Ergebnis gespeichert" : "Auftrag fehlgeschlagen");
+        } finally {
+          a.disabled = false;
+        }
         return;
       }
       if (name === "specialist-report") {

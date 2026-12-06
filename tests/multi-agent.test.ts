@@ -1,5 +1,5 @@
 import 'dotenv/config';
-import { describe, it, expect, beforeAll, afterAll } from 'vitest';
+import { describe, it, expect, beforeAll, afterAll, vi } from 'vitest';
 import { buildServer } from '../src/index.js';
 import { prisma } from '../lib/db.js';
 
@@ -19,14 +19,17 @@ describe('multi-agent', () => {
     expect(a.statusCode).toBe(201);
     const t = await app.inject({ method: 'POST', url: '/api/agent-tasks', headers: { cookie, 'x-workspace-id': ws }, payload: { name: 'task1', agentId: a.json().agent.id, input: { q: 'test' } } });
     expect(t.statusCode).toBe(201);
+    const mode = process.env.AGENT_AI_MODE;
+    vi.stubEnv('AGENT_AI_MODE', 'off');
     const run = await app.inject({ method: 'POST', url: `/api/agent-tasks/${t.json().task.id}/run`, headers: { cookie, 'x-workspace-id': ws } });
-    expect(run.statusCode).toBe(501);
-    expect(run.json().error).toBe('AGENT_RUNTIME_NOT_CONNECTED');
-    // No fake output: the task stays queued until a real runtime executes it.
+    vi.stubEnv('AGENT_AI_MODE', mode);
+    expect(run.statusCode).toBe(200);
+    expect(run.json().task.output._meta.source).toBe('deterministic_planner');
+    expect(run.json().task.error).toBeNull();
     const list = await app.inject({ method: 'GET', url: '/api/agent-tasks', headers: { cookie, 'x-workspace-id': ws } });
     const task = (list.json().tasks || []).find((x: any) => x.id === t.json().task.id);
-    expect(task.status).toBe('queued');
-    expect(task.output).toBeNull();
+    expect(task.status).toBe('succeeded');
+    expect(task.output).toEqual(run.json().task.output);
   });
 
   it('blocks agent task execution when kill switch is active', async () => {

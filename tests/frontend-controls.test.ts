@@ -305,7 +305,7 @@ describe('frontend controls regression', () => {
     expect(appSource).not.toContain('document.body.innerHTML');
     expect(appSource).toContain('/api/auth/me');
     expect(appSource).toContain('/api/control/status');
-    expect(appSource).not.toContain('data-action="agent-task-run"');
+    expect(appSource).toContain('data-action="agent-task-run"');
     expect(appSource).toContain('liveAdapter:false');
     expect(indexSource).not.toContain('class="demo"');
     expect(indexSource).not.toContain('external integrations disconnected');

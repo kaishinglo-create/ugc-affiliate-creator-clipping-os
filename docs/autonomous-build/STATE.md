@@ -1489,3 +1489,9 @@ and verification on the target device are follow-up steps.
 - API keys are scoped to a workspace and stored through encrypted API Integration Center credentials. Chat requests require an operator, use fixed provider endpoints, and honor the workspace kill switch.
 - Chats have separate browser-memory conversations per provider. The endpoint sends bounded recent context, without tools, and does not persist messages in PostgreSQL.
 - The frontend and backend changes are local. Live verification requires deployment and provider credentials.
+
+## Manual agent execution and skill activation
+
+- Agent Control can submit and run an assigned task through the existing role planner, AI gateway or workspace report. Results distinguish provider output, deterministic plans and database reports.
+- Manual task claims prevent concurrent execution of the same task and can recover a stale claim. Workspace membership, operator role, stop and kill-switch checks remain in force.
+- Agent Control can evaluate and activate a catalog draft through the existing skill endpoints. Evaluation accepts registered company and specialist roles.

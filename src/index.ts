@@ -18,6 +18,7 @@ import { mediaUploadLimitBytes } from './media-workspace.js';
 import { REPORT_AGENTS, type ReportAgentKey } from './agent-registry.js';
 import { readAffiliateMonitoring, readFinancialReport } from './report-agents.js';
 import { chatInput, ChatProviderError, sendProviderChat } from './chat-providers.js';
+import { executeManualAgentTask, manualAgentAction } from './manual-agent-tasks.js';
 import { hashPassword, verifyPassword, createSession, verifySession, sessionCookieHeader, readSessionCookie, revokeSession } from '../lib/auth.js';
 import {
   appendUtm,
@@ -1335,7 +1336,7 @@ app.get('/api/agents', async (req, reply) => {
   const ctx = await requireAuthWorkspace(req, reply);
   if (!ctx) return;
   const rows = await withWorkspaceTransaction(ctx.workspaceId, (tx: any) => tx.agentDefinition.findMany({ where: { workspaceId: ctx.workspaceId }, orderBy: { createdAt: 'desc' } })) as any;
-  return { agents: rows };
+  return { agents: rows.map((row: any) => ({ ...row, runnable: Boolean(row.enabled && manualAgentAction(row.role)) })) };
 });
 app.post('/api/agents', async (req, reply) => {
   const ctx = await requireAuthWorkspace(req, reply);
@@ -1363,23 +1364,20 @@ app.post('/api/agent-tasks', async (req, reply) => {
   const t = await withWorkspaceTransaction(ctx.workspaceId, (tx: any) => tx.agentTask.create({ data: { workspaceId: ctx.workspaceId, agentId: body.agentId ?? null, name, status: 'queued', input: body.input ?? null } }));
   reply.code(201).send({ task: t }); return;
 });
-app.post('/api/agent-tasks/:id/run', async (req, reply) => {
+app.post('/api/agent-tasks/:id/run', { config: { rateLimit: { max: 12, timeWindow: '1 minute' } } }, async (req, reply) => {
   const ctx = await requireAuthWorkspace(req, reply);
-  if (!ctx) return;
-  const id = (req.params as any).id;
-  const task = await withWorkspaceTransaction(ctx.workspaceId, (tx: any) => tx.agentTask.findUnique({ where: { id } })) as any;
-  if (!task) return reply.code(404).send({ error: 'NOT_FOUND' });
-  const { isKillSwitchActive } = await import('../lib/security.js');
-  const active = await withWorkspaceTransaction(ctx.workspaceId, (tx: any) => isKillSwitchActive(ctx.workspaceId, tx));
-  if (active) { return reply.code(409).send({ error: 'KILL_SWITCH_ACTIVE' }); }
-  // This route has no live agent runtime. Do not echo input back as agent
-  // output or mark the task as completed; leave it queued for a real worker.
-  return reply.code(501).send({
-    error: 'AGENT_RUNTIME_NOT_CONNECTED',
-    message: 'No live agent runtime is connected for this task. Use the orchestration AI gateway or an orchestration worker.',
-  });
+  if (!ctx || !requireOperatorRole(ctx, reply)) return;
+  const id = (req.params as { id: string }).id;
+  try {
+    const task = await executeManualAgentTask(ctx.workspaceId, id, ctx.userId);
+    return { task };
+  } catch (error) {
+    if (error instanceof Error && 'statusCode' in error && typeof error.statusCode === 'number' && error.statusCode < 500) {
+      return reply.code(error.statusCode).send({ error: 'code' in error ? error.code : error.message });
+    }
+    throw error;
+  }
 });
-
 
 // Phase L.1 — central skill registry (no second runtime or queue)
 app.get('/api/skills', async (req, reply) => {
