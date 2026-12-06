@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "build": "npx playwright install chromium",
+    "postinstall": "npx playwright install chromium",
     "start": "node server.mjs"
   },
   "dependencies": {
