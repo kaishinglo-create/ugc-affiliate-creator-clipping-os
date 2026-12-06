@@ -503,7 +503,12 @@ function clipping() {
   const rows = state.data.workflows || [];
   const body = rows.length ? '<section class="panel"><div class="table-wrap"><table class="table"><thead><tr><th>Workflow</th><th>Steps</th><th>Run</th></tr></thead><tbody>'+rows.map(r=>'<tr><td>'+esc(r.name)+'</td><td>'+workflowStepsHtml(r.steps)+'</td><td><button class="btn" data-action="workflow-run" data-workflow-id="'+esc(r.id)+'">Run</button></td></tr>').join("")+'</tbody></table></div></section>' : '<div class="panel">No workflows yet.</div>';
   const workflowForm = '<section class="panel"><h2>Workflow step editor</h2><form id="workflow-form" class="field-grid"><div class="field full"><label>Name</label><input name="name" required></div><div class="field"><label>Step name</label><input name="stepName"></div><div class="field"><label>Action</label><select name="action">'+WORKFLOW_ACTIONS.map(a=>'<option value="'+a+'">'+a+'</option>').join("")+'</select></div><div class="field"><button class="btn primary" type="submit">Create workflow</button></div></form><p class="sub">Steps use only registered backend actions ('+esc(WORKFLOW_ACTIONS.join(", "))+'). This build has no update route: create a new definition to change steps.</p></section>';
-  return heading("Clipping Studio","Persisted workflows via /api/workflows. Media jobs are shown only when the backend returns them.", button("Refresh","refresh",true)) + workflowForm + body + mediaPanel() + loadingBlock();
+  const aiProducerPanel = '<section class="panel"><h2>AI Producer by OpusClip</h2>' +
+    '<p class="sub">Bearbeite dein Video bei AI Producer und exportiere es als MP4. Importiere die MP4 anschließend direkt hier. Danach kannst du sie unter Media jobs ansehen und weiterverarbeiten.</p>' +
+    '<p class="sub">Die Bearbeitung läuft über dein OpusClip-Konto und kann Credits verbrauchen.</p>' +
+    '<a class="btn" href="https://producer.opus.pro/" target="_blank" rel="noopener noreferrer">AI Producer öffnen</a>' +
+    '<form id="ai-producer-import-form" class="field-grid"><div class="field full"><label for="ai-producer-export">Exportierte MP4-Datei</label><input id="ai-producer-export" name="file" type="file" accept=".mp4,video/mp4" required></div><div class="field"><button class="btn primary" type="submit">MP4 importieren</button></div></form></section>';
+  return heading("Clipping Studio","Persisted workflows via /api/workflows. Media jobs are shown only when the backend returns them.", button("Refresh","refresh",true)) + workflowForm + body + aiProducerPanel + mediaPanel() + loadingBlock();
 }
 
 function content() {
@@ -828,12 +833,17 @@ function mediaResult(job) {
   return job && job.payload && job.payload.result ? job.payload.result : (job && job.result ? job.result : null);
 }
 
-async function uploadMedia(file) {
+async function uploadMedia(file, binary = false) {
   const basename = fileNameFrom(file);
   if (!basename) throw new Error("INVALID_FILE_NAME");
-  const content = await readFileAsBase64(file);
-  // Backend contract: { name, contentBase64 } -> { upload: { name, bytes, previewUrl } }.
-  const res = await api("/api/media/upload", { method:"POST", body: JSON.stringify({ name: basename, contentBase64: content }) });
+  const res = binary
+    ? await api("/api/media/upload?name=" + encodeURIComponent(basename), {
+        method:"POST", headers:{"Content-Type":"application/octet-stream"}, body:file
+      })
+    : await api("/api/media/upload", {
+        method:"POST", body:JSON.stringify({ name:basename, contentBase64:await readFileAsBase64(file) })
+      });
+  if (binary) state.data.media = null;
   const media = mediaState();
   media.asset = res && (res.upload || res.asset || res.file) || null;
   media.error = null;
@@ -1673,6 +1683,16 @@ async function wireEvents() {
         };
         await api("/api/content-posts/" + encodeURIComponent(postId) + "/snapshots", { method:"POST", body: JSON.stringify(body) });
         toast("Post snapshot saved"); await loadView(state.view); return;
+      }
+      if (form.id === "ai-producer-import-form") {
+        e.preventDefault();
+        const file = form.elements.namedItem("file")?.files?.[0];
+        if (!file || !/\.mp4$/i.test(file.name)) { toast("Wähle eine MP4-Datei aus."); return; }
+        const submit = form.querySelector('button[type="submit"]');
+        if (submit.disabled) return;
+        submit.disabled = true;
+        await runMediaAction(() => uploadMedia(file, true), "MP4 importiert");
+        return;
       }
       if (form.id === "media-upload-form") {
         e.preventDefault();

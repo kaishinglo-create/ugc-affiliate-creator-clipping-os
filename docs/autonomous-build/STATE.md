@@ -1456,3 +1456,9 @@ and verification on the target device are follow-up steps.
 - Full local QA: 284/284 tests PASS.
 - Final status: **MAIN_INTEGRATION_COMPLETE**.
 - Phase G prepared, not started.
+
+## AI Producer handoff (2026-12-06)
+
+- Clipping Studio opens AI Producer and provides a dedicated MP4 import using the workspace media upload. Imported files are available in Media jobs.
+- The API Integration Center links to the official product and MCP documentation. The manual handoff needs no credential stored in UGC OS. Live provider automation remains unconfigured.
+- The media upload route accepts the configured media size and checks the session before reading the upload body.
