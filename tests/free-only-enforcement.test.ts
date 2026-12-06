@@ -60,6 +60,7 @@ describe('free-only runtime enforcement', () => {
     expect(DEPARTMENT_KEYS).toHaveLength(9);
     expect(HIERARCHY_AGENT_KEYS).toHaveLength(11);
     expect(seededAgentDefinitions().map((entry) => entry.name)).toContain('COO Operations');
-    expect(new Set(seededAgentDefinitions().map((entry) => entry.name)).size).toBe(11);
+    expect(seededAgentDefinitions().map((entry) => entry.name)).toEqual(expect.arrayContaining(['Financial Agent', 'Affiliate Monitoring Agent']));
+    expect(new Set(seededAgentDefinitions().map((entry) => entry.name)).size).toBe(13);
   });
 });

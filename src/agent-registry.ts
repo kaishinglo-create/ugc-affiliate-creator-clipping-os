@@ -17,7 +17,7 @@ export type DepartmentKey = (typeof DEPARTMENT_KEYS)[number];
 export const AGENT_KEYS = ['ceo', ...DEPARTMENT_KEYS] as const;
 export type AgentKey = (typeof AGENT_KEYS)[number];
 
-export type HierarchyRole = 'CEO' | 'COO' | 'department';
+export type HierarchyRole = 'CEO' | 'COO' | 'department' | 'specialist';
 
 export interface AgentRegistryEntry {
   key: string;
@@ -33,7 +33,21 @@ const DEPARTMENT_NAMES: Record<DepartmentKey, string> = {
   security: 'Security',
 };
 
+export const REPORT_AGENTS = {
+  finance: {
+    key: 'finance', name: 'Financial Agent', role: 'specialist', departmentKey: null,
+    capabilities: ['read_affiliate_commissions'],
+  },
+  'affiliate-monitoring': {
+    key: 'affiliate-monitoring', name: 'Affiliate Monitoring Agent', role: 'specialist', departmentKey: null,
+    capabilities: ['read_affiliate_links', 'review_affiliate_disclosures'],
+  },
+} as const satisfies Record<string, AgentRegistryEntry>;
+
+export type ReportAgentKey = keyof typeof REPORT_AGENTS;
+
 export const AGENT_REGISTRY: Readonly<Record<string, AgentRegistryEntry>> = Object.freeze({
+  ...REPORT_AGENTS,
   ceo: Object.freeze({
     key: 'ceo', name: 'CEO Orchestrator', role: 'CEO', departmentKey: null,
     capabilities: ['decompose', 'delegate', 'synthesize', 'approve'],
@@ -55,5 +69,5 @@ export function registryEntry(key: string): AgentRegistryEntry | null {
 }
 
 export function seededAgentDefinitions(): AgentRegistryEntry[] {
-  return HIERARCHY_AGENT_KEYS.map((key) => AGENT_REGISTRY[key]);
+  return [...HIERARCHY_AGENT_KEYS.map((key) => AGENT_REGISTRY[key]), ...Object.values(REPORT_AGENTS)];
 }

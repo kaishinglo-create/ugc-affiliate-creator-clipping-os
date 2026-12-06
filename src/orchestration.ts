@@ -140,7 +140,7 @@ export async function ensureCompanyAgents(workspaceId: string): Promise<any[]> {
       const capabilities = entry.departmentKey ? DEPARTMENT_ALLOWED_TOOLS[entry.departmentKey] : entry.capabilities;
       let row = await tx.agentDefinition.findFirst({ where: { workspaceId, name: entry.name } });
       if (!row) row = await tx.agentDefinition.create({
-        data: { workspaceId, name: entry.name, role: entry.role === 'department' ? entry.key : entry.role, capabilities: [...capabilities], enabled: true },
+        data: { workspaceId, name: entry.name, role: entry.departmentKey || entry.role === 'specialist' ? entry.key : entry.role, capabilities: [...capabilities], enabled: true },
       });
       created.push(row);
     }

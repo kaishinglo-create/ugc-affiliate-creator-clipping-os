@@ -21,6 +21,23 @@ describe('workspace media API', () => {
     return { workspaceId, headers: { cookie: login.headers['set-cookie'], 'x-workspace-id': workspaceId } };
   }
 
+  it('stores repeated AI Producer exports under distinct names and serves the original bytes', async () => {
+    const { headers } = await workspaceHeaders();
+    const url = '/api/media/upload?source=ai-producer&name=Mein%20Export.mp4';
+    const binaryHeaders = { ...headers, 'content-type': 'application/octet-stream' };
+    const first = await app.inject({ method: 'POST', url, headers: binaryHeaders, payload: Buffer.from('first') });
+    const second = await app.inject({ method: 'POST', url, headers: binaryHeaders, payload: Buffer.from('second') });
+    expect(first.statusCode).toBe(201);
+    expect(second.statusCode).toBe(201);
+    expect(first.json().upload.name).not.toBe(second.json().upload.name);
+
+    const preview = await app.inject({ method: 'GET', url: first.json().upload.previewUrl, headers });
+    expect(preview.statusCode).toBe(200);
+    expect(preview.headers['content-type']).toBe('video/mp4');
+    expect(preview.body).toBe('first');
+    expect(preview.headers['content-security-policy']).toContain("media-src 'self' blob:");
+  });
+
   it('writes a real SRT file inside the workspace temp root and rejects traversal', async () => {
     const { workspaceId, headers } = await workspaceHeaders();
     const res = await app.inject({

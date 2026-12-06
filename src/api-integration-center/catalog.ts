@@ -7,6 +7,8 @@
  * only produced by a successful live probe in `adapters.ts`.
  */
 
+import { CHAT_PROVIDERS } from '../chat-providers.js';
+
 export type ConnectionStatus =
   | 'NOT_CONFIGURED'
   | 'CONFIGURED'
@@ -80,6 +82,20 @@ export interface ProviderDefinition {
 const field = (key: string, label: string, type: CredentialField['type'], required: boolean, help: string): CredentialField => ({ key, label, type, required, help });
 
 export const PROVIDER_DEFINITIONS: readonly ProviderDefinition[] = [
+  ...Object.entries(CHAT_PROVIDERS).map(([key, chat]): ProviderDefinition => ({
+    key, name: chat.name, category: 'AI Chat',
+    description: 'Interaktiver Textchat mit einem eigenen Workspace-API-Key.',
+    portalUrl: chat.portal, docsUrl: chat.docs, authType: 'api_key',
+    credentialFields: [field('apiKey', 'API-Key', 'password', true, 'Wird verschlüsselt im Workspace gespeichert.')],
+    envKeys: [], requiredPermissions: ['Zugriff auf das konfigurierte Textmodell ' + chat.model],
+    freeTier: 'Anfragen können je nach Anbieter und Konto Kosten verursachen.',
+    unavailableWithoutCredentials: ['Textchat und Verbindungstest'],
+    manualSteps: ['API-Key im Anbieterportal erstellen.', 'API-Key speichern und AI Chat öffnen.'],
+    officialEndpoints: [chat.endpoint],
+    liveAdapter: true,
+    adapterNote: 'Der Verbindungstest führt eine kurze Modellanfrage aus. Dabei können Kosten anfallen.',
+  })),
+
   {
     key: 'youtube_google',
     name: 'Google Cloud / YouTube Data API',

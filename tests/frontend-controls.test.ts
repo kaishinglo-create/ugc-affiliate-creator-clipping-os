@@ -205,7 +205,7 @@ function createHarness(responses: Responses = {}) {
   const source = appSource.replace(/\nboot\(\);\s*$/, '\n');
   const hooksSource = `
 globalThis.__hooks = {
-  state, api, toast, renderAuth, renderPage, loadView, wireEvents, loadMe,
+  state, api, toast, renderAuth, renderPage, loadView, wireEvents, loadMe, sendChatMessage,
   parseCents, saveEntry, formatCents, updateRadarBadge, loadProductCount,
   updateControlLink, loadControlStatus, mediaState, uploadMedia, createMediaJob,
   processMediaJob, pollMediaJob, previewMediaFile, cancelMediaJob, retryMediaJob,
@@ -233,6 +233,28 @@ globalThis.__hooks = {
 }
 
 describe('frontend controls regression', () => {
+  it('keeps chat requests scoped to their provider and renders replies as text', async () => {
+    const providers = [
+      { key: 'openai_chat', name: 'ChatGPT / OpenAI', model: 'gpt-test', configured: true, enabled: true },
+      { key: 'claude_chat', name: 'Claude', model: 'claude-test', configured: true, enabled: true },
+    ];
+    const h = createHarness({
+      '/api/chat/providers': { body: { providers } },
+      '/api/chat/messages': { body: { message: '<script>Antwort</script>' } },
+    });
+    h.hooks.state.user = { id: 'user-1', email: 'creator@example.com' };
+    h.hooks.state.workspaceId = 'ws-1';
+    await h.hooks.loadView('ai-chat');
+    await h.hooks.sendChatMessage('openai_chat', 'Hallo');
+    expect(h.elements.get('page')?.innerHTML).toContain('&lt;script&gt;Antwort&lt;/script&gt;');
+
+    h.hooks.state.chat.selected = 'claude_chat';
+    await h.hooks.sendChatMessage('claude_chat', 'Ein neuer Kontext');
+    const requests = h.calls.filter(call => call.url === '/api/chat/messages');
+    expect(requests[1].body).toEqual({ provider: 'claude_chat', messages: [{ role: 'user', content: 'Ein neuer Kontext' }] });
+    expect(requests[1].opts.headers['X-Workspace-Id']).toBe('ws-1');
+  });
+
   it('clears session and shows login on 401 instead of a stale-data banner', async () => {
     const h = createHarness({ '/api/products': { status: 401, body: { error: 'NOT_AUTHENTICATED' } } });
     h.hooks.state.user = { id: 'user-1', email: 'user@example.test' };
@@ -336,6 +358,34 @@ describe('frontend controls regression', () => {
     expect(post!.body.priceCents).toBe(1250);
     expect(JSON.stringify(post!.body)).not.toMatch(/NaN|null/);
     expect(hooksFormat(h.hooks)).toBe('€12.50');
+  });
+
+  it('imports an AI Producer export as binary and selects the stored filename', async () => {
+    const originalName = 'Mein Export.mp4';
+    const storedName = 'opus-unique-Mein-Export.mp4';
+    const url = '/api/media/upload?source=ai-producer&name=Mein%20Export.mp4';
+    const h = createHarness({
+      [url]: { status: 201, body: { upload: { name: storedName, bytes: 3 } } },
+    });
+    h.hooks.state.workspaceId = 'ws-1';
+    h.hooks.state.view = 'clipping';
+    h.hooks.state.user = { email: 'creator@example.com' };
+    h.hooks.mediaState().job = { id: 'previous-job' };
+    const file = { name: originalName };
+
+    await h.hooks.uploadMedia(file, true);
+
+    expect(h.calls).toContainEqual(expect.objectContaining({
+      url,
+      body: file,
+      opts: expect.objectContaining({
+        method: 'POST',
+        headers: { 'Content-Type': 'application/octet-stream', 'X-Workspace-Id': 'ws-1' },
+      }),
+    }));
+    expect(h.hooks.mediaState().job).toBeNull();
+    h.hooks.renderPage();
+    expect(h.elements.get('page')?.innerHTML).toContain('value="' + storedName + '"');
   });
 
   it('uses the real media API contracts and exposes real controls', async () => {
