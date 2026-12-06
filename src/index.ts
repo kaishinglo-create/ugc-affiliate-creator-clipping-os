@@ -1,3 +1,4 @@
+import { mediaUploadLimitBytes } from './media-workspace.js';
 import 'dotenv/config';
 import Fastify from 'fastify';
 import cors from '@fastify/cors';
@@ -3084,11 +3085,20 @@ app.get('/api/media/files/:name', async (req, reply) => {
   return reply.send(createReadStream(filePath));
 });
 
-app.post('/api/media/upload', async (req, reply) => {
+app.post('/api/media/upload', {
+  // Leave room for base64 and the JSON envelope used by existing clients.
+  bodyLimit: Math.ceil(mediaUploadLimitBytes() / 3) * 4 + 1024,
+  config: { rateLimit: { max: 30, timeWindow: '1 minute' } },
+  onRequest: async (req, reply) => {
+    if (!await verifySession(readSessionCookie(req))) {
+      return reply.code(401).send({ error: 'NOT_AUTHENTICATED' });
+    }
+  },
+}, async (req, reply) => {
   const ctx = await requireAuthWorkspace(req, reply);
   if (!ctx) return;
   try {
-    const { workspaceMediaPath, workspaceMediaRoot, mediaUploadLimitBytes } = await import('./media-workspace.js');
+    const { workspaceMediaPath, workspaceMediaRoot } = await import('./media-workspace.js');
     const body = (req.body ?? {}) as any;
     const name = Buffer.isBuffer(body)
       ? String((req.query as any)?.name ?? req.headers['x-media-name'] ?? '')
