@@ -17,7 +17,7 @@
     "lint": "eslint .",
     "check": "npm run typecheck && npm run build && npm test",
     "postinstall": "prisma generate",
-    "db:generate": "prisma generate",
+    "db:generate": "prisma generate && npm run build",
     "db:migrate:deploy": "prisma migrate deploy",
     "verify:media": "tsx scripts/verify-media-runtime.ts",
     "verify:phase-g": "tsx scripts/verify-phase-g-pipeline.ts",
