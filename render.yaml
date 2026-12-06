@@ -1,0 +1,31 @@
+services:
+  - type: web
+    name: ugc-os
+    runtime: node
+    plan: free
+    buildCommand: npm ci && npm run build
+    startCommand: npm run db:migrate:deploy && npm start
+    healthCheckPath: /ready
+    envVars:
+      - key: NODE_VERSION
+        value: 24.19.0
+      - key: DATABASE_URL
+        sync: false
+      - key: SESSION_JWT_SECRET
+        generateValue: true
+      - key: APP_ENV
+        value: production
+      - key: CORS_ORIGIN
+        sync: false
+      - key: AUTOMATION_ENGINE
+        value: "off"
+      - key: AGENT_AI_MODE
+        value: "off"
+      - key: PUBLISHING_LIVE_ADAPTERS
+        value: "0"
+      - key: AI_MAX_DAILY_REQUESTS_PER_WORKSPACE
+        value: "0"
+      - key: OLLAMA_MAX_DAILY_REQUESTS_PER_WORKSPACE
+        value: "0"
+      - key: TRUST_PROXY
+        value: "0"
