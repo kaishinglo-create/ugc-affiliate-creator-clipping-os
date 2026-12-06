@@ -1371,21 +1371,27 @@ app.post('/api/agent-tasks', async (req, reply) => {
   if (!t) return reply.code(400).send({ error: 'INVALID_OR_DISABLED_AGENT' });
   reply.code(201).send({ task: t }); return;
 });
-app.post('/api/agent-tasks/:id/run', async (req, reply) => {
+app.post('/api/agent-tasks/:id/run', { config: { rateLimit: { max: 12, timeWindow: '1 minute' } } }, async (req, reply) => {
   const ctx = await requireAuthWorkspace(req, reply);
   if (!ctx || !requireOperatorRole(ctx, reply)) return;
   const id = (req.params as any).id;
-  const task = await withWorkspaceTransaction(ctx.workspaceId, (tx: any) => tx.agentTask.findFirst({ where: { id, workspaceId: ctx.workspaceId } })) as any;
-  if (!task) return reply.code(404).send({ error: 'NOT_FOUND' });
   const { isKillSwitchActive } = await import('../lib/security.js');
-  const active = await withWorkspaceTransaction(ctx.workspaceId, (tx: any) => isKillSwitchActive(ctx.workspaceId, tx));
-  if (active) { return reply.code(409).send({ error: 'KILL_SWITCH_ACTIVE' }); }
-  // This route has no live agent runtime. Do not echo input back as agent
-  // output or mark the task as completed; leave it queued for a real worker.
-  return reply.code(501).send({
-    error: 'AGENT_RUNTIME_NOT_CONNECTED',
-    message: 'No live agent runtime is connected for this task. Use the orchestration AI gateway or an orchestration worker.',
+  const mod = await import('./orchestration.js');
+  const task = await withWorkspaceTransaction(ctx.workspaceId, async (tx) => {
+    if (await isKillSwitchActive(ctx.workspaceId, tx)) return { error: 'KILL_SWITCH_ACTIVE' } as const;
+    const row = await tx.agentTask.findFirst({ where: { id, workspaceId: ctx.workspaceId } });
+    if (!row) return { error: 'NOT_FOUND' } as const;
+    if (row.agentId && !await tx.agentDefinition.findFirst({ where: { id: row.agentId, workspaceId: ctx.workspaceId, enabled: true } })) return { error: 'INVALID_OR_DISABLED_AGENT' } as const;
+    return { row } as const;
   });
+  if (!task.row) return reply.code(task.error === 'NOT_FOUND' ? 404 : 409).send({ error: task.error });
+  const goal = JSON.stringify({ task: task.row.name, input: task.row.input });
+  if (goal.length > 8000) return reply.code(400).send({ error: 'AGENT_INPUT_TOO_LARGE' });
+  // Delegate to the existing durable orchestration queue; never claim completion here.
+  const run = await mod.createOrchestrationRun(ctx.workspaceId, {
+    goal, requestedBy: ctx.userId, idempotencyKey: `agent-task:${id}`,
+  });
+  return reply.code(202).send({ task: task.row, orchestration: run });
 });
 
 
