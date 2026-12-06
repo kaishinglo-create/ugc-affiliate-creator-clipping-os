@@ -11,6 +11,8 @@ import { createHash, createHmac, randomBytes, randomUUID, timingSafeEqual } from
 import { withWorkspaceTransaction } from '../../lib/db.js';
 import { writeAuditEvent } from '../../lib/audit.js';
 import { redactData } from '../../lib/redaction.js';
+import { isKillSwitchActive } from '../../lib/security.js';
+import { CHAT_PROVIDERS, ChatProviderError, type ChatProvider } from '../chat-providers.js';
 import {
   getProviderDefinition,
   PROVIDER_DEFINITIONS,
@@ -474,6 +476,46 @@ export async function readApiIntegrationDepartment(workspaceId: string) {
   }));
 }
 
+export async function listChatProviders(workspaceId: string) {
+  return withWorkspaceTransaction(workspaceId, async (tx) => {
+    const keys = Object.keys(CHAT_PROVIDERS);
+    const [connections, credentials] = await Promise.all([
+      tx.apiConnection.findMany({ where: { workspaceId, providerKey: { in: keys } } }),
+      tx.apiCredential.findMany({
+        where: { workspaceId, providerKey: { in: keys } }, select: { providerKey: true },
+      }),
+    ]);
+    return Object.entries(CHAT_PROVIDERS).map(([key, provider]) => ({
+      key,
+      name: provider.name,
+      model: provider.model,
+      portal: provider.portal,
+      enabled: connections.find((row: { providerKey: string; enabled: boolean }) => row.providerKey === key)?.enabled !== false,
+      configured: credentials.some((row: { providerKey: string }) => row.providerKey === key),
+    }));
+  });
+}
+
+export async function loadChatKey(workspaceId: string, providerKey: ChatProvider): Promise<string> {
+  if (!credentialStoreAvailable()) throw new ChatProviderError('CREDENTIAL_STORE_NOT_CONFIGURED', 503);
+  return withWorkspaceTransaction(workspaceId, async (tx) => {
+    if (await isKillSwitchActive(workspaceId, tx)) throw new ChatProviderError('KILL_SWITCH_ACTIVE', 409);
+    const where = { workspaceId_providerKey: { workspaceId, providerKey } };
+    const [connection, credential] = await Promise.all([
+      tx.apiConnection.findUnique({ where }), tx.apiCredential.findUnique({ where }),
+    ]);
+    if (connection?.enabled === false) throw new ChatProviderError('CHAT_PROVIDER_DISABLED', 409);
+    if (!credential) throw new ChatProviderError('CHAT_PROVIDER_NOT_CONFIGURED', 409);
+    try {
+      const { apiKey } = decryptCredential(credential, workspaceId, providerKey);
+      if (typeof apiKey === 'string' && apiKey) return apiKey;
+    } catch {
+      throw new ChatProviderError('CREDENTIAL_DECRYPT_FAILED', 503);
+    }
+    throw new ChatProviderError('CHAT_PROVIDER_NOT_CONFIGURED', 409);
+  });
+}
+
 export async function listProviders(workspaceId: string) {
   return withWorkspaceTransaction(workspaceId, async (tx) => {
     const rows: any[] = await tx.apiConnection.findMany({ where: { workspaceId } });
@@ -541,6 +583,9 @@ export async function saveCredentials(workspaceId: string, providerKey: string, 
   if (!def) return null;
   if (!credentialStoreAvailable()) throw new Error('CREDENTIAL_STORE_NOT_CONFIGURED');
   if (def.credentialFields.length === 0) throw new Error('PROVIDER_HAS_NO_CREDENTIAL_FIELDS');
+  if (Object.hasOwn(CHAT_PROVIDERS, providerKey) && (typeof body.apiKey !== 'string'
+    || !/^[\x21-\x7e]{8,512}$/.test(body.apiKey.trim()))) throw new Error('INVALID_INPUT');
+
 
   const payload: CredentialPayload = {};
   for (const field of def.credentialFields) {
@@ -591,6 +636,10 @@ export async function testConnection(workspaceId: string, providerKey: string, a
     return { status: 'PROVIDER_UNAVAILABLE', errorCode: 'PROVIDER_COOLDOWN', retryable: false, cooldown: true };
   }
 
+  if (Object.hasOwn(CHAT_PROVIDERS, providerKey)
+    && await withWorkspaceTransaction(workspaceId, (tx) => isKillSwitchActive(workspaceId, tx))) {
+    return { status: 'DISABLED', errorCode: 'KILL_SWITCH_ACTIVE', retryable: false, cooldown: false };
+  }
   const resolved = await resolveCredential(workspaceId, def);
   if (!def.liveAdapter) {
     const blocked = probe('ADAPTER_NOT_IMPLEMENTED', { errorCode: 'ADAPTER_NOT_IMPLEMENTED', errorCategory: 'capability' });

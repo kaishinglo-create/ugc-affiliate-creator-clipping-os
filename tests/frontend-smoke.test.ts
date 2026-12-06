@@ -31,6 +31,32 @@ describe('frontend smoke', () => {
     expect(res.statusCode).toBe(200);
   });
 
+  it('requires a session before parsing a binary AI Producer upload', async () => {
+    const res = await app.inject({
+      method: 'POST',
+      url: '/api/media/upload?source=ai-producer&name=export.mp4',
+      headers: { 'content-type': 'application/octet-stream' },
+      payload: Buffer.from('export'),
+    });
+    expect(res.statusCode).toBe(401);
+    expect(res.json()).toEqual({ error: 'NOT_AUTHENTICATED' });
+  });
+
+  it('requires authentication for provider selection and chat requests', async () => {
+    const providers = await app.inject({ method: 'GET', url: '/api/chat/providers' });
+    const chat = await app.inject({
+      method: 'POST', url: '/api/chat/messages',
+      payload: { provider: 'openai_chat', messages: [{ role: 'user', content: 'hello' }] },
+    });
+    expect(providers.statusCode).toBe(401);
+    expect(chat.statusCode).toBe(401);
+  });
+
+  it('blocks unauthenticated specialist reports', async () => {
+    const res = await app.inject({ method: 'GET', url: '/api/company/agents/finance/report' });
+    expect(res.statusCode).toBe(401);
+  });
+
   it('blocks unauthenticated /api/auth/me', async () => {
     const res = await app.inject({ method: 'GET', url: '/api/auth/me' });
     expect(res.statusCode).toBe(401);

@@ -18,10 +18,11 @@ const state = {
   loading: false,
   error: null,
   browserSessionId: "",
+  chat: null,
   authMessage: ""
 };
 
-const titles = {overview:"Overview",radar:"Product Radar",creators:"Creators",campaigns:"Campaigns",scripts:"Script Studio",clipping:"Clipping Studio",youtube:"YouTube Intelligence",phaseg:"Phase G Studio",content:"Content Factory",calendar:"Publishing Calendar",analytics:"Analytics & Revenue",agents:"Agent Control",integrations:"Integrations","api-integrations":"API Integration Center","agent-browser":"Agent Browser"};
+const titles = {overview:"Overview",radar:"Product Radar",creators:"Creators",campaigns:"Campaigns",scripts:"Script Studio",clipping:"Clipping Studio",youtube:"YouTube Intelligence",phaseg:"Phase G Studio",content:"Content Factory",calendar:"Publishing Calendar",analytics:"Analytics & Revenue",agents:"Agent Control",integrations:"Integrations","api-integrations":"API Integration Center","ai-chat":"AI Chat","agent-browser":"Agent Browser"};
 const CONTROL_FALLBACK_URL = "http://127.0.0.1:3031/";
 const WORKFLOW_ACTIONS = ["echo", "delay"];
 const MEDIA_LANGUAGES = ["de", "en", "auto"];
@@ -50,6 +51,7 @@ function stat(label, value, note, symbol) { return '<article class="stat"><div c
 
 function clearSession() {
   state.user = null;
+  state.chat = null;
   state.workspaces = [];
   state.workspaceId = null;
   state.authMessage = "Session expired. Sign in again.";
@@ -250,6 +252,9 @@ async function doLogout() {
 }
 
 async function loadView(view) {
+  if (state.view === "ai-chat" && state.chat && $("#chat-message")) {
+    chatThread(state.chat, state.chat.selected).draft = $("#chat-message").value;
+  }
   state.view = view;
   state.loading = true;
   state.error = null;
@@ -281,6 +286,7 @@ async function loadView(view) {
       }
       case "analytics": await loadAnalyticsData(); break;
       case "integrations": state.data.integrations = (await api("/api/integrations")).integrations || []; break;
+      case "ai-chat": await loadChatProviders(); break;
       case "api-integrations": {
         const [center, health, mcp] = await Promise.all([
           api("/api/api-integrations"),
@@ -374,7 +380,14 @@ async function loadKnowledgeData() {
 
 function knowledgeRow(source, row) {
   if (source === "skills") {
-    return '<li><b>'+esc(row.key)+'</b> · '+esc(row.capability)+' · '+esc(row.enabled ? "enabled" : "disabled")+'</li>';
+    const definition = row.definition;
+    const label = '<b>'+esc(row.name || row.key)+'</b> · '+esc(row.capability)+' · '+esc(row.enabled ? "enabled" : "disabled");
+    if (definition?.catalog !== "ugc-agent-skills") return '<li>'+label+'</li>';
+    const version = row.versions?.[0];
+    const versionLabel = version ? ' · v'+esc(version.version)+' '+esc(version.status) : '';
+    return '<li><details><summary>'+label+versionLabel+'</summary><p>Eingaben: '+esc(definition.inputs)+'</p><p>Ergebnis: '+esc(definition.output)+'</p><ol>'+
+      (Array.isArray(definition.checklist) ? definition.checklist.map(item=>'<li>'+esc(item)+'</li>').join("") : '')+
+      '</ol></details></li>';
   }
   if (source === "memory") {
     return '<li><b>'+esc(row.key)+'</b> · '+esc(row.sourceType)+' · '+esc(row.sensitivity)+' · provenance: '+esc(row.provenance && row.provenance.source ? row.provenance.source : "missing")+'</li>';
@@ -397,6 +410,16 @@ function knowledgePanel() {
       body = '<p class="notice" role="alert">error: '+esc(source.error)+'. No rows are shown for this source.</p>';
     } else if (!source.rows.length) {
       body = '<p class="sub">no data — an empty result, not an error.</p>';
+    } else if (key === "skills") {
+      const byAgent = new Map();
+      for (const row of source.rows) {
+        const agent = row.definition?.agentKey || String(row.capability || "").split(".")[0] || "Andere";
+        if (!byAgent.has(agent)) byAgent.set(agent, []);
+        byAgent.get(agent).push(row);
+      }
+      body = [...byAgent].sort(([a],[b])=>a.localeCompare(b)).map(([agent, rows])=>
+        '<details><summary>'+esc(agent)+' ('+rows.length+')</summary><ul>'+rows.map(row=>knowledgeRow(key,row)).join("")+'</ul></details>'
+      ).join("");
     } else {
       body = '<ul>'+source.rows.slice(0,5).map(row=>knowledgeRow(key,row)).join("")+'</ul>'+
         '<p class="sub">showing '+Math.min(5,source.rows.length)+' of '+source.rows.length+' stored rows.</p>';
@@ -755,10 +778,27 @@ function aiPanel() {
     '</section>';
 }
 
+function specialistReport(key) {
+  const report = state.data.agentReports?.[key];
+  if (!report) return "";
+  if (key === "finance") {
+    const totals = report.totals.map(({ currency, approvedCents, paidCents }) => {
+      const amount = cents => cents === null ? "—" : (cents / 100).toFixed(2) + " " + currency;
+      return '<li>Genehmigt: '+esc(amount(approvedCents))+' · Ausgezahlt: '+esc(amount(paidCents))+'</li>';
+    }).join("");
+    return (totals ? '<ul>'+totals+'</ul>' : '<p>Keine Provisionen mit Betrag und Währung erfasst.</p>') +
+      '<p>Ohne Provisionsbetrag: '+esc(report.missingCommission)+' · Ohne Währung: '+esc(report.missingCurrency)+'</p>';
+  }
+  const offers = report.missingDisclosureOffers;
+  return '<p>Aktive Links: '+esc(report.activeLinks)+' · Inaktive Links: '+esc(report.inactiveLinks)+'</p>' +
+    (offers.length ? '<p>Angebote mit aktivem Link ohne Werbehinweis: '+esc(offers.join(", "))+'</p>' : '');
+}
+
 function agents() {
   const agents = state.data.agents || [];
   const tasks = state.data.agentTasks || [];
   const agentOptions = agents.map(a=>'<option value="'+esc(a.id)+'">'+esc(a.name)+'</option>').join("");
+  const specialists = agents.filter(a=>a.enabled && ["finance", "affiliate-monitoring"].includes(a.role));
   return heading("Agent Control","Persisted agents/tasks from /api/agents and /api/agent-tasks plus publishing agent status.") +
   enginePanel() +
   phaseJOperationsPanel() +
@@ -767,6 +807,7 @@ function agents() {
   publishingOverviewPanel() +
   aiPanel() +
   knowledgePanel() +
+  specialists.map(a=>'<section class="panel"><h2>'+esc(a.name)+'</h2><button class="btn" type="button" data-action="specialist-report" data-agent-role="'+esc(a.role)+'">Bericht abrufen</button>'+specialistReport(a.role)+'</section>').join("") +
   '<section class="panel"><h2>Add agent</h2><form id="agent-form" class="field-grid"><div class="field"><label>Name</label><input name="name" required></div><div class="field"><label>Role</label><input name="role" required></div><div class="field"><button class="btn primary" type="submit">Create agent</button></div></form>' + (agents.length ? agents.map(a=>'<p>'+esc(a.name)+' — '+esc(a.role)+'</p>').join("") : '<p class="sub">No agents yet.</p>') + '</section>' +
   '<section class="panel"><h2>Add agent task</h2><form id="agent-task-form" class="field-grid"><div class="field"><label>Name</label><input name="name" required></div><div class="field"><label>Agent</label><select name="agentId"><option value="">(none)</option>'+agentOptions+'</select></div><div class="field full"><label>Input (optional)</label><input name="input"></div><div class="field"><button class="btn" type="submit">Create task</button></div></form>' + (tasks.length ? tasks.map(t=>'<p>'+esc(t.name)+' — '+esc(t.status)+'</p>').join("") : '<p class="sub">No tasks yet.</p>') + '<p class="sub">No run button is offered: POST /api/agent-tasks/:id/run currently returns 501 AGENT_RUNTIME_NOT_CONNECTED.</p>' + '</section>' + loadingBlock();
 }
@@ -791,6 +832,8 @@ function mediaState() {
 function mediaErrorText(err) {
   const code = err && (err.code || (err.details && err.details.code));
   if (code === "NOT_CONFIGURED") return "NOT_CONFIGURED: media runtime is not configured on the server.";
+  if (err?.status === 413) return "Die Datei überschreitet das Upload-Limit.";
+  if (code === "INVALID_MP4_IMPORT") return "Wähle eine exportierte MP4-Datei aus.";
   return errorText(err);
 }
 
@@ -833,17 +876,23 @@ function mediaResult(job) {
   return job && job.payload && job.payload.result ? job.payload.result : (job && job.result ? job.result : null);
 }
 
-async function uploadMedia(file, binary = false) {
+async function uploadMedia(file, fromAiProducer = false) {
   const basename = fileNameFrom(file);
   if (!basename) throw new Error("INVALID_FILE_NAME");
-  const res = binary
-    ? await api("/api/media/upload?name=" + encodeURIComponent(basename), {
+  const workspaceId = state.workspaceId;
+  const res = fromAiProducer
+    ? await api("/api/media/upload?source=ai-producer&name=" + encodeURIComponent(basename), {
         method:"POST", headers:{"Content-Type":"application/octet-stream"}, body:file
       })
     : await api("/api/media/upload", {
         method:"POST", body:JSON.stringify({ name:basename, contentBase64:await readFileAsBase64(file) })
       });
-  if (binary) state.data.media = null;
+  if (workspaceId !== state.workspaceId) return null;
+  if (fromAiProducer) {
+    const previousPreview = mediaState().previewUrl;
+    if (previousPreview) URL.revokeObjectURL(previousPreview);
+    state.data.media = null;
+  }
   const media = mediaState();
   media.asset = res && (res.upload || res.asset || res.file) || null;
   media.error = null;
@@ -1014,16 +1063,19 @@ function mediaPanel() {
 }
 
 async function runMediaAction(action, message) {
-  const media = mediaState();
+  const workspaceId = state.workspaceId;
   try {
     const result = await action();
-    media.error = null;
+    if (workspaceId !== state.workspaceId) return null;
+    mediaState().error = null;
     if (message) toast(message);
     render();
     return result;
   } catch (e) {
-    media.error = mediaErrorText(e);
-    toast(media.error);
+    if (workspaceId !== state.workspaceId) return null;
+    const message = mediaErrorText(e);
+    mediaState().error = message;
+    toast(message);
     render();
     return null;
   }
@@ -1185,7 +1237,92 @@ function apiIntegrationCenter() {
     '<div class="cards">'+cards+'</div>'+loadingBlock();
 }
 
-const views = {overview,radar,creators,campaigns,scripts,clipping,youtube,phaseg,content,calendar,analytics,agents,integrations,"api-integrations":apiIntegrationCenter,"agent-browser":agentBrowser};
+function chatState() {
+  if (state.chat?.workspaceId !== state.workspaceId || state.chat?.userId !== state.user?.id || !state.chat) {
+    state.chat = { workspaceId:state.workspaceId, userId:state.user?.id, providers:[], selected:"", threads:{} };
+  }
+  return state.chat;
+}
+
+async function loadChatProviders() {
+  const chat = chatState();
+  const response = await api("/api/chat/providers");
+  if (state.chat !== chat || state.workspaceId !== chat.workspaceId) return;
+  chat.providers = response.providers;
+  if (!chat.providers.some(provider=>provider.key === chat.selected)) chat.selected = chat.providers[0]?.key || "";
+}
+
+function chatThread(chat, provider) {
+  return (chat.threads[provider] ||= { messages:[], pending:false, draft:"", error:"" });
+}
+
+function aiChat() {
+  const chat = chatState();
+  const provider = chat.providers.find(item=>item.key === chat.selected);
+  const title = heading("AI Chat", "ChatGPT, Claude und OpenCode Zen");
+  if (!provider) return title + loadingBlock();
+  const thread = chatThread(chat, provider.key);
+  const ready = provider.enabled && provider.configured;
+  const tabs = chat.providers.map(item=>'<button type="button" class="btn '+(item.key===provider.key?"primary":"")+
+    '" data-action="chat-provider" data-provider="'+esc(item.key)+'" aria-pressed="'+(item.key===provider.key)+'">'+esc(item.name)+'</button>').join("");
+  const conversation = thread.messages.map(message=>'<article class="chat-message '+message.role+'"><strong>'+
+    esc(message.role === "user" ? "Du" : provider.name)+'</strong><p>'+esc(message.content)+'</p></article>').join("");
+  const keyForm = '<details class="panel"'+(!provider.configured?' open':'')+'><summary>API-Key '+(provider.configured?'ändern':'hinterlegen')+
+    '</summary><p><a href="'+esc(provider.portal)+'" target="_blank" rel="noopener noreferrer">API-Key beim Anbieter erstellen</a></p>'+
+    '<form id="chat-key-form" data-provider="'+esc(provider.key)+'" class="field-grid"><div class="field full"><label for="chat-api-key">API-Key</label>'+
+    '<input id="chat-api-key" name="apiKey" type="password" maxlength="512" autocomplete="off" required></div>'+
+    '<div class="field"><button class="btn" type="submit">Verschlüsselt speichern</button></div></form></details>';
+  return title + '<div class="chat-provider-tabs" aria-label="Anbieter">'+tabs+'</div>'+keyForm+
+    '<section class="panel chat-panel"><div class="chat-header"><h2>'+esc(provider.name)+'</h2><span>'+esc(provider.model)+'</span>'+
+    '<button type="button" class="btn" data-action="chat-clear"'+(thread.pending?' disabled':'')+'>Neuer Chat</button></div>'+
+    '<p class="sub">'+(!provider.enabled?'Die Integration ist deaktiviert. ':!provider.configured?'Hinterlege einen API-Key, um zu chatten. ':'')+
+    'Beim Senden erhält der Anbieter deine Nachricht und den zuletzt verwendeten Gesprächskontext. API-Aufrufe können Kosten verursachen.</p>'+
+    '<div class="chat-history" role="log" aria-label="Chatverlauf">'+conversation+
+    (thread.pending?'<p role="status">Antwort wird geladen …</p>':'')+'</div>'+
+    (thread.error?'<p class="notice" role="alert">'+esc(thread.error)+'</p>':'')+
+    '<form id="chat-send-form" data-provider="'+esc(provider.key)+'"><label for="chat-message">Nachricht</label>'+
+    '<textarea id="chat-message" name="message" rows="3" maxlength="8000" required'+(!ready||thread.pending?' disabled':'')+'>'+
+    esc(thread.draft)+'</textarea><button class="btn primary" type="submit"'+(!ready||thread.pending?' disabled':'')+'>Senden</button></form></section>';
+}
+
+async function sendChatMessage(provider, message) {
+  const chat = chatState();
+  const thread = chatThread(chat, provider);
+  if (!message || thread.pending || !chat.providers.some(p=>p.key===provider && p.enabled && p.configured)) return;
+  const userMessage = { role:"user", content:message };
+  const context = [userMessage];
+  let length = message.length;
+  for (let i=thread.messages.length-2; i>=0 && context.length<21; i-=2) {
+    const pair = thread.messages.slice(i,i+2);
+    length += pair[0].content.length + pair[1].content.length;
+    if (length > 24000) break;
+    context.unshift(...pair);
+  }
+  thread.pending = true;
+  thread.error = "";
+  thread.draft = "";
+  thread.messages.push(userMessage);
+  render();
+  try {
+    const result = await api("/api/chat/messages", { method:"POST", body:JSON.stringify({ provider, messages:context }) });
+    if (state.chat !== chat || state.workspaceId !== chat.workspaceId) return;
+    thread.messages.push({ role:"assistant", content:result.message });
+    if (thread.messages.length > 100) thread.messages.splice(0, 2);
+  } catch (error) {
+    thread.messages.pop();
+    thread.draft = message;
+    thread.error = errorText(error);
+  } finally {
+    thread.pending = false;
+    if (state.chat === chat && state.workspaceId === chat.workspaceId && state.view === "ai-chat" && chat.selected === provider) {
+      render();
+      const history = $(".chat-history");
+      if (history) history.scrollTop = history.scrollHeight;
+    }
+  }
+}
+
+const views = {overview,radar,creators,campaigns,scripts,clipping,youtube,phaseg,content,calendar,analytics,agents,integrations,"api-integrations":apiIntegrationCenter,"ai-chat":aiChat,"agent-browser":agentBrowser};
 
 function renderAuth() {
   const auth = $("#auth-container");
@@ -1270,6 +1407,29 @@ async function wireEvents() {
     if (!a) return;
     const name = a.dataset.action;
     try {
+      if (name === "chat-provider" || name === "chat-clear") {
+        const chat = chatState();
+        const draft = $("#chat-message");
+        if (draft) chatThread(chat, chat.selected).draft = draft.value;
+        if (name === "chat-provider" && chat.providers.some(provider=>provider.key===a.dataset.provider)) chat.selected = a.dataset.provider;
+        if (name === "chat-clear" && !chatThread(chat, chat.selected).pending) delete chat.threads[chat.selected];
+        render();
+        return;
+      }
+      if (name === "specialist-report") {
+        const workspaceId = state.workspaceId;
+        const key = a.dataset.agentRole;
+        a.disabled = true;
+        try {
+          const result = await api("/api/company/agents/" + encodeURIComponent(key) + "/report");
+          if (state.workspaceId !== workspaceId) return;
+          (state.data.agentReports ||= {})[key] = result.report;
+          render();
+        } finally {
+          a.disabled = false;
+        }
+        return;
+      }
       if (name.startsWith("improvement-")) {
         const id = a.dataset.id;
         const url = "/api/improvements/" + encodeURIComponent(id) + "/review";
@@ -1572,6 +1732,34 @@ async function wireEvents() {
     const form = e.target;
     if (!form || !form.id) return;
     try {
+      if (form.id === "chat-key-form" || form.id === "chat-send-form") {
+        e.preventDefault();
+        const data = Object.fromEntries(new FormData(form));
+        const provider = form.dataset.provider;
+        if (form.id === "chat-send-form") {
+          await sendChatMessage(provider, String(data.message || "").trim());
+          return;
+        }
+        const chat = chatState();
+        const submit = form.querySelector('button[type="submit"]');
+        if (submit.disabled) return;
+        submit.disabled = true;
+        try {
+          await api("/api/api-integrations/"+encodeURIComponent(provider)+"/credentials", {
+            method:"POST", body:JSON.stringify({ apiKey:data.apiKey }),
+          });
+          form.reset();
+          if (state.chat !== chat || state.workspaceId !== chat.workspaceId) return;
+          const draft = $("#chat-message");
+          if (draft) chatThread(chat, chat.selected).draft = draft.value;
+          await loadChatProviders();
+          if (state.view === "ai-chat") render();
+          toast("API-Key gespeichert");
+        } finally {
+          submit.disabled = false;
+        }
+        return;
+      }
       if (form.id === "entry-form") { e.preventDefault(); await saveEntry(form); return; }
       if (form.id === "h5-action-form") {
         e.preventDefault();
@@ -1691,7 +1879,11 @@ async function wireEvents() {
         const submit = form.querySelector('button[type="submit"]');
         if (submit.disabled) return;
         submit.disabled = true;
-        await runMediaAction(() => uploadMedia(file, true), "MP4 importiert");
+        try {
+          await runMediaAction(() => uploadMedia(file, true), "MP4 importiert");
+        } finally {
+          submit.disabled = false;
+        }
         return;
       }
       if (form.id === "media-upload-form") {

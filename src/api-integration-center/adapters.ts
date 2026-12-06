@@ -6,6 +6,7 @@
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { getProviderDefinition, type ConnectionStatus, type ProviderDefinition } from './catalog.js';
+import { ChatProviderError, sendProviderChat, type ChatProvider } from '../chat-providers.js';
 import { computeBackoffMs } from '../jobs.js';
 import { McpStdioClient } from '../mcp-client.js';
 import { assertPublicHttpsUrl, type PublishingLookup } from '../publishing-adapters.js';
@@ -245,7 +246,23 @@ async function probeApiAnythingMcp(_credential: CredentialPayload, _def: Provide
   }
 }
 
+async function probeChatProvider(credential: CredentialPayload, def: ProviderDefinition, ctx: ProbeContext): Promise<ProbeResult> {
+  const apiKey = stringValue(credential, 'apiKey');
+  if (!apiKey) return probe('AUTH_REQUIRED');
+  try {
+    await sendProviderChat(def.key as ChatProvider, apiKey, [{ role: 'user', content: 'Reply with OK only.' }],
+      { fetchImpl: ctx.fetchImpl, maxTokens: 256 });
+    return probe('CONNECTED', { detail: 'The configured chat model returned text.' });
+  } catch (error) {
+    const status = error instanceof ChatProviderError ? error.status : 502;
+    return { ...classifyProviderFailure({ status }), retryable: false };
+  }
+}
+
 const PROBES: Record<string, (credential: CredentialPayload, def: ProviderDefinition, ctx: ProbeContext) => Promise<ProbeResult> | ProbeResult> = {
+  openai_chat: probeChatProvider,
+  claude_chat: probeChatProvider,
+  opencode_chat: probeChatProvider,
   youtube_google: probeGoogleYouTube,
   youtube_analytics: probeGoogleAnalytics,
   tiktok: probeTikTok,

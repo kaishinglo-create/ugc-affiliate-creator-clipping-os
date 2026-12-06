@@ -1,0 +1,860 @@
+[
+  {
+    "key": "ceo.goal-decomposition",
+    "name": "Ziel in Arbeitspakete zerlegen",
+    "description": "Erstellt priorisierte Arbeitspakete mit Zuständigkeit und Abhängigkeiten.",
+    "capability": "ceo.goal-decomposition",
+    "definition": {
+      "catalog": "ugc-agent-skills",
+      "agentKey": "ceo",
+      "inputs": "Projektziel, Umfang, Frist und Budget",
+      "output": "priorisierte Arbeitspakete mit Zuständigkeit und Abhängigkeiten",
+      "steps": [
+        "classify",
+        "rank",
+        "format"
+      ],
+      "checklist": [
+        "Trenne gewünschte Ergebnisse von Annahmen.",
+        "Ordne jedes Paket einer vorhandenen Rolle zu.",
+        "Markiere fehlende Freigaben als Abhängigkeit."
+      ]
+    }
+  },
+  {
+    "key": "ceo.decision-synthesis",
+    "name": "Entscheidungsvorlage erstellen",
+    "description": "Erstellt Entscheidungsoptionen mit Begründung und Evidenz.",
+    "capability": "ceo.decision-synthesis",
+    "definition": {
+      "catalog": "ugc-agent-skills",
+      "agentKey": "ceo",
+      "inputs": "Fachberichte, Quellen und offene Fragen",
+      "output": "Entscheidungsoptionen mit Begründung und Evidenz",
+      "steps": [
+        "summarize",
+        "validate",
+        "format"
+      ],
+      "checklist": [
+        "Kennzeichne Widersprüche zwischen Berichten.",
+        "Trenne belegte Ergebnisse von Empfehlungen.",
+        "Nenne Bedingungen für eine Entscheidung."
+      ]
+    }
+  },
+  {
+    "key": "ceo.portfolio-review",
+    "name": "Portfolio priorisieren",
+    "description": "Erstellt priorisierte Initiative mit Chancen, Aufwand und Risiken.",
+    "capability": "ceo.portfolio-review",
+    "definition": {
+      "catalog": "ugc-agent-skills",
+      "agentKey": "ceo",
+      "inputs": "Initiativen, Kostenannahmen und belegte Ergebnisse",
+      "output": "priorisierte Initiative mit Chancen, Aufwand und Risiken",
+      "steps": [
+        "classify",
+        "rank",
+        "format"
+      ],
+      "checklist": [
+        "Vergleiche Initiativen anhand derselben Kriterien.",
+        "Erfinde keinen ROI bei fehlenden Kosten oder Erlösen.",
+        "Halte Entscheidungen und nächste Prüfpunkte fest."
+      ]
+    }
+  },
+  {
+    "key": "coo.dependency-planning",
+    "name": "Abhängigkeiten und Reihenfolge planen",
+    "description": "Erstellt Ausführungsreihenfolge mit blockierten Aufgaben.",
+    "capability": "coo.dependency-planning",
+    "definition": {
+      "catalog": "ugc-agent-skills",
+      "agentKey": "coo",
+      "inputs": "Aufgaben, Voraussetzungen und verfügbare Rollen",
+      "output": "Ausführungsreihenfolge mit blockierten Aufgaben",
+      "steps": [
+        "normalize",
+        "validate",
+        "rank"
+      ],
+      "checklist": [
+        "Prüfe, welche Voraussetzungen vor Arbeitsbeginn erfüllt sein müssen.",
+        "Plane unabhängige Aufgaben parallel.",
+        "Kennzeichne zyklische oder ungeklärte Abhängigkeiten."
+      ]
+    }
+  },
+  {
+    "key": "coo.incident-triage",
+    "name": "Betriebsstörungen einordnen",
+    "description": "Erstellt Schweregrad, zuständige Rolle und nächste Prüfung.",
+    "capability": "coo.incident-triage",
+    "definition": {
+      "catalog": "ugc-agent-skills",
+      "agentKey": "coo",
+      "inputs": "Vorfall, Jobstatus und vorhandene Diagnose",
+      "output": "Schweregrad, zuständige Rolle und nächste Prüfung",
+      "steps": [
+        "classify",
+        "rank",
+        "format"
+      ],
+      "checklist": [
+        "Unterscheide vorübergehende Fehler von Konfigurations- und Berechtigungsfehlern.",
+        "Empfiehl Wiederholungen nur bei plausibel vorübergehenden Fehlern.",
+        "Eskalationsvorschläge begründen und belegen."
+      ]
+    }
+  },
+  {
+    "key": "coo.capacity-review",
+    "name": "Kapazitäten planen",
+    "description": "Erstellt Kapazitätsplan mit Engpässen und Rückstellungsvorschlägen.",
+    "capability": "coo.capacity-review",
+    "definition": {
+      "catalog": "ugc-agent-skills",
+      "agentKey": "coo",
+      "inputs": "Warteschlange, geschätzter Aufwand und Limits",
+      "output": "Kapazitätsplan mit Engpässen und Rückstellungsvorschlägen",
+      "steps": [
+        "summarize",
+        "score",
+        "rank"
+      ],
+      "checklist": [
+        "Nutze vorhandene Auslastungsdaten und Limits.",
+        "Kennzeichne Schätzwerte und ihre Unsicherheit.",
+        "Priorisiere blockierende Aufgaben vor optionalen Arbeiten."
+      ]
+    }
+  },
+  {
+    "key": "research.evidence-review",
+    "name": "Quellen bewerten",
+    "description": "Erstellt Quellenliste mit Evidenzstärke und Widersprüchen.",
+    "capability": "research.evidence-review",
+    "definition": {
+      "catalog": "ugc-agent-skills",
+      "agentKey": "research",
+      "inputs": "Bereitgestellte Quellen mit Datum und Aussagen",
+      "output": "Quellenliste mit Evidenzstärke und Widersprüchen",
+      "steps": [
+        "dedupe",
+        "classify",
+        "rank"
+      ],
+      "checklist": [
+        "Fasse unabhängige Belege getrennt zusammen.",
+        "Prüfe Aktualität und Herkunft der Aussagen.",
+        "Markiere unbestätigte Aussagen explizit."
+      ]
+    }
+  },
+  {
+    "key": "research.opportunity-screening",
+    "name": "UGC-Chancen bewerten",
+    "description": "Erstellt Rangliste mit Belegen, Risiken und offenen Fragen.",
+    "capability": "research.opportunity-screening",
+    "definition": {
+      "catalog": "ugc-agent-skills",
+      "agentKey": "research",
+      "inputs": "Kandidaten, Zielgruppe, Signale und Quellen",
+      "output": "Rangliste mit Belegen, Risiken und offenen Fragen",
+      "steps": [
+        "normalize",
+        "score",
+        "rank"
+      ],
+      "checklist": [
+        "Bewerte Zielgruppenpassung, Nachfrage und Produktionsaufwand auf derselben Skala.",
+        "Dokumentiere fehlende Signale statt Werte zu erfinden.",
+        "Begründe jede hohe Priorität mit einem konkreten Signal."
+      ]
+    }
+  },
+  {
+    "key": "research.competitor-mapping",
+    "name": "Wettbewerbsangebote vergleichen",
+    "description": "Erstellt Vergleichsmatrix und prüfbare Differenzierungshypothesen.",
+    "capability": "research.competitor-mapping",
+    "definition": {
+      "catalog": "ugc-agent-skills",
+      "agentKey": "research",
+      "inputs": "Beobachtete Angebote, Formate und Vergleichsmerkmale",
+      "output": "Vergleichsmatrix und prüfbare Differenzierungshypothesen",
+      "steps": [
+        "dedupe",
+        "classify",
+        "format"
+      ],
+      "checklist": [
+        "Trenne beobachtete Merkmale von abgeleiteten Hypothesen.",
+        "Vergleiche identische Zeiträume, wo sie vorliegen.",
+        "Kennzeichne Lücken in der Vergleichbarkeit."
+      ]
+    }
+  },
+  {
+    "key": "strategy.campaign-brief",
+    "name": "Kampagnenbrief planen",
+    "description": "Erstellt Brief mit Kernbotschaft, Messgröße und Freigaben.",
+    "capability": "strategy.campaign-brief",
+    "definition": {
+      "catalog": "ugc-agent-skills",
+      "agentKey": "strategy",
+      "inputs": "Ziel, Zielgruppe, Angebot und Kanalvorgaben",
+      "output": "Brief mit Kernbotschaft, Messgröße und Freigaben",
+      "steps": [
+        "normalize",
+        "classify",
+        "format"
+      ],
+      "checklist": [
+        "Leite genau ein primäres Ziel aus dem Briefing ab.",
+        "Verbinde Botschaft, Format und Handlungsaufforderung.",
+        "Definiere eine messbare Erfolgsschwelle, sofern Ausgangsdaten vorliegen."
+      ]
+    }
+  },
+  {
+    "key": "strategy.channel-fit",
+    "name": "Kanal und Format auswählen",
+    "description": "Erstellt bewertete Kanäle mit Format und Begründung.",
+    "capability": "strategy.channel-fit",
+    "definition": {
+      "catalog": "ugc-agent-skills",
+      "agentKey": "strategy",
+      "inputs": "Zielgruppenbelege, Kanäle und Produktionsgrenzen",
+      "output": "bewertete Kanäle mit Format und Begründung",
+      "steps": [
+        "classify",
+        "score",
+        "rank"
+      ],
+      "checklist": [
+        "Nutze nachgewiesene Zielgruppen- und Formatpassung.",
+        "Bewerte Produktionsaufwand und mögliche Freigaben.",
+        "Nenne bei unklarer Datenlage einen begrenzten Test."
+      ]
+    }
+  },
+  {
+    "key": "strategy.test-roadmap",
+    "name": "Experimente priorisieren",
+    "description": "Erstellt Testplan mit Reihenfolge und Abbruchkriterien.",
+    "capability": "strategy.test-roadmap",
+    "definition": {
+      "catalog": "ugc-agent-skills",
+      "agentKey": "strategy",
+      "inputs": "Hypothesen, Metriken und Testkapazität",
+      "output": "Testplan mit Reihenfolge und Abbruchkriterien",
+      "steps": [
+        "validate",
+        "score",
+        "rank"
+      ],
+      "checklist": [
+        "Pro Test eine zentrale Variable festlegen.",
+        "Metrik, Vergleichsgruppe und Messfenster angeben.",
+        "Priorisiere relevanten Erkenntnisgewinn bei vertretbarem Aufwand."
+      ]
+    }
+  },
+  {
+    "key": "creative.hook-drafts",
+    "name": "Hook-Varianten entwickeln",
+    "description": "Erstellt drei unterscheidbare Einstiege mit Ziel und Aufbau.",
+    "capability": "creative.hook-drafts",
+    "definition": {
+      "catalog": "ugc-agent-skills",
+      "agentKey": "creative",
+      "inputs": "Zielgruppe, Angebot und belegbare Aussagen",
+      "output": "drei unterscheidbare Einstiege mit Ziel und Aufbau",
+      "steps": [
+        "classify",
+        "format",
+        "validate"
+      ],
+      "checklist": [
+        "Variiere Neugier, Problem und Demonstration.",
+        "Nutze nur Aussagen, die im Briefing belegt sind.",
+        "Ordne jeder Variante eine passende erste Szene zu."
+      ]
+    }
+  },
+  {
+    "key": "creative.script-outline",
+    "name": "UGC-Skript strukturieren",
+    "description": "Erstellt Szenenliste mit Sprechertext und Bildideen.",
+    "capability": "creative.script-outline",
+    "definition": {
+      "catalog": "ugc-agent-skills",
+      "agentKey": "creative",
+      "inputs": "Briefing, Länge, Belege und Pflichtangaben",
+      "output": "Szenenliste mit Sprechertext und Bildideen",
+      "steps": [
+        "normalize",
+        "format",
+        "validate"
+      ],
+      "checklist": [
+        "Führe vom Einstieg über die Demonstration zur Handlung.",
+        "Plane Belege und Werbehinweis an sichtbarer Stelle ein.",
+        "Markiere noch zu belegende Produktversprechen."
+      ]
+    }
+  },
+  {
+    "key": "creative.caption-variants",
+    "name": "Captions und Handlungsaufforderungen entwerfen",
+    "description": "Erstellt Caption-Varianten mit Werbehinweis und CTA.",
+    "capability": "creative.caption-variants",
+    "definition": {
+      "catalog": "ugc-agent-skills",
+      "agentKey": "creative",
+      "inputs": "Plattform, Tonalität und freigegebene Botschaft",
+      "output": "Caption-Varianten mit Werbehinweis und CTA",
+      "steps": [
+        "classify",
+        "format",
+        "validate"
+      ],
+      "checklist": [
+        "Passe Länge und Ton an das Format an.",
+        "Halte Werbehinweise klar und verständlich.",
+        "Vermeide unbelegte Knappheit oder Erfolgsgarantien."
+      ]
+    }
+  },
+  {
+    "key": "video.clip-selection",
+    "name": "Clip-Kandidaten auswählen",
+    "description": "Erstellt priorisierte Zeitsegmente mit Auswahlgrund.",
+    "capability": "video.clip-selection",
+    "definition": {
+      "catalog": "ugc-agent-skills",
+      "agentKey": "video",
+      "inputs": "Transkript mit Zeitmarken und Medienlänge",
+      "output": "priorisierte Zeitsegmente mit Auswahlgrund",
+      "steps": [
+        "validate",
+        "score",
+        "rank"
+      ],
+      "checklist": [
+        "Nutze vorhandene Zeitmarken und zusammenhängende Aussagen.",
+        "Prüfe Einstieg, Verständlichkeit und Länge.",
+        "Kennzeichne Schnittpunkte, die am Material geprüft werden müssen."
+      ]
+    }
+  },
+  {
+    "key": "video.subtitle-review",
+    "name": "Untertitel prüfen",
+    "description": "Erstellt Befundliste mit Korrekturvorschlägen.",
+    "capability": "video.subtitle-review",
+    "definition": {
+      "catalog": "ugc-agent-skills",
+      "agentKey": "video",
+      "inputs": "Zeitmarken, Untertiteltext und Referenztranskript",
+      "output": "Befundliste mit Korrekturvorschlägen",
+      "steps": [
+        "normalize",
+        "validate",
+        "format"
+      ],
+      "checklist": [
+        "Prüfe Überschneidungen und Reihenfolge der Zeitmarken.",
+        "Kennzeichne unverständliche oder unsichere Stellen.",
+        "Erhalte Eigennamen und belegte Produktbegriffe."
+      ]
+    }
+  },
+  {
+    "key": "video.export-preflight",
+    "name": "Export vorbereiten",
+    "description": "Erstellt Checkliste für Export und Rechtefreigabe.",
+    "capability": "video.export-preflight",
+    "definition": {
+      "catalog": "ugc-agent-skills",
+      "agentKey": "video",
+      "inputs": "Medieneigenschaften, Zielformat und Rechtestatus",
+      "output": "Checkliste für Export und Rechtefreigabe",
+      "steps": [
+        "classify",
+        "validate",
+        "format"
+      ],
+      "checklist": [
+        "Prüfe Seitenverhältnis, Auflösung und Ton anhand vorhandener Metadaten.",
+        "Markiere fehlende Nutzungsrechte und Assets als Blocker.",
+        "Halte jedes ungeprüfte Merkmal offen."
+      ]
+    }
+  },
+  {
+    "key": "growth.funnel-review",
+    "name": "Affiliate-Funnel analysieren",
+    "description": "Erstellt Funnelübersicht mit prüfbaren Reibungshypothesen.",
+    "capability": "growth.funnel-review",
+    "definition": {
+      "catalog": "ugc-agent-skills",
+      "agentKey": "growth",
+      "inputs": "Klicks, Conversions und Zeitraum",
+      "output": "Funnelübersicht mit prüfbaren Reibungshypothesen",
+      "steps": [
+        "normalize",
+        "summarize",
+        "score"
+      ],
+      "checklist": [
+        "Nutze vergleichbare Zeiträume und Grundgesamtheiten.",
+        "Berechne Quoten nur bei bekanntem Nenner.",
+        "Trenne beobachtete Abfälle von möglichen Ursachen."
+      ]
+    }
+  },
+  {
+    "key": "growth.cta-testing",
+    "name": "CTA-Test entwickeln",
+    "description": "Erstellt CTA-Varianten mit Testplan und primärer Kennzahl.",
+    "capability": "growth.cta-testing",
+    "definition": {
+      "catalog": "ugc-agent-skills",
+      "agentKey": "growth",
+      "inputs": "Inhalte, Platzierungen und bisherige Conversion-Signale",
+      "output": "CTA-Varianten mit Testplan und primärer Kennzahl",
+      "steps": [
+        "classify",
+        "format",
+        "validate"
+      ],
+      "checklist": [
+        "Vergleiche Varianten mit identischem Angebot.",
+        "Begründe Platzierung und Formulierung pro Variante.",
+        "Definiere die Messung vor Teststart."
+      ]
+    }
+  },
+  {
+    "key": "growth.offer-fit",
+    "name": "Affiliate-Angebote bewerten",
+    "description": "Erstellt priorisierte Angebote mit Evidenz und Einschränkungen.",
+    "capability": "growth.offer-fit",
+    "definition": {
+      "catalog": "ugc-agent-skills",
+      "agentKey": "growth",
+      "inputs": "Angebotsdaten, Zielgruppe und bekannte Konditionen",
+      "output": "priorisierte Angebote mit Evidenz und Einschränkungen",
+      "steps": [
+        "normalize",
+        "score",
+        "rank"
+      ],
+      "checklist": [
+        "Prüfe Zielgruppenpassung und dokumentierte Konditionen.",
+        "Behandle fehlende Provisionsangaben als unbekannt.",
+        "Trenne Konditionen von vermuteter Performance."
+      ]
+    }
+  },
+  {
+    "key": "publishing.release-readiness",
+    "name": "Veröffentlichungsfreigabe vorbereiten",
+    "description": "Erstellt Freigabestatus mit Blockern und Verantwortlichen.",
+    "capability": "publishing.release-readiness",
+    "definition": {
+      "catalog": "ugc-agent-skills",
+      "agentKey": "publishing",
+      "inputs": "Asset, Rechtestatus, Werbehinweise und Freigaben",
+      "output": "Freigabestatus mit Blockern und Verantwortlichen",
+      "steps": [
+        "classify",
+        "validate",
+        "format"
+      ],
+      "checklist": [
+        "Prüfe dokumentierte Medienrechte und Kennzeichnung.",
+        "Unterstelle weder Kontoanbindung noch Freigabe.",
+        "Gib fehlende Prüfungen als offene Aufgaben aus."
+      ]
+    }
+  },
+  {
+    "key": "publishing.release-calendar",
+    "name": "Veröffentlichungskalender planen",
+    "description": "Erstellt Kalendervorschläge mit Abhängigkeiten.",
+    "capability": "publishing.release-calendar",
+    "definition": {
+      "catalog": "ugc-agent-skills",
+      "agentKey": "publishing",
+      "inputs": "freigegebene Inhalte, Kanal und Zeitzone",
+      "output": "Kalendervorschläge mit Abhängigkeiten",
+      "steps": [
+        "normalize",
+        "rank",
+        "format"
+      ],
+      "checklist": [
+        "Gib Zeitzone und Format pro Vorschlag an.",
+        "Berücksichtige bestehende Veröffentlichungspläne.",
+        "Kennzeichne Vorschläge und bestätigte Termine getrennt."
+      ]
+    }
+  },
+  {
+    "key": "publishing.metadata-review",
+    "name": "Metadaten vor Veröffentlichung prüfen",
+    "description": "Erstellt Befundliste mit konkreten Änderungsvorschlägen.",
+    "capability": "publishing.metadata-review",
+    "definition": {
+      "catalog": "ugc-agent-skills",
+      "agentKey": "publishing",
+      "inputs": "Titel, Beschreibung, Pflichtangaben und Plattform",
+      "output": "Befundliste mit konkreten Änderungsvorschlägen",
+      "steps": [
+        "normalize",
+        "validate",
+        "format"
+      ],
+      "checklist": [
+        "Prüfe Pflichtfelder und Konsistenz mit dem Inhalt.",
+        "Markiere unbelegte Aussagen und unklare Hinweise.",
+        "Halte plattformspezifische Anforderungen als Nachweis fest."
+      ]
+    }
+  },
+  {
+    "key": "analytics.metric-baseline",
+    "name": "Messbasis aufbauen",
+    "description": "Erstellt Baseline pro Kanal mit Messlücken.",
+    "capability": "analytics.metric-baseline",
+    "definition": {
+      "catalog": "ugc-agent-skills",
+      "agentKey": "analytics",
+      "inputs": "Metriken, Zeitraum und Quellen",
+      "output": "Baseline pro Kanal mit Messlücken",
+      "steps": [
+        "normalize",
+        "dedupe",
+        "summarize"
+      ],
+      "checklist": [
+        "Gleiche Einheiten, Zeitfenster und Quellen ab.",
+        "Trenne fehlende Werte von gemessenen Nullen.",
+        "Dokumentiere Abdeckung und mögliche Doppelzählung."
+      ]
+    }
+  },
+  {
+    "key": "analytics.attribution-audit",
+    "name": "Attribution nachvollziehen",
+    "description": "Erstellt Befundliste zu Zuordnung, Duplikaten und Messlücken.",
+    "capability": "analytics.attribution-audit",
+    "definition": {
+      "catalog": "ugc-agent-skills",
+      "agentKey": "analytics",
+      "inputs": "Klick-, Conversion- und Inhaltsreferenzen",
+      "output": "Befundliste zu Zuordnung, Duplikaten und Messlücken",
+      "steps": [
+        "dedupe",
+        "validate",
+        "summarize"
+      ],
+      "checklist": [
+        "Ordne Ereignisse über vorhandene Referenzen zu.",
+        "Halte nicht zuordenbare Ereignisse separat fest.",
+        "Begründe Abweichungen anhand der Quelldaten."
+      ]
+    }
+  },
+  {
+    "key": "analytics.experiment-readout",
+    "name": "Experimente auswerten",
+    "description": "Erstellt Vergleich mit Effekt, Unsicherheit und Entscheidungsvorschlag.",
+    "capability": "analytics.experiment-readout",
+    "definition": {
+      "catalog": "ugc-agent-skills",
+      "agentKey": "analytics",
+      "inputs": "Messfenster, Gruppengrößen und Ergebnisdaten",
+      "output": "Vergleich mit Effekt, Unsicherheit und Entscheidungsvorschlag",
+      "steps": [
+        "validate",
+        "score",
+        "summarize"
+      ],
+      "checklist": [
+        "Prüfe Vergleichbarkeit und die vorher gewählte Hauptmetrik.",
+        "Kennzeichne kleine Stichproben und Störfaktoren.",
+        "Behaupte keinen kausalen Effekt ohne geeigneten Vergleich."
+      ]
+    }
+  },
+  {
+    "key": "qa.claims-review",
+    "name": "Produktbehauptungen prüfen",
+    "description": "Erstellt Prüfliste mit belegten und offenen Aussagen.",
+    "capability": "qa.claims-review",
+    "definition": {
+      "catalog": "ugc-agent-skills",
+      "agentKey": "qa",
+      "inputs": "Skript, Produktdaten und Nachweise",
+      "output": "Prüfliste mit belegten und offenen Aussagen",
+      "steps": [
+        "classify",
+        "validate",
+        "format"
+      ],
+      "checklist": [
+        "Erfasse überprüfbare Versprechen einzeln.",
+        "Ordne jeder Aussage die vorliegenden Belege zu.",
+        "Blockiere eine Freigabeempfehlung bei wesentlichen unbelegten Behauptungen."
+      ]
+    }
+  },
+  {
+    "key": "qa.creative-consistency",
+    "name": "Kreativmaterial abgleichen",
+    "description": "Erstellt Abweichungen mit Schweregrad und Korrekturvorschlag.",
+    "capability": "qa.creative-consistency",
+    "definition": {
+      "catalog": "ugc-agent-skills",
+      "agentKey": "qa",
+      "inputs": "Briefing, Skript, Captions und Clip-Metadaten",
+      "output": "Abweichungen mit Schweregrad und Korrekturvorschlag",
+      "steps": [
+        "normalize",
+        "validate",
+        "rank"
+      ],
+      "checklist": [
+        "Vergleiche Namen, Preise und Handlungsaufforderungen über alle Assets.",
+        "Priorisiere Abweichungen mit Auswirkungen auf Nutzer.",
+        "Kennzeichne fehlende Assets als ungeprüft."
+      ]
+    }
+  },
+  {
+    "key": "qa.acceptance-evidence",
+    "name": "Abnahmeevidenz prüfen",
+    "description": "Erstellt Matrix erfüllter, fehlgeschlagener und offener Kriterien.",
+    "capability": "qa.acceptance-evidence",
+    "definition": {
+      "catalog": "ugc-agent-skills",
+      "agentKey": "qa",
+      "inputs": "Abnahmekriterien, Testergebnisse und Artefakte",
+      "output": "Matrix erfüllter, fehlgeschlagener und offener Kriterien",
+      "steps": [
+        "classify",
+        "validate",
+        "format"
+      ],
+      "checklist": [
+        "Verknüpfe jedes Kriterium mit einem konkreten Ergebnis.",
+        "Halte offene Prüfungen separat fest.",
+        "Melde nur tatsächlich vorliegende Ergebnisse als bestanden."
+      ]
+    }
+  },
+  {
+    "key": "security.access-review",
+    "name": "Workspace-Zugriffe prüfen",
+    "description": "Erstellt Abweichungen mit betroffener Ressource und Empfehlung.",
+    "capability": "security.access-review",
+    "definition": {
+      "catalog": "ugc-agent-skills",
+      "agentKey": "security",
+      "inputs": "Rollen, besitzende Workspaces und erwartete Berechtigungen",
+      "output": "Abweichungen mit betroffener Ressource und Empfehlung",
+      "steps": [
+        "classify",
+        "validate",
+        "rank"
+      ],
+      "checklist": [
+        "Vergleiche ausschließlich bereitgestellte Rollen mit der Soll-Matrix.",
+        "Kennzeichne fehlende Zuordnung und unnötige Berechtigungen.",
+        "Empfehle eine Prüfung durch die zuständige Person."
+      ]
+    }
+  },
+  {
+    "key": "security.sensitive-data-review",
+    "name": "Sensible Daten vor Weitergabe prüfen",
+    "description": "Erstellt Befundliste mit Schwärzungsvorschlägen.",
+    "capability": "security.sensitive-data-review",
+    "definition": {
+      "catalog": "ugc-agent-skills",
+      "agentKey": "security",
+      "inputs": "vorgesehene Ausgabe, Zielgruppe und Klassifizierungsregeln",
+      "output": "Befundliste mit Schwärzungsvorschlägen",
+      "steps": [
+        "classify",
+        "validate",
+        "format"
+      ],
+      "checklist": [
+        "Kennzeichne Zugangsdaten, personenbezogene Daten und private IDs.",
+        "Zitiere erkannte Zugangsdaten im Bericht nicht.",
+        "Empfehle eine minimale für den Zweck nötige Ausgabe."
+      ]
+    }
+  },
+  {
+    "key": "security.approval-audit",
+    "name": "Freigaben und Auditspur prüfen",
+    "description": "Erstellt Prüfstatus mit fehlenden Freigaben und Eskalation.",
+    "capability": "security.approval-audit",
+    "definition": {
+      "catalog": "ugc-agent-skills",
+      "agentKey": "security",
+      "inputs": "Aktionsbeschreibung, Policy und Audit-Nachweise",
+      "output": "Prüfstatus mit fehlenden Freigaben und Eskalation",
+      "steps": [
+        "validate",
+        "classify",
+        "format"
+      ],
+      "checklist": [
+        "Prüfe Freigabe, Berechtigung und Nachweis unabhängig voneinander.",
+        "Markiere fehlende oder abgelaufene Freigaben als Blocker.",
+        "Erhalte die Nachvollziehbarkeit der Prüfschritte."
+      ]
+    }
+  },
+  {
+    "key": "finance.commission-reconciliation",
+    "name": "Provisionen nach Währung abstimmen",
+    "description": "Erstellt getrennte Summen je Status und Währung mit Datenlücken.",
+    "capability": "finance.commission-reconciliation",
+    "definition": {
+      "catalog": "ugc-agent-skills",
+      "agentKey": "finance",
+      "inputs": "genehmigte und ausgezahlte Provisionen mit Währung",
+      "output": "getrennte Summen je Status und Währung mit Datenlücken",
+      "steps": [
+        "normalize",
+        "classify",
+        "summarize"
+      ],
+      "checklist": [
+        "Trenne genehmigte und ausgezahlte Beträge.",
+        "Addiere unterschiedliche Währungen nicht.",
+        "Kennzeichne fehlende Beträge und Währungen einzeln."
+      ]
+    }
+  },
+  {
+    "key": "finance.cost-coverage",
+    "name": "Kostendeckung prüfen",
+    "description": "Erstellt Deckungsbeitrag bei vollständiger Basis und Liste fehlender Daten.",
+    "capability": "finance.cost-coverage",
+    "definition": {
+      "catalog": "ugc-agent-skills",
+      "agentKey": "finance",
+      "inputs": "belegte Erlöse und Kosteneinträge je Projekt und Zeitraum",
+      "output": "Deckungsbeitrag bei vollständiger Basis und Liste fehlender Daten",
+      "steps": [
+        "validate",
+        "score",
+        "summarize"
+      ],
+      "checklist": [
+        "Stimme Zeitraum, Zuordnung und Währung der Einträge ab.",
+        "Berechne bei fehlenden Kosten keinen Deckungsbeitrag.",
+        "Trenne einmalige Kosten von laufenden Kosten."
+      ]
+    }
+  },
+  {
+    "key": "finance.payout-review",
+    "name": "Auszahlungsbelege abgleichen",
+    "description": "Erstellt abgestimmte Beträge und offene Differenzen.",
+    "capability": "finance.payout-review",
+    "definition": {
+      "catalog": "ugc-agent-skills",
+      "agentKey": "finance",
+      "inputs": "Auszahlungsreferenzen und bestätigte Provisionen",
+      "output": "abgestimmte Beträge und offene Differenzen",
+      "steps": [
+        "dedupe",
+        "validate",
+        "summarize"
+      ],
+      "checklist": [
+        "Gleiche nur über vorhandene Referenzen und Währung ab.",
+        "Hebe Differenzen und doppelte Belege hervor.",
+        "Kennzeichne offene Einträge und schlage eine manuelle Prüfung vor."
+      ]
+    }
+  },
+  {
+    "key": "affiliate-monitoring.disclosure-review",
+    "name": "Werbehinweise aktiver Links prüfen",
+    "description": "Erstellt deduplizierte Angebote mit aktiven Links ohne Werbehinweis.",
+    "capability": "affiliate-monitoring.disclosure-review",
+    "definition": {
+      "catalog": "ugc-agent-skills",
+      "agentKey": "affiliate-monitoring",
+      "inputs": "Status, Werbehinweis und Angebots-ID der Links",
+      "output": "deduplizierte Angebote mit aktiven Links ohne Werbehinweis",
+      "steps": [
+        "classify",
+        "validate",
+        "dedupe"
+      ],
+      "checklist": [
+        "Prüfe aktive Links auf leere oder fehlende Hinweise.",
+        "Fasse mehrere betroffene Links unter ihrer Angebots-ID zusammen.",
+        "Kennzeichne die Prüfung als Prüfung gespeicherter Angaben."
+      ]
+    }
+  },
+  {
+    "key": "affiliate-monitoring.offer-drift",
+    "name": "Konditionsänderungen dokumentieren",
+    "description": "Erstellt Vergleich mit geänderten Feldern und betroffenen Angeboten.",
+    "capability": "affiliate-monitoring.offer-drift",
+    "definition": {
+      "catalog": "ugc-agent-skills",
+      "agentKey": "affiliate-monitoring",
+      "inputs": "zwei bestätigte Stände von Affiliate-Konditionen",
+      "output": "Vergleich mit geänderten Feldern und betroffenen Angeboten",
+      "steps": [
+        "normalize",
+        "validate",
+        "format"
+      ],
+      "checklist": [
+        "Vergleiche dieselbe Angebots-ID zwischen beiden Zeitpunkten.",
+        "Trenne Preis-, Provisions- und Statusänderungen.",
+        "Markiere fehlende Vergleichsdaten als unbekannt."
+      ]
+    }
+  },
+  {
+    "key": "affiliate-monitoring.link-inventory",
+    "name": "Affiliate-Linkbestand prüfen",
+    "description": "Erstellt Bestandsbericht mit inaktiven und unvollständigen Links.",
+    "capability": "affiliate-monitoring.link-inventory",
+    "definition": {
+      "catalog": "ugc-agent-skills",
+      "agentKey": "affiliate-monitoring",
+      "inputs": "gespeicherte Links, Status und Angebotszuordnung",
+      "output": "Bestandsbericht mit inaktiven und unvollständigen Links",
+      "steps": [
+        "normalize",
+        "classify",
+        "summarize"
+      ],
+      "checklist": [
+        "Unterscheide gespeicherten Status und extern bestätigte Erreichbarkeit.",
+        "Kennzeichne fehlende Zuordnungen oder Provisionsdaten.",
+        "Priorisiere Auffälligkeiten mit aktiven Kampagnen."
+      ]
+    }
+  }
+]

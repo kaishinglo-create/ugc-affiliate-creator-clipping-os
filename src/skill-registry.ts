@@ -71,7 +71,11 @@ function validateDefinition(definition: unknown): Record<string, unknown> {
 
 export async function listSkills(workspaceId: string): Promise<any[]> {
   return withWorkspaceTransaction(workspaceId, (tx: any) =>
-    tx.skill.findMany({ where: { workspaceId }, orderBy: { createdAt: 'desc' } }),
+    tx.skill.findMany({
+      where: { workspaceId },
+      orderBy: { createdAt: 'desc' },
+      include: { versions: { orderBy: { version: 'desc' }, take: 1, select: { version: true, status: true } } },
+    }),
   );
 }
 

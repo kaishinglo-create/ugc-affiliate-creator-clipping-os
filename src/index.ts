@@ -1,4 +1,3 @@
-import { mediaUploadLimitBytes } from './media-workspace.js';
 import 'dotenv/config';
 import Fastify from 'fastify';
 import cors from '@fastify/cors';
@@ -9,12 +8,16 @@ import { loadConfig, resolveTrustProxy } from './config.js';
 import { join, extname } from 'node:path';
 import { createHash, randomUUID } from 'node:crypto';
 import { createReadStream } from 'node:fs';
-import { mkdir, stat, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, rename, rm, stat, writeFile } from 'node:fs/promises';
 import { Readable } from 'node:stream';
 import { prisma, withWorkspaceTransaction } from '../lib/db.js';
 import { writeAuditEvent } from '../lib/audit.js';
 import { redactError, redactText } from '../lib/redaction.js';
 import { resolvePublicFile } from '../lib/static-files.js';
+import { mediaUploadLimitBytes } from './media-workspace.js';
+import { REPORT_AGENTS, type ReportAgentKey } from './agent-registry.js';
+import { readAffiliateMonitoring, readFinancialReport } from './report-agents.js';
+import { chatInput, ChatProviderError, sendProviderChat } from './chat-providers.js';
 import { hashPassword, verifyPassword, createSession, verifySession, sessionCookieHeader, readSessionCookie, revokeSession } from '../lib/auth.js';
 import {
   appendUtm,
@@ -29,6 +32,8 @@ import { getBrowserGateway, validateBrowserUrl } from './browser-gateway.js';
 import { newSpan, trace } from './qa-trace.js';
 import {
   listProviders as listApiIntegrations,
+  listChatProviders,
+  loadChatKey,
   getProviderDetail as getApiIntegrationDetail,
   listHistory as listApiIntegrationHistory,
   saveCredentials as saveApiIntegrationCredentials,
@@ -113,6 +118,7 @@ app.register(helmet, {
       scriptSrc: ["'self'"],
       styleSrc: ["'self'"],
       imgSrc: ["'self'", 'data:'],
+      mediaSrc: ["'self'", 'blob:'],
       fontSrc: ["'self'"],
       connectSrc: ["'self'"],
       objectSrc: ["'none'"],
@@ -2531,6 +2537,29 @@ app.get('/api/company/agents', async (req, reply) => {
   return { agents: rows };
 });
 
+app.get<{ Params: { key: string } }>('/api/company/agents/:key/report', async (req, reply) => {
+  const ctx = await requireAuthWorkspace(req, reply);
+  if (!ctx || !requireOperatorRole(ctx, reply)) return;
+  const { key } = req.params;
+  if (!Object.hasOwn(REPORT_AGENTS, key)) return reply.code(404).send({ error: 'REPORT_AGENT_NOT_FOUND' });
+  const agent = REPORT_AGENTS[key as ReportAgentKey];
+  const { isKillSwitchActive } = await import('../lib/security.js');
+  const result = await withWorkspaceTransaction(ctx.workspaceId, async (tx) => {
+    const registered = await tx.agentDefinition.findFirst({
+      where: { workspaceId: ctx.workspaceId, name: agent.name, role: key, enabled: true },
+      select: { id: true },
+    });
+    if (!registered) return { error: 'REPORT_AGENT_NOT_ENABLED' };
+    if (await isKillSwitchActive(ctx.workspaceId, tx)) return { error: 'KILL_SWITCH_ACTIVE' };
+    const report = key === 'finance'
+      ? await readFinancialReport(tx, ctx.workspaceId)
+      : await readAffiliateMonitoring(tx, ctx.workspaceId);
+    return { report };
+  });
+  if (result.error) return reply.code(409).send({ error: result.error });
+  return { agent: agent.name, report: result.report };
+});
+
 app.get('/api/self-improving', async (req, reply) => {
   const ctx = await requireAuthWorkspace(req, reply);
   if (!ctx) return;
@@ -3085,9 +3114,10 @@ app.get('/api/media/files/:name', async (req, reply) => {
   return reply.send(createReadStream(filePath));
 });
 
-app.post('/api/media/upload', {
+const mediaUploadBodyLimit = Math.ceil(mediaUploadLimitBytes() / 3) * 4 + 1024;
+app.post<{ Querystring: { name?: string; source?: string } }>('/api/media/upload', {
   // Leave room for base64 and the JSON envelope used by existing clients.
-  bodyLimit: Math.ceil(mediaUploadLimitBytes() / 3) * 4 + 1024,
+  bodyLimit: mediaUploadBodyLimit,
   config: { rateLimit: { max: 30, timeWindow: '1 minute' } },
   onRequest: async (req, reply) => {
     if (!await verifySession(readSessionCookie(req))) {
@@ -3100,24 +3130,39 @@ app.post('/api/media/upload', {
   try {
     const { workspaceMediaPath, workspaceMediaRoot } = await import('./media-workspace.js');
     const body = (req.body ?? {}) as any;
-    const name = Buffer.isBuffer(body)
-      ? String((req.query as any)?.name ?? req.headers['x-media-name'] ?? '')
-      : String(body.name ?? '');
+    const binary = Buffer.isBuffer(body);
+    const originalName = binary ? req.query.name ?? req.headers['x-media-name'] : body.name;
+    let name = String(originalName ?? '');
+    if (req.query.source === 'ai-producer') {
+      if (!binary || typeof originalName !== 'string' || !/\.mp4$/i.test(originalName)) {
+        return reply.code(400).send({ error: 'INVALID_MP4_IMPORT' });
+      }
+      const stem = originalName.slice(0, -4).replace(/[^a-zA-Z0-9_-]+/g, '-').slice(0, 60);
+      name = `opus-${randomUUID()}-${stem || 'export'}.mp4`;
+    }
     const target = workspaceMediaPath(ctx.workspaceId, name);
-    const limit = mediaUploadLimitBytes();
     let bytes: Buffer;
-    if (Buffer.isBuffer(body)) {
+    if (binary) {
       bytes = body;
     } else {
       const encoded = String(body.contentBase64 ?? '');
-      if (!/^[A-Za-z0-9+/]*={0,2}$/.test(encoded) || encoded.length > (limit + 1024) * 2) {
+      if (!/^[A-Za-z0-9+/]*={0,2}$/.test(encoded)) {
         return reply.code(400).send({ error: 'INVALID_UPLOAD' });
       }
       bytes = Buffer.from(encoded, 'base64');
     }
-    if (bytes.length === 0 || bytes.length > limit) return reply.code(413).send({ error: 'UPLOAD_TOO_LARGE' });
-    await mkdir(workspaceMediaRoot(ctx.workspaceId), { recursive: true });
-    await writeFile(target, bytes);
+    if (!bytes.length) return reply.code(400).send({ error: 'INVALID_UPLOAD' });
+    if (bytes.length > mediaUploadLimitBytes()) return reply.code(413).send({ error: 'UPLOAD_TOO_LARGE' });
+    const root = workspaceMediaRoot(ctx.workspaceId);
+    await mkdir(root, { recursive: true });
+    const staging = await mkdtemp(join(root, '.upload-'));
+    try {
+      const stagedFile = join(staging, 'media');
+      await writeFile(stagedFile, bytes);
+      await rename(stagedFile, target);
+    } finally {
+      await rm(staging, { recursive: true, force: true });
+    }
     return reply.code(201).send({
       upload: {
         name,
@@ -4324,6 +4369,32 @@ function apiIntegrationRequestOrigin(req: any): string {
   if (!host || host.length > 255 || !/^[A-Za-z0-9.\-:[\]]+$/.test(host)) return '';
   return `${req.protocol}://${host}`;
 }
+
+app.get('/api/chat/providers', async (req, reply) => {
+  const ctx = await requireAuthWorkspace(req, reply);
+  if (!ctx || !requireOperatorRole(ctx, reply)) return;
+  reply.header('cache-control', 'no-store');
+  return { providers: await listChatProviders(ctx.workspaceId) };
+});
+
+app.post('/api/chat/messages', {
+  bodyLimit: 160 * 1024,
+  config: { rateLimit: { max: 12, timeWindow: '1 minute' } },
+}, async (req, reply) => {
+  const ctx = await requireAuthWorkspace(req, reply);
+  if (!ctx || !requireOperatorRole(ctx, reply)) return;
+  reply.header('cache-control', 'no-store');
+  const input = chatInput.safeParse(req.body);
+  if (!input.success) return reply.code(400).send({ error: 'INVALID_CHAT_INPUT' });
+  const { provider, messages } = input.data;
+  try {
+    const apiKey = await loadChatKey(ctx.workspaceId, provider);
+    return await sendProviderChat(provider, apiKey, messages);
+  } catch (error) {
+    if (error instanceof ChatProviderError) return reply.code(error.status).send({ error: error.code });
+    return reply.code(500).send({ error: 'CHAT_FAILED' });
+  }
+});
 
 app.get('/api/api-integrations', async (req, reply) => {
   const ctx = await requireAuthWorkspace(req, reply);

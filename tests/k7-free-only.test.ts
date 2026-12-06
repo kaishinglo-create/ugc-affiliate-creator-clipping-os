@@ -48,7 +48,7 @@ function fakeProvider(overrides: Partial<AIProvider> = {}): AIProvider {
 const deterministic = () => ({ plan: 'deterministic' });
 
 describe('K.7 free-only operation', () => {
-  it('has no paid provider SDK, endpoint or second provider implementation', () => {
+  it('isolates workspace-key chat from free-only automation', () => {
     const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
     const deps = { ...pkg.dependencies, ...pkg.devDependencies };
     const paidSdk = /^(openai|@anthropic-ai\/sdk|@google\/generative-ai|cohere-ai|groq-sdk|replicate|mistralai|@mistralai\/mistralai)$/;
@@ -56,7 +56,15 @@ describe('K.7 free-only operation', () => {
 
     const endpoints = /api\.openai\.com|api\.anthropic\.com|generativelanguage\.googleapis\.com|api\.mistral\.ai|api\.cohere\.ai|api\.groq\.com/;
     const files = sourceFiles();
-    expect(files.filter((file) => endpoints.test(readFileSync(file, 'utf8')))).toEqual([]);
+    const manualChat = join(root, 'src', 'chat-providers.ts');
+    expect(files.filter((file) => endpoints.test(readFileSync(file, 'utf8')))).toEqual([manualChat]);
+    const manualChatCallers = files.filter((file) =>
+      file !== manualChat && /\bsendProviderChat\s*\(/.test(readFileSync(file, 'utf8')),
+    ).sort();
+    expect(manualChatCallers).toEqual([
+      join(root, 'src', 'api-integration-center', 'adapters.ts'),
+      join(root, 'src', 'index.ts'),
+    ].sort());
     expect(files.filter((file) => /implements\s+AIProvider/.test(readFileSync(file, 'utf8'))))
       .toEqual([join(root, 'src', 'ai', 'provider.ts')]);
 
