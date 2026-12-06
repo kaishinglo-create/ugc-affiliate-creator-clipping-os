@@ -447,14 +447,24 @@ function loadingBlock() { return state.loading ? '<p class="sub">Loading…</p>'
 function overview() {
   const s = state.data.systemStatus;
   const o = state.data.ops || state.data.summary;
-  return heading("Your creator engine, at a glance","Live data from backend. Products, creators, campaigns and tasks are persisted in PostgreSQL.", button("Refresh","refresh",true)) +
+  const workspaceCards = [
+    ["UGC Affiliate", "Research → Produkte → Links → Creatives → Publishing → Conversions", "cyan", "radar"],
+    ["Clipping Studio", "Discovery → Kandidaten → Analyse → Clips → Review → Export", "violet", "clipping"],
+    ["Creator Revenue", "Channel → Content → Uploads → Live → Community → Analytics", "green", "youtube"],
+    ["Amazon KDP", "Research → Inhalt → Layout → Qualität → Upload → Reports", "gold", "content"]
+  ];
+  const plugins = ["Research & Quellen", "Browser & Discovery", "Video-Produktion", "Build & Design", "Voiceover & Musik", "Clipping & Transkription", "Publishing Scheduler", "Analytics & Reports", "Affiliate & Kampagnen", "Skillbibliothek", "Automatisierung & Selbstheilung", "Multi-Account & Datenschutz"];
+  const workspaceHtml = workspaceCards.map(([name, flow, tone, view]) => '<button class="workspace-card '+tone+'" data-view="'+view+'"><div class="workspace-card-head"><span class="workspace-icon">'+(tone === "cyan" ? "⌁" : tone === "violet" ? "▣" : tone === "green" ? "▷" : "▤")+'</span><strong>'+name+'</strong><span class="workspace-arrow">↗</span></div><p>'+flow+'</p></button>').join("");
+  const pluginHtml = plugins.map((p, i) => '<span class="plugin-chip p'+(i % 4)+'">'+esc(p)+'</span>').join("");
+  return '<section class="neon-hero"><div class="hero-kicker">ZENTRALE STEUERUNG · LOKALE KI-PLATTFORM</div><div class="hero-title-row"><div><h1>PLUGIN-ÖKOSYSTEM</h1><p>Gemeinsame, wiederverwendbare KI-Plugins für alle 4 Workspaces</p></div><div class="hero-orb"><span>UGC</span><b>OS</b><small>CEO · Agenten · Freigaben · Audit-Log</small></div></div><div class="workspace-grid">'+workspaceHtml+'</div><div class="plugin-ribbon"><strong>Geteilte Plugin-Power</strong><span>◆ Einheitlich</span><span>◆ Wiederverwendbar</span><span>◆ Zentral gesteuert</span><span>◆ In alle Workflows integriert</span></div><div class="plugin-list">'+pluginHtml+'</div></section>' +
+  heading("Deine zentrale Steuerung","Live-Daten aus dem Backend. Produkte, Creator, Kampagnen und Aufgaben werden in PostgreSQL gespeichert.", button("Aktualisieren","refresh",true)) +
   '<div class="stats">' +
-    stat("DB status", s ? s.status : "—", s ? "version "+s.version : "checking", " ") +
-    stat("Workflows", o && o.summary ? o.summary.workflows : "0", "Persisted", "◈") +
-    stat("Open incidents", o && o.summary ? o.summary.incidents : "0", "Reliability", "⚠") +
-    stat("Content ideas", o && o.summary ? o.summary.ideas : "0", "Persisted", "✳") +
+    stat("Datenbank", s ? s.status : "—", s ? "Version "+s.version : "wird geprüft", "◈") +
+    stat("Workflows", o && o.summary ? o.summary.workflows : "0", "Gespeichert", "⌁") +
+    stat("Offene Incidents", o && o.summary ? o.summary.incidents : "0", "Systemgesundheit", "⚠") +
+    stat("Content-Ideen", o && o.summary ? o.summary.ideas : "0", "Gespeichert", "✦") +
   '</div>' +
-  '<div class="notice">Frontend connected to backend API. Data is persisted in PostgreSQL. Integrations show honest status from /api/integrations.</div>' +
+  '<div class="notice">Frontend mit Backend verbunden. Daten werden in PostgreSQL persistiert. Integrationen zeigen den echten Status aus <code>/api/integrations</code>.</div>' +
   loadingBlock();
 }
 
