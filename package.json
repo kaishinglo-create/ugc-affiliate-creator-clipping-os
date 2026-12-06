@@ -18,16 +18,14 @@
     "check": "npm run typecheck && npm run build && npm test",
     "postinstall": "prisma generate",
     "db:generate": "prisma generate && npm run build",
-    "db:migrate:deploy": "prisma migrate deploy",
+    "db:migrate:deploy": "node scripts/deploy-migrations.mjs",
     "verify:media": "tsx scripts/verify-media-runtime.ts",
     "verify:phase-g": "tsx scripts/verify-phase-g-pipeline.ts",
     "verify:mece-browser": "node --env-file=.env scripts/phase-g-mece-browsercheck.mjs",
     "verify:frontend": "node scripts/phase-g-frontend-acceptance.mjs",
     "qa:full": "flock -n /tmp/opencode/ugc-qa-full.lock node scripts/qa-full.mjs"
   },
-  "engines": {
-    "node": ">=22.23.4"
-  },
+  "engines": { "node": ">=22.23.4" },
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.32.2",
     "@fastify/cors": "^11.3.1",
