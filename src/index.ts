@@ -1339,7 +1339,7 @@ app.get('/api/agents', async (req, reply) => {
 });
 app.post('/api/agents', async (req, reply) => {
   const ctx = await requireAuthWorkspace(req, reply);
-  if (!ctx) return;
+  if (!ctx || !requireOperatorRole(ctx, reply)) return;
   const body = (req.body ?? {}) as any;
   const name = String(body.name ?? '').trim();
   const role = String(body.role ?? '').trim();
@@ -1356,18 +1356,26 @@ app.get('/api/agent-tasks', async (req, reply) => {
 });
 app.post('/api/agent-tasks', async (req, reply) => {
   const ctx = await requireAuthWorkspace(req, reply);
-  if (!ctx) return;
+  if (!ctx || !requireOperatorRole(ctx, reply)) return;
   const body = (req.body ?? {}) as any;
   const name = String(body.name ?? '').trim();
   if (!name) return reply.code(400).send({ error: 'INVALID_INPUT' });
-  const t = await withWorkspaceTransaction(ctx.workspaceId, (tx: any) => tx.agentTask.create({ data: { workspaceId: ctx.workspaceId, agentId: body.agentId ?? null, name, status: 'queued', input: body.input ?? null } }));
+  const t = await withWorkspaceTransaction(ctx.workspaceId, async (tx) => {
+    if (body.agentId != null) {
+      if (typeof body.agentId !== 'string') return null;
+      const agent = await tx.agentDefinition.findFirst({ where: { id: body.agentId, workspaceId: ctx.workspaceId, enabled: true } });
+      if (!agent) return null;
+    }
+    return tx.agentTask.create({ data: { workspaceId: ctx.workspaceId, agentId: body.agentId ?? null, name, status: 'queued', input: body.input ?? null } });
+  });
+  if (!t) return reply.code(400).send({ error: 'INVALID_OR_DISABLED_AGENT' });
   reply.code(201).send({ task: t }); return;
 });
 app.post('/api/agent-tasks/:id/run', async (req, reply) => {
   const ctx = await requireAuthWorkspace(req, reply);
-  if (!ctx) return;
+  if (!ctx || !requireOperatorRole(ctx, reply)) return;
   const id = (req.params as any).id;
-  const task = await withWorkspaceTransaction(ctx.workspaceId, (tx: any) => tx.agentTask.findUnique({ where: { id } })) as any;
+  const task = await withWorkspaceTransaction(ctx.workspaceId, (tx: any) => tx.agentTask.findFirst({ where: { id, workspaceId: ctx.workspaceId } })) as any;
   if (!task) return reply.code(404).send({ error: 'NOT_FOUND' });
   const { isKillSwitchActive } = await import('../lib/security.js');
   const active = await withWorkspaceTransaction(ctx.workspaceId, (tx: any) => isKillSwitchActive(ctx.workspaceId, tx));
