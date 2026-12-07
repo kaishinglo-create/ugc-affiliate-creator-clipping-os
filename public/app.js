@@ -1283,11 +1283,13 @@ function setupCenter() {
   const agentsKnown = !!(snapshot && Array.isArray(snapshot.agents));
   const skills = snapshot && snapshot.skills && Array.isArray(snapshot.skills.rows) ? snapshot.skills : null;
   const skillRows = skills ? skills.rows : [];
+  const activatableSkills = skillRows.filter(row=>row.enabled === true && row.outcome === "passed" && row.versionStatus === "DRAFT");
   const skillPanel = '<section class="panel"><h2>Skill-Evaluation</h2>'+
     '<p class="sub">Lokale, deterministische Prüfungen. Erfolgreich evaluiert bedeutet nicht automatisch aktiviert oder produktiv ausgeführt.</p>'+
     (skills ? '<p>'+esc(String(skills.passed))+' bestanden · '+esc(String(skills.failed))+' fehlgeschlagen · '+
       esc(String(skills.notEvaluated))+' ungeprüft · '+esc(String(skills.missingVersion))+' ohne Version</p>'+
       '<button class="btn primary" data-action="setup-skills-evaluate" '+(!skills.total?'disabled':'')+'>Skills prüfen / erneut evaluieren</button>'+
+      '<button class="btn" data-action="setup-skills-activate" '+(!activatableSkills.length?'disabled':'')+'>Bestandene Skills aktivieren ('+esc(String(activatableSkills.length))+')</button>'+
       '<div class="table-wrap"><table><thead><tr><th>Skill</th><th>Version</th><th>Prüfung</th><th>Aktivierung</th></tr></thead><tbody>'+
       skillRows.map(row=>'<tr><td>'+esc(row.key)+'</td><td>'+esc(row.version == null ? '—' : String(row.version))+'</td><td>'+
         esc(row.outcome)+'</td><td>'+esc(row.versionStatus || '—')+'</td></tr>').join('')+
@@ -1498,6 +1500,19 @@ async function wireEvents() {
           const result = await api("/api/skills/evaluate-bulk", {method:"POST",body:JSON.stringify({force:true})});
           if (workspace !== state.workspaceId || state.view !== "setup") return;
           toast(String(result.evaluated)+" Skill-Versionen geprüft; "+String(result.errors)+" technische Fehler");
+          await loadView("setup");
+        } finally { a.disabled = false; }
+        return;
+      }
+      if (name === "setup-skills-activate") {
+        if (!state.setup || state.setup.workspaceId !== state.workspaceId || !state.setup.skills) throw new Error("SKILL_STATUS_UNAVAILABLE");
+        if (!window.confirm("Bestandene Skill-Entwürfe dieses Workspaces aktivieren? Bestehende aktive Versionen können ersetzt werden.")) return;
+        const workspace = state.workspaceId;
+        a.disabled = true;
+        try {
+          const result = await api("/api/skills/activate-bulk", {method:"POST",body:JSON.stringify({confirm:true})});
+          if (workspace !== state.workspaceId || state.view !== "setup") return;
+          toast(String(result.activated)+" Skills aktiviert; "+String(result.errors)+" blockiert");
           await loadView("setup");
         } finally { a.disabled = false; }
         return;
