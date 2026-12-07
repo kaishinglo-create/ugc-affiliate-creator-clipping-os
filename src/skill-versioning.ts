@@ -114,7 +114,7 @@ export async function createSkillVersion(
       }
       const target = byKey.get(dependency.key);
       if (!target) throw invalid('MISSING_DEPENDENCY', `Unknown dependency skill: ${dependency.key}`);
-      if (dependency.version !== undefined) {
+      if (dependency.version != null) {
         const found = await tx.skillVersion.findUnique({
           where: {
             workspaceId_skillId_version: {
