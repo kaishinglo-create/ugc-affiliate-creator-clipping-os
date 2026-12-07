@@ -77,11 +77,12 @@ describe('K.7 free-only operation', () => {
     vi.stubEnv('OPENCODE_PORT', '4096');
     const transport = vi.fn<typeof fetch>()
       .mockImplementationOnce(async () => Response.json({ id: 'session-test' }))
-      .mockImplementationOnce(async () => Response.json({ info: { providerID: 'opencode', modelID: 'big-pickle' }, parts: [{ type: 'text', text: '{}' }] }))
+      .mockImplementationOnce(async () => Response.json({ info: { providerID: 'opencode', modelID: 'big-pickle', tokens: { input: 12, output: 5, total: 17 } }, parts: [{ type: 'text', text: '{}' }] }))
       .mockImplementation(async () => new Response(null, { status: 204 }));
     const provider = new OpenCodeRuntimeProvider(transport);
     const result = await provider.chat({ model: 'opencode/big-pickle', messages: [{ role: 'user', content: 'test' }] });
     expect(result.content).toBe('{}');
+    expect(result.usage).toEqual({ promptTokens: 12, completionTokens: 5, totalTokens: 17 });
     expect(transport.mock.calls.map(([url, init]) => [url, init?.method])).toEqual([
       ['http://127.0.0.1:4096/api/session', 'POST'],
       ['http://127.0.0.1:4096/api/session/session-test/message', 'POST'],
