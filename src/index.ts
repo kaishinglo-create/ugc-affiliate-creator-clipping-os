@@ -1340,7 +1340,7 @@ app.get('/api/agents/readiness', async (req, reply) => {
     const [ai, skills, agents] = await Promise.all([
       getAIStatus(ctx.workspaceId),
       listSkillEvaluationOverview(ctx.workspaceId),
-      withWorkspaceTransaction(ctx.workspaceId, (tx) => tx.agentDefinition.findMany({
+      withWorkspaceTransaction<{ id: string; name: string; role: string; enabled: boolean }[]>(ctx.workspaceId, (tx) => tx.agentDefinition.findMany({
         where: { workspaceId: ctx.workspaceId }, take: 101, orderBy: { name: 'asc' },
         select: { id: true, name: true, role: true, enabled: true },
       })),
