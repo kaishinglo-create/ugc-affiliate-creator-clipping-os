@@ -150,3 +150,46 @@ export class OllamaCloudProvider implements AIProvider {
     }
   }
 }
+
+/** Zen inference accepts only the existing OpenCode free-model allowlist. */
+export class OpenCodeZenProvider implements AIProvider {
+  readonly name = 'opencode-zen';
+  constructor(
+    private readonly apiKey = String(process.env.OPENCODE_ZEN_API_KEY ?? '').trim(),
+    private readonly fetchImpl: typeof fetch = fetch,
+  ) {}
+  get configured(): boolean {
+    return Boolean(this.apiKey) && process.env.OPENCODE_ZEN_FREE_MODE_ENABLED === '1';
+  }
+  async chat(request: AIRequest): Promise<AIResult> {
+    if (!this.configured) throw new AIConfigurationError('AI_NOT_CONFIGURED', { provider: this.name });
+    const model = assertFreeModel(request.model);
+    if (!model.startsWith('opencode/')) throw new AIConfigurationError('AI_MODEL_NOT_FREE');
+    const wireModel = model.slice('opencode/'.length);
+    assertStopClear('provider_request');
+    const signal = AbortSignal.timeout(Math.max(1, Math.min(120000, Math.floor(request.timeoutMs || 30000))));
+    try {
+      const response = await this.fetchImpl('https://opencode.ai/inference/openai/v1/chat/completions', {
+        method: 'POST', redirect: 'error', signal,
+        headers: { Authorization: `Bearer ${this.apiKey}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ model: wireModel, messages: request.messages, stream: false,
+          max_tokens: 4096, ...(request.temperature !== undefined ? { temperature: request.temperature } : {}) }),
+      });
+      if (!response.ok) {
+        await response.body?.cancel().catch(() => undefined);
+        throw new AIUpstreamError(`AI_UPSTREAM_ERROR:${response.status}`, { httpStatus: response.status, retryable: false });
+      }
+      const data = await response.json();
+      const reported = typeof data?.model === 'string' ? data.model : '';
+      if (reported !== wireModel && reported !== model) throw new AIConfigurationError('AI_MODEL_NOT_FREE');
+      const content = data?.choices?.[0]?.message?.content;
+      if (typeof content !== 'string' || !content.trim()) throw new AIUpstreamError('AI_UPSTREAM_ERROR:EMPTY_RESPONSE');
+      const token = (value: unknown) => typeof value === 'number' && Number.isSafeInteger(value) && value >= 0 ? value : null;
+      return { model, content, usage: { promptTokens: token(data?.usage?.prompt_tokens),
+        completionTokens: token(data?.usage?.completion_tokens), totalTokens: token(data?.usage?.total_tokens) } };
+    } catch (error) {
+      if (error instanceof AIConfigurationError || error instanceof AIUpstreamError) throw error;
+      throw new AIUpstreamError(signal.aborted ? 'AI_TIMEOUT' : 'AI_UPSTREAM_ERROR', { code: signal.aborted ? 'AI_TIMEOUT' : 'AI_UPSTREAM_ERROR', retryable: false });
+    }
+  }
+}
