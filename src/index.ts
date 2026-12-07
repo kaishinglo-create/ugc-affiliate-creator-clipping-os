@@ -1331,6 +1331,40 @@ app.post('/api/incidents/:id/resolve', async (req, reply) => {
 
 
 // Multi-agent
+app.get('/api/agents/readiness', async (req, reply) => {
+  const ctx = await requireAuthWorkspace(req, reply);
+  if (!ctx) return;
+  const { getAIStatus } = await import('./ai/gateway.js');
+  const { listSkillEvaluationOverview } = await import('./skill-bulk-evaluation.js');
+  try {
+    const [ai, skills, agents] = await Promise.all([
+      getAIStatus(ctx.workspaceId),
+      listSkillEvaluationOverview(ctx.workspaceId),
+      withWorkspaceTransaction(ctx.workspaceId, (tx) => tx.agentDefinition.findMany({
+        where: { workspaceId: ctx.workspaceId }, take: 101, orderBy: { name: 'asc' },
+        select: { id: true, name: true, role: true, enabled: true },
+      })),
+    ]);
+    if (agents.length > 100) return reply.code(409).send({ error: 'AGENT_READINESS_LIMIT' });
+    return { provider: ai.provider, mode: ai.mode, configured: ai.configured, budget: ai.budget,
+      agents: agents.map(agent => {
+        const department = agent.role.toLowerCase();
+        const matching = skills.rows.filter(skill => skill.capability.startsWith(department + '.'));
+        const active = matching.filter(skill => skill.enabled && skill.versionStatus === 'ACTIVE' && skill.outcome === 'passed');
+        const blockers = [
+          ...(!agent.enabled ? ['AGENT_DISABLED'] : []),
+          ...(!active.length ? ['NO_EVALUATED_ACTIVE_LATEST_SKILL'] : []),
+          ...(!ai.configured || ai.mode === 'off' ? ['AI_UNAVAILABLE'] : []),
+          ...(ai.budget.remaining <= 0 ? ['AI_BUDGET_EXHAUSTED'] : []),
+        ];
+        return { ...agent, department, skills: matching.length, activeSkills: active.length,
+          blockers, configurationReady: blockers.length === 0, liveVerified: false };
+      }) };
+  } catch {
+    return reply.code(500).send({ error: 'AGENT_READINESS_FAILED' });
+  }
+});
+
 app.get('/api/agents', async (req, reply) => {
   const ctx = await requireAuthWorkspace(req, reply);
   if (!ctx) return;
