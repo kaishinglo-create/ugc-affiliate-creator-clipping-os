@@ -20,13 +20,18 @@ describe('multi-agent', () => {
     const t = await app.inject({ method: 'POST', url: '/api/agent-tasks', headers: { cookie, 'x-workspace-id': ws }, payload: { name: 'task1', agentId: a.json().agent.id, input: { q: 'test' } } });
     expect(t.statusCode).toBe(201);
     const run = await app.inject({ method: 'POST', url: `/api/agent-tasks/${t.json().task.id}/run`, headers: { cookie, 'x-workspace-id': ws } });
-    expect(run.statusCode).toBe(501);
-    expect(run.json().error).toBe('AGENT_RUNTIME_NOT_CONNECTED');
+    expect(run.statusCode).toBe(202);
+    const orchestrationId = run.json().orchestration.id;
+    expect(typeof orchestrationId).toBe('string');
+    const execution = await app.inject({ method: 'GET', url: `/api/agent-tasks/${t.json().task.id}/execution`, headers: { cookie, 'x-workspace-id': ws } });
+    expect(execution.statusCode).toBe(200);
+    expect(execution.json().orchestration.id).toBe(orchestrationId);
     // No fake output: the task stays queued until a real runtime executes it.
     const list = await app.inject({ method: 'GET', url: '/api/agent-tasks', headers: { cookie, 'x-workspace-id': ws } });
     const task = (list.json().tasks || []).find((x: any) => x.id === t.json().task.id);
     expect(task.status).toBe('queued');
     expect(task.output).toBeNull();
+    expect(task.orchestrationId).toBe(orchestrationId);
   });
 
   it('blocks agent task execution when kill switch is active', async () => {
