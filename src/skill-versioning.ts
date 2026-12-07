@@ -14,7 +14,7 @@ import { SKILL_KEY_RE } from './skill-registry.js';
 
 const dependencySchema = z.object({
   key: z.string().trim().regex(SKILL_KEY_RE),
-  version: z.number().int().positive().max(10_000).optional(),
+  version: z.number().int().positive().max(10_000).nullable().optional(),
   workspaceId: z.string().optional(),
 });
 
@@ -279,7 +279,7 @@ export async function activateSkillVersion(
         const skill = await tx.skill.findFirst({ where: { workspaceId, key: d.key, enabled: true } });
         if (!skill || ancestors.has(skill.id)) return false;
         const active = await tx.skillVersion.findFirst({
-          where: { workspaceId, skillId: skill.id, status: 'ACTIVE', ...(d.version === undefined ? {} : { version: d.version }) },
+          where: { workspaceId, skillId: skill.id, status: 'ACTIVE', ...(d.version == null ? {} : { version: d.version }) },
           orderBy: { version: 'desc' },
         });
         if (!active || !verifyVersionHash(active)) return false;

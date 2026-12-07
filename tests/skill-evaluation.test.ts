@@ -231,4 +231,41 @@ describe('Phase L.3 skill evaluation and activation gate', () => {
     expect(audits).toBe(1);
   });
 
+  it('resolves stored null-version dependencies and blocks until the prerequisite is active', async () => {
+    const ctx = await workspace();
+    const base = await makeSkill(ctx.workspaceId, 'prerequisite-base');
+    const dependent = await makeSkill(ctx.workspaceId, 'prerequisite-dependent');
+    await makeVersion(ctx.headers, base.id, 1);
+    const dependency = await app.inject({
+      method: 'POST', url: `/api/skills/${dependent.id}/versions`, headers: ctx.headers,
+      payload: { version: 1, payload: { steps: ['normalize'] }, dependencies: [{ key: 'prerequisite-base' }] },
+    });
+    expect(dependency.statusCode).toBe(201);
+    expect(dependency.json().version.dependencies).toEqual([{ key: 'prerequisite-base', version: null }]);
+    const evalBase = await app.inject({
+      method: 'POST', url: `/api/skills/${base.id}/versions/1/evaluate`, headers: ctx.headers, payload: {},
+    });
+    expect(evalBase.json().evaluation.outcome).toBe('passed');
+
+    const before = await app.inject({
+      method: 'POST', url: `/api/skills/${dependent.id}/versions/1/activate`, headers: ctx.headers, payload: {},
+    });
+    expect(before.statusCode).toBe(400);
+    expect(before.json().error).toBe('ACTIVATION_BLOCKED');
+
+    const activateBase = await app.inject({
+      method: 'POST', url: `/api/skills/${base.id}/versions/1/activate`, headers: ctx.headers, payload: {},
+    });
+    expect(activateBase.statusCode).toBe(200);
+    const evalDep = await app.inject({
+      method: 'POST', url: `/api/skills/${dependent.id}/versions/1/evaluate`, headers: ctx.headers, payload: {},
+    });
+    expect(evalDep.json().evaluation.outcome).toBe('passed');
+    const activateDep = await app.inject({
+      method: 'POST', url: `/api/skills/${dependent.id}/versions/1/activate`, headers: ctx.headers, payload: {},
+    });
+    expect(activateDep.statusCode).toBe(200);
+    expect(activateDep.json().version.status).toBe('ACTIVE');
+  });
+
 });
