@@ -1371,6 +1371,32 @@ app.get('/api/agents', async (req, reply) => {
   const rows = await withWorkspaceTransaction(ctx.workspaceId, (tx: any) => tx.agentDefinition.findMany({ where: { workspaceId: ctx.workspaceId }, orderBy: { createdAt: 'desc' } })) as any;
   return { agents: rows };
 });
+// Operator-controlled agent availability; no provider credentials or permissions are modified.
+app.patch('/api/agents/:id/configuration', async (req, reply) => {
+  const ctx = await requireAuthWorkspace(req, reply);
+  if (!ctx || !requireOperatorRole(ctx, reply)) return;
+  const id = (req.params as { id: string }).id;
+  const body = req.body as { enabled?: unknown } | null;
+  if (!body || typeof body !== 'object' || Array.isArray(body)
+    || Object.keys(body).length !== 1 || typeof body.enabled !== 'boolean') {
+    return reply.code(400).send({ error: 'INVALID_AGENT_CONFIGURATION' });
+  }
+  const enabled = body.enabled;
+  const result = await withWorkspaceTransaction(ctx.workspaceId, async (tx: any) => {
+    const changed = await tx.agentDefinition.updateMany({
+      where: { id, workspaceId: ctx.workspaceId }, data: { enabled },
+    });
+    if (changed.count !== 1) return false;
+    await tx.auditEvent.create({ data: {
+      workspaceId: ctx.workspaceId, type: 'agent_configuration_changed',
+      data: { agentId: id, enabled, actor: ctx.userId },
+    } });
+    return true;
+  });
+  if (!result) return reply.code(404).send({ error: 'AGENT_NOT_FOUND' });
+  return { id, enabled };
+});
+
 app.post('/api/agents', async (req, reply) => {
   const ctx = await requireAuthWorkspace(req, reply);
   if (!ctx || !requireOperatorRole(ctx, reply)) return;
