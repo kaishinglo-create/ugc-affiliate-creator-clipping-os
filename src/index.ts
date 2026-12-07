@@ -3774,7 +3774,7 @@ app.get('/api/orchestrations', async (req, reply) => {
 
 app.post('/api/orchestrations', async (req, reply) => {
   const ctx = await requireAuthWorkspace(req, reply);
-  if (!ctx) return;
+  if (!ctx || !requireOperatorRole(ctx, reply)) return;
   const body = (req.body ?? {}) as any;
   const goal = String(body.goal ?? '').trim();
   if (!goal) return reply.code(400).send({ error: 'INVALID_GOAL' });
@@ -3813,7 +3813,7 @@ app.post('/api/orchestrations/:id/resume', async (req, reply) => {
 
 app.post('/api/orchestrations/:id/cancel', async (req, reply) => {
   const ctx = await requireAuthWorkspace(req, reply);
-  if (!ctx) return;
+  if (!ctx || !requireOperatorRole(ctx, reply)) return;
   const run = await (await import('./orchestration.js')).cancelOrchestrationRun(ctx.workspaceId, (req.params as any).id);
   return { orchestration: run };
 });
