@@ -1377,10 +1377,11 @@ app.patch('/api/agents/:id/configuration', async (req, reply) => {
   if (!ctx || !requireOperatorRole(ctx, reply)) return;
   const id = (req.params as { id: string }).id;
   const body = req.body as Record<string, unknown> | null;
-  const allowed = ['enabled', 'dailyRequestLimit'];
+  const allowed = ['enabled', 'dailyRequestLimit', 'aiProvider'];
   if (!body || typeof body !== 'object' || Array.isArray(body)
     || !Object.keys(body).length || Object.keys(body).some(key => !allowed.includes(key))
     || ('enabled' in body && typeof body.enabled !== 'boolean')
+    || ('aiProvider' in body && body.aiProvider !== null && body.aiProvider !== 'opencode-go' && body.aiProvider !== 'opencode-zen')
     || ('dailyRequestLimit' in body && body.dailyRequestLimit !== null &&
       (typeof body.dailyRequestLimit !== 'number' || !Number.isSafeInteger(body.dailyRequestLimit)
         || body.dailyRequestLimit < 0 || body.dailyRequestLimit > 100000))) {
@@ -1388,6 +1389,7 @@ app.patch('/api/agents/:id/configuration', async (req, reply) => {
   }
   const changes = {
     ...('enabled' in body ? { enabled: body.enabled as boolean } : {}),
+    ...('aiProvider' in body ? { aiProvider: body.aiProvider as string | null, aiModel: null } : {}),
     ...('dailyRequestLimit' in body ? { dailyRequestLimit: body.dailyRequestLimit as number | null } : {}),
   };
   const result = await withWorkspaceTransaction(ctx.workspaceId, async (tx: any) => {
