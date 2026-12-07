@@ -809,7 +809,7 @@ function agents() {
   knowledgePanel() +
   specialists.map(a=>'<section class="panel"><h2>'+esc(a.name)+'</h2><button class="btn" type="button" data-action="specialist-report" data-agent-role="'+esc(a.role)+'">Bericht abrufen</button>'+specialistReport(a.role)+'</section>').join("") +
   '<section class="panel"><h2>Add agent</h2><form id="agent-form" class="field-grid"><div class="field"><label>Name</label><input name="name" required></div><div class="field"><label>Role</label><input name="role" required></div><div class="field"><button class="btn primary" type="submit">Create agent</button></div></form>' + (agents.length ? agents.map(a=>'<p>'+esc(a.name)+' — '+esc(a.role)+'</p>').join("") : '<p class="sub">No agents yet.</p>') + '</section>' +
-  '<section class="panel"><h2>Add agent task</h2><form id="agent-task-form" class="field-grid"><div class="field"><label>Name</label><input name="name" required></div><div class="field"><label>Agent</label><select name="agentId"><option value="">(none)</option>'+agentOptions+'</select></div><div class="field full"><label>Input (optional)</label><input name="input"></div><div class="field"><button class="btn" type="submit">Create task</button></div></form>' + (tasks.length ? tasks.map(t=>'<p>'+esc(t.name)+' — '+esc(t.status)+'</p>').join("") : '<p class="sub">No tasks yet.</p>') + '<p class="sub">No run button is offered: POST /api/agent-tasks/:id/run currently returns 501 AGENT_RUNTIME_NOT_CONNECTED.</p>' + '</section>' + loadingBlock();
+  '<section class="panel"><h2>Add agent task</h2><form id="agent-task-form" class="field-grid"><div class="field"><label>Name</label><input name="name" required></div><div class="field"><label>Agent</label><select name="agentId"><option value="">(none)</option>'+agentOptions+'</select></div><div class="field full"><label>Input (optional)</label><input name="input"></div><div class="field"><button class="btn" type="submit">Create task</button></div></form>' + (tasks.length ? tasks.map(t=>'<p>'+esc(t.name)+' — '+esc(t.executionStatus || t.status)+(t.orchestrationId?' · Run '+esc(t.orchestrationId):'')+((t.status==="queued" && !t.orchestrationId)?' <button type="button" class="btn" data-action="agent-task-run" data-id="'+esc(t.id)+'">Start orchestration</button>':'')+'</p>').join("") : '<p class="sub">No tasks yet.</p>') + '<p class="sub">Start queues a company orchestration; AI availability and publishing approvals remain enforced by the backend. Refresh to see execution status.</p>' + '</section>' + loadingBlock();
 }
 
 function integrations() {
@@ -1407,6 +1407,17 @@ async function wireEvents() {
     if (!a) return;
     const name = a.dataset.action;
     try {
+      if (name === "agent-task-run") {
+        const workspace = state.workspaceId;
+        a.disabled = true;
+        try {
+          await api("/api/agent-tasks/" + encodeURIComponent(a.dataset.id) + "/run", { method:"POST" });
+          if (workspace !== state.workspaceId) return;
+          toast("Orchestration queued");
+          await loadView(state.view);
+        } finally { a.disabled = false; }
+        return;
+      }
       if (name === "chat-provider" || name === "chat-clear") {
         const chat = chatState();
         const draft = $("#chat-message");
