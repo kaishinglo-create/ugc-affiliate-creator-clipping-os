@@ -25,7 +25,7 @@
     "verify:frontend": "node scripts/phase-g-frontend-acceptance.mjs",
     "qa:full": "flock -n /tmp/opencode/ugc-qa-full.lock node scripts/qa-full.mjs"
   },
-  "engines": { "node": ">=22.23.4" },
+  "engines": { "node": ">=22.23.4 <23" },
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.32.2",
     "@fastify/cors": "^11.3.1",
