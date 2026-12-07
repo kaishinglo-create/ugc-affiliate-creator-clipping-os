@@ -196,11 +196,14 @@ export class OpenCodeZenProvider implements AIProvider {
 
 
 /** Local OpenCode server transport. Requires an isolated, tool-restricted runtime. */
+let runtimeCleanupFailed = false;
+
 export class OpenCodeRuntimeProvider implements AIProvider {
   readonly name = 'opencode-runtime';
   constructor(private readonly fetchImpl: typeof fetch = fetch) {}
   get configured(): boolean {
-    return process.env.OPENCODE_RUNTIME_ENABLED === '1'
+    return !runtimeCleanupFailed
+      && process.env.OPENCODE_RUNTIME_ENABLED === '1'
       && process.env.OPENCODE_RUNTIME_ISOLATION_VERIFIED === '1'
       && Boolean(process.env.OPENCODE_SERVER_PASSWORD?.trim())
       && /^\d{1,5}$/.test(process.env.OPENCODE_PORT ?? '4096')
@@ -247,7 +250,8 @@ export class OpenCodeRuntimeProvider implements AIProvider {
       if (session) {
         await call('/api/session/' + session + '/abort', 'POST', undefined, true).catch(() => undefined);
         await call('/api/session/' + session, 'DELETE', undefined, true).catch(() => {
-          console.error('[opencode-runtime] session cleanup failed; operator investigation required');
+          runtimeCleanupFailed = true;
+          console.error('[opencode-runtime] session cleanup failed; runtime disabled in this process until restart and operator investigation');
         });
       }
     }
