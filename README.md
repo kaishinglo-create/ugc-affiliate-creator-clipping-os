@@ -18,6 +18,13 @@
 3. **Ergebnisse prüfen.** Je nach Auftrag entstehen Skripte, Medienartefakte oder Auswertungen. Beim Publishing binden Zielkonto und Prüfsumme die Freigabe an den konkreten Auftrag.
 4. **Ergebnisse nachvollziehen.** PostgreSQL Row-Level Security, workspacebezogene Transaktionen und ein Audit-Log unterstützen Zugriffstrennung und Nachvollziehbarkeit. OAuth-, MCP- und API-Anything-Adapter verwalten externe Anbindungen.
 
+
+## Geplante Erweiterung: UGC Autonomous AI
+
+Das UGC OS soll einen Grok-Bot-inspirierten persönlichen KI-Assistenten direkt in die bestehende Plattform integrieren. Ziel sind eigenständige Planung, CEO-/COO-Delegation, persistentes Gedächtnis und Skills, isolierte Computer- und Browserarbeit, proaktive Hintergrundaufgaben, Benachrichtigungen und kontrolliertes Lernen über alle vier Arbeitsbereiche. Die bestehende Queue, Datenbank, MCP/API-Anbindungen und Freigaben werden wiederverwendet.
+
+**Status: geplant, nicht implementiert oder abgenommen.** Zuerst werden STOP, Rollen, Memory-ACL und Free-only-Budgets konsolidiert. Externe Aktionen bleiben an Berechtigungen, Plattformregeln und erforderliche menschliche Freigaben gebunden; keine bezahlten Fallbacks. Details und Abnahmekriterien: [Master-Roadmap nach Phase K](MASTER_ROADMAP_POST_K.md#erweiterung-2026-12-07--ugc-autonomous-ai-grok-bot-inspiriert).
+
 ## Roadmap
 
 | Priorität | Was noch zu erledigen ist |
