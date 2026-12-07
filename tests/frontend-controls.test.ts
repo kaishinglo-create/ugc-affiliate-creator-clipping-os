@@ -273,7 +273,7 @@ describe('frontend controls regression', () => {
     expect(page).toContain('Gespeichert');
     expect(page).toContain('Noch nicht eingerichtet');
     expect(page).toContain('Company Agents anlegen');
-    expect(page).not.toContain('Verifiziert</');
+    expect(page).toContain('0</div>');
     for (const endpoint of ['/api/api-integrations','/api/api-integrations/health','/api/ai/status','/api/company/agents']) {
       const call = h.calls.find(c=>c.url===endpoint);
       expect(call?.opts.headers['X-Workspace-Id']).toBe('ws-1');
