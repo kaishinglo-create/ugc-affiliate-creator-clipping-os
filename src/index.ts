@@ -1624,7 +1624,9 @@ app.get('/api/agents/:id/preflight', async (req, reply) => {
     const provider = defaultProvider(agent.aiProvider ?? undefined);
     checks.provider = provider.configured;
     checks.model = agent.aiModel == null || (provider.name === 'opencode-zen' && isFreeModel(agent.aiModel))
-      || (provider.name === 'opencode-go' && agent.aiModel === process.env.OPENCODE_GO_MODEL?.trim());
+      || (provider.name === 'opencode-go' && agent.aiModel === process.env.OPENCODE_GO_MODEL?.trim())
+      || (provider.name === 'openai' && provider.configured && agent.aiModel === process.env.OPENAI_AGENT_MODEL?.trim())
+      || (provider.name === 'anthropic' && provider.configured && agent.aiModel === process.env.ANTHROPIC_AGENT_MODEL?.trim());
     const status = await getAIStatus(ctx.workspaceId);
     checks.workspaceBudget = status.budget.remaining > 0;
   } catch { /* Fail closed for unavailable provider configuration. */ }
