@@ -265,15 +265,16 @@ async function loadView(view) {
   try {
     switch (view) {
       case "setup": {
-        const [center, health, ai, agents, skills] = await Promise.all([
+        const [center, health, ai, agents, skills, readiness] = await Promise.all([
           api("/api/api-integrations"),
           api("/api/api-integrations/health").catch(()=>null),
           api("/api/ai/status").catch(()=>null),
           api("/api/company/agents").then(r=>r.agents || []).catch(()=>null),
           api("/api/skills/evaluation-overview").then(r=>r.overview).catch(()=>null),
+          api("/api/agents/readiness").catch(()=>null),
         ]);
         if (workspace !== state.workspaceId) return;
-        state.setup = { workspaceId: workspace, providers: center.providers || [], health, ai, agents, skills };
+        state.setup = { workspaceId: workspace, providers: center.providers || [], health, ai, agents, skills, readiness };
         break;
       }
       case "overview": {
@@ -1284,6 +1285,11 @@ function setupCenter() {
   const skills = snapshot && snapshot.skills && Array.isArray(snapshot.skills.rows) ? snapshot.skills : null;
   const skillRows = skills ? skills.rows : [];
   const activatableSkills = skillRows.filter(row=>row.enabled === true && row.outcome === "passed" && row.versionStatus === "DRAFT");
+  const readiness = snapshot?.readiness;
+  const readinessRows = Array.isArray(readiness?.agents) ? readiness.agents : null;
+  const readinessPanel = '<section class="panel"><h2>Agent Readiness Center</h2><p class="sub">Konfigurationsprüfung – kein Nachweis einer erfolgreichen Live-Ausführung.</p>'+
+    (readinessRows ? '<p>Provider: '+esc(readiness.provider)+' · '+esc(String(readinessRows.filter(a=>a.configurationReady).length))+' / '+esc(String(readinessRows.length))+' konfigurationsbereit</p><div class="table-wrap"><table><thead><tr><th>Agent</th><th>Abteilung</th><th>Aktive Skills</th><th>Konfiguration</th><th>Blocker</th></tr></thead><tbody>'+
+      readinessRows.map(a=>'<tr><td>'+esc(a.name)+'</td><td>'+esc(a.department)+'</td><td>'+esc(String(a.activeSkills))+' / '+esc(String(a.skills))+'</td><td>'+(a.configurationReady?tag("Bereit","green"):tag("Offen","orange"))+'</td><td>'+esc((a.blockers || []).join(", ") || "Keine bekannten") +'</td></tr>').join("")+'</tbody></table></div>' : '<p>Status nicht verfügbar. Backend oder Zugriffsrechte prüfen.</p>')+'</section>';
   const skillPanel = '<section class="panel"><h2>Skill-Evaluation</h2>'+
     '<p class="sub">Lokale, deterministische Prüfungen. Erfolgreich evaluiert bedeutet nicht automatisch aktiviert oder produktiv ausgeführt.</p>'+
     (skills ? '<p>'+esc(String(skills.passed))+' bestanden · '+esc(String(skills.failed))+' fehlgeschlagen · '+
@@ -1314,6 +1320,7 @@ function setupCenter() {
       '<button class="btn" data-action="setup-refresh">Status aktualisieren</button> '+
       (agentsKnown && !agentsSeeded ? '<button class="btn" data-action="setup-seed">Company Agents anlegen</button> ' : "")+
       '<button class="btn primary" data-view="agents">Agent Control öffnen</button></section>'+
+    readinessPanel+
     skillPanel+
     sections+
     '<section class="panel"><h2>Weitere Integrationen</h2><div class="cards">'+(other.length?other.map(providerCard).join(""):'<p>Keine weiteren Adapter.</p>')+'</div></section>'+
