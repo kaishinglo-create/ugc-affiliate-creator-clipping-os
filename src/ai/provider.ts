@@ -201,6 +201,7 @@ export class OpenCodeRuntimeProvider implements AIProvider {
   constructor(private readonly fetchImpl: typeof fetch = fetch) {}
   get configured(): boolean {
     return process.env.OPENCODE_RUNTIME_ENABLED === '1'
+      && process.env.OPENCODE_RUNTIME_ISOLATION_VERIFIED === '1'
       && Boolean(process.env.OPENCODE_SERVER_PASSWORD?.trim())
       && /^\d{1,5}$/.test(process.env.OPENCODE_PORT ?? '4096')
       && Number(process.env.OPENCODE_PORT ?? '4096') > 0
