@@ -1377,7 +1377,7 @@ app.patch('/api/agents/:id/configuration', async (req, reply) => {
   if (!ctx || !requireOperatorRole(ctx, reply)) return;
   const id = (req.params as { id: string }).id;
   const body = req.body as Record<string, unknown> | null;
-  const allowed = ['enabled', 'dailyRequestLimit', 'aiProvider'];
+  const allowed = ['enabled', 'dailyRequestLimit', 'aiProvider', 'aiModel'];
   if (!body || typeof body !== 'object' || Array.isArray(body)
     || !Object.keys(body).length || Object.keys(body).some(key => !allowed.includes(key))
     || ('enabled' in body && typeof body.enabled !== 'boolean')
@@ -1387,9 +1387,20 @@ app.patch('/api/agents/:id/configuration', async (req, reply) => {
         || body.dailyRequestLimit < 0 || body.dailyRequestLimit > 100000))) {
     return reply.code(400).send({ error: 'INVALID_AGENT_CONFIGURATION' });
   }
+  // Model changes require an explicit provider in the same request.
+  if ('aiModel' in body && body.aiModel !== null) {
+    const { isFreeModel } = await import('./ai/free-models.js');
+    const model = body.aiModel;
+    if (typeof model !== 'string' || model.length > 100 || model !== model.trim()
+      || !((body.aiProvider === 'opencode-zen' && model.startsWith('opencode/') && isFreeModel(model))
+        || (body.aiProvider === 'opencode-go' && model === process.env.OPENCODE_GO_MODEL?.trim() && /^[a-zA-Z0-9._-]{1,100}$/.test(model)))) {
+      return reply.code(400).send({ error: 'AI_MODEL_NOT_APPROVED' });
+    }
+  }
   const changes = {
     ...('enabled' in body ? { enabled: body.enabled as boolean } : {}),
     ...('aiProvider' in body ? { aiProvider: body.aiProvider as string | null, aiModel: null } : {}),
+    ...('aiModel' in body ? { aiModel: body.aiModel as string | null } : {}),
     ...('dailyRequestLimit' in body ? { dailyRequestLimit: body.dailyRequestLimit as number | null } : {}),
   };
   const result = await withWorkspaceTransaction(ctx.workspaceId, async (tx: any) => {
