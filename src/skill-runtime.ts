@@ -19,7 +19,7 @@ const ALLOWED_BEHAVIOUR_STEPS = new Set([
 ]);
 const EXTERNAL_EFFECT_KEYS = ['url', 'endpoint', 'publish', 'fetch', 'network', 'webhook', 'apiCall', 'httpRequest', 'destination'];
 
-export type RuntimeSkill = { key: string; version: number; payload: Record<string, unknown>; steps: string[] };
+export type RuntimeSkill = { capability?: string; key: string; version: number; payload: Record<string, unknown>; steps: string[] };
 
 /** Behaviour check: only deterministic local transform steps may be executed. */
 export function evaluateSkillBehaviour(payload: Record<string, unknown>): { ok: boolean; reason: string; steps: string[] } {
@@ -87,7 +87,7 @@ export async function loadActiveSkills(
         const payload = (version.payload ?? {}) as Record<string, unknown>;
         const behaviour = evaluateSkillBehaviour(payload);
         if (!behaviour.ok) continue;
-        resolved.push({ key: skill.key, version: version.version, payload, steps: behaviour.steps });
+        resolved.push({ capability: String(skill.capability), key: skill.key, version: version.version, payload, steps: behaviour.steps });
       }
       if (resolved.length) {
         await writeAuditEvent({
