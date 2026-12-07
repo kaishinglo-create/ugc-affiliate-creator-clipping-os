@@ -1,5 +1,6 @@
 const state = {
   view: "overview",
+  setup: null,
   user: null,
   workspaces: [],
   workspaceId: localStorage.getItem("ugc_workspaceId"),
@@ -22,7 +23,7 @@ const state = {
   authMessage: ""
 };
 
-const titles = {overview:"Overview",radar:"Product Radar",creators:"Creators",campaigns:"Campaigns",scripts:"Script Studio",clipping:"Clipping Studio",youtube:"YouTube Intelligence",phaseg:"Phase G Studio",content:"Content Factory",calendar:"Publishing Calendar",analytics:"Analytics & Revenue",agents:"Agent Control",integrations:"Integrations","api-integrations":"API Integration Center","ai-chat":"AI Chat","agent-browser":"Agent Browser"};
+const titles = {setup:"Einrichtung",overview:"Overview",radar:"Product Radar",creators:"Creators",campaigns:"Campaigns",scripts:"Script Studio",clipping:"Clipping Studio",youtube:"YouTube Intelligence",phaseg:"Phase G Studio",content:"Content Factory",calendar:"Publishing Calendar",analytics:"Analytics & Revenue",agents:"Agent Control",integrations:"Integrations","api-integrations":"API Integration Center","ai-chat":"AI Chat","agent-browser":"Agent Browser"};
 const CONTROL_FALLBACK_URL = "http://127.0.0.1:3031/";
 const WORKFLOW_ACTIONS = ["echo", "delay"];
 const MEDIA_LANGUAGES = ["de", "en", "auto"];
@@ -52,6 +53,7 @@ function stat(label, value, note, symbol) { return '<article class="stat"><div c
 function clearSession() {
   state.user = null;
   state.chat = null;
+  state.setup = null;
   state.workspaces = [];
   state.workspaceId = null;
   state.authMessage = "Session expired. Sign in again.";
@@ -213,7 +215,7 @@ async function afterAuth() {
   state.error = null;
   await loadProductCount();
   await loadControlStatus();
-  await loadView(state.view);
+  await loadView("setup");
 }
 
 async function handleLogin(e) {
@@ -256,11 +258,22 @@ async function loadView(view) {
     chatThread(state.chat, state.chat.selected).draft = $("#chat-message").value;
   }
   state.view = view;
+  const workspace = state.workspaceId;
   state.loading = true;
   state.error = null;
   render();
   try {
     switch (view) {
+      case "setup": {
+        const [center, health, ai] = await Promise.all([
+          api("/api/api-integrations"),
+          api("/api/api-integrations/health").catch(()=>null),
+          api("/api/ai/status").catch(()=>null),
+        ]);
+        if (workspace !== state.workspaceId) return;
+        state.setup = { workspaceId: workspace, providers: center.providers || [], health, ai };
+        break;
+      }
       case "overview": {
         const [status, summary, ops] = await Promise.all([
           api("/api/system/status").catch(()=>null),
@@ -1237,6 +1250,53 @@ function apiIntegrationCenter() {
     '<div class="cards">'+cards+'</div>'+loadingBlock();
 }
 
+function setupCenter() {
+  const snapshot = state.setup && state.setup.workspaceId === state.workspaceId ? state.setup : null;
+  const providers = snapshot ? snapshot.providers : [];
+  const health = snapshot && snapshot.health || {};
+  const configured = providers.filter(p => p.connection && p.connection.credentialSource !== "none");
+  const connected = providers.filter(p => p.connection && p.connection.status === "CONNECTED");
+  const groups = [
+    { name:"KI-Modelle", intro:"Verbinde deinen bevorzugten Chat-Provider. Ein KI-Key wird nicht automatisch für Agent-Aufgaben aktiviert.", keys:["openai_chat","claude_chat","opencode_chat","opencode_go_chat"] },
+    { name:"Social Media", intro:"Für YouTube, TikTok und Instagram zuerst die App-Credentials speichern, dann OAuth autorisieren.", keys:["youtube_google","youtube_analytics","tiktok","instagram_meta"] },
+    { name:"Creator & Produktion", intro:"Verbinde die Tools, die du wirklich nutzt. Nicht implementierte Adapter werden ausdrücklich gekennzeichnet.", keys:["opusclip","klap","clippingmini","higgsfield","yaps"] },
+  ];
+  const providerCard = p => {
+    const c = p.connection || {};
+    const verified = c.status === "CONNECTED";
+    const hint = verified ? "Verifiziert" : c.status === "CONFIGURED" ? "Gespeichert – Test ausstehend" : c.status === "ADAPTER_NOT_IMPLEMENTED" ? "Adapter fehlt" : c.status === "NOT_CONFIGURED" ? "Noch nicht eingerichtet" : c.status || "Status unbekannt";
+    return '<article class="card"><h3>'+esc(p.name)+'</h3>'+apiIntegrationStatusTag(c.status)+
+      '<p class="sub">'+esc(hint)+' · '+esc(p.authType === "oauth2" ? "OAuth" : p.authType === "api_key" ? "API-Key" : p.authType)+'</p>'+
+      '<p class="sub">'+esc(p.liveAdapter ? "Live-Test verfügbar" : "Keine Live-Verbindung verfügbar")+'</p>'+
+      '<button class="btn primary" data-action="setup-provider" data-provider="'+esc(p.key)+'">'+(verified?"Verbindung ansehen":"Einrichten")+'</button></article>';
+  };
+  const sections = groups.map(group=>{
+    const found = group.keys.map(k=>providers.find(p=>p.key===k)).filter(Boolean);
+    return '<section class="panel"><h2>'+esc(group.name)+'</h2><p class="sub">'+esc(group.intro)+'</p><div class="cards">'+(found.length?found.map(providerCard).join(""):'<p>Für diese Kategorie sind keine Provider registriert.</p>')+'</div></section>';
+  }).join("");
+  const other = providers.filter(p=>!groups.some(group=>group.keys.includes(p.key)));
+  const agentAvailable = !!(snapshot && snapshot.ai && snapshot.ai.configured);
+  const checks = [
+    { name:"Workspace", done:!!state.workspaceId, note:"Angemeldet und Workspace ausgewählt" },
+    { name:"Verschlüsselter Credential Store", done:health.credentialStoreAvailable===true, note:health.credentialStoreAvailable?"Bereit":"Backend-Master-Key prüfen" },
+    { name:"Externe API-Verbindung", done:connected.length>0, note:connected.length+" erfolgreich live getestete Provider" },
+    { name:"Agenten-KI", done:agentAvailable, note:agentAvailable?"Laut Backend konfiguriert":"Provider-Runtime serverseitig noch nicht aktiviert" },
+  ];
+  return heading("UGC Setup Center","Schritt für Schritt starten – der Status kommt aus deinem Workspace und der API.")+
+    '<div class="stats">'+stat("Workspace",state.workspaceId?"Aktiv":"Fehlt","Session-gebunden","✓")+
+    stat("Zugangsdaten",String(configured.length),"API-/OAuth-Konfigurationen","🔐")+
+    stat("Verifiziert",String(connected.length),"Nur erfolgreiche Live-Tests","✓")+
+    stat("Agenten-KI",agentAvailable?"Bereit":"Nicht bereit","Konfiguration des Backends","◉")+'</div>'+
+    '<section class="panel"><h2>Einrichtungs-Checkliste</h2>'+checks.map((check,i)=>
+      '<p>'+(check.done?tag("OK","green"):tag("OFFEN","orange"))+' <strong>'+esc(String(i+1)+". "+check.name)+'</strong> – '+esc(check.note)+'</p>').join("")+
+      '<p class="sub">Gespeichert bedeutet nicht verbunden. Ein echter CONNECTED-Status erfordert einen erfolgreichen API-Test. Kostenpflichtige Tests nur bewusst starten.</p>'+
+      '<button class="btn" data-action="setup-refresh">Status aktualisieren</button> '+
+      '<button class="btn primary" data-view="agents">Agent Control öffnen</button></section>'+
+    sections+
+    '<section class="panel"><h2>Weitere Integrationen</h2><div class="cards">'+(other.length?other.map(providerCard).join(""):'<p>Keine weiteren Adapter.</p>')+'</div></section>'+
+    loadingBlock();
+}
+
 function chatState() {
   if (state.chat?.workspaceId !== state.workspaceId || state.chat?.userId !== state.user?.id || !state.chat) {
     state.chat = { workspaceId:state.workspaceId, userId:state.user?.id, providers:[], selected:"", threads:{} };
@@ -1322,7 +1382,7 @@ async function sendChatMessage(provider, message) {
   }
 }
 
-const views = {overview,radar,creators,campaigns,scripts,clipping,youtube,phaseg,content,calendar,analytics,agents,integrations,"api-integrations":apiIntegrationCenter,"ai-chat":aiChat,"agent-browser":agentBrowser};
+const views = {setup:setupCenter,overview,radar,creators,campaigns,scripts,clipping,youtube,phaseg,content,calendar,analytics,agents,integrations,"api-integrations":apiIntegrationCenter,"ai-chat":aiChat,"agent-browser":agentBrowser};
 
 function renderAuth() {
   const auth = $("#auth-container");
@@ -1407,6 +1467,16 @@ async function wireEvents() {
     if (!a) return;
     const name = a.dataset.action;
     try {
+      if (name === "setup-refresh") { await loadView("setup"); return; }
+      if (name === "setup-provider") {
+        const provider = String(a.dataset.provider || "");
+        if (!state.setup || state.setup.workspaceId !== state.workspaceId || !state.setup.providers.some(p=>p.key===provider)) throw new Error("UNKNOWN_PROVIDER");
+        await loadView("api-integrations");
+        if (!state.data.apiIntegrations.some(p=>p.key===provider)) throw new Error("PROVIDER_NOT_AVAILABLE");
+        state.data.apiIntegrationDetail = await api("/api/api-integrations/"+encodeURIComponent(provider));
+        render();
+        return;
+      }
       if (name === "agent-task-run") {
         const workspace = state.workspaceId;
         a.disabled = true;
@@ -2001,7 +2071,7 @@ async function boot() {
   updateProfile();
   await loadProductCount();
   await loadControlStatus();
-  await loadView("overview");
+  await loadView("setup");
 }
 
 boot();
