@@ -2232,6 +2232,54 @@ function installAutofill() {
         }
       }
       form.appendChild(button);
+      if (formKey === "agent-form") {
+        const setup = document.createElement("button");
+        setup.type = "button"; setup.className = "btn";
+        setup.textContent = "✨ KI Agent Auto Setup";
+        setup.addEventListener("click", async () => {
+          const goal = window.prompt("Welche Aufgaben soll der Agent übernehmen?");
+          if (!goal?.trim()) return;
+          const workspace = state.workspaceId;
+          setup.disabled = true;
+          try {
+            const result = await api("/api/ai/agent-setup",{method:"POST",body:JSON.stringify({goal:goal.trim()})});
+            if (!form.isConnected || workspace !== state.workspaceId) return;
+            if (result?.draft !== true || !result.profile || typeof result.profile.name !== "string" || typeof result.profile.role !== "string") throw new Error("INVALID_SETUP_DRAFT");
+            let preview = form.querySelector("[data-agent-setup-preview]");
+            if (!preview) {
+              preview = document.createElement("section");
+              preview.dataset.agentSetupPreview = "true";
+              preview.className = "field full";
+              form.appendChild(preview);
+            }
+            preview.replaceChildren();
+            const heading = document.createElement("h3");
+            heading.textContent = "KI-Agentenentwurf – nicht gespeichert";
+            const content = document.createElement("textarea");
+            content.readOnly = true; content.rows = 16;
+            content.setAttribute("aria-label","Vollständiger Agentenentwurf");
+            content.value = JSON.stringify(result.profile,null,2);
+            const note = document.createElement("p");
+            note.textContent = "Nur Name und Rolle können derzeit ins vorhandene Formular übernommen werden. Das übrige Profil ist ein Entwurf, keine aktive Konfiguration.";
+            const apply = document.createElement("button");
+            apply.type = "button"; apply.className = "btn";
+            apply.textContent = "Name und Rolle übernehmen";
+            apply.addEventListener("click",()=>{
+              if (!form.isConnected || workspace !== state.workspaceId) return;
+              if (!window.confirm("Name und Rolle ersetzen? Es wird noch kein Agent gespeichert.")) return;
+              for (const key of ["name","role"]) {
+                const field = form.elements.namedItem(key);
+                if (field instanceof HTMLInputElement && field.type === "text") field.value = result.profile[key];
+              }
+              toast("Basisfelder übernommen. Erweiterte Konfiguration bleibt ein Entwurf.");
+            });
+            preview.append(heading,content,note,apply);
+          } catch (err) {
+            if (form.isConnected && workspace === state.workspaceId && err?.status !== 401) toast("Agent Auto Setup: "+errorText(err));
+          } finally { setup.disabled = false; }
+        });
+        form.appendChild(setup);
+      }
     }
   }
   new MutationObserver(attach).observe(document.body,{childList:true,subtree:true});
