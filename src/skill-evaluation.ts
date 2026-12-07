@@ -66,6 +66,16 @@ export async function evaluateSkillVersion(
       detail: EXTERNAL_EFFECT_RE.test(serialized) ? 'external-effect field found' : 'local-only payload',
     });
 
+    const allowedSteps = new Set(['normalize', 'rank', 'summarize', 'classify', 'validate', 'format', 'dedupe', 'score']);
+    const steps = row.payload?.steps;
+    const behaviourOk = Array.isArray(steps) && steps.length > 0 && steps.length <= 32
+      && steps.every((step: unknown) => typeof step === 'string' && allowedSteps.has(step));
+    checks.push({
+      name: 'runtime_behaviour_supported',
+      ok: behaviourOk,
+      detail: behaviourOk ? 'supported local transform steps' : 'missing or unsupported runtime steps',
+    });
+
     const capability = String(skill.capability ?? '');
     const registered = (DEPARTMENT_KEYS as readonly string[]).some(
       (key) => capability === key || capability.startsWith(`${key}.`),
