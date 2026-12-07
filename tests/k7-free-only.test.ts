@@ -7,7 +7,7 @@ import { prisma } from '../lib/db.js';
 import { agentMode, dailyRequestLimit } from '../src/ai/gateway.js';
 import { AIUpstreamError } from '../src/ai/errors.js';
 import { runAgentTask } from '../src/ai/agent-runtime.js';
-import { OpenCodeZenProvider, OpenCodeRuntimeProvider, type AIProvider } from '../src/ai/provider.js';
+import { OpenCodeZenProvider, OpenCodeRuntimeProvider, DirectPaidProvider, type AIProvider } from '../src/ai/provider.js';
 
 const root = resolve(import.meta.dirname, '..');
 const workspaceIds: string[] = [];
@@ -137,7 +137,7 @@ describe('K.7 free-only operation', () => {
     await expect(provider.chat(request)).rejects.toMatchObject({ message: 'AI_MODEL_NOT_FREE' });
   });
 
-  it('isolates workspace-key chat from free-only automation', () => {
+  it('restricts paid endpoints to manual chat and explicitly gated providers', () => {
     const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
     const deps = { ...pkg.dependencies, ...pkg.devDependencies };
     const paidSdk = /^(openai|@anthropic-ai\/sdk|@google\/generative-ai|cohere-ai|groq-sdk|replicate|mistralai|@mistralai\/mistralai)$/;
@@ -146,7 +146,7 @@ describe('K.7 free-only operation', () => {
     const endpoints = /api\.openai\.com|api\.anthropic\.com|generativelanguage\.googleapis\.com|api\.mistral\.ai|api\.cohere\.ai|api\.groq\.com/;
     const files = sourceFiles();
     const manualChat = join(root, 'src', 'chat-providers.ts');
-    expect(files.filter((file) => endpoints.test(readFileSync(file, 'utf8')))).toEqual([manualChat]);
+    expect(files.filter((file) => endpoints.test(readFileSync(file, 'utf8'))).sort()).toEqual([manualChat, join(root, 'src', 'ai', 'provider.ts')].sort());
     const manualChatCallers = files.filter((file) =>
       file !== manualChat && /\bsendProviderChat\s*\(/.test(readFileSync(file, 'utf8')),
     ).sort();
@@ -160,6 +160,23 @@ describe('K.7 free-only operation', () => {
     const envExample = readFileSync(join(root, '.env.example'), 'utf8');
     expect(envExample).toContain('OLLAMA_API_KEY=');
     expect(envExample).not.toMatch(/OPENAI_API_KEY|ANTHROPIC_API_KEY|GOOGLE_API_KEY|MISTRAL_API_KEY/);
+  });
+
+  it('blocks direct paid providers without explicit opt-in and exact approved model', async () => {
+    for (const name of ['openai', 'anthropic'] as const) {
+      const prefix = name === 'openai' ? 'OPENAI' : 'ANTHROPIC';
+      const transport = vi.fn<typeof fetch>();
+      const provider = new DirectPaidProvider(name, transport);
+      vi.stubEnv(prefix + '_API_KEY', 'test-only');
+      vi.stubEnv(prefix + '_AGENT_MODEL', 'approved-test-model');
+      vi.stubEnv(prefix + '_AGENT_PAID_MODE_ENABLED', '0');
+      expect(provider.configured).toBe(false);
+      await expect(provider.chat({ model: 'approved-test-model', messages: [] })).rejects.toMatchObject({ code: 'AI_NOT_CONFIGURED' });
+      vi.stubEnv(prefix + '_AGENT_PAID_MODE_ENABLED', '1');
+      expect(provider.configured).toBe(true);
+      await expect(provider.chat({ model: 'unapproved-model', messages: [] })).rejects.toMatchObject({ message: 'AI_MODEL_NOT_APPROVED' });
+      expect(transport).not.toHaveBeenCalled();
+    }
   });
 
   it('enforces the daily request cap and AI mode configuration', () => {
