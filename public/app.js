@@ -2189,17 +2189,17 @@ function installAutofill() {
       button.className = "btn";
       button.dataset.aiAutofill = "true";
       button.textContent = "✨ KI-Felder ausfüllen";
-      button.addEventListener("click", async () => {
-        const goal = window.prompt("Was möchtest du erreichen?");
+      async function fill(fieldName, trigger, improve = false) {
+        const goal = window.prompt(improve ? "Wie soll der Inhalt verbessert werden?" : "Was möchtest du erreichen?");
         if (!goal || !goal.trim()) return;
         const workspace = state.workspaceId;
         const before = new FormData(form);
-        button.disabled = true;
+        trigger.disabled = true;
         try {
-          const result = await api("/api/ai/autofill", {method:"POST",body:JSON.stringify({form:formKey,goal:goal.trim()})});
+          const result = await api("/api/ai/autofill", {method:"POST",body:JSON.stringify({form:formKey,goal:goal.trim(),...(fieldName ? {field:fieldName} : {}),...(improve ? {current:String(before.get(fieldName)||"").slice(0,2000)} : {})})});
           if (!form.isConnected || workspace !== state.workspaceId) return;
           if (!result?.draft || !result.fields || typeof result.fields !== "object") throw new Error("INVALID_AUTOFILL_OUTPUT");
-          const allowed = supported.get(formKey);
+          const allowed = fieldName ? [fieldName] : supported.get(formKey);
           const current = new FormData(form);
           for (const name of allowed) {
             if (current.get(name) !== before.get(name)) throw new Error("FORM_CHANGED_DURING_AUTOFILL");
@@ -2216,8 +2216,21 @@ function installAutofill() {
           toast("KI-Entwurf eingefügt. Bitte prüfen und manuell speichern.");
         } catch (err) {
           if (form.isConnected && workspace === state.workspaceId && err?.status !== 401) toast("KI-Autofill: "+errorText(err));
-        } finally { button.disabled = false; }
-      });
+        } finally { trigger.disabled = false; }
+      }
+      button.addEventListener("click",()=>fill(null,button));
+      for (const name of supported.get(formKey)) {
+        const field = form.elements.namedItem(name);
+        if (!(field instanceof HTMLInputElement) || field.type !== "text") continue;
+        for (const improve of [false,true]) {
+          const control = document.createElement("button");
+          control.type = "button"; control.className = "btn";
+          control.textContent = improve ? "KI verbessern" : "KI ausfüllen";
+          control.setAttribute("aria-label",control.textContent+" "+name);
+          control.addEventListener("click",()=>fill(name,control,improve));
+          field.parentElement.appendChild(control);
+        }
+      }
       form.appendChild(button);
     }
   }

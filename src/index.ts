@@ -1335,7 +1335,7 @@ app.post('/api/incidents/:id/resolve', async (req, reply) => {
 app.post('/api/ai/autofill', async (req, reply) => {
   const ctx = await requireAuthWorkspace(req, reply);
   if (!ctx || !requireOperatorRole(ctx, reply)) return;
-  const body = req.body as { form?: unknown; goal?: unknown } | null;
+  const body = req.body as { form?: unknown; goal?: unknown; field?: unknown; current?: unknown } | null;
   if (!body || typeof body.goal !== 'string' || !body.goal.trim() || body.goal.length > 4000
     || typeof body.form !== 'string') return reply.code(400).send({ error: 'INVALID_AUTOFILL_REQUEST' });
   const { z } = await import('zod');
@@ -1352,7 +1352,13 @@ app.post('/api/ai/autofill', async (req, reply) => {
     'entry-form:post': z.object({ title: z.string().min(1).max(200) }).strict(),
   };
   if (!Object.hasOwn(schemas, body.form)) return reply.code(400).send({ error: 'AUTOFILL_FORM_NOT_SUPPORTED' });
-  const schema = schemas[body.form as keyof typeof schemas];
+  const fullSchema = schemas[body.form as keyof typeof schemas];
+  const shape = fullSchema.shape as Record<string, import('zod').ZodType<string>>;
+  if (body.field !== undefined && (typeof body.field !== 'string' || !Object.hasOwn(shape, body.field)))
+    return reply.code(400).send({ error: 'AUTOFILL_FIELD_NOT_SUPPORTED' });
+  const schema = typeof body.field === 'string' ? z.object({ [body.field]: shape[body.field] }).strict() : fullSchema;
+  if (body.current !== undefined && (typeof body.current !== 'string' || body.current.length > 2000 || typeof body.field !== 'string'))
+    return reply.code(400).send({ error: 'INVALID_AUTOFILL_CONTEXT' });
   const { generateStructured, agentMode } = await import('./ai/gateway.js');
   if (agentMode() === 'off') return reply.code(503).send({ error: 'AI_DISABLED' });
   try {
@@ -1360,7 +1366,7 @@ app.post('/api/ai/autofill', async (req, reply) => {
       workspaceId: ctx.workspaceId, agentKey: 'creative', departmentKey: 'creative',
       action: 'form_autofill', goal: body.goal,
       systemPrompt: 'Generate draft form values only. Return a JSON object with exactly these fields: ' + Object.keys(schema.shape).join(', ') + '. Do not invent credentials, metrics or permissions. For role use one of: affiliate-monitoring, analytics, ceo, coo, creative, finance, growth, publishing, qa, research, security, strategy, video.',
-      userPrompt: body.goal, schema: schema as import('zod').ZodType<Record<string, string>>,
+      userPrompt: JSON.stringify({ goal: body.goal, current: body.current ?? null }), schema: schema as import('zod').ZodType<Record<string, string>>,
     });
     const checked = schema.safeParse(result.data);
     if (!checked.success) return reply.code(422).send({ error: 'INVALID_AUTOFILL_OUTPUT' });
