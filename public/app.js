@@ -2174,15 +2174,21 @@ function h5Form(title, kind, fields) {
 
 // Draft-only autofill controls survive dynamic view rendering.
 function installAutofill() {
-  const supported = new Set(["agent-form","discovery-form","media-highlights-form"]);
+  const supported = new Map([
+    ["agent-form",["name","role"]],["discovery-form",["query"]],["media-highlights-form",["keywords"]],
+    ["entry-form:product",["name","category"]],["entry-form:creator",["niches","platforms"]],
+    ["entry-form:campaign",["name","goal"]],["entry-form:idea",["title","format"]],
+    ["entry-form:workflow",["name"]],["entry-form:task",["title"]],["entry-form:post",["title"]]
+  ]);
   function attach() {
     for (const form of document.querySelectorAll("form")) {
-      if (!supported.has(form.id) || form.querySelector("[data-ai-autofill]")) continue;
+      const formKey = form.id === "entry-form" ? form.id + ":" + form.dataset.kind : form.id;
+      if (!supported.has(formKey) || form.querySelector("[data-ai-autofill]")) continue;
       const button = document.createElement("button");
       button.type = "button";
       button.className = "btn";
       button.dataset.aiAutofill = "true";
-      button.textContent = "✨ Alle Felder mit KI ausfüllen";
+      button.textContent = "✨ KI-Felder ausfüllen";
       button.addEventListener("click", async () => {
         const goal = window.prompt("Was möchtest du erreichen?");
         if (!goal || !goal.trim()) return;
@@ -2190,10 +2196,10 @@ function installAutofill() {
         const before = new FormData(form);
         button.disabled = true;
         try {
-          const result = await api("/api/ai/autofill", {method:"POST",body:JSON.stringify({form:form.id,goal:goal.trim()})});
+          const result = await api("/api/ai/autofill", {method:"POST",body:JSON.stringify({form:formKey,goal:goal.trim()})});
           if (!form.isConnected || workspace !== state.workspaceId) return;
           if (!result?.draft || !result.fields || typeof result.fields !== "object") throw new Error("INVALID_AUTOFILL_OUTPUT");
-          const allowed = form.id === "agent-form" ? ["name","role"] : form.id === "discovery-form" ? ["query"] : ["keywords"];
+          const allowed = supported.get(formKey);
           const current = new FormData(form);
           for (const name of allowed) {
             if (current.get(name) !== before.get(name)) throw new Error("FORM_CHANGED_DURING_AUTOFILL");

@@ -1343,6 +1343,13 @@ app.post('/api/ai/autofill', async (req, reply) => {
     'agent-form': z.object({ name: z.string().min(1).max(120), role: z.enum(['affiliate-monitoring','analytics','ceo','coo','creative','finance','growth','publishing','qa','research','security','strategy','video']) }).strict(),
     'discovery-form': z.object({ query: z.string().min(1).max(500) }).strict(),
     'media-highlights-form': z.object({ keywords: z.string().max(500) }).strict(),
+    'entry-form:product': z.object({ name: z.string().min(1).max(120), category: z.string().min(1).max(120) }).strict(),
+    'entry-form:creator': z.object({ niches: z.string().min(1).max(500), platforms: z.string().min(1).max(200) }).strict(),
+    'entry-form:campaign': z.object({ name: z.string().min(1).max(120), goal: z.string().min(1).max(2000) }).strict(),
+    'entry-form:idea': z.object({ title: z.string().min(1).max(200), format: z.string().min(1).max(120) }).strict(),
+    'entry-form:workflow': z.object({ name: z.string().min(1).max(120) }).strict(),
+    'entry-form:task': z.object({ title: z.string().min(1).max(200) }).strict(),
+    'entry-form:post': z.object({ title: z.string().min(1).max(200) }).strict(),
   };
   if (!Object.hasOwn(schemas, body.form)) return reply.code(400).send({ error: 'AUTOFILL_FORM_NOT_SUPPORTED' });
   const schema = schemas[body.form as keyof typeof schemas];
@@ -1353,7 +1360,7 @@ app.post('/api/ai/autofill', async (req, reply) => {
       workspaceId: ctx.workspaceId, agentKey: 'creative', departmentKey: 'creative',
       action: 'form_autofill', goal: body.goal,
       systemPrompt: 'Generate draft form values only. Return a JSON object with exactly these fields: ' + Object.keys(schema.shape).join(', ') + '. Do not invent credentials, metrics or permissions. For role use one of: affiliate-monitoring, analytics, ceo, coo, creative, finance, growth, publishing, qa, research, security, strategy, video.',
-      userPrompt: body.goal, schema: z.union([schemas['agent-form'], schemas['discovery-form'], schemas['media-highlights-form']]),
+      userPrompt: body.goal, schema: schema as import('zod').ZodType<Record<string, string>>,
     });
     const checked = schema.safeParse(result.data);
     if (!checked.success) return reply.code(422).send({ error: 'INVALID_AUTOFILL_OUTPUT' });
