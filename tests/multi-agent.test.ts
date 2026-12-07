@@ -34,6 +34,21 @@ describe('multi-agent', () => {
     expect(task.orchestrationId).toBe(orchestrationId);
   });
 
+  it('denies orchestration mutations to ordinary workspace members', async () => {
+    const email = `ma-role-${Date.now()}@x.com`;
+    const signup = await app.inject({ method: 'POST', url: '/api/auth/signup', payload: { email, password: 'password1234', workspaceName: 'Role test', workspaceSlug: `ma-role-${Date.now()}` } });
+    expect(signup.statusCode).toBe(201);
+    const ws = signup.json().workspace.id;
+    const login = await app.inject({ method: 'POST', url: '/api/auth/login', payload: { email, password: 'password1234' } });
+    const headers = { cookie: login.headers['set-cookie'], 'x-workspace-id': ws };
+    await prisma.membership.updateMany({ where: { workspaceId: ws }, data: { role: 'MEMBER' } });
+    for (const url of ['/api/orchestrations', '/api/orchestrations/nonexistent/cancel']) {
+      const result = await app.inject({ method: 'POST', url, headers, payload: { goal: 'test' } });
+      expect(result.statusCode).toBe(403);
+      expect(result.json().error).toBe('INSUFFICIENT_ROLE');
+    }
+  });
+
   it('blocks agent task execution when kill switch is active', async () => {
     const email = `mab-${Date.now()}@x.com`;
     const slug = `mab-${Date.now()}`;
