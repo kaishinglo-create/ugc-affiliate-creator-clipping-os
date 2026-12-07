@@ -1532,6 +1532,43 @@ app.post('/api/agents/configuration-drafts', async (req, reply) => {
   return reply.code(201).send({ agent });
 });
 
+app.get('/api/agents/:id/preflight', async (req, reply) => {
+  const ctx = await requireAuthWorkspace(req, reply);
+  if (!ctx || !requireOperatorRole(ctx, reply)) return;
+  const id = (req.params as { id: string }).id;
+  const agent = await withWorkspaceTransaction<any>(ctx.workspaceId, (tx: any) => tx.agentDefinition.findFirst({
+    where: { id, workspaceId: ctx.workspaceId },
+  }));
+  if (!agent) return reply.code(404).send({ error: 'AGENT_NOT_FOUND' });
+  const { defaultProvider, agentMode, getAIStatus } = await import('./ai/gateway.js');
+  const { loadActiveSkills } = await import('./skill-runtime.js');
+  const { isFreeModel } = await import('./ai/free-models.js');
+  const profile = agent.approvedConfiguration;
+  const checks: Record<string, boolean> = {
+    configuration: agent.configurationVersion > 0 && agent.approvedConfigurationVersion === agent.configurationVersion
+      && typeof profile?.instructions === 'string' && Array.isArray(profile?.tasks) && Array.isArray(profile?.skills)
+      && profile.role === agent.role && profile.name === agent.name,
+    aiMode: agentMode() !== 'off',
+    agentBudget: agent.dailyRequestLimit === null || agent.dailyRequestLimit > 0,
+    provider: false, model: false, workspaceBudget: false, skills: false,
+  };
+  try {
+    const provider = defaultProvider(agent.aiProvider ?? undefined);
+    checks.provider = provider.configured;
+    checks.model = agent.aiModel == null || (provider.name === 'opencode-zen' && isFreeModel(agent.aiModel))
+      || (provider.name === 'opencode-go' && agent.aiModel === process.env.OPENCODE_GO_MODEL?.trim());
+    const status = await getAIStatus(ctx.workspaceId);
+    checks.workspaceBudget = status.budget.remaining > 0;
+  } catch { /* Fail closed for unavailable provider configuration. */ }
+  if (checks.configuration) {
+    const skills = await loadActiveSkills(ctx.workspaceId, agent.role);
+    checks.skills = profile.skills.every((capability: string) => skills.some(skill => skill.capability === capability));
+  }
+  reply.header('cache-control', 'no-store');
+  return { id, version: agent.configurationVersion, checks, configurationReady: Object.values(checks).every(Boolean),
+    liveVerified: false, externalActionsPerformed: false };
+});
+
 app.post('/api/agents/:id/configuration-approval', async (req, reply) => {
   const ctx = await requireAuthWorkspace(req, reply);
   if (!ctx || !requireOperatorRole(ctx, reply)) return;
