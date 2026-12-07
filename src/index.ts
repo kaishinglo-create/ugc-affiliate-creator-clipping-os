@@ -1551,6 +1551,34 @@ app.post('/api/agents/configuration-drafts', async (req, reply) => {
   return reply.code(201).send({ agent });
 });
 
+app.post('/api/agents/:id/diagnostic', async (req, reply) => {
+  const ctx = await requireAuthWorkspace(req, reply);
+  if (!ctx || !requireOperatorRole(ctx, reply)) return;
+  const { z } = await import('zod');
+  const parsed = z.object({ confirm: z.literal(true), expectedVersion: z.number().int().positive() }).strict().safeParse(req.body);
+  if (!parsed.success) return reply.code(400).send({ error: 'INVALID_DIAGNOSTIC_REQUEST' });
+  const id = (req.params as { id: string }).id;
+  const agent = await withWorkspaceTransaction<any>(ctx.workspaceId, (tx: any) => tx.agentDefinition.findFirst({ where: { id, workspaceId: ctx.workspaceId } }));
+  if (!agent) return reply.code(404).send({ error: 'AGENT_NOT_FOUND' });
+  const version = parsed.data.expectedVersion;
+  if (agent.enabled || agent.configurationVersion !== version || agent.approvedConfigurationVersion !== version || !agent.approvedConfiguration)
+    return reply.code(409).send({ error: 'DIAGNOSTIC_REQUIRES_APPROVED_DISABLED_AGENT' });
+  const { generateStructured, agentMode } = await import('./ai/gateway.js');
+  if (agentMode() === 'off') return reply.code(503).send({ error: 'AI_DISABLED' });
+  if (agent.aiProvider != null && !['opencode-go','opencode-zen'].includes(agent.aiProvider)) return reply.code(409).send({ error: 'INVALID_PROVIDER' });
+  try {
+    const result = await generateStructured({
+      workspaceId: ctx.workspaceId, agentId: id, diagnosticVersion: version,
+      agentKey: agent.role, departmentKey: agent.role, action: 'agent_diagnostic',
+      goal: 'Connectivity and structured output diagnostic',
+      systemPrompt: 'Return exactly the JSON object {"status":"ok"}. No tools or external actions.',
+      userPrompt: 'Return the diagnostic JSON.', schema: z.object({ status: z.literal('ok') }).strict(),
+      providerOverride: agent.aiProvider ?? undefined, model: agent.aiModel ?? undefined, timeoutMs: 30000,
+    });
+    return { passed: true, version, provider: result.provider, model: result.model, usage: result.usage, latencyMs: result.latencyMs, scope: 'connectivity_and_json_only' };
+  } catch { return reply.code(503).send({ error: 'AGENT_DIAGNOSTIC_FAILED' }); }
+});
+
 app.get('/api/agents/:id/preflight', async (req, reply) => {
   const ctx = await requireAuthWorkspace(req, reply);
   if (!ctx || !requireOperatorRole(ctx, reply)) return;

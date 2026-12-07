@@ -78,9 +78,9 @@ export async function reserveRequest(workspaceId: string, context: AIUsageContex
     if (context.agentId) {
       const agent = await tx.agentDefinition.findFirst({
         where: { id: context.agentId, workspaceId },
-        select: { enabled: true, dailyRequestLimit: true },
+        select: { enabled: true, dailyRequestLimit: true, configurationVersion: true, approvedConfigurationVersion: true },
       });
-      if (!agent?.enabled) throw new AIConfigurationError('AGENT_DISABLED');
+      if (!agent || (!agent.enabled && !(context.diagnosticVersion !== undefined && context.action === 'agent_diagnostic' && agent.configurationVersion === context.diagnosticVersion && agent.approvedConfigurationVersion === context.diagnosticVersion))) throw new AIConfigurationError('AGENT_DISABLED');
       const raw = rawAgentLimit?.trim();
       const globalLimit = raw === undefined ? limit : /^\d+$/.test(raw) ? Number(raw) : 0;
       const ceiling = Number.isSafeInteger(globalLimit) && globalLimit >= 0 ? globalLimit : 0;
@@ -95,7 +95,7 @@ export async function reserveRequest(workspaceId: string, context: AIUsageContex
     const row = await writeAuditEvent({
       workspaceId, type: AUDIT_TYPE, actor: null, tx,
       data: {
-        agent: context.agentKey, agentId: context.agentId ?? null, department: context.departmentKey,
+        agent: context.agentKey, agentId: context.agentId ?? null, diagnosticVersion: context.diagnosticVersion ?? null, department: context.departmentKey,
         action: context.action, provider, model,
         goalLength: context.goalLength, outcome: 'reserved',
       },
@@ -105,6 +105,7 @@ export async function reserveRequest(workspaceId: string, context: AIUsageContex
 }
 
 export interface AIUsageContext {
+  diagnosticVersion?: number;
   workspaceId: string;
   agentId?: string;
   agentKey: string;
@@ -147,7 +148,7 @@ export async function recordRequestUsage(
       where: { id: reservationId, workspaceId: context.workspaceId, type: AUDIT_TYPE },
       data: { data: {
         ...(data.extra ?? {}),
-        agent: context.agentKey, agentId: context.agentId ?? null, department: context.departmentKey,
+        agent: context.agentKey, agentId: context.agentId ?? null, diagnosticVersion: context.diagnosticVersion ?? null, department: context.departmentKey,
         action: context.action, provider: data.provider, model: data.model,
         latencyMs: data.latencyMs, outcome: data.outcome,
         errorCode: data.errorCode, goalLength: context.goalLength,
@@ -161,6 +162,7 @@ export async function recordRequestUsage(
 }
 
 export interface GenerateStructuredInput<T> {
+  diagnosticVersion?: number;
   workspaceId: string;
   agentId?: string;
   agentKey: string;
@@ -208,6 +210,7 @@ export async function generateStructured<T>(input: GenerateStructuredInput<T>): 
     workspaceId: input.workspaceId,
     agentKey: input.agentKey,
     agentId: input.agentId,
+    diagnosticVersion: input.diagnosticVersion,
     departmentKey: input.departmentKey,
     action: input.action,
     goalLength: input.goal.length,
