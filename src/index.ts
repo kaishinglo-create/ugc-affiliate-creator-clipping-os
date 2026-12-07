@@ -1352,9 +1352,9 @@ app.get('/api/agent-tasks', async (req, reply) => {
   const ctx = await requireAuthWorkspace(req, reply);
   if (!ctx) return;
   const rows = await withWorkspaceTransaction(ctx.workspaceId, async (tx) => {
-    const tasks = await tx.agentTask.findMany({ where: { workspaceId: ctx.workspaceId }, orderBy: { createdAt: 'desc' } });
+    const tasks: { id: string; status: string; [key: string]: unknown }[] = await tx.agentTask.findMany({ where: { workspaceId: ctx.workspaceId }, orderBy: { createdAt: 'desc' } });
     const keys = tasks.map(task => `agent-task:${task.id}`);
-    const runs = await tx.orchestrationRun.findMany({
+    const runs: { id: string; idempotencyKey: string | null; status: string }[] = await tx.orchestrationRun.findMany({
       where: { workspaceId: ctx.workspaceId, idempotencyKey: { in: keys } },
       select: { id: true, idempotencyKey: true, status: true },
     });
