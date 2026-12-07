@@ -50,7 +50,7 @@ export function assertFreeModel(model: string | null | undefined): string {
  * configured model is rejected; no default paid model is ever substituted.
  */
 export function resolveFreeAgentModel(agentKey: string, env: NodeJS.ProcessEnv = process.env): string | null {
-  const candidates = [env[`OLLAMA_MODEL_${agentKey.toUpperCase()}`], env.OLLAMA_MODEL, FREE_MODEL_IDS[0]];
+  const candidates = [env[`OPENCODE_MODEL_${agentKey.toUpperCase()}`], env.OPENCODE_MODEL, env[`OLLAMA_MODEL_${agentKey.toUpperCase()}`], env.OLLAMA_MODEL, FREE_MODEL_IDS[0]];
   for (const candidate of candidates) {
     if (typeof candidate === 'string' && isFreeModel(candidate)) return candidate.trim();
   }
