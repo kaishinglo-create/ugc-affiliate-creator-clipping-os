@@ -2332,20 +2332,29 @@ function installAutofill() {
             const heading = document.createElement("h3");
             heading.textContent = "KI-Agentenentwurf – nicht gespeichert";
             const content = document.createElement("textarea");
-            content.readOnly = true; content.rows = 16;
+            content.rows = 16;
             content.setAttribute("aria-label","Vollständiger Agentenentwurf");
             content.value = JSON.stringify(result.profile,null,2);
+            function readDraft() {
+              const draft = JSON.parse(content.value);
+              if (!draft || typeof draft !== "object" || Array.isArray(draft)) throw new Error("INVALID_SETUP_DRAFT");
+              for (const key of ["name","role","instructions"]) if (typeof draft[key] !== "string" || !draft[key].trim()) throw new Error("INVALID_SETUP_DRAFT");
+              for (const key of ["tasks","skills","requestedIntegrations"]) if (!Array.isArray(draft[key]) || draft[key].some(value => typeof value !== "string")) throw new Error("INVALID_SETUP_DRAFT");
+              return draft;
+            }
             const note = document.createElement("p");
-            note.textContent = "Nur Name und Rolle können derzeit ins vorhandene Formular übernommen werden. Das übrige Profil ist ein Entwurf, keine aktive Konfiguration.";
+            note.textContent = "Alle Entwurfsfelder können hier bearbeitet werden. Berechtigungen und Aktivierung werden nicht übernommen.";
             const apply = document.createElement("button");
             apply.type = "button"; apply.className = "btn";
             apply.textContent = "Name und Rolle übernehmen";
             apply.addEventListener("click",()=>{
               if (!form.isConnected || workspace !== state.workspaceId) return;
               if (!window.confirm("Name und Rolle ersetzen? Es wird noch kein Agent gespeichert.")) return;
+              let draft;
+              try { draft = readDraft(); } catch { toast("Ungültiger Agentenentwurf. Bitte JSON prüfen."); return; }
               for (const key of ["name","role"]) {
                 const field = form.elements.namedItem(key);
-                if (field instanceof HTMLInputElement && field.type === "text") field.value = result.profile[key];
+                if (field instanceof HTMLInputElement && field.type === "text") field.value = draft[key];
               }
               toast("Basisfelder übernommen. Erweiterte Konfiguration bleibt ein Entwurf.");
             });
@@ -2357,13 +2366,14 @@ function installAutofill() {
               if (!window.confirm("Neuen deaktivierten Agenten mit diesem Entwurf speichern?")) return;
               save.disabled = true;
               try {
-                const {name,role,instructions,tasks,skills,requestedIntegrations} = result.profile;
+                const {name,role,instructions,tasks,skills,requestedIntegrations} = readDraft();
                 const saved = await api("/api/agents/configuration-drafts", {method:"POST",body:JSON.stringify({name,role,instructions,tasks,skills,requestedIntegrations,confirm:true})});
                 if (!form.isConnected || workspace !== state.workspaceId) return;
                 if (!saved?.agent?.id) throw new Error("INVALID_SAVED_AGENT");
                 heading.textContent = "Agentenentwurf gespeichert – deaktiviert";
                 note.textContent = "Konfigurationsversion "+saved.agent.configurationVersion+". Keine aktiven Tool-Berechtigungen.";
                 save.textContent = "Gespeichert";
+                content.readOnly = true;
                 apply.disabled = true;
                 const reload = document.createElement("button");
                 reload.type = "button"; reload.className = "btn";
