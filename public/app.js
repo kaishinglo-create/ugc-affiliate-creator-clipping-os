@@ -2172,8 +2172,56 @@ function h5Form(title, kind, fields) {
   $("#modal").showModal();
 }
 
+// Draft-only autofill controls survive dynamic view rendering.
+function installAutofill() {
+  const supported = new Set(["agent-form","discovery-form","media-highlights-form"]);
+  function attach() {
+    for (const form of document.querySelectorAll("form")) {
+      if (!supported.has(form.id) || form.querySelector("[data-ai-autofill]")) continue;
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "btn";
+      button.dataset.aiAutofill = "true";
+      button.textContent = "✨ Alle Felder mit KI ausfüllen";
+      button.addEventListener("click", async () => {
+        const goal = window.prompt("Was möchtest du erreichen?");
+        if (!goal || !goal.trim()) return;
+        const workspace = state.workspaceId;
+        const before = new FormData(form);
+        button.disabled = true;
+        try {
+          const result = await api("/api/ai/autofill", {method:"POST",body:JSON.stringify({form:form.id,goal:goal.trim()})});
+          if (!form.isConnected || workspace !== state.workspaceId) return;
+          if (!result?.draft || !result.fields || typeof result.fields !== "object") throw new Error("INVALID_AUTOFILL_OUTPUT");
+          const allowed = form.id === "agent-form" ? ["name","role"] : form.id === "discovery-form" ? ["query"] : ["keywords"];
+          const current = new FormData(form);
+          for (const name of allowed) {
+            if (current.get(name) !== before.get(name)) throw new Error("FORM_CHANGED_DURING_AUTOFILL");
+          }
+          if (allowed.some(name => String(current.get(name)||"").trim()) && !window.confirm("Vorhandene Feldinhalte durch KI-Vorschläge ersetzen?")) return;
+          for (const name of allowed) {
+            const field = form.elements.namedItem(name);
+            const value = result.fields[name];
+            if (field instanceof HTMLInputElement && field.type === "text" && typeof value === "string") {
+              field.value = value;
+              field.dispatchEvent(new Event("input",{bubbles:true}));
+            }
+          }
+          toast("KI-Entwurf eingefügt. Bitte prüfen und manuell speichern.");
+        } catch (err) {
+          if (form.isConnected && workspace === state.workspaceId && err?.status !== 401) toast("KI-Autofill: "+errorText(err));
+        } finally { button.disabled = false; }
+      });
+      form.appendChild(button);
+    }
+  }
+  new MutationObserver(attach).observe(document.body,{childList:true,subtree:true});
+  attach();
+}
+
 async function boot() {
   wireEvents();
+  installAutofill();
   const prof = document.querySelector(".profile"); if (prof && !prof.querySelector("[data-action=logout]")) { const b=document.createElement("button"); b.className="btn"; b.dataset.action="logout"; b.textContent="Logout"; prof.appendChild(b); }
   const ok = await loadMe();
   if (!ok) { renderAuth(); return; }
