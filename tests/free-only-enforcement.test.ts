@@ -10,6 +10,7 @@ import { AGENT_KEYS, DEPARTMENT_KEYS, HIERARCHY_AGENT_KEYS, seededAgentDefinitio
 
 describe('free-only runtime enforcement', () => {
   it('does not treat the paid cloud endpoint as configured without explicit free mode', () => {
+    vi.stubEnv('AGENT_AI_PROVIDER', 'ollama-cloud');
     vi.stubEnv('OLLAMA_API_KEY', 'test-key');
     vi.stubEnv('OLLAMA_FREE_MODE_ENABLED', '0');
     expect(freeModeEnabled()).toBe(false);
