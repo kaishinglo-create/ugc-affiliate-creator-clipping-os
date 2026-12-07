@@ -258,6 +258,7 @@ export async function activateSkillVersion(
   actor: string | null = null,
 ): Promise<any> {
   return withWorkspaceTransaction(workspaceId, async (tx: any) => {
+    await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext(${workspaceId}), hashtext(${skillId}))::text`;
     const target: any = await tx.skillVersion.findUnique({
       where: { workspaceId_skillId_version: { workspaceId, skillId, version } },
     });
