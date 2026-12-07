@@ -74,7 +74,7 @@ export async function reserveRequest(workspaceId: string, context: AIUsageContex
     const row = await writeAuditEvent({
       workspaceId, type: AUDIT_TYPE, actor: null, tx,
       data: {
-        agent: context.agentKey, department: context.departmentKey,
+        agent: context.agentKey, agentId: context.agentId ?? null, department: context.departmentKey,
         action: context.action, provider, model,
         goalLength: context.goalLength, outcome: 'reserved',
       },
@@ -85,6 +85,7 @@ export async function reserveRequest(workspaceId: string, context: AIUsageContex
 
 export interface AIUsageContext {
   workspaceId: string;
+  agentId?: string;
   agentKey: string;
   departmentKey: string;
   action: string;
@@ -125,7 +126,7 @@ export async function recordRequestUsage(
       where: { id: reservationId, workspaceId: context.workspaceId, type: AUDIT_TYPE },
       data: { data: {
         ...(data.extra ?? {}),
-        agent: context.agentKey, department: context.departmentKey,
+        agent: context.agentKey, agentId: context.agentId ?? null, department: context.departmentKey,
         action: context.action, provider: data.provider, model: data.model,
         latencyMs: data.latencyMs, outcome: data.outcome,
         errorCode: data.errorCode, goalLength: context.goalLength,
@@ -140,6 +141,7 @@ export async function recordRequestUsage(
 
 export interface GenerateStructuredInput<T> {
   workspaceId: string;
+  agentId?: string;
   agentKey: string;
   departmentKey: string;
   action: string;
@@ -181,6 +183,7 @@ export async function generateStructured<T>(input: GenerateStructuredInput<T>): 
   const usageContext: AIUsageContext = {
     workspaceId: input.workspaceId,
     agentKey: input.agentKey,
+    agentId: input.agentId,
     departmentKey: input.departmentKey,
     action: input.action,
     goalLength: input.goal.length,

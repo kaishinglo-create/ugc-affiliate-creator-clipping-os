@@ -109,6 +109,7 @@ export async function runAgentTask(input: AgentTaskInput): Promise<any> {
     const generated = await generateStructured({
       workspaceId: input.workspaceId,
       agentKey: spec.key,
+      agentId: input.agentId,
       departmentKey: input.departmentKey,
       action: input.action,
       goal: input.goal,
