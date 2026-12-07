@@ -199,4 +199,36 @@ describe('Phase L.3 skill evaluation and activation gate', () => {
     expect(crossWorkspace.statusCode).toBe(403);
   });
 
+  it('bulk activates only passed drafts with explicit confirmation and workspace access', async () => {
+    const ctx = await workspace();
+    const good = await makeSkill(ctx.workspaceId, 'activate-good');
+    const bad = await makeSkill(ctx.workspaceId, 'activate-bad');
+    const pending = await makeSkill(ctx.workspaceId, 'activate-pending');
+    await makeVersion(ctx.headers, good.id, 1);
+    await makeVersion(ctx.headers, bad.id, 1, { steps: ['fetch'] });
+    await makeVersion(ctx.headers, pending.id, 1);
+    for (const skill of [good, bad]) {
+      const result = await app.inject({ method: 'POST', url: `/api/skills/${skill.id}/versions/1/evaluate`, headers: ctx.headers, payload: {} });
+      expect(result.statusCode).toBe(200);
+    }
+    const url = '/api/skills/activate-bulk';
+    const denied = await app.inject({ method: 'POST', url, headers: ctx.headers, payload: {} });
+    expect(denied.statusCode).toBe(400);
+    const outsider = await workspace();
+    const cross = await app.inject({ method: 'POST', url, headers: { ...outsider.headers, 'x-workspace-id': ctx.workspaceId }, payload: { confirm: true } });
+    expect(cross.statusCode).toBe(403);
+    const result = await app.inject({ method: 'POST', url, headers: ctx.headers, payload: { confirm: true } });
+    expect(result.statusCode).toBe(200);
+    expect(result.json().activated).toBe(1);
+    expect(result.json().skipped).toBe(2);
+    expect(result.json().errors).toBe(0);
+    expect(result.json().overview.rows.filter((row: any) => row.versionStatus === 'ACTIVE').map((row: any) => row.skillId)).toEqual([good.id]);
+    const repeat = await app.inject({ method: 'POST', url, headers: ctx.headers, payload: { confirm: true } });
+    expect(repeat.statusCode).toBe(200);
+    expect(repeat.json().activated).toBe(0);
+    const audits = await withWorkspaceTransaction(ctx.workspaceId, (tx: any) =>
+      tx.auditEvent.count({ where: { workspaceId: ctx.workspaceId, type: 'skill_version_activated' } }));
+    expect(audits).toBe(1);
+  });
+
 });
