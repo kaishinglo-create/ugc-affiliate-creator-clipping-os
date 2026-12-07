@@ -176,7 +176,7 @@ export interface GenerateStructuredInput<T> {
   timeoutMs?: number;
   temperature?: number;
   provider?: AIProvider;
-  providerOverride?: 'opencode-go' | 'opencode-zen';
+  providerOverride?: 'opencode-go' | 'opencode-zen' | 'openai' | 'anthropic';
 }
 
 export interface GeneratedStructured<T> {
