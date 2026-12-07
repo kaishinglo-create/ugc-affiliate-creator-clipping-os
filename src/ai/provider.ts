@@ -234,7 +234,12 @@ export class OpenCodeRuntimeProvider implements AIProvider {
       if (result?.info?.providerID !== 'opencode' || result?.info?.modelID !== model.slice(9)) throw new AIConfigurationError('AI_MODEL_NOT_FREE');
       const content = Array.isArray(result?.parts) ? result.parts.filter((part: {type?: string; text?: string}) => part.type === 'text' && typeof part.text === 'string').map((part: {text: string}) => part.text).join('\n') : '';
       if (!content.trim()) throw new AIUpstreamError('AI_UPSTREAM_ERROR:EMPTY_RESPONSE');
-      return { model, content, usage: { promptTokens: null, completionTokens: null, totalTokens: null } };
+      const tokens = result?.info?.tokens;
+      const count = (value: unknown): number | null => typeof value === 'number' && Number.isSafeInteger(value) && value >= 0 ? value : null;
+      const promptTokens = count(tokens?.input);
+      const completionTokens = count(tokens?.output);
+      const totalTokens = count(tokens?.total);
+      return { model, content, usage: { promptTokens, completionTokens, totalTokens } };
     } catch (error) {
       if (error instanceof AIConfigurationError || error instanceof AIUpstreamError) throw error;
       throw new AIUpstreamError(signal.aborted ? 'AI_TIMEOUT' : 'AI_UPSTREAM_ERROR');
