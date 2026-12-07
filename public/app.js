@@ -1543,7 +1543,23 @@ async function wireEvents() {
           } catch(err) { if (workspace === state.workspaceId && err?.status !== 401) toast(errorText(err)); }
           finally { save.disabled = false; }
         });
-        body.append(title,status,editor,save); modal.showModal();
+        const approve = document.createElement("button"); approve.type = "button"; approve.className = "btn";
+        approve.textContent = "Gespeicherte Version freigeben"; approve.disabled = agent.enabled;
+        const approvalStatus = document.createElement("p");
+        approvalStatus.textContent = "Freigegebene Version: "+(agent.approvedConfigurationVersion ?? "Keine");
+        approve.addEventListener("click",async()=>{
+          if (workspace !== state.workspaceId || !modal.open || !editor.isConnected || save.disabled) return;
+          if (!window.confirm("Gespeicherte Version "+version+" freigeben? Nicht gespeicherte Änderungen werden nicht übernommen. Der Agent bleibt deaktiviert.")) return;
+          approve.disabled = true; save.disabled = true;
+          try {
+            const result = await api("/api/agents/"+encodeURIComponent(id)+"/configuration-approval",{method:"POST",body:JSON.stringify({expectedVersion:version,confirm:true})});
+            if (workspace !== state.workspaceId || !editor.isConnected) return;
+            approvalStatus.textContent = "Freigegebene Version: "+result.approvedConfigurationVersion;
+            toast("Konfiguration freigegeben. Agent bleibt deaktiviert.");
+          } catch(err) { if (workspace === state.workspaceId && err?.status !== 401) toast(errorText(err)); }
+          finally { approve.disabled = false; save.disabled = false; }
+        });
+        body.append(title,status,approvalStatus,editor,save,approve); modal.showModal();
         return;
       }
       if (name === "setup-agent-profile") {

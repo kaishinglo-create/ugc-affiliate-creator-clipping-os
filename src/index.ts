@@ -1544,6 +1544,9 @@ app.post('/api/agents/:id/configuration-approval', async (req, reply) => {
     const row = await tx.agentDefinition.findFirst({ where: { id, workspaceId: ctx.workspaceId, enabled: false, configurationVersion: version } });
     if (!row?.configurationDraft) return false;
     const profile = row.configurationDraft;
+    const { loadActiveSkills } = await import('./skill-runtime.js');
+    const available = await loadActiveSkills(ctx.workspaceId, profile.role);
+    if (!Array.isArray(profile.skills) || profile.skills.some((capability: string) => !available.some(skill => skill.capability === capability))) return false;
     const changed = await tx.agentDefinition.updateMany({
       where: { id, workspaceId: ctx.workspaceId, enabled: false, configurationVersion: version },
       data: { approvedConfiguration: profile, approvedConfigurationVersion: version, name: profile.name, role: profile.role },
@@ -1601,7 +1604,7 @@ app.get('/api/agents/:id/configuration-draft', async (req, reply) => {
   const id = (req.params as { id: string }).id;
   const agent = await withWorkspaceTransaction(ctx.workspaceId, (tx: any) => tx.agentDefinition.findFirst({
     where: { id, workspaceId: ctx.workspaceId },
-    select: { id: true, configurationDraft: true, configurationVersion: true, enabled: true },
+    select: { id: true, configurationDraft: true, configurationVersion: true, approvedConfigurationVersion: true, enabled: true },
   }));
   if (!agent) return reply.code(404).send({ error: 'AGENT_NOT_FOUND' });
   reply.header('cache-control', 'no-store');
