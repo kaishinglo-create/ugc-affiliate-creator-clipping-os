@@ -243,6 +243,7 @@ export class OpenCodeRuntimeProvider implements AIProvider {
       }
       const content = Array.isArray(result?.parts) ? result.parts.filter((part: {type?: string; text?: string}) => part.type === 'text' && typeof part.text === 'string').map((part: {text: string}) => part.text).join('\n') : '';
       if (!content.trim()) throw new AIUpstreamError('AI_UPSTREAM_ERROR:EMPTY_RESPONSE');
+      if (content.length > 128_000) throw new AIUpstreamError('AI_UPSTREAM_ERROR:RESPONSE_TOO_LARGE');
       const tokens = result?.info?.tokens;
       const count = (value: unknown): number | null => typeof value === 'number' && Number.isSafeInteger(value) && value >= 0 ? value : null;
       const promptTokens = count(tokens?.input);
