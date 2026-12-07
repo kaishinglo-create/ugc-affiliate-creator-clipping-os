@@ -1340,9 +1340,9 @@ app.get('/api/agents/readiness', async (req, reply) => {
     const [ai, skills, agents] = await Promise.all([
       getAIStatus(ctx.workspaceId),
       listSkillEvaluationOverview(ctx.workspaceId),
-      withWorkspaceTransaction<{ id: string; name: string; role: string; enabled: boolean }[]>(ctx.workspaceId, (tx) => tx.agentDefinition.findMany({
+      withWorkspaceTransaction<{ id: string; name: string; role: string; enabled: boolean; aiProvider: string | null; aiModel: string | null; dailyRequestLimit: number | null }[]>(ctx.workspaceId, (tx) => tx.agentDefinition.findMany({
         where: { workspaceId: ctx.workspaceId }, take: 101, orderBy: { name: 'asc' },
-        select: { id: true, name: true, role: true, enabled: true },
+        select: { id: true, name: true, role: true, enabled: true, aiProvider: true, aiModel: true, dailyRequestLimit: true },
       })),
     ]);
     if (agents.length > 100) return reply.code(409).send({ error: 'AGENT_READINESS_LIMIT' });

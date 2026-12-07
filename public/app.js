@@ -1289,7 +1289,7 @@ function setupCenter() {
   const readinessRows = Array.isArray(readiness?.agents) ? readiness.agents : null;
   const readinessPanel = '<section class="panel"><h2>Agent Readiness Center</h2><p class="sub">Konfigurationsprüfung – kein Nachweis einer erfolgreichen Live-Ausführung.</p>'+
     (readinessRows ? '<p>Provider: '+esc(readiness.provider)+' · '+esc(String(readinessRows.filter(a=>a.configurationReady).length))+' / '+esc(String(readinessRows.length))+' konfigurationsbereit</p><div class="table-wrap"><table><thead><tr><th>Agent</th><th>Abteilung</th><th>Aktive Skills</th><th>Konfiguration</th><th>Blocker</th><th>Steuerung</th></tr></thead><tbody>'+
-      readinessRows.map(a=>'<tr><td>'+esc(a.name)+'</td><td>'+esc(a.department)+'</td><td>'+esc(String(a.activeSkills))+' / '+esc(String(a.skills))+'</td><td>'+(a.configurationReady?tag("Bereit","green"):tag("Offen","orange"))+'</td><td>'+esc((a.blockers || []).join(", ") || "Keine bekannten") +'</td><td><button class="btn" data-action="setup-agent-toggle" data-agent-id="'+esc(a.id)+'" data-enabled="'+(a.enabled===true?"false":"true")+'">'+(a.enabled===true?"Deaktivieren":"Aktivieren")+'</button></td></tr>').join("")+'</tbody></table></div>' : '<p>Status nicht verfügbar. Backend oder Zugriffsrechte prüfen.</p>')+'</section>';
+      readinessRows.map(a=>'<tr><td>'+esc(a.name)+'</td><td>'+esc(a.department)+'</td><td>'+esc(String(a.activeSkills))+' / '+esc(String(a.skills))+'</td><td>'+(a.configurationReady?tag("Bereit","green"):tag("Offen","orange"))+'</td><td>'+esc((a.blockers || []).join(", ") || "Keine bekannten") +'</td><td><button class="btn" data-action="setup-agent-toggle" data-agent-id="'+esc(a.id)+'" data-enabled="'+(a.enabled===true?"false":"true")+'">'+(a.enabled===true?"Deaktivieren":"Aktivieren")+'</button> <button class="btn" data-action="setup-agent-profile" data-agent-id="'+esc(a.id)+'">Profil bearbeiten</button><p class="sub">'+esc(a.aiProvider || "Systemstandard")+' · '+esc(a.aiModel || "Standardmodell")+' · Limit: '+esc(String(a.dailyRequestLimit ?? "Standard"))+'</p></td></tr>').join("")+'</tbody></table></div>' : '<p>Status nicht verfügbar. Backend oder Zugriffsrechte prüfen.</p>')+'</section>';
   const skillPanel = '<section class="panel"><h2>Skill-Evaluation</h2>'+
     '<p class="sub">Lokale, deterministische Prüfungen. Erfolgreich evaluiert bedeutet nicht automatisch aktiviert oder produktiv ausgeführt.</p>'+
     (skills ? '<p>'+esc(String(skills.passed))+' bestanden · '+esc(String(skills.failed))+' fehlgeschlagen · '+
@@ -1507,6 +1507,28 @@ async function wireEvents() {
           const result = await api("/api/skills/evaluate-bulk", {method:"POST",body:JSON.stringify({force:true})});
           if (workspace !== state.workspaceId || state.view !== "setup") return;
           toast(String(result.evaluated)+" Skill-Versionen geprüft; "+String(result.errors)+" technische Fehler");
+          await loadView("setup");
+        } finally { a.disabled = false; }
+        return;
+      }
+      if (name === "setup-agent-profile") {
+        const workspace = state.workspaceId;
+        const id = a.dataset.agentId;
+        const agent = state.setup?.readiness?.agents?.find(row => row.id === id);
+        if (!agent || state.setup.workspaceId !== workspace) throw new Error("AGENT_STATUS_UNAVAILABLE");
+        const provider = window.prompt("Provider: opencode-zen, opencode-go oder leer für Systemstandard", agent.aiProvider || "");
+        if (provider === null) return;
+        if (!["","opencode-zen","opencode-go"].includes(provider)) throw new Error("INVALID_PROVIDER");
+        const model = window.prompt("Freigegebenes Modell (leer = Standard)", provider === agent.aiProvider ? agent.aiModel || "" : "");
+        if (model === null) return;
+        const rawLimit = window.prompt("Tageslimit (0 = keine KI-Anfragen, leer = Standard)", String(agent.dailyRequestLimit ?? ""));
+        if (rawLimit === null) return;
+        if (rawLimit !== "" && (!/^\d+$/.test(rawLimit) || Number(rawLimit)>100000)) throw new Error("INVALID_LIMIT");
+        a.disabled = true;
+        try {
+          await api("/api/agents/"+encodeURIComponent(id)+"/configuration", {method:"PATCH",body:JSON.stringify({aiProvider:provider||null,aiModel:model||null,dailyRequestLimit:rawLimit===""?null:Number(rawLimit)})});
+          if (workspace !== state.workspaceId || state.view !== "setup") return;
+          toast("Agentenprofil gespeichert");
           await loadView("setup");
         } finally { a.disabled = false; }
         return;
