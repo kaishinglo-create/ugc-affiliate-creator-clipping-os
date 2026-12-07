@@ -1331,6 +1331,38 @@ app.post('/api/incidents/:id/resolve', async (req, reply) => {
 
 
 // Multi-agent
+// Draft-only autofill for explicitly supported forms. Never writes generated values.
+app.post('/api/ai/autofill', async (req, reply) => {
+  const ctx = await requireAuthWorkspace(req, reply);
+  if (!ctx || !requireOperatorRole(ctx, reply)) return;
+  const body = req.body as { form?: unknown; goal?: unknown } | null;
+  if (!body || typeof body.goal !== 'string' || !body.goal.trim() || body.goal.length > 4000
+    || typeof body.form !== 'string') return reply.code(400).send({ error: 'INVALID_AUTOFILL_REQUEST' });
+  const { z } = await import('zod');
+  const schemas = {
+    'agent-form': z.object({ name: z.string().min(1).max(120), role: z.enum(['affiliate-monitoring','analytics','ceo','coo','creative','finance','growth','publishing','qa','research','security','strategy','video']) }).strict(),
+    'discovery-form': z.object({ query: z.string().min(1).max(500) }).strict(),
+    'media-highlights-form': z.object({ keywords: z.string().max(500) }).strict(),
+  };
+  if (!Object.hasOwn(schemas, body.form)) return reply.code(400).send({ error: 'AUTOFILL_FORM_NOT_SUPPORTED' });
+  const schema = schemas[body.form as keyof typeof schemas];
+  const { generateStructured, agentMode } = await import('./ai/gateway.js');
+  if (agentMode() === 'off') return reply.code(503).send({ error: 'AI_DISABLED' });
+  try {
+    const result = await generateStructured({
+      workspaceId: ctx.workspaceId, agentKey: 'creative', departmentKey: 'creative',
+      action: 'form_autofill', goal: body.goal,
+      systemPrompt: 'Generate draft form values only. Return a JSON object with exactly these fields: ' + Object.keys(schema.shape).join(', ') + '. Do not invent credentials, metrics or permissions. For role use one of: affiliate-monitoring, analytics, ceo, coo, creative, finance, growth, publishing, qa, research, security, strategy, video.',
+      userPrompt: body.goal, schema: z.union([schemas['agent-form'], schemas['discovery-form'], schemas['media-highlights-form']]),
+    });
+    const checked = schema.safeParse(result.data);
+    if (!checked.success) return reply.code(422).send({ error: 'INVALID_AUTOFILL_OUTPUT' });
+    return { fields: checked.data, provider: result.provider, model: result.model, draft: true };
+  } catch {
+    return reply.code(503).send({ error: 'AUTOFILL_UNAVAILABLE' });
+  }
+});
+
 app.get('/api/agents/readiness', async (req, reply) => {
   const ctx = await requireAuthWorkspace(req, reply);
   if (!ctx) return;
