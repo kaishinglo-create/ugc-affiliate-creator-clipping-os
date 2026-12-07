@@ -268,6 +268,8 @@ export async function activateSkillVersion(
     const guard = await activationGuardFor(workspaceId)({ workspaceId, skillId, version, tx });
     if (!guard.ok) throw invalid('ACTIVATION_BLOCKED', guard.reason ?? 'Activation guard rejected this version');
 
+    if (target.status === 'ACTIVE') return target;
+
     await tx.skillVersion.updateMany({
       where: { workspaceId, skillId, status: 'ACTIVE' },
       data: { status: 'SUPERSEDED' },
