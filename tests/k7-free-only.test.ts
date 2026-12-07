@@ -7,7 +7,7 @@ import { prisma } from '../lib/db.js';
 import { agentMode, dailyRequestLimit } from '../src/ai/gateway.js';
 import { AIUpstreamError } from '../src/ai/errors.js';
 import { runAgentTask } from '../src/ai/agent-runtime.js';
-import type { AIProvider } from '../src/ai/provider.js';
+import { OpenCodeZenProvider, type AIProvider } from '../src/ai/provider.js';
 
 const root = resolve(import.meta.dirname, '..');
 const workspaceIds: string[] = [];
@@ -48,6 +48,34 @@ function fakeProvider(overrides: Partial<AIProvider> = {}): AIProvider {
 const deterministic = () => ({ plan: 'deterministic' });
 
 describe('K.7 free-only operation', () => {
+  it('requires explicit Zen activation and rejects unlisted models before network access', async () => {
+    const fetchMock = vi.fn<typeof fetch>();
+    vi.stubEnv('OPENCODE_ZEN_FREE_MODE_ENABLED', '0');
+    const provider = new OpenCodeZenProvider('test-key', fetchMock);
+    const request = { model: 'opencode/big-pickle', messages: [] };
+    expect(provider.configured).toBe(false);
+    await expect(provider.chat(request)).rejects.toMatchObject({ code: 'AI_NOT_CONFIGURED' });
+    vi.stubEnv('OPENCODE_ZEN_FREE_MODE_ENABLED', '1');
+    await expect(provider.chat({ ...request, model: 'paid-model' })).rejects.toMatchObject({ message: 'AI_MODEL_NOT_FREE' });
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('maps Zen model IDs and records usage without accepting model substitution', async () => {
+    vi.stubEnv('OPENCODE_ZEN_FREE_MODE_ENABLED', '1');
+    const fetchMock = vi.fn<typeof fetch>().mockImplementation(async () => new Response(JSON.stringify({
+      model: 'big-pickle', choices: [{ message: { content: '{}' } }],
+      usage: { prompt_tokens: 3, completion_tokens: 2, total_tokens: 5 },
+    })));
+    const provider = new OpenCodeZenProvider('test-key', fetchMock);
+    const request = { model: 'opencode/big-pickle', messages: [] };
+    const result = await provider.chat(request);
+    expect(result.model).toBe(request.model);
+    expect(result.usage.totalTokens).toBe(5);
+    expect(JSON.parse(String(fetchMock.mock.calls[0][1]?.body)).model).toBe('big-pickle');
+    fetchMock.mockImplementation(async () => new Response(JSON.stringify({ model: 'paid-model' })));
+    await expect(provider.chat(request)).rejects.toMatchObject({ message: 'AI_MODEL_NOT_FREE' });
+  });
+
   it('isolates workspace-key chat from free-only automation', () => {
     const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
     const deps = { ...pkg.dependencies, ...pkg.devDependencies };
