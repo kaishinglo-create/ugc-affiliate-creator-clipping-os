@@ -1592,6 +1592,9 @@ async function wireEvents() {
         const id = a.dataset.agentId;
         const agent = state.setup?.readiness?.agents?.find(row => row.id === id);
         if (!agent || state.setup.workspaceId !== workspace) throw new Error("AGENT_STATUS_UNAVAILABLE");
+        const catalog = await api("/api/agents/model-catalog");
+        if (workspace !== state.workspaceId || state.view !== "setup" || !a.isConnected) return;
+        if (!Array.isArray(catalog.providers)) throw new Error("INVALID_MODEL_CATALOG");
         const dialog = document.createElement("dialog");
         const form = document.createElement("form");
         form.method = "dialog";
@@ -1615,12 +1618,22 @@ async function wireEvents() {
         }
         providerInput.value = agent.aiProvider || "";
         field("KI-Provider",providerInput);
-        const modelInput = document.createElement("input");
-        modelInput.value = agent.aiModel || "";
-        modelInput.placeholder = "Standardmodell";
-        modelInput.maxLength = 100;
+        const modelInput = document.createElement("select");
+        const providerStatus = document.createElement("p");
+        providerStatus.setAttribute("role","status");
+        function refreshModels() {
+          const selected = catalog.providers.find(p=>p.key === providerInput.value);
+          modelInput.replaceChildren(new Option("Standardmodell",""));
+          for (const model of selected?.models || []) modelInput.appendChild(new Option(model,model));
+          const current = providerInput.value === agent.aiProvider ? agent.aiModel || "" : "";
+          modelInput.value = current && selected?.models?.includes(current) ? current : "";
+          providerStatus.textContent = !selected ? "Systemstandard" : (selected.configured ? "Serverseitig konfiguriert" : "Serverseitig nicht konfiguriert") + " – Live-Verbindung ungeprüft";
+          if (current && !selected?.models?.includes(current)) providerStatus.textContent += "; bisheriges Modell nicht mehr freigegeben.";
+        }
         field("Serverseitig freigegebenes Modell",modelInput);
-        providerInput.addEventListener("change",()=>{ modelInput.value = providerInput.value === agent.aiProvider ? agent.aiModel || "" : ""; });
+        form.appendChild(providerStatus);
+        providerInput.addEventListener("change",refreshModels);
+        refreshModels();
         const limitInput = document.createElement("input");
         limitInput.type = "number";
         limitInput.min = "0";
