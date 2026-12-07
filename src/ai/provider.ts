@@ -246,7 +246,9 @@ export class OpenCodeRuntimeProvider implements AIProvider {
     } finally {
       if (session) {
         await call('/api/session/' + session + '/abort', 'POST', undefined, true).catch(() => undefined);
-        await call('/api/session/' + session, 'DELETE', undefined, true).catch(() => undefined);
+        await call('/api/session/' + session, 'DELETE', undefined, true).catch(() => {
+          console.error('[opencode-runtime] session cleanup failed; operator investigation required');
+        });
       }
     }
   }
