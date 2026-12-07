@@ -1462,6 +1462,12 @@ app.get('/api/agents/model-catalog', async (req, reply) => {
   return { providers: [
     { key: 'opencode-go', configured: defaultProvider('opencode-go').configured, models: /^[a-zA-Z0-9._-]{1,100}$/.test(go) ? [go] : [] },
     { key: 'opencode-zen', configured: defaultProvider('opencode-zen').configured, models: FREE_MODEL_IDS.filter(id => id.startsWith('opencode/') && id.length <= 100 && id === id.trim()) },
+    ...(['openai', 'anthropic'] as const).map(key => {
+      const prefix = key === 'openai' ? 'OPENAI' : 'ANTHROPIC';
+      const model = process.env[prefix + '_AGENT_MODEL']?.trim() ?? '';
+      const configured = defaultProvider(key).configured;
+      return { key, configured, models: configured && /^[a-zA-Z0-9._-]{1,100}$/.test(model) ? [model] : [] };
+    }),
   ], liveVerified: false };
 });
 
@@ -1474,7 +1480,7 @@ app.patch('/api/agents/:id/configuration', async (req, reply) => {
   if (!body || typeof body !== 'object' || Array.isArray(body)
     || !Object.keys(body).length || Object.keys(body).some(key => !allowed.includes(key))
     || ('enabled' in body && typeof body.enabled !== 'boolean')
-    || ('aiProvider' in body && body.aiProvider !== null && body.aiProvider !== 'opencode-go' && body.aiProvider !== 'opencode-zen')
+    || ('aiProvider' in body && body.aiProvider !== null && body.aiProvider !== 'opencode-go' && body.aiProvider !== 'opencode-zen' && body.aiProvider !== 'openai' && body.aiProvider !== 'anthropic')
     || ('dailyRequestLimit' in body && body.dailyRequestLimit !== null &&
       (typeof body.dailyRequestLimit !== 'number' || !Number.isSafeInteger(body.dailyRequestLimit)
         || body.dailyRequestLimit < 0 || body.dailyRequestLimit > 100000))) {
@@ -1484,9 +1490,11 @@ app.patch('/api/agents/:id/configuration', async (req, reply) => {
   if ('aiModel' in body && body.aiModel !== null) {
     const { isFreeModel } = await import('./ai/free-models.js');
     const model = body.aiModel;
+    const directPrefix = body.aiProvider === 'openai' ? 'OPENAI' : body.aiProvider === 'anthropic' ? 'ANTHROPIC' : null;
     if (typeof model !== 'string' || model.length > 100 || model !== model.trim()
       || !((body.aiProvider === 'opencode-zen' && model.startsWith('opencode/') && isFreeModel(model))
-        || (body.aiProvider === 'opencode-go' && model === process.env.OPENCODE_GO_MODEL?.trim() && /^[a-zA-Z0-9._-]{1,100}$/.test(model)))) {
+        || (body.aiProvider === 'opencode-go' && model === process.env.OPENCODE_GO_MODEL?.trim() && /^[a-zA-Z0-9._-]{1,100}$/.test(model))
+        || (directPrefix !== null && process.env[directPrefix + '_AGENT_PAID_MODE_ENABLED'] === '1' && model === process.env[directPrefix + '_AGENT_MODEL']?.trim() && /^[a-zA-Z0-9._-]{1,100}$/.test(model)))) {
       return reply.code(400).send({ error: 'AI_MODEL_NOT_APPROVED' });
     }
   }
@@ -1578,7 +1586,7 @@ app.post('/api/agents/:id/diagnostic', async (req, reply) => {
     return reply.code(409).send({ error: 'DIAGNOSTIC_REQUIRES_APPROVED_DISABLED_AGENT' });
   const { generateStructured, agentMode } = await import('./ai/gateway.js');
   if (agentMode() === 'off') return reply.code(503).send({ error: 'AI_DISABLED' });
-  if (agent.aiProvider != null && !['opencode-go','opencode-zen'].includes(agent.aiProvider)) return reply.code(409).send({ error: 'INVALID_PROVIDER' });
+  if (agent.aiProvider != null && !['opencode-go','opencode-zen','openai','anthropic'].includes(agent.aiProvider)) return reply.code(409).send({ error: 'INVALID_PROVIDER' });
   try {
     const result = await generateStructured({
       workspaceId: ctx.workspaceId, agentId: id, diagnosticVersion: version,
