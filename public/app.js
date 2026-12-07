@@ -2393,6 +2393,57 @@ function installAutofill() {
               for (const [key,field] of fields) field.value = Array.isArray(draft[key]) ? draft[key].join("\n") : String(draft[key] ?? "");
             }
             syncEditor();
+            const library = document.createElement("section");
+            library.className = "field full";
+            const loadSkills = document.createElement("button");
+            loadSkills.type = "button";
+            loadSkills.className = "btn";
+            loadSkills.textContent = "Geprüfte Skill-Bibliothek laden";
+            const skillSelect = document.createElement("select");
+            skillSelect.setAttribute("aria-label","Geprüften Skill auswählen");
+            skillSelect.disabled = true;
+            const addSkill = document.createElement("button");
+            addSkill.type = "button";
+            addSkill.className = "btn";
+            addSkill.textContent = "Skill hinzufügen";
+            addSkill.disabled = true;
+            const skillStatus = document.createElement("p");
+            skillStatus.setAttribute("role","status");
+            loadSkills.addEventListener("click",async()=>{
+              if (save.disabled) return;
+              loadSkills.disabled = true;
+              skillSelect.disabled = true;
+              addSkill.disabled = true;
+              skillSelect.replaceChildren();
+              try {
+                const response = await api("/api/skills/evaluation-overview");
+                if (!form.isConnected || !preview.contains(library) || workspace !== state.workspaceId || save.disabled) return;
+                const rows = response?.overview?.rows;
+                if (!Array.isArray(rows)) throw new Error("INVALID_SKILL_OVERVIEW");
+                const capabilities = [...new Set(rows.filter(row=>row.enabled && row.versionStatus === "ACTIVE" && row.outcome === "passed" && typeof row.capability === "string").map(row=>row.capability))].sort();
+                for (const capability of capabilities) {
+                  const option = document.createElement("option");
+                  option.value = capability;
+                  option.textContent = capability;
+                  skillSelect.appendChild(option);
+                }
+                skillStatus.textContent = capabilities.length+" geprüfte aktive Skills verfügbar.";
+                skillSelect.disabled = addSkill.disabled = !capabilities.length;
+              } catch(err) {
+                if (form.isConnected && workspace === state.workspaceId) skillStatus.textContent = errorText(err);
+              } finally { loadSkills.disabled = false; }
+            });
+            addSkill.addEventListener("click",()=>{
+              if (save.disabled || !form.isConnected || workspace !== state.workspaceId || !skillSelect.value) return;
+              const draft = readDraft();
+              if (draft.skills.includes(skillSelect.value)) return;
+              if (draft.skills.length >= 20) { toast("Maximal 20 Skills pro Entwurf."); return; }
+              draft.skills.push(skillSelect.value);
+              content.value = JSON.stringify(draft,null,2);
+              syncEditor();
+            });
+            library.append(loadSkills,skillSelect,addSkill,skillStatus);
+            editor.appendChild(library);
             content.hidden = true;
             const note = document.createElement("p");
             note.textContent = "Alle Entwurfsfelder können hier bearbeitet werden. Berechtigungen und Aktivierung werden nicht übernommen.";
@@ -2426,7 +2477,7 @@ function installAutofill() {
                 note.textContent = "Konfigurationsversion "+saved.agent.configurationVersion+". Keine aktiven Tool-Berechtigungen.";
                 save.textContent = "Gespeichert";
                 content.readOnly = true;
-                for (const field of fields.values()) field.disabled = true;
+                for (const control of editor.querySelectorAll("input,textarea,button,select")) control.disabled = true;
                 apply.disabled = true;
                 const reload = document.createElement("button");
                 reload.type = "button"; reload.className = "btn";
