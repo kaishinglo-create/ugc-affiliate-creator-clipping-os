@@ -56,7 +56,11 @@ describe('K.7 free-only operation', () => {
     vi.stubEnv('OPENCODE_PORT', '4096');
     expect(provider.configured).toBe(false);
     vi.stubEnv('OPENCODE_RUNTIME_ENABLED', '1');
+    vi.stubEnv('OPENCODE_RUNTIME_ISOLATION_VERIFIED', '1');
     expect(provider.configured).toBe(true);
+    vi.stubEnv('OPENCODE_RUNTIME_ISOLATION_VERIFIED', '0');
+    expect(provider.configured).toBe(false);
+    vi.stubEnv('OPENCODE_RUNTIME_ISOLATION_VERIFIED', '1');
     await expect(provider.chat({ model: 'paid-model', messages: [] })).rejects.toMatchObject({ message: 'AI_MODEL_NOT_FREE' });
     vi.stubEnv('OPENCODE_PORT', '65536');
     expect(provider.configured).toBe(false);
@@ -68,6 +72,7 @@ describe('K.7 free-only operation', () => {
 
   it('creates a fresh runtime session and cleans it up after generation', async () => {
     vi.stubEnv('OPENCODE_RUNTIME_ENABLED', '1');
+    vi.stubEnv('OPENCODE_RUNTIME_ISOLATION_VERIFIED', '1');
     vi.stubEnv('OPENCODE_SERVER_PASSWORD', 'test-only');
     vi.stubEnv('OPENCODE_PORT', '4096');
     const transport = vi.fn<typeof fetch>()
