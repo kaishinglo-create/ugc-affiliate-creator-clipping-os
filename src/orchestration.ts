@@ -481,9 +481,19 @@ async function processOrchestrationJob(workspaceId: string, runId: string, jobId
   try {
     // The agent runtime enforces the task timeout on the provider request and
     // returns deterministic planner output only when AI is not configured.
+    const departmentKey = String(task.departmentKey);
+    // Select a concrete enabled identity in a stable order. Runtime rechecks
+    // workspace, role and availability immediately before execution.
+    const selectedAgent = await withWorkspaceTransaction<{ id: string } | null>(workspaceId, (tx: any) =>
+      tx.agentDefinition.findFirst({
+        where: { workspaceId, enabled: true, role: { equals: departmentKey, mode: 'insensitive' } },
+        orderBy: [{ name: 'asc' }, { id: 'asc' }],
+        select: { id: true },
+      }));
     const output = await runAgentTask({
       workspaceId,
-      departmentKey: String(task.departmentKey),
+      agentId: selectedAgent?.id,
+      departmentKey,
       action,
       goal: taskRunGoal,
       timeoutMs: Number(task.timeoutMs ?? 30000),
