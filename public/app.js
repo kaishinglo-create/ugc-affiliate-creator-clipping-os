@@ -1289,7 +1289,7 @@ function setupCenter() {
   const readinessRows = Array.isArray(readiness?.agents) ? readiness.agents : null;
   const readinessPanel = '<section class="panel"><h2>Agent Readiness Center</h2><p class="sub">Konfigurationsprüfung – kein Nachweis einer erfolgreichen Live-Ausführung.</p>'+
     (readinessRows ? '<p>Provider: '+esc(readiness.provider)+' · '+esc(String(readinessRows.filter(a=>a.configurationReady).length))+' / '+esc(String(readinessRows.length))+' konfigurationsbereit</p><div class="table-wrap"><table><thead><tr><th>Agent</th><th>Abteilung</th><th>Aktive Skills</th><th>Konfiguration</th><th>Blocker</th><th>Steuerung</th></tr></thead><tbody>'+
-      readinessRows.map(a=>'<tr><td>'+esc(a.name)+'</td><td>'+esc(a.department)+'</td><td>'+esc(String(a.activeSkills))+' / '+esc(String(a.skills))+'</td><td>'+(a.configurationReady?tag("Bereit","green"):tag("Offen","orange"))+'</td><td>'+esc((a.blockers || []).join(", ") || "Keine bekannten") +'</td><td><button class="btn" data-action="setup-agent-toggle" data-agent-id="'+esc(a.id)+'" data-enabled="'+(a.enabled===true?"false":"true")+'">'+(a.enabled===true?"Deaktivieren":"Aktivieren")+'</button> <button class="btn" data-action="setup-agent-profile" data-agent-id="'+esc(a.id)+'">Profil bearbeiten</button><p class="sub">'+esc(a.aiProvider || "Systemstandard")+' · '+esc(a.aiModel || "Standardmodell")+' · Limit: '+esc(String(a.dailyRequestLimit ?? "Standard"))+'</p></td></tr>').join("")+'</tbody></table></div>' : '<p>Status nicht verfügbar. Backend oder Zugriffsrechte prüfen.</p>')+'</section>';
+      readinessRows.map(a=>'<tr><td>'+esc(a.name)+'</td><td>'+esc(a.department)+'</td><td>'+esc(String(a.activeSkills))+' / '+esc(String(a.skills))+'</td><td>'+(a.configurationReady?tag("Bereit","green"):tag("Offen","orange"))+'</td><td>'+esc((a.blockers || []).join(", ") || "Keine bekannten") +'</td><td><button class="btn" data-action="setup-agent-toggle" data-agent-id="'+esc(a.id)+'" data-enabled="'+(a.enabled===true?"false":"true")+'">'+(a.enabled===true?"Deaktivieren":"Aktivieren")+'</button> <button class="btn" data-action="setup-agent-profile" data-agent-id="'+esc(a.id)+'">Profil bearbeiten</button> <button class="btn" data-action="setup-agent-draft" data-agent-id="'+esc(a.id)+'">Konfigurationsentwurf</button><p class="sub">'+esc(a.aiProvider || "Systemstandard")+' · '+esc(a.aiModel || "Standardmodell")+' · Limit: '+esc(String(a.dailyRequestLimit ?? "Standard"))+'</p></td></tr>').join("")+'</tbody></table></div>' : '<p>Status nicht verfügbar. Backend oder Zugriffsrechte prüfen.</p>')+'</section>';
   const skillPanel = '<section class="panel"><h2>Skill-Evaluation</h2>'+
     '<p class="sub">Lokale, deterministische Prüfungen. Erfolgreich evaluiert bedeutet nicht automatisch aktiviert oder produktiv ausgeführt.</p>'+
     (skills ? '<p>'+esc(String(skills.passed))+' bestanden · '+esc(String(skills.failed))+' fehlgeschlagen · '+
@@ -1509,6 +1509,41 @@ async function wireEvents() {
           toast(String(result.evaluated)+" Skill-Versionen geprüft; "+String(result.errors)+" technische Fehler");
           await loadView("setup");
         } finally { a.disabled = false; }
+        return;
+      }
+      if (name === "setup-agent-draft") {
+        const workspace = state.workspaceId;
+        const id = a.dataset.agentId;
+        const loaded = await api("/api/agents/"+encodeURIComponent(id)+"/configuration-draft");
+        if (workspace !== state.workspaceId || state.view !== "setup") return;
+        const agent = loaded.agent;
+        if (!agent?.configurationDraft) { toast("Kein gespeicherter KI-Entwurf vorhanden."); return; }
+        const modal = $("#modal"), body = $("#modal-body");
+        body.replaceChildren();
+        const title = document.createElement("h2"); title.textContent = "Agent Configuration Manager";
+        const status = document.createElement("p"); status.textContent = "Version "+agent.configurationVersion+(agent.enabled?" · Aktiv – nur lesen":" · Deaktiviert");
+        const editor = document.createElement("textarea"); editor.rows = 22;
+        editor.setAttribute("aria-label","Agentenkonfiguration als JSON");
+        editor.value = JSON.stringify(agent.configurationDraft,null,2); editor.readOnly = agent.enabled;
+        const save = document.createElement("button"); save.type = "button"; save.className = "btn primary";
+        save.textContent = "Neue Version speichern"; save.disabled = agent.enabled;
+        let version = agent.configurationVersion;
+        save.addEventListener("click",async()=>{
+          if (workspace !== state.workspaceId || !modal.open || !editor.isConnected) return;
+          let profile; try { profile = JSON.parse(editor.value); } catch { toast("Ungültiges JSON"); return; }
+          if (!window.confirm("Konfigurationsentwurf aktualisieren? Keine Aktivierung.")) return;
+          save.disabled = true;
+          try {
+            const updated = await api("/api/agents/"+encodeURIComponent(id)+"/configuration-draft",{method:"PATCH",body:JSON.stringify({profile,expectedVersion:version,confirm:true})});
+            if (workspace !== state.workspaceId || !editor.isConnected) return;
+            version = updated.configurationVersion;
+            editor.value = JSON.stringify(updated.configurationDraft,null,2);
+            status.textContent = "Version "+version+" · Deaktiviert";
+            toast("Konfigurationsentwurf aktualisiert");
+          } catch(err) { if (workspace === state.workspaceId && err?.status !== 401) toast(errorText(err)); }
+          finally { save.disabled = false; }
+        });
+        body.append(title,status,editor,save); modal.showModal();
         return;
       }
       if (name === "setup-agent-profile") {
