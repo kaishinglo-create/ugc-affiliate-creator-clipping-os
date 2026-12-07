@@ -1278,12 +1278,13 @@ function setupCenter() {
   const other = providers.filter(p=>!groups.some(group=>group.keys.includes(p.key)));
   const agentAvailable = !!(snapshot && snapshot.ai && snapshot.ai.configured);
   const agentsSeeded = !!(snapshot && snapshot.agents && snapshot.agents.length);
+  const agentsKnown = !!(snapshot && Array.isArray(snapshot.agents));
   const checks = [
     { name:"Workspace", done:!!state.workspaceId, note:"Angemeldet und Workspace ausgewählt" },
     { name:"Verschlüsselter Credential Store", done:health.credentialStoreAvailable===true, note:health.credentialStoreAvailable?"Bereit":"Backend-Master-Key prüfen" },
     { name:"Externe API-Verbindung", done:connected.length>0, note:connected.length+" erfolgreich live getestete Provider" },
     { name:"Agenten-KI", done:agentAvailable, note:agentAvailable?"Laut Backend konfiguriert":"Provider-Runtime serverseitig noch nicht aktiviert" },
-    { name:"Company Agents", done:agentsSeeded, note:agentsSeeded?String(snapshot.agents.length)+" Agenten angelegt":"Noch keine Company Agents – als Admin initialisieren" },
+    { name:"Company Agents", done:agentsSeeded, note:agentsSeeded?String(snapshot.agents.length)+" Agenten angelegt":agentsKnown?"Noch keine Company Agents – als Admin initialisieren":"Status nicht abrufbar" },
   ];
   return heading("UGC Setup Center","Schritt für Schritt starten – der Status kommt aus deinem Workspace und der API.")+
     '<div class="stats">'+stat("Workspace",state.workspaceId?"Aktiv":"Fehlt","Session-gebunden","✓")+
@@ -1294,7 +1295,7 @@ function setupCenter() {
       '<p>'+(check.done?tag("OK","green"):tag("OFFEN","orange"))+' <strong>'+esc(String(i+1)+". "+check.name)+'</strong> – '+esc(check.note)+'</p>').join("")+
       '<p class="sub">Gespeichert bedeutet nicht verbunden. Ein echter CONNECTED-Status erfordert einen erfolgreichen API-Test. Kostenpflichtige Tests nur bewusst starten.</p>'+
       '<button class="btn" data-action="setup-refresh">Status aktualisieren</button> '+
-      (agentsSeeded ? "" : '<button class="btn" data-action="setup-seed">Company Agents anlegen</button> ')+
+      (agentsKnown && !agentsSeeded ? '<button class="btn" data-action="setup-seed">Company Agents anlegen</button> ' : "")+
       '<button class="btn primary" data-view="agents">Agent Control öffnen</button></section>'+
     sections+
     '<section class="panel"><h2>Weitere Integrationen</h2><div class="cards">'+(other.length?other.map(providerCard).join(""):'<p>Keine weiteren Adapter.</p>')+'</div></section>'+
