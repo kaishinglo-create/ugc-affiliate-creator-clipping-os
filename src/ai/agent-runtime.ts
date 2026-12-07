@@ -70,15 +70,15 @@ export async function runAgentTask(input: AgentTaskInput): Promise<any> {
   };
   const withRuntime = (output: any) => ({ ...output, _runtime: runtimeContext });
   // The deterministic planner may read real workspace rows asynchronously.
-  const deterministicOutput = withRuntime(await Promise.resolve(input.deterministic()));
-  if (mode === 'off') return markDeterministicOutput(deterministicOutput, 'mode_off');
+  const deterministicOutput = async () => withRuntime(await Promise.resolve(input.deterministic()));
+  if (mode === 'off') return markDeterministicOutput(await deterministicOutput(), 'mode_off');
 
   const provider = input.provider ?? defaultProvider();
   if (!isAIConfigured(provider)) {
     if (mode === 'required') {
       throw new AIConfigurationError('AI_NOT_CONFIGURED', { department: input.departmentKey, mode });
     }
-    return markDeterministicOutput(deterministicOutput, 'ai_unconfigured');
+    return markDeterministicOutput(await deterministicOutput(), 'ai_unconfigured');
   }
 
   const spec = getAgentSpec(input.departmentKey);
@@ -132,7 +132,7 @@ export async function runAgentTask(input: AgentTaskInput): Promise<any> {
     // output stays labelled); required mode and upstream failures still fail.
     if (mode === 'auto' && (error instanceof AIUsageLimitError || error instanceof AIConfigurationError)) {
       return markDeterministicOutput(
-        deterministicOutput,
+        await deterministicOutput(),
         error instanceof AIUsageLimitError ? 'budget_exhausted' : 'ai_unconfigured',
       );
     }
