@@ -2342,6 +2342,30 @@ function installAutofill() {
               for (const key of ["tasks","skills","requestedIntegrations"]) if (!Array.isArray(draft[key]) || draft[key].some(value => typeof value !== "string")) throw new Error("INVALID_SETUP_DRAFT");
               return draft;
             }
+            const editor = document.createElement("div");
+            editor.className = "field-grid";
+            const fields = new Map();
+            for (const [key,label,multi] of [["name","Agentenname",false],["role","Rolle",false],["instructions","Anweisungen",true],["tasks","Aufgaben (eine pro Zeile)",true],["skills","Skills (eine pro Zeile)",true],["requestedIntegrations","Integrationen (eine pro Zeile)",true]]) {
+              const wrapper = document.createElement("label");
+              wrapper.className = "field full";
+              wrapper.textContent = label;
+              const field = document.createElement(multi ? "textarea" : "input");
+              if (multi) field.rows = key === "instructions" ? 6 : 3;
+              fields.set(key,field);
+              wrapper.appendChild(field);
+              editor.appendChild(wrapper);
+              field.addEventListener("input",()=>{
+                const draft = JSON.parse(content.value);
+                draft[key] = ["tasks","skills","requestedIntegrations"].includes(key) ? field.value.split("\n").map(v=>v.trim()).filter(Boolean) : field.value;
+                content.value = JSON.stringify(draft,null,2);
+              });
+            }
+            function syncEditor() {
+              const draft = JSON.parse(content.value);
+              for (const [key,field] of fields) field.value = Array.isArray(draft[key]) ? draft[key].join("\n") : String(draft[key] ?? "");
+            }
+            syncEditor();
+            content.hidden = true;
             const note = document.createElement("p");
             note.textContent = "Alle Entwurfsfelder können hier bearbeitet werden. Berechtigungen und Aktivierung werden nicht übernommen.";
             const apply = document.createElement("button");
@@ -2374,6 +2398,7 @@ function installAutofill() {
                 note.textContent = "Konfigurationsversion "+saved.agent.configurationVersion+". Keine aktiven Tool-Berechtigungen.";
                 save.textContent = "Gespeichert";
                 content.readOnly = true;
+                for (const field of fields.values()) field.disabled = true;
                 apply.disabled = true;
                 const reload = document.createElement("button");
                 reload.type = "button"; reload.className = "btn";
@@ -2383,7 +2408,7 @@ function installAutofill() {
                   reload.disabled = true;
                   try {
                     const loaded = await api("/api/agents/"+encodeURIComponent(saved.agent.id)+"/configuration-draft");
-                    if (form.isConnected && workspace === state.workspaceId) content.value = JSON.stringify(loaded.agent.configurationDraft,null,2);
+                    if (form.isConnected && workspace === state.workspaceId) { content.value = JSON.stringify(loaded.agent.configurationDraft,null,2); syncEditor(); }
                   } catch(err) { if (workspace === state.workspaceId && err?.status !== 401) toast(errorText(err)); }
                   finally { reload.disabled = false; }
                 });
@@ -2394,7 +2419,7 @@ function installAutofill() {
                 save.disabled = false;
               }
             });
-            preview.append(heading,content,note,apply,save);
+            preview.append(heading,editor,content,note,apply,save);
           } catch (err) {
             if (form.isConnected && workspace === state.workspaceId && err?.status !== 401) toast("Agent Auto Setup: "+errorText(err));
           } finally { setup.disabled = false; }
