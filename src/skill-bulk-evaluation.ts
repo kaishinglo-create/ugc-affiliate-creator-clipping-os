@@ -33,23 +33,16 @@ export async function listSkillEvaluationOverview(workspaceId: string) {
       where: { workspaceId },
       orderBy: { key: 'asc' },
       take: MAX_SKILLS + 1,
-      include: { versions: { orderBy: { version: 'desc' }, take: 1, select: { id: true, version: true, status: true } } },
+      include: { versions: { orderBy: { version: 'desc' }, take: 1, select: {
+        id: true, version: true, status: true,
+        evaluations: { where: { workspaceId }, orderBy: [{ createdAt: 'desc' }, { id: 'desc' }], take: 1,
+          select: { outcome: true, score: true, createdAt: true } },
+      } } },
     });
     if (skills.length > MAX_SKILLS) throw new SkillBatchError('SKILL_BATCH_TOO_LARGE');
-    const latest = new Map<string, any>();
-    for (const skill of skills) {
-      const version = skill.versions[0];
-      if (!version) continue;
-      const evaluation = await tx.skillEvaluation.findFirst({
-        where: { workspaceId, skillVersionId: version.id },
-        orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
-        select: { outcome: true, score: true, createdAt: true },
-      });
-      if (evaluation) latest.set(version.id, evaluation);
-    }
     const rows: SkillEvaluationRow[] = skills.map((skill: any) => {
       const version = skill.versions[0] ?? null;
-      const evaluation = version ? latest.get(version.id) : null;
+      const evaluation = version?.evaluations[0] ?? null;
       return {
         skillId: skill.id,
         key: skill.key,
