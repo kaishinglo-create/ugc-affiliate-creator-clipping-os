@@ -1610,7 +1610,7 @@ async function wireEvents() {
           form.appendChild(wrapper);
         }
         const providerInput = document.createElement("select");
-        for (const [value,label] of [["","Systemstandard"],["opencode-go","OpenCode Go"],["opencode-zen","OpenCode Zen"]]) {
+        for (const [value,label] of [["","Systemstandard"],["opencode-go","OpenCode Go"],["opencode-zen","OpenCode Zen"],["openai","OpenAI / ChatGPT"],["anthropic","Anthropic / Claude"]]) {
           const option = document.createElement("option");
           option.value = value;
           option.textContent = label;
@@ -1629,11 +1629,12 @@ async function wireEvents() {
           modelInput.value = current && selected?.models?.includes(current) ? current : "";
           providerStatus.textContent = !selected ? "Systemstandard" : (selected.configured ? "Serverseitig konfiguriert" : "Serverseitig nicht konfiguriert") + " – Live-Verbindung ungeprüft";
           if (current && !selected?.models?.includes(current)) providerStatus.textContent += "; bisheriges Modell nicht mehr freigegeben.";
+          if (["openai","anthropic"].includes(providerInput.value)) providerStatus.textContent += " – kostenpflichtige API; serverseitige Freigabe erforderlich.";
+          submit.disabled = Boolean(selected && (!selected.configured || !selected.models?.length));
         }
         field("Serverseitig freigegebenes Modell",modelInput);
         form.appendChild(providerStatus);
         providerInput.addEventListener("change",refreshModels);
-        refreshModels();
         const limitInput = document.createElement("input");
         limitInput.type = "number";
         limitInput.min = "0";
@@ -1652,6 +1653,7 @@ async function wireEvents() {
         submit.textContent = "Profil speichern";
         submit.className = "btn primary";
         form.append(cancel,submit);
+        refreshModels();
         dialog.appendChild(form);
         document.body.appendChild(dialog);
         a.disabled = true;
@@ -1666,7 +1668,7 @@ async function wireEvents() {
         const provider = providerInput.value;
         const model = modelInput.value.trim();
         const rawLimit = limitInput.value;
-        if (!["","opencode-zen","opencode-go"].includes(provider)) throw new Error("INVALID_PROVIDER");
+        if (!["","opencode-zen","opencode-go","openai","anthropic"].includes(provider)) throw new Error("INVALID_PROVIDER");
         if (rawLimit !== "" && (!/^\d+$/.test(rawLimit) || Number(rawLimit)>100000)) throw new Error("INVALID_LIMIT");
         a.disabled = true;
         try {
