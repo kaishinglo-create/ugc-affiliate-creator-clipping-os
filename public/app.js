@@ -1289,7 +1289,7 @@ function setupCenter() {
   const readinessRows = Array.isArray(readiness?.agents) ? readiness.agents : null;
   const readinessPanel = '<section class="panel"><h2>Agent Readiness Center</h2><p class="sub">Konfigurationsprüfung – kein Nachweis einer erfolgreichen Live-Ausführung.</p>'+
     (readinessRows ? '<p>Provider: '+esc(readiness.provider)+' · '+esc(String(readinessRows.filter(a=>a.configurationReady).length))+' / '+esc(String(readinessRows.length))+' konfigurationsbereit</p><div class="table-wrap"><table><thead><tr><th>Agent</th><th>Abteilung</th><th>Aktive Skills</th><th>Konfiguration</th><th>Blocker</th><th>Steuerung</th></tr></thead><tbody>'+
-      readinessRows.map(a=>'<tr><td>'+esc(a.name)+'</td><td>'+esc(a.department)+'</td><td>'+esc(String(a.activeSkills))+' / '+esc(String(a.skills))+'</td><td>'+(a.configurationReady?tag("Bereit","green"):tag("Offen","orange"))+'</td><td>'+esc((a.blockers || []).join(", ") || "Keine bekannten") +'</td><td><button class="btn" data-action="setup-agent-toggle" data-agent-id="'+esc(a.id)+'" data-enabled="'+(a.enabled===true?"false":"true")+'">'+(a.enabled===true?"Deaktivieren":"Aktivieren")+'</button> <button class="btn" data-action="setup-agent-profile" data-agent-id="'+esc(a.id)+'">Profil bearbeiten</button> <button class="btn" data-action="setup-agent-draft" data-agent-id="'+esc(a.id)+'">Konfigurationsentwurf</button><p class="sub">'+esc(a.aiProvider || "Systemstandard")+' · '+esc(a.aiModel || "Standardmodell")+' · Limit: '+esc(String(a.dailyRequestLimit ?? "Standard"))+'</p></td></tr>').join("")+'</tbody></table></div>' : '<p>Status nicht verfügbar. Backend oder Zugriffsrechte prüfen.</p>')+'</section>';
+      readinessRows.map(a=>'<tr><td>'+esc(a.name)+'</td><td>'+esc(a.department)+'</td><td>'+esc(String(a.activeSkills))+' / '+esc(String(a.skills))+'</td><td>'+(a.configurationReady?tag("Bereit","green"):tag("Offen","orange"))+'</td><td>'+esc((a.blockers || []).join(", ") || "Keine bekannten") +'</td><td><button class="btn" data-action="setup-agent-toggle" data-agent-id="'+esc(a.id)+'" data-enabled="'+(a.enabled===true?"false":"true")+'">'+(a.enabled===true?"Deaktivieren":"Aktivieren")+'</button> <button class="btn" data-action="setup-agent-profile" data-agent-id="'+esc(a.id)+'">Profil bearbeiten</button> <button class="btn" data-action="setup-agent-draft" data-agent-id="'+esc(a.id)+'">Konfigurationsentwurf</button> <button class="btn" data-action="setup-agent-preflight" data-agent-id="'+esc(a.id)+'">Agent prüfen</button><p class="sub">'+esc(a.aiProvider || "Systemstandard")+' · '+esc(a.aiModel || "Standardmodell")+' · Limit: '+esc(String(a.dailyRequestLimit ?? "Standard"))+'</p></td></tr>').join("")+'</tbody></table></div>' : '<p>Status nicht verfügbar. Backend oder Zugriffsrechte prüfen.</p>')+'</section>';
   const skillPanel = '<section class="panel"><h2>Skill-Evaluation</h2>'+
     '<p class="sub">Lokale, deterministische Prüfungen. Erfolgreich evaluiert bedeutet nicht automatisch aktiviert oder produktiv ausgeführt.</p>'+
     (skills ? '<p>'+esc(String(skills.passed))+' bestanden · '+esc(String(skills.failed))+' fehlgeschlagen · '+
@@ -1508,6 +1508,31 @@ async function wireEvents() {
           if (workspace !== state.workspaceId || state.view !== "setup") return;
           toast(String(result.evaluated)+" Skill-Versionen geprüft; "+String(result.errors)+" technische Fehler");
           await loadView("setup");
+        } finally { a.disabled = false; }
+        return;
+      }
+      if (name === "setup-agent-preflight") {
+        const workspace = state.workspaceId;
+        const id = a.dataset.agentId;
+        a.disabled = true;
+        try {
+          const result = await api("/api/agents/"+encodeURIComponent(id)+"/preflight");
+          if (workspace !== state.workspaceId || state.view !== "setup") return;
+          const modal = $("#modal"), body = $("#modal-body");
+          body.replaceChildren();
+          const title = document.createElement("h2"); title.textContent = "Agent Test Center";
+          const summary = document.createElement("p");
+          summary.textContent = result.configurationReady === true ? "Technische Vorabprüfung bestanden" : "Konfiguration noch nicht bereit";
+          const labels = {configuration:"Freigegebene Konfiguration",aiMode:"KI-Modus",agentBudget:"Agentenlimit",provider:"Provider-Konfiguration",model:"Modell-Konfiguration",workspaceBudget:"Workspace-Budget",skills:"Skill-Verfügbarkeit"};
+          const list = document.createElement("ul");
+          for (const [key,label] of Object.entries(labels)) {
+            const item = document.createElement("li");
+            item.textContent = (result.checks?.[key] === true ? "✓ " : "✗ ")+label;
+            list.appendChild(item);
+          }
+          const note = document.createElement("p");
+          note.textContent = "Konfigurationsversion "+result.version+". Keine echte KI-Testanfrage, kein API- oder MCP-Verbindungstest. Keine Aktivierung.";
+          body.append(title,summary,list,note); modal.showModal();
         } finally { a.disabled = false; }
         return;
       }
