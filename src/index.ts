@@ -1532,6 +1532,44 @@ app.post('/api/agents/configuration-drafts', async (req, reply) => {
   return reply.code(201).send({ agent });
 });
 
+app.patch('/api/agents/:id/configuration-draft', async (req, reply) => {
+  const ctx = await requireAuthWorkspace(req, reply);
+  if (!ctx || !requireOperatorRole(ctx, reply)) return;
+  const id = (req.params as { id: string }).id;
+  const { z } = await import('zod');
+  const schema = z.object({
+    expectedVersion: z.number().int().min(1).max(2147483646),
+    confirm: z.literal(true),
+    profile: z.object({
+      name: z.string().trim().min(1).max(120),
+      role: z.enum(['affiliate-monitoring','analytics','ceo','coo','creative','finance','growth','publishing','qa','research','security','strategy','video']),
+      instructions: z.string().min(1).max(4000),
+      tasks: z.array(z.string().min(1).max(300)).min(1).max(12),
+      skills: z.array(z.string().min(1).max(200)).max(20),
+      requestedIntegrations: z.array(z.string().min(1).max(100)).max(15),
+    }).strict(),
+  }).strict();
+  const parsed = schema.safeParse(req.body);
+  if (!parsed.success) return reply.code(400).send({ error: 'INVALID_CONFIGURATION_DRAFT' });
+  const { expectedVersion, profile } = parsed.data;
+  const { listSkillEvaluationOverview } = await import('./skill-bulk-evaluation.js');
+  const overview = await listSkillEvaluationOverview(ctx.workspaceId);
+  const allowed = new Set(overview.rows.filter(row => row.enabled && row.versionStatus === 'ACTIVE' && row.outcome === 'passed').map(row => row.capability));
+  if (profile.skills.some(skill => !allowed.has(skill))) return reply.code(409).send({ error: 'DRAFT_SKILLS_NO_LONGER_AVAILABLE' });
+  const updated = await withWorkspaceTransaction(ctx.workspaceId, async (tx: any) => {
+    const changed = await tx.agentDefinition.updateMany({
+      where: { id, workspaceId: ctx.workspaceId, enabled: false, configurationVersion: expectedVersion },
+      data: { configurationDraft: profile, configurationVersion: { increment: 1 } },
+    });
+    if (changed.count !== 1) return false;
+    await tx.auditEvent.create({ data: { workspaceId: ctx.workspaceId, type: 'agent_configuration_draft_updated',
+      data: { agentId: id, version: expectedVersion + 1, actor: ctx.userId } } });
+    return true;
+  });
+  if (!updated) return reply.code(409).send({ error: 'DRAFT_VERSION_CONFLICT_OR_AGENT_ACTIVE' });
+  return { id, configurationDraft: profile, configurationVersion: expectedVersion + 1, enabled: false };
+});
+
 app.get('/api/agents/:id/configuration-draft', async (req, reply) => {
   const ctx = await requireAuthWorkspace(req, reply);
   if (!ctx || !requireOperatorRole(ctx, reply)) return;
