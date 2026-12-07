@@ -65,19 +65,24 @@ export async function loadActiveSkills(
         const evaluation = await getLatestEvaluation(workspaceId, skill.id, version.version);
         if (!evaluation || evaluation.outcome !== 'passed') continue;
         const dependencies: any[] = Array.isArray(version.dependencies) ? version.dependencies : [];
-        let dependenciesOk = true;
-        for (const dependency of dependencies) {
-          const target = byKey.get(String(dependency?.key));
-          if (!target || target.id === skill.id) { dependenciesOk = false; break; }
-          const active = await activeVersionFor(tx, workspaceId, target.id);
-          if (!active || !verifyVersionHash(active)
-            || (dependency.version != null && (!Number.isSafeInteger(dependency.version) || dependency.version !== active.version))
-            || !evaluateSkillBehaviour((active.payload ?? {}) as Record<string, unknown>).ok) {
-            dependenciesOk = false; break;
+        const validateDependencies = async (items: any[], ancestors: Set<string>): Promise<boolean> => {
+          if (ancestors.size > 32 || items.length > 64) return false;
+          for (const dependency of items) {
+            const target = byKey.get(String(dependency?.key));
+            if (!target || ancestors.has(target.id)) return false;
+            const active = await activeVersionFor(tx, workspaceId, target.id);
+            if (!active || !verifyVersionHash(active)
+              || (dependency.version != null && (!Number.isSafeInteger(dependency.version) || dependency.version !== active.version))
+              || !evaluateSkillBehaviour((active.payload ?? {}) as Record<string, unknown>).ok) return false;
+            const evaluation = await getLatestEvaluation(workspaceId, target.id, active.version);
+            if (evaluation?.outcome !== 'passed') return false;
+            if (++visitedDependencies > 256) return false;
+            if (!await validateDependencies(Array.isArray(active.dependencies) ? active.dependencies : [], new Set([...ancestors, target.id]))) return false;
           }
-          const dependencyEvaluation = await getLatestEvaluation(workspaceId, target.id, active.version);
-          if (dependencyEvaluation?.outcome !== 'passed') { dependenciesOk = false; break; }
-        }
+          return true;
+        };
+        let visitedDependencies = 0;
+        const dependenciesOk = await validateDependencies(dependencies, new Set<string>([skill.id]));
         if (!dependenciesOk) continue;
         const payload = (version.payload ?? {}) as Record<string, unknown>;
         const behaviour = evaluateSkillBehaviour(payload);
