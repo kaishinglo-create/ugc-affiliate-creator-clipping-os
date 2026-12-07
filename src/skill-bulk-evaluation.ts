@@ -4,6 +4,7 @@
  */
 import { withWorkspaceTransaction } from '../lib/db.js';
 import { evaluateSkillVersion } from './skill-evaluation.js';
+import { activateSkillVersion } from './skill-versioning.js';
 
 const MAX_SKILLS = 100;
 
@@ -88,4 +89,25 @@ export async function evaluateSkillsBulk(workspaceId: string, actor: string | nu
     }
   }
   return { evaluated, skipped, errors, failures, overview: await listSkillEvaluationOverview(workspaceId) };
+}
+
+/** Explicit operator action; never evaluates or activates unreviewed versions. */
+export async function activatePassedSkillsBulk(workspaceId: string, actor: string | null) {
+  const snapshot = await listSkillEvaluationOverview(workspaceId);
+  let activated = 0;
+  let skipped = 0;
+  const failures: { skillId: string; key: string; error: string }[] = [];
+  for (const row of snapshot.rows) {
+    if (!row.enabled || row.version === null || row.outcome !== 'passed' || row.versionStatus !== 'DRAFT') {
+      skipped++;
+      continue;
+    }
+    try {
+      await activateSkillVersion(workspaceId, row.skillId, row.version, actor);
+      activated++;
+    } catch {
+      failures.push({ skillId: row.skillId, key: row.key, error: 'ACTIVATION_BLOCKED' });
+    }
+  }
+  return { activated, skipped, errors: failures.length, failures, overview: await listSkillEvaluationOverview(workspaceId) };
 }
