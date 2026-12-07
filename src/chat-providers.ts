@@ -84,6 +84,12 @@ export async function sendProviderChat(
 ) {
   const { endpoint, model } = CHAT_PROVIDERS[provider];
   const maxTokens = options.maxTokens ?? 1024;
+  if (!Number.isSafeInteger(maxTokens) || maxTokens < 1 || maxTokens > 4096) {
+    throw new ChatProviderError('CHAT_INVALID_TOKEN_LIMIT', 400);
+  }
+  if (!apiKey.trim()) throw new ChatProviderError('CHAT_PROVIDER_CREDENTIAL_REQUIRED', 403);
+  const validated = chatInput.safeParse({ provider, messages });
+  if (!validated.success) throw new ChatProviderError('INVALID_CHAT_INPUT', 400);
   const headers: Record<string, string> = { 'content-type': 'application/json' };
   let body: Record<string, unknown>;
   if (provider === 'claude_chat') {
