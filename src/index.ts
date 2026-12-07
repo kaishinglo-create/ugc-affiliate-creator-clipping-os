@@ -1417,6 +1417,7 @@ app.post('/api/agent-tasks/:id/run', { config: { rateLimit: { max: 12, timeWindo
     return { row } as const;
   });
   if (!task.row) return reply.code(task.error === 'NOT_FOUND' ? 404 : 409).send({ error: task.error });
+  if (task.row.status !== 'queued') return reply.code(409).send({ error: 'AGENT_TASK_NOT_QUEUED' });
   const goal = JSON.stringify({ task: task.row.name, input: task.row.input });
   if (goal.length > 8000) return reply.code(400).send({ error: 'AGENT_INPUT_TOO_LARGE' });
   // Delegate to the existing durable orchestration queue; never claim completion here.
