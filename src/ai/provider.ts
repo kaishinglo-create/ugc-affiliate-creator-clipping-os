@@ -306,3 +306,53 @@ export class OpenCodeGoProvider implements AIProvider {
     }
   }
 }
+
+
+/** Direct paid transports; disabled unless the operator explicitly approves a model. */
+export class DirectPaidProvider implements AIProvider {
+  constructor(readonly name: 'openai' | 'anthropic', private readonly fetchImpl: typeof fetch = fetch) {}
+  private get prefix(): string { return this.name === 'openai' ? 'OPENAI' : 'ANTHROPIC'; }
+  get approvedModel(): string { return String(process.env[this.prefix + '_AGENT_MODEL'] ?? '').trim(); }
+  get configured(): boolean {
+    return process.env[this.prefix + '_AGENT_PAID_MODE_ENABLED'] === '1'
+      && Boolean(process.env[this.prefix + '_API_KEY']?.trim())
+      && /^[a-zA-Z0-9._-]{1,100}$/.test(this.approvedModel);
+  }
+  async chat(request: AIRequest): Promise<AIResult> {
+    if (!this.configured) throw new AIConfigurationError('AI_NOT_CONFIGURED', { provider: this.name });
+    const model = this.approvedModel;
+    if (request.model !== model) throw new AIConfigurationError('AI_MODEL_NOT_APPROVED');
+    const key = String(process.env[this.prefix + '_API_KEY']).trim();
+    const openai = this.name === 'openai';
+    const signal = AbortSignal.timeout(Math.max(1, Math.min(120000, Math.floor(request.timeoutMs || 30000))));
+    assertStopClear('provider_request');
+    try {
+      const response = await this.fetchImpl(openai ? 'https://api.openai.com/v1/chat/completions' : 'https://api.anthropic.com/v1/messages', {
+        method: 'POST', redirect: 'error', signal,
+        headers: openai ? { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' }
+          : { 'x-api-key': key, 'anthropic-version': '2023-06-01', 'Content-Type': 'application/json' },
+        body: JSON.stringify(openai
+          ? { model, messages: request.messages, max_completion_tokens: 1024, stream: false }
+          : { model, max_tokens: 1024, system: request.messages.filter(m => m.role === 'system').map(m => m.content).join('\n'), messages: request.messages.filter(m => m.role !== 'system') }),
+      });
+      if (!response.ok) {
+        await response.body?.cancel().catch(() => undefined);
+        throw new AIUpstreamError('AI_UPSTREAM_ERROR:' + response.status, { httpStatus: response.status, retryable: false });
+      }
+      const data = await response.json();
+      if (data?.model !== model) throw new AIConfigurationError('AI_MODEL_NOT_APPROVED');
+      const content = openai ? data?.choices?.[0]?.message?.content
+        : Array.isArray(data?.content) ? data.content.filter((part: any) => part?.type === 'text').map((part: any) => part.text).join('\n') : null;
+      if (typeof content !== 'string' || !content.trim() || content.length > 128000)
+        throw new AIUpstreamError('AI_UPSTREAM_ERROR:INVALID_RESPONSE');
+      const token = (v: unknown) => typeof v === 'number' && Number.isSafeInteger(v) && v >= 0 ? v : null;
+      const promptTokens = token(openai ? data?.usage?.prompt_tokens : data?.usage?.input_tokens);
+      const completionTokens = token(openai ? data?.usage?.completion_tokens : data?.usage?.output_tokens);
+      return { model, content, usage: { promptTokens, completionTokens,
+        totalTokens: promptTokens !== null && completionTokens !== null ? token(promptTokens + completionTokens) : null } };
+    } catch (error) {
+      if (error instanceof AIConfigurationError || error instanceof AIUpstreamError) throw error;
+      throw new AIUpstreamError(signal.aborted ? 'AI_TIMEOUT' : 'AI_UPSTREAM_ERROR', { retryable: false });
+    }
+  }
+}
