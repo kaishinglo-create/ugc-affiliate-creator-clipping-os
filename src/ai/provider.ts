@@ -234,6 +234,8 @@ export class OpenCodeRuntimeProvider implements AIProvider {
         tools: { '*': false },
         parts: [{ type: 'text', text: JSON.stringify(request.messages) }],
       });
+      if (result?.info?.role !== undefined && result.info.role !== 'assistant') throw new AIUpstreamError('AI_UPSTREAM_ERROR:INVALID_RESPONSE_ROLE');
+      if (result?.info?.error) throw new AIUpstreamError('AI_UPSTREAM_ERROR:AGENT_FAILED');
       if (result?.info?.providerID !== 'opencode' || result?.info?.modelID !== model.slice(9)) throw new AIConfigurationError('AI_MODEL_NOT_FREE');
       const content = Array.isArray(result?.parts) ? result.parts.filter((part: {type?: string; text?: string}) => part.type === 'text' && typeof part.text === 'string').map((part: {text: string}) => part.text).join('\n') : '';
       if (!content.trim()) throw new AIUpstreamError('AI_UPSTREAM_ERROR:EMPTY_RESPONSE');
