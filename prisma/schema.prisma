@@ -728,6 +728,8 @@ model AgentDefinition {
   aiProvider   String?
   aiModel      String?
   dailyRequestLimit Int?
+  configurationDraft Json?
+  configurationVersion Int @default(0)
   enabled      Boolean     @default(true)
   createdAt    DateTime    @default(now())
   updatedAt    DateTime    @updatedAt
