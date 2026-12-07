@@ -725,6 +725,9 @@ model AgentDefinition {
   name         String
   role         String
   capabilities Json
+  aiProvider   String?
+  aiModel      String?
+  dailyRequestLimit Int?
   enabled      Boolean     @default(true)
   createdAt    DateTime    @default(now())
   updatedAt    DateTime    @updatedAt
