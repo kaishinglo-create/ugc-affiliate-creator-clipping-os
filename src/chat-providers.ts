@@ -15,6 +15,13 @@ export const CHAT_PROVIDERS = {
     portal: 'https://platform.claude.com/settings/keys',
     docs: 'https://platform.claude.com/docs/en/api/messages/create',
   },
+  opencode_go_chat: {
+    name: 'OpenCode Go',
+    model: 'kimi-k3',
+    endpoint: 'https://opencode.ai/inference/go/openai/v1/chat/completions',
+    portal: 'https://opencode.ai/console/go',
+    docs: 'https://opencode.ai/docs/console/go/',
+  },
   opencode_chat: {
     name: 'OpenCode Zen',
     model: 'big-pickle',
@@ -27,7 +34,7 @@ export const CHAT_PROVIDERS = {
 export type ChatProvider = keyof typeof CHAT_PROVIDERS;
 
 export const chatInput = z.object({
-  provider: z.enum(['openai_chat', 'claude_chat', 'opencode_chat']),
+  provider: z.enum(['openai_chat', 'claude_chat', 'opencode_chat', 'opencode_go_chat']),
   messages: z.array(z.object({
     role: z.enum(['user', 'assistant']),
     content: z.string().trim().min(1).max(8000),
