@@ -1484,8 +1484,25 @@ app.patch('/api/agents/:id/configuration', async (req, reply) => {
     ...('dailyRequestLimit' in body ? { dailyRequestLimit: body.dailyRequestLimit as number | null } : {}),
   };
   const result = await withWorkspaceTransaction(ctx.workspaceId, async (tx: any) => {
+    const current = await tx.agentDefinition.findFirst({ where: { id, workspaceId: ctx.workspaceId } });
+    if (!current) return 'missing';
+    if (changes.enabled === true && current.configurationVersion > 0) {
+      if (current.approvedConfigurationVersion !== current.configurationVersion || !current.approvedConfiguration) return 'blocked';
+      const profile = current.approvedConfiguration;
+      if (profile.role !== current.role || profile.name !== current.name || !Array.isArray(profile.skills)) return 'blocked';
+      const { loadActiveSkills } = await import('./skill-runtime.js');
+      const available = await loadActiveSkills(ctx.workspaceId, current.role);
+      if (profile.skills.some((capability: string) => !available.some(skill => skill.capability === capability))) return 'blocked';
+      const { defaultProvider, agentMode, dailyRequestLimit } = await import('./ai/gateway.js');
+      try {
+        const provider = defaultProvider(('aiProvider' in changes ? changes.aiProvider : current.aiProvider) ?? undefined);
+        if (!provider.configured || agentMode() === 'off' || dailyRequestLimit() <= 0
+          || ('dailyRequestLimit' in changes ? changes.dailyRequestLimit : current.dailyRequestLimit) === 0) return 'blocked';
+      } catch { return 'blocked'; }
+    }
     const changed = await tx.agentDefinition.updateMany({
-      where: { id, workspaceId: ctx.workspaceId }, data: changes,
+      where: { id, workspaceId: ctx.workspaceId, configurationVersion: current.configurationVersion,
+        approvedConfigurationVersion: current.approvedConfigurationVersion }, data: changes,
     });
     if (changed.count !== 1) return false;
     await tx.auditEvent.create({ data: {
@@ -1494,7 +1511,9 @@ app.patch('/api/agents/:id/configuration', async (req, reply) => {
     } });
     return true;
   });
-  if (!result) return reply.code(404).send({ error: 'AGENT_NOT_FOUND' });
+  if (result === 'blocked') return reply.code(409).send({ error: 'AGENT_ACTIVATION_PREFLIGHT_FAILED' });
+  if (result === 'missing') return reply.code(404).send({ error: 'AGENT_NOT_FOUND' });
+  if (!result) return reply.code(409).send({ error: 'AGENT_CONFIGURATION_CHANGED' });
   return { id, ...changes };
 });
 
