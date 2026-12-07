@@ -1332,6 +1332,41 @@ app.post('/api/incidents/:id/resolve', async (req, reply) => {
 
 // Multi-agent
 // Draft-only autofill for explicitly supported forms. Never writes generated values.
+app.post('/api/ai/agent-setup', async (req, reply) => {
+  const ctx = await requireAuthWorkspace(req, reply);
+  if (!ctx || !requireOperatorRole(ctx, reply)) return;
+  const body = req.body as { goal?: unknown } | null;
+  if (!body || typeof body.goal !== 'string' || !body.goal.trim() || body.goal.length > 4000)
+    return reply.code(400).send({ error: 'INVALID_SETUP_GOAL' });
+  const { z } = await import('zod');
+  const { generateStructured, agentMode } = await import('./ai/gateway.js');
+  const { listSkillEvaluationOverview } = await import('./skill-bulk-evaluation.js');
+  if (agentMode() === 'off') return reply.code(503).send({ error: 'AI_DISABLED' });
+  try {
+    const overview = await listSkillEvaluationOverview(ctx.workspaceId);
+    const available = [...new Set(overview.rows.filter(row => row.enabled && row.versionStatus === 'ACTIVE' && row.outcome === 'passed').map(row => row.capability))].slice(0,100);
+    const schema = z.object({
+      name: z.string().min(1).max(120),
+      role: z.enum(['affiliate-monitoring','analytics','ceo','coo','creative','finance','growth','publishing','qa','research','security','strategy','video']),
+      instructions: z.string().min(1).max(4000),
+      tasks: z.array(z.string().min(1).max(300)).min(1).max(12),
+      skills: z.array(z.string().refine(value => available.includes(value))).max(20),
+      requestedIntegrations: z.array(z.string().min(1).max(100)).max(15),
+    }).strict();
+    const result = await generateStructured({
+      workspaceId: ctx.workspaceId, agentKey: 'creative', departmentKey: 'creative',
+      action: 'agent_setup_draft', goal: body.goal,
+      systemPrompt: 'Return JSON with name, role, instructions, tasks, skills, requestedIntegrations. Role must be a supported department key. Skills must be selected only from the supplied evaluated active capability list. Integrations are proposals, not permissions. Never invent credentials or grant access.',
+      userPrompt: JSON.stringify({ goal: body.goal, availableSkills: available }), schema,
+    });
+    return { draft: true, profile: { ...result.data, enabled: false, aiProvider: null, aiModel: null, dailyRequestLimit: 0,
+      permissions: { autoPublish: false, autoSpend: false, manageCredentials: false } },
+      provider: result.provider, model: result.model };
+  } catch {
+    return reply.code(503).send({ error: 'AGENT_SETUP_UNAVAILABLE' });
+  }
+});
+
 app.post('/api/ai/autofill', async (req, reply) => {
   const ctx = await requireAuthWorkspace(req, reply);
   if (!ctx || !requireOperatorRole(ctx, reply)) return;
