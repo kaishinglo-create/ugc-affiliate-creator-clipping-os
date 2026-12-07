@@ -107,6 +107,7 @@ function sanitizeError(error: unknown): string {
 
 export async function ensureDepartments(workspaceId: string): Promise<any[]> {
   return withWorkspaceTransaction(workspaceId, async (tx) => {
+    await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext(${workspaceId}), hashtext(${'departments'}))::text`;
     const existing = (await tx.department.findMany({ where: { workspaceId } })) as any[];
     const byKey = new Map(existing.map((row: any) => [row.key, row]));
     const created: any[] = [];
@@ -133,6 +134,7 @@ export async function ensureDepartments(workspaceId: string): Promise<any[]> {
 
 export async function ensureCompanyAgents(workspaceId: string): Promise<any[]> {
   return withWorkspaceTransaction(workspaceId, async (tx) => {
+    await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext(${workspaceId}), hashtext(${'company-agents'}))::text`;
     const created: any[] = [];
     // One authoritative registry supplies every seeded identity. Existing rows
     // are matched by their stable name, so no data or relation is rewritten.
