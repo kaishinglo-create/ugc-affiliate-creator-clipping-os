@@ -92,6 +92,23 @@ describe('K.7 free-only operation', () => {
     expect(JSON.parse(String(transport.mock.calls[1][1]?.body)).tools).toEqual({ '*': false });
   });
 
+  it('rejects failed runtime messages and still cleans up the session', async () => {
+    vi.stubEnv('OPENCODE_RUNTIME_ENABLED', '1');
+    vi.stubEnv('OPENCODE_RUNTIME_ISOLATION_VERIFIED', '1');
+    vi.stubEnv('OPENCODE_SERVER_PASSWORD', 'test-only');
+    vi.stubEnv('OPENCODE_PORT', '4096');
+    for (const info of [{ role: 'user' }, { role: 'assistant', error: { name: 'failure' } }]) {
+      const transport = vi.fn<typeof fetch>()
+        .mockImplementationOnce(async () => Response.json({ id: 'session-test' }))
+        .mockImplementationOnce(async () => Response.json({ info: { providerID: 'opencode', modelID: 'big-pickle', ...info }, parts: [{ type: 'text', text: '{}' }] }))
+        .mockImplementation(async () => new Response(null, { status: 204 }));
+      const provider = new OpenCodeRuntimeProvider(transport);
+      await expect(provider.chat({ model: 'opencode/big-pickle', messages: [{ role: 'user', content: 'test' }] })).rejects.toThrow(/AI_UPSTREAM_ERROR/);
+      expect(transport.mock.calls.map(([,init]) => init?.method)).toEqual(['POST','POST','POST','DELETE']);
+      expect(JSON.parse(String(transport.mock.calls[0][1]?.body)).permissions).toEqual([{ action: '*', resource: '*', effect: 'deny' }]);
+    }
+  });
+
   it('requires explicit Zen activation and rejects unlisted models before network access', async () => {
     const fetchMock = vi.fn<typeof fetch>();
     vi.stubEnv('OPENCODE_ZEN_FREE_MODE_ENABLED', '0');
