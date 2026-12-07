@@ -2566,7 +2566,7 @@ app.get('/api/departments', async (req, reply) => {
 
 app.post('/api/departments/seed', async (req, reply) => {
   const ctx = await requireAuthWorkspace(req, reply);
-  if (!ctx) return;
+  if (!ctx || !requireOperatorRole(ctx, reply)) return;
   const mod = await import('./orchestration.js');
   await mod.ensureDepartments(ctx.workspaceId);
   await mod.ensureCompanyAgents(ctx.workspaceId);
@@ -2579,7 +2579,6 @@ app.get('/api/company/agents', async (req, reply) => {
   const ctx = await requireAuthWorkspace(req, reply);
   if (!ctx) return;
   const mod = await import('./orchestration.js');
-  await mod.ensureCompanyAgents(ctx.workspaceId);
   const rows = await withWorkspaceTransaction(ctx.workspaceId, (tx: any) => tx.agentDefinition.findMany({ where: { workspaceId: ctx.workspaceId }, orderBy: { createdAt: 'asc' } }));
   return { agents: rows };
 });
