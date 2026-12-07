@@ -11,6 +11,7 @@ export type AgentFallbackReason = 'mode_off' | 'ai_unconfigured' | 'budget_exhau
 export interface AgentTaskInput {
   workspaceId: string;
   departmentKey: string;
+  agentId?: string;
   action: string;
   goal: string;
   timeoutMs?: number;
@@ -57,6 +58,17 @@ export function markDeterministicOutput(output: any, fallbackReason: AgentFallba
 export async function runAgentTask(input: AgentTaskInput): Promise<any> {
   // Department runtime has no individual agent ID. Block a department when
   // registered definitions exist but all are disabled; preserve unseeded workspaces.
+  if (input.agentId !== undefined) {
+    const selected = await withWorkspaceTransaction<{ enabled: boolean; role: string } | null>(input.workspaceId, (tx: any) =>
+      tx.agentDefinition.findFirst({
+        where: { id: input.agentId, workspaceId: input.workspaceId },
+        select: { enabled: true, role: true },
+      }));
+    if (!selected || selected.role.toLowerCase() !== input.departmentKey.toLowerCase()) {
+      throw new AIConfigurationError('AGENT_NOT_AVAILABLE', { department: input.departmentKey });
+    }
+    if (!selected.enabled) throw new AIConfigurationError('AGENT_DISABLED', { department: input.departmentKey });
+  }
   const definitions = await withWorkspaceTransaction<{ enabled: boolean }[]>(input.workspaceId, (tx: any) =>
     tx.agentDefinition.findMany({
       where: { workspaceId: input.workspaceId, role: { equals: input.departmentKey, mode: 'insensitive' } },
