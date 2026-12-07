@@ -1592,13 +1592,68 @@ async function wireEvents() {
         const id = a.dataset.agentId;
         const agent = state.setup?.readiness?.agents?.find(row => row.id === id);
         if (!agent || state.setup.workspaceId !== workspace) throw new Error("AGENT_STATUS_UNAVAILABLE");
-        const provider = window.prompt("Provider: opencode-zen, opencode-go oder leer für Systemstandard", agent.aiProvider || "");
-        if (provider === null) return;
+        const dialog = document.createElement("dialog");
+        const form = document.createElement("form");
+        form.method = "dialog";
+        form.className = "field-grid";
+        const title = document.createElement("h2");
+        title.textContent = agent.name + " – KI-Profil";
+        form.appendChild(title);
+        function field(label,control) {
+          const wrapper = document.createElement("label");
+          wrapper.className = "field full";
+          wrapper.textContent = label;
+          wrapper.appendChild(control);
+          form.appendChild(wrapper);
+        }
+        const providerInput = document.createElement("select");
+        for (const [value,label] of [["","Systemstandard"],["opencode-go","OpenCode Go"],["opencode-zen","OpenCode Zen"]]) {
+          const option = document.createElement("option");
+          option.value = value;
+          option.textContent = label;
+          providerInput.appendChild(option);
+        }
+        providerInput.value = agent.aiProvider || "";
+        field("KI-Provider",providerInput);
+        const modelInput = document.createElement("input");
+        modelInput.value = agent.aiModel || "";
+        modelInput.placeholder = "Standardmodell";
+        modelInput.maxLength = 100;
+        field("Serverseitig freigegebenes Modell",modelInput);
+        providerInput.addEventListener("change",()=>{ modelInput.value = providerInput.value === agent.aiProvider ? agent.aiModel || "" : ""; });
+        const limitInput = document.createElement("input");
+        limitInput.type = "number";
+        limitInput.min = "0";
+        limitInput.max = "100000";
+        limitInput.step = "1";
+        limitInput.value = String(agent.dailyRequestLimit ?? "");
+        field("Tageslimit (leer = Standard, 0 = gesperrt)",limitInput);
+        const cancel = document.createElement("button");
+        cancel.type = "button";
+        cancel.textContent = "Abbrechen";
+        cancel.className = "btn";
+        cancel.addEventListener("click",()=>dialog.close("cancel"));
+        const submit = document.createElement("button");
+        submit.type = "submit";
+        submit.value = "save";
+        submit.textContent = "Profil speichern";
+        submit.className = "btn primary";
+        form.append(cancel,submit);
+        dialog.appendChild(form);
+        document.body.appendChild(dialog);
+        a.disabled = true;
+        let accepted;
+        try {
+          accepted = await new Promise(resolve=>{
+            dialog.addEventListener("close",()=>resolve(dialog.returnValue === "save"),{once:true});
+            dialog.showModal();
+          });
+        } finally { dialog.remove(); a.disabled = false; }
+        if (!accepted || workspace !== state.workspaceId || state.view !== "setup" || !a.isConnected) return;
+        const provider = providerInput.value;
+        const model = modelInput.value.trim();
+        const rawLimit = limitInput.value;
         if (!["","opencode-zen","opencode-go"].includes(provider)) throw new Error("INVALID_PROVIDER");
-        const model = window.prompt("Freigegebenes Modell (leer = Standard)", provider === agent.aiProvider ? agent.aiModel || "" : "");
-        if (model === null) return;
-        const rawLimit = window.prompt("Tageslimit (0 = keine KI-Anfragen, leer = Standard)", String(agent.dailyRequestLimit ?? ""));
-        if (rawLimit === null) return;
         if (rawLimit !== "" && (!/^\d+$/.test(rawLimit) || Number(rawLimit)>100000)) throw new Error("INVALID_LIMIT");
         a.disabled = true;
         try {
