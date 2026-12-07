@@ -265,14 +265,15 @@ async function loadView(view) {
   try {
     switch (view) {
       case "setup": {
-        const [center, health, ai, agents] = await Promise.all([
+        const [center, health, ai, agents, skills] = await Promise.all([
           api("/api/api-integrations"),
           api("/api/api-integrations/health").catch(()=>null),
           api("/api/ai/status").catch(()=>null),
           api("/api/company/agents").then(r=>r.agents || []).catch(()=>null),
+          api("/api/skills/evaluation-overview").then(r=>r.overview).catch(()=>null),
         ]);
         if (workspace !== state.workspaceId) return;
-        state.setup = { workspaceId: workspace, providers: center.providers || [], health, ai, agents };
+        state.setup = { workspaceId: workspace, providers: center.providers || [], health, ai, agents, skills };
         break;
       }
       case "overview": {
@@ -1280,6 +1281,19 @@ function setupCenter() {
   const enabledAgents = snapshot && Array.isArray(snapshot.agents) ? snapshot.agents.filter(agent => agent.enabled === true) : [];
   const agentsSeeded = enabledAgents.length > 0;
   const agentsKnown = !!(snapshot && Array.isArray(snapshot.agents));
+  const skills = snapshot && snapshot.skills && Array.isArray(snapshot.skills.rows) ? snapshot.skills : null;
+  const skillRows = skills ? skills.rows : [];
+  const skillPanel = '<section class="panel"><h2>Skill-Evaluation</h2>'+
+    '<p class="sub">Lokale, deterministische Prüfungen. Erfolgreich evaluiert bedeutet nicht automatisch aktiviert oder produktiv ausgeführt.</p>'+
+    (skills ? '<p>'+esc(String(skills.passed))+' bestanden · '+esc(String(skills.failed))+' fehlgeschlagen · '+
+      esc(String(skills.notEvaluated))+' ungeprüft · '+esc(String(skills.missingVersion))+' ohne Version</p>'+
+      '<button class="btn primary" data-action="setup-skills-evaluate" '+(!skills.total?'disabled':'')+'>Skills prüfen / erneut evaluieren</button>'+
+      '<div class="table-wrap"><table><thead><tr><th>Skill</th><th>Version</th><th>Prüfung</th><th>Aktivierung</th></tr></thead><tbody>'+
+      skillRows.map(row=>'<tr><td>'+esc(row.key)+'</td><td>'+esc(row.version == null ? '—' : String(row.version))+'</td><td>'+
+        esc(row.outcome)+'</td><td>'+esc(row.versionStatus || '—')+'</td></tr>').join('')+
+      '</tbody></table></div>' :
+      '<p class="sub">Skill-Status nicht abrufbar. Backend oder Zugriffsrechte prüfen.</p>')+
+    '</section>';
   const checks = [
     { name:"Workspace", done:!!state.workspaceId, note:"Angemeldet und Workspace ausgewählt" },
     { name:"Verschlüsselter Credential Store", done:health.credentialStoreAvailable===true, note:health.credentialStoreAvailable?"Bereit":"Backend-Master-Key prüfen" },
@@ -1298,6 +1312,7 @@ function setupCenter() {
       '<button class="btn" data-action="setup-refresh">Status aktualisieren</button> '+
       (agentsKnown && !agentsSeeded ? '<button class="btn" data-action="setup-seed">Company Agents anlegen</button> ' : "")+
       '<button class="btn primary" data-view="agents">Agent Control öffnen</button></section>'+
+    skillPanel+
     sections+
     '<section class="panel"><h2>Weitere Integrationen</h2><div class="cards">'+(other.length?other.map(providerCard).join(""):'<p>Keine weiteren Adapter.</p>')+'</div></section>'+
     loadingBlock();
@@ -1474,6 +1489,19 @@ async function wireEvents() {
     const name = a.dataset.action;
     try {
       if (name === "setup-refresh") { await loadView("setup"); return; }
+      if (name === "setup-skills-evaluate") {
+        if (!state.setup || state.setup.workspaceId !== state.workspaceId || !state.setup.skills) throw new Error("SKILL_STATUS_UNAVAILABLE");
+        if (!window.confirm("Alle Skills dieses Workspaces lokal neu evaluieren? Es werden Evaluationen gespeichert, aber keine Skills aktiviert oder externen Dienste aufgerufen.")) return;
+        const workspace = state.workspaceId;
+        a.disabled = true;
+        try {
+          const result = await api("/api/skills/evaluate-bulk", {method:"POST",body:JSON.stringify({force:true})});
+          if (workspace !== state.workspaceId || state.view !== "setup") return;
+          toast(String(result.evaluated)+" Skill-Versionen geprüft; "+String(result.errors)+" technische Fehler");
+          await loadView("setup");
+        } finally { a.disabled = false; }
+        return;
+      }
       if (name === "setup-seed") {
         if (!window.confirm("Bestehende Company-Agenten und Abteilungen einmalig ergänzen? Die KI-Provider werden dadurch nicht aktiviert.")) return;
         const workspace = state.workspaceId;

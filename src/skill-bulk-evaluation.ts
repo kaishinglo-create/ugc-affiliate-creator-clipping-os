@@ -1,0 +1,99 @@
+/**
+ * Workspace-scoped, bounded batch evaluation of immutable skill versions.
+ * Evaluations are deterministic and never activate, publish or execute skills.
+ */
+import { withWorkspaceTransaction } from '../lib/db.js';
+import { evaluateSkillVersion } from './skill-evaluation.js';
+
+const MAX_SKILLS = 100;
+
+export class SkillBatchError extends Error {
+  constructor(public readonly code: string) {
+    super(code);
+    this.name = 'SkillBatchError';
+  }
+}
+
+export type SkillEvaluationRow = {
+  skillId: string;
+  key: string;
+  name: string;
+  capability: string;
+  enabled: boolean;
+  version: number | null;
+  versionStatus: string | null;
+  outcome: 'passed' | 'failed' | 'not_evaluated' | 'no_version';
+  score: number | null;
+  evaluatedAt: string | null;
+};
+
+export async function listSkillEvaluationOverview(workspaceId: string) {
+  return withWorkspaceTransaction(workspaceId, async (tx: any) => {
+    const skills: any[] = await tx.skill.findMany({
+      where: { workspaceId },
+      orderBy: { key: 'asc' },
+      take: MAX_SKILLS + 1,
+      include: { versions: { orderBy: { version: 'desc' }, take: 1, select: { id: true, version: true, status: true } } },
+    });
+    if (skills.length > MAX_SKILLS) throw new SkillBatchError('SKILL_BATCH_TOO_LARGE');
+    const versionIds: string[] = skills.flatMap((skill: any) => skill.versions.map((v: any) => String(v.id)));
+    const evaluations: any[] = versionIds.length
+      ? await tx.skillEvaluation.findMany({
+          where: { workspaceId, skillVersionId: { in: versionIds } },
+          orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+          select: { skillVersionId: true, outcome: true, score: true, createdAt: true },
+        })
+      : [];
+    const latest = new Map<string, any>();
+    for (const evaluation of evaluations) {
+      if (!latest.has(evaluation.skillVersionId)) latest.set(evaluation.skillVersionId, evaluation);
+    }
+    const rows: SkillEvaluationRow[] = skills.map((skill: any) => {
+      const version = skill.versions[0] ?? null;
+      const evaluation = version ? latest.get(version.id) : null;
+      return {
+        skillId: skill.id,
+        key: skill.key,
+        name: skill.name,
+        capability: skill.capability,
+        enabled: skill.enabled,
+        version: version?.version ?? null,
+        versionStatus: version?.status ?? null,
+        outcome: !version ? 'no_version' : evaluation?.outcome === 'passed' ? 'passed'
+          : evaluation?.outcome === 'failed' ? 'failed' : 'not_evaluated',
+        score: evaluation?.score ?? null,
+        evaluatedAt: evaluation?.createdAt?.toISOString() ?? null,
+      };
+    });
+    return {
+      total: rows.length,
+      passed: rows.filter((row) => row.outcome === 'passed').length,
+      failed: rows.filter((row) => row.outcome === 'failed').length,
+      notEvaluated: rows.filter((row) => row.outcome === 'not_evaluated').length,
+      missingVersion: rows.filter((row) => row.outcome === 'no_version').length,
+      rows,
+    };
+  });
+}
+
+export async function evaluateSkillsBulk(workspaceId: string, actor: string | null, force = false) {
+  const snapshot = await listSkillEvaluationOverview(workspaceId);
+  let evaluated = 0;
+  let skipped = 0;
+  let errors = 0;
+  const failures: { skillId: string; key: string; error: string }[] = [];
+  for (const row of snapshot.rows) {
+    if (row.version === null || (!force && row.outcome !== 'not_evaluated')) {
+      skipped++;
+      continue;
+    }
+    try {
+      await evaluateSkillVersion(workspaceId, row.skillId, row.version, actor);
+      evaluated++;
+    } catch {
+      errors++;
+      failures.push({ skillId: row.skillId, key: row.key, error: 'EVALUATION_FAILED' });
+    }
+  }
+  return { evaluated, skipped, errors, failures, overview: await listSkillEvaluationOverview(workspaceId) };
+}

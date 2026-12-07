@@ -147,4 +147,56 @@ describe('Phase L.3 skill evaluation and activation gate', () => {
       tx.auditEvent.count({ where: { workspaceId: owner.workspaceId, type: 'skill_evaluation_completed' } }));
     expect(count).toBe(1);
   });
+  it('evaluates a bounded workspace batch, persists failures, and never auto-activates', async () => {
+    const ctx = await workspace();
+    const good = await makeSkill(ctx.workspaceId, 'bulk-good');
+    const bad = await makeSkill(ctx.workspaceId, 'bulk-bad');
+    const unversioned = await makeSkill(ctx.workspaceId, 'bulk-unversioned');
+    await makeVersion(ctx.headers, good.id, 1);
+    await makeVersion(ctx.headers, bad.id, 1, { steps: ['fetch'], endpoint: 'https://example.invalid' });
+
+    const before = await app.inject({ method: 'GET', url: '/api/skills/evaluation-overview', headers: ctx.headers });
+    expect(before.statusCode).toBe(200);
+    expect(before.json().overview.total).toBe(3);
+    expect(before.json().overview.notEvaluated).toBe(2);
+    expect(before.json().overview.missingVersion).toBe(1);
+
+    const bulk = await app.inject({
+      method: 'POST', url: '/api/skills/evaluate-bulk', headers: ctx.headers, payload: {},
+    });
+    expect(bulk.statusCode).toBe(200);
+    expect(bulk.json().evaluated).toBe(2);
+    expect(bulk.json().errors).toBe(0);
+    expect(bulk.json().overview.passed).toBe(1);
+    expect(bulk.json().overview.failed).toBe(1);
+    expect(bulk.json().overview.missingVersion).toBe(1);
+    const goodRow = bulk.json().overview.rows.find((row: any) => row.skillId === good.id);
+    expect(goodRow.versionStatus).not.toBe('ACTIVE');
+
+    const repeat = await app.inject({ method: 'POST', url: '/api/skills/evaluate-bulk', headers: ctx.headers, payload: {} });
+    expect(repeat.statusCode).toBe(200);
+    expect(repeat.json().evaluated).toBe(0);
+    expect(repeat.json().skipped).toBe(3);
+    const forced = await app.inject({
+      method: 'POST', url: '/api/skills/evaluate-bulk', headers: ctx.headers, payload: { force: true },
+    });
+    expect(forced.statusCode).toBe(200);
+    expect(forced.json().evaluated).toBe(2);
+
+    const invalid = await app.inject({
+      method: 'POST', url: '/api/skills/evaluate-bulk', headers: ctx.headers, payload: { force: 'yes' },
+    });
+    expect(invalid.statusCode).toBe(400);
+
+    const outsider = await workspace();
+    const outsideOverview = await app.inject({ method: 'GET', url: '/api/skills/evaluation-overview', headers: outsider.headers });
+    expect(outsideOverview.statusCode).toBe(200);
+    expect(outsideOverview.json().overview.total).toBe(0);
+    const crossWorkspace = await app.inject({
+      method: 'POST', url: '/api/skills/evaluate-bulk',
+      headers: { ...outsider.headers, 'x-workspace-id': ctx.workspaceId }, payload: {},
+    });
+    expect(crossWorkspace.statusCode).toBe(403);
+  });
+
 });

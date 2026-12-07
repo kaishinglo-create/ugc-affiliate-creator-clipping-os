@@ -1428,6 +1428,38 @@ app.post('/api/agent-tasks/:id/run', { config: { rateLimit: { max: 12, timeWindo
 });
 
 
+// Deterministic workspace-only batch evaluation; never activates a skill.
+app.get('/api/skills/evaluation-overview', async (req, reply) => {
+  const ctx = await requireAuthWorkspace(req, reply);
+  if (!ctx) return;
+  const { listSkillEvaluationOverview, SkillBatchError } = await import('./skill-bulk-evaluation.js');
+  try {
+    return { overview: await listSkillEvaluationOverview(ctx.workspaceId) };
+  } catch (error) {
+    return reply.code(error instanceof SkillBatchError ? 409 : 500).send({
+      error: error instanceof SkillBatchError ? error.code : 'SKILL_OVERVIEW_FAILED',
+    });
+  }
+});
+app.post('/api/skills/evaluate-bulk', async (req, reply) => {
+  const ctx = await requireAuthWorkspace(req, reply);
+  if (!ctx || !requireOperatorRole(ctx, reply)) return;
+  const body = (req.body ?? {}) as Record<string, unknown>;
+  if (!body || Array.isArray(body) || typeof body !== 'object'
+    || Object.keys(body).some((key) => key !== 'force')
+    || (body.force !== undefined && typeof body.force !== 'boolean')) {
+    return reply.code(400).send({ error: 'INVALID_BATCH_INPUT' });
+  }
+  const { evaluateSkillsBulk, SkillBatchError } = await import('./skill-bulk-evaluation.js');
+  try {
+    return await evaluateSkillsBulk(ctx.workspaceId, ctx.userId, body.force === true);
+  } catch (error) {
+    return reply.code(error instanceof SkillBatchError ? 409 : 500).send({
+      error: error instanceof SkillBatchError ? error.code : 'SKILL_BATCH_FAILED',
+    });
+  }
+});
+
 // Phase L.1 — central skill registry (no second runtime or queue)
 app.get('/api/skills', async (req, reply) => {
   const ctx = await requireAuthWorkspace(req, reply);
