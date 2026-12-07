@@ -1498,6 +1498,53 @@ app.patch('/api/agents/:id/configuration', async (req, reply) => {
   return { id, ...changes };
 });
 
+// Store reviewed drafts without granting runtime capabilities.
+app.post('/api/agents/configuration-drafts', async (req, reply) => {
+  const ctx = await requireAuthWorkspace(req, reply);
+  if (!ctx || !requireOperatorRole(ctx, reply)) return;
+  const { z } = await import('zod');
+  const schema = z.object({
+    name: z.string().trim().min(1).max(120),
+    role: z.enum(['affiliate-monitoring','analytics','ceo','coo','creative','finance','growth','publishing','qa','research','security','strategy','video']),
+    instructions: z.string().min(1).max(4000),
+    tasks: z.array(z.string().min(1).max(300)).min(1).max(12),
+    skills: z.array(z.string().min(1).max(200)).max(20),
+    requestedIntegrations: z.array(z.string().min(1).max(100)).max(15),
+    confirm: z.literal(true),
+  }).strict();
+  const parsed = schema.safeParse(req.body);
+  if (!parsed.success) return reply.code(400).send({ error: 'INVALID_CONFIGURATION_DRAFT' });
+  const { confirm, ...draft } = parsed.data;
+  const { listSkillEvaluationOverview } = await import('./skill-bulk-evaluation.js');
+  const overview = await listSkillEvaluationOverview(ctx.workspaceId);
+  const allowed = new Set(overview.rows.filter(row => row.enabled && row.versionStatus === 'ACTIVE' && row.outcome === 'passed').map(row => row.capability));
+  if (draft.skills.some(skill => !allowed.has(skill))) return reply.code(409).send({ error: 'DRAFT_SKILLS_NO_LONGER_AVAILABLE' });
+  const agent = await withWorkspaceTransaction(ctx.workspaceId, async (tx: any) => {
+    const created = await tx.agentDefinition.create({ data: {
+      workspaceId: ctx.workspaceId, name: draft.name, role: draft.role,
+      enabled: false, capabilities: [], dailyRequestLimit: 0,
+      configurationDraft: draft, configurationVersion: 1,
+    } });
+    await tx.auditEvent.create({ data: { workspaceId: ctx.workspaceId, type: 'agent_configuration_draft_created',
+      data: { agentId: created.id, version: 1, actor: ctx.userId } } });
+    return created;
+  });
+  return reply.code(201).send({ agent });
+});
+
+app.get('/api/agents/:id/configuration-draft', async (req, reply) => {
+  const ctx = await requireAuthWorkspace(req, reply);
+  if (!ctx || !requireOperatorRole(ctx, reply)) return;
+  const id = (req.params as { id: string }).id;
+  const agent = await withWorkspaceTransaction(ctx.workspaceId, (tx: any) => tx.agentDefinition.findFirst({
+    where: { id, workspaceId: ctx.workspaceId },
+    select: { id: true, configurationDraft: true, configurationVersion: true, enabled: true },
+  }));
+  if (!agent) return reply.code(404).send({ error: 'AGENT_NOT_FOUND' });
+  reply.header('cache-control', 'no-store');
+  return { agent };
+});
+
 app.post('/api/agents', async (req, reply) => {
   const ctx = await requireAuthWorkspace(req, reply);
   if (!ctx || !requireOperatorRole(ctx, reply)) return;
