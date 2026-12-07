@@ -74,12 +74,17 @@ export async function reserveRequest(workspaceId: string, context: AIUsageContex
     // Optional per-agent daily ceiling, enforced under the same workspace lock.
     // Unattributed legacy/chat requests remain subject to the workspace ceiling.
     const rawAgentLimit = process.env.AI_MAX_DAILY_REQUESTS_PER_AGENT;
-    if (context.agentId && rawAgentLimit !== undefined) {
-      const raw = rawAgentLimit.trim();
-      const agentLimit = /^\d+$/.test(raw) ? Number(raw) : 0;
-      if (!Number.isSafeInteger(agentLimit) || agentLimit <= 0) {
-        throw new AIUsageLimitError('AI_AGENT_BUDGET_EXCEEDED', { limit: 0 });
-      }
+    if (context.agentId) {
+      const agent = await tx.agentDefinition.findFirst({
+        where: { id: context.agentId, workspaceId },
+        select: { enabled: true, dailyRequestLimit: true },
+      });
+      if (!agent?.enabled) throw new AIConfigurationError('AGENT_DISABLED');
+      const raw = rawAgentLimit?.trim();
+      const globalLimit = raw === undefined ? limit : /^\d+$/.test(raw) ? Number(raw) : 0;
+      const ceiling = Number.isSafeInteger(globalLimit) && globalLimit >= 0 ? globalLimit : 0;
+      const agentLimit = Math.min(limit, ceiling, agent.dailyRequestLimit ?? limit);
+      if (agentLimit <= 0) throw new AIUsageLimitError('AI_AGENT_BUDGET_EXCEEDED', { limit: 0 });
       const agentUsed = await tx.auditEvent.count({
         where: { workspaceId, type: AUDIT_TYPE, createdAt: { gte: day },
           data: { path: ['agentId'], equals: context.agentId } },
