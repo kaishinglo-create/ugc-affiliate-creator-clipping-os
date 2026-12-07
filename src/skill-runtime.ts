@@ -65,10 +65,19 @@ export async function loadActiveSkills(
         const evaluation = await getLatestEvaluation(workspaceId, skill.id, version.version);
         if (!evaluation || evaluation.outcome !== 'passed') continue;
         const dependencies: any[] = Array.isArray(version.dependencies) ? version.dependencies : [];
-        const dependenciesOk = dependencies.every((dependency: any) => {
+        let dependenciesOk = true;
+        for (const dependency of dependencies) {
           const target = byKey.get(String(dependency?.key));
-          return Boolean(target) && (dependency.version === undefined || dependency.version === null || Number(dependency.version) > 0);
-        });
+          if (!target || target.id === skill.id) { dependenciesOk = false; break; }
+          const active = await activeVersionFor(tx, workspaceId, target.id);
+          if (!active || !verifyVersionHash(active)
+            || (dependency.version != null && (!Number.isSafeInteger(dependency.version) || dependency.version !== active.version))
+            || !evaluateSkillBehaviour((active.payload ?? {}) as Record<string, unknown>).ok) {
+            dependenciesOk = false; break;
+          }
+          const dependencyEvaluation = await getLatestEvaluation(workspaceId, target.id, active.version);
+          if (dependencyEvaluation?.outcome !== 'passed') { dependenciesOk = false; break; }
+        }
         if (!dependenciesOk) continue;
         const payload = (version.payload ?? {}) as Record<string, unknown>;
         const behaviour = evaluateSkillBehaviour(payload);
