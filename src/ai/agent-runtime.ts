@@ -58,16 +58,21 @@ export function markDeterministicOutput(output: any, fallbackReason: AgentFallba
 export async function runAgentTask(input: AgentTaskInput): Promise<any> {
   // Department runtime has no individual agent ID. Block a department when
   // registered definitions exist but all are disabled; preserve unseeded workspaces.
+  let providerOverride: 'opencode-go' | 'opencode-zen' | undefined;
   if (input.agentId !== undefined) {
-    const selected = await withWorkspaceTransaction<{ enabled: boolean; role: string } | null>(input.workspaceId, (tx: any) =>
+    const selected = await withWorkspaceTransaction<{ enabled: boolean; role: string; aiProvider: string | null } | null>(input.workspaceId, (tx: any) =>
       tx.agentDefinition.findFirst({
         where: { id: input.agentId, workspaceId: input.workspaceId },
-        select: { enabled: true, role: true },
+        select: { enabled: true, role: true, aiProvider: true },
       }));
     if (!selected || selected.role.toLowerCase() !== input.departmentKey.toLowerCase()) {
       throw new AIConfigurationError('AGENT_NOT_AVAILABLE', { department: input.departmentKey });
     }
     if (!selected.enabled) throw new AIConfigurationError('AGENT_DISABLED', { department: input.departmentKey });
+    if (selected.aiProvider !== null) {
+      if (selected.aiProvider !== 'opencode-go' && selected.aiProvider !== 'opencode-zen') throw new AIConfigurationError('AI_PROVIDER_NOT_SUPPORTED');
+      providerOverride = selected.aiProvider;
+    }
   }
   const definitions = await withWorkspaceTransaction<{ enabled: boolean }[]>(input.workspaceId, (tx: any) =>
     tx.agentDefinition.findMany({
@@ -96,7 +101,7 @@ export async function runAgentTask(input: AgentTaskInput): Promise<any> {
   const deterministicOutput = async () => withRuntime(await Promise.resolve(input.deterministic()));
   if (mode === 'off') return markDeterministicOutput(await deterministicOutput(), 'mode_off');
 
-  const provider = input.provider ?? defaultProvider();
+  const provider = input.provider ?? defaultProvider(providerOverride);
   if (!isAIConfigured(provider)) {
     if (mode === 'required') {
       throw new AIConfigurationError('AI_NOT_CONFIGURED', { department: input.departmentKey, mode });
@@ -137,6 +142,7 @@ export async function runAgentTask(input: AgentTaskInput): Promise<any> {
       // `usingDefaultProvider` and let `resolveAgentModel` (an operator env
       // value, never allowlist-checked) reach a provider call.
       provider: input.provider,
+      providerOverride,
     });
 
     return {

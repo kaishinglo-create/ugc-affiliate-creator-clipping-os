@@ -29,8 +29,8 @@ export function dailyRequestLimit(env: NodeJS.ProcessEnv = process.env): number 
   return Number.isSafeInteger(parsed) && parsed > 0 ? parsed : 0;
 }
 
-export function defaultProvider(): AIProvider {
-  const selected = String(process.env.AGENT_AI_PROVIDER ?? 'opencode-runtime').trim();
+export function defaultProvider(override?: string): AIProvider {
+  const selected = override ?? String(process.env.AGENT_AI_PROVIDER ?? 'opencode-runtime').trim();
   if (selected === 'opencode-runtime') return new OpenCodeRuntimeProvider();
   if (selected === 'opencode-go') return new OpenCodeGoProvider();
   if (selected === 'opencode-zen') return new OpenCodeZenProvider();
@@ -173,6 +173,7 @@ export interface GenerateStructuredInput<T> {
   timeoutMs?: number;
   temperature?: number;
   provider?: AIProvider;
+  providerOverride?: 'opencode-go' | 'opencode-zen';
 }
 
 export interface GeneratedStructured<T> {
@@ -190,7 +191,7 @@ export interface GeneratedStructured<T> {
  * answer on failure.
  */
 export async function generateStructured<T>(input: GenerateStructuredInput<T>): Promise<GeneratedStructured<T>> {
-  const provider = input.provider ?? defaultProvider();
+  const provider = input.provider ?? defaultProvider(input.providerOverride);
   if (!provider.configured) throw new AIConfigurationError('AI_NOT_CONFIGURED', { provider: provider.name });
 
   const usingDefaultProvider = !input.provider;
