@@ -480,3 +480,22 @@ Der "Code-Blocker" bedeutet: bekannt, lokalisiert, nicht behoben — nicht:
 extern nicht machbar. Diese Roadmap endet bewusst ohne Termine, Gewinne oder
 Release-Versprechen. Die nächste Handlung ist eine Freigabeentscheidung,
 kein autonomer Weiterbau.
+
+## Erweiterung 2026-12-07 — UGC Autonomous AI (Grok-Bot-inspiriert)
+
+Status: **PLANNED / NOT VERIFIED**. Ziel ist ein integrierter persönlicher KI-Assistent und autonomes Agentensystem für alle vier Geschäftsbereiche, kein separater Bot und keine zweite Runtime. Bestehende TypeScript/Fastify/Prisma/PostgreSQL-, CEO/COO-, Queue-, MCP-, Audit- und Freigabe-Infrastruktur wiederverwenden. Vor Umsetzung Inventar mit Code-/Testnachweisen; vorhandene Funktionen verifizieren statt duplizieren.
+
+| Arbeitspaket | Zuordnung | Umfang und Abnahme |
+| --- | --- | --- |
+| AAI.0 Governance | L.0 | Zentraler STOP, atomare Budgets, Free-only-Allowlist, Rollen und Freigaben; Negativtests für jeden Ausführungspfad. |
+| AAI.1 Wissen | L.9 | Persistentes Memory mit Provenance, ACL, Löschung und versionierten Skills; Transfer und Replay ohne externe Effekte; Verbesserungsvorschläge evaluiert, keine automatische Codeänderung. |
+| AAI.2 Agent Runtime | S, nach L.0/L.9 | Ziel → Plan → delegierte Jobs → Werkzeugaufruf → Prüfung → Ergebnis; persistenter Zustand, begrenzte Iterationen, Retry, Idempotenz, Abbruch und Wiederaufnahme; bestehende CEO/COO-Hierarchie und Queue nutzen. |
+| AAI.3 Werkzeuge und Computer Use | P/Q, nach AAI.0 | Isolierte lokale oder virtuelle Arbeitsumgebungen, Browsersteuerung, Recherche, Dateien, MCP/APIs; kurzlebige Berechtigungen, Netzwerk-/Dateigrenzen, Schutz vor Prompt Injection, keine CAPTCHA/MFA-Umgehung; Sandbox-Ausbruch und Cross-Workspace-Zugriffe negativ testen. |
+| AAI.4 Proaktive Arbeit | S/Q | Ereignisse, Zeitpläne und Monitoring über bestehenden Scheduler; 24/7 als Betriebsziel, Benachrichtigungen und Ausnahme-Eskalation; STOP, Quoten und Neustarttests. |
+| AAI.5 Assistenten-Oberfläche | Q | Chat/PWA im bestehenden UGC, Ziele, Fortschritt, Quellen, Artefakte, Memory-Kontrolle, Freigaben und Abbruch; E2E mit echten Backend-Verträgen. |
+| AAI.6 Geschäftsübergreifende Autonomie | M/N/O/R/S | Affiliate-Recherche, Creator-Strategie, Clipping und KDP-Produktion delegieren; Ergebnisse und tatsächliche Erlöse auswerten, kontrolliert lernen; Rechte, Attribution und menschliche Publishing-Freigabe erhalten. |
+| AAI.7 Abnahme | T | Lokale E2E-, Security-, Recovery-, Ressourcen- und Free-only-Tests, 7-/30-Tage-Soak nach Freigabe; externe Live-Nachweise separat, fehlende Zugänge als BLOCKED. |
+
+Technologiekandidaten (nicht installiert oder ausgewählt): OpenHands, browser-use, Playwright, Ollama, LiteLLM, Qdrant, Docker und Firecrawl. Vor Auswahl Lizenz, Sicherheit, Ressourcenbedarf, lokale Nutzbarkeit und Überschneidung mit bestehenden Komponenten prüfen. Keine bezahlten Provider oder Paid-Fallbacks; kostenlose Software garantiert keinen kostenlosen Betrieb. Bestehende Gateway-/PostgreSQL-Funktionen bevorzugen, keine zweite Registry, Queue oder Scheduler.
+
+Reihenfolge: zuerst L.0/L.9 und dokumentierte Sicherheits-/Vertragsfehler, dann begrenzter Agenten-Prototyp, isolierte Werkzeuge, proaktive Arbeit, Fachintegration und Abnahme. Bestehende Phasen und Gates bleiben gültig; AAI-IDs sind Querschnittsarbeitspakete, keine konkurrierende Phasenfolge. Keine Implementierungs-, Installations-, Deployment-, Publishing- oder Produktionsfreigabe durch diesen Plan.
