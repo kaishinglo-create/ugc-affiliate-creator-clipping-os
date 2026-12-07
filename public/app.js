@@ -1476,15 +1476,25 @@ async function wireEvents() {
       if (name === "setup-refresh") { await loadView("setup"); return; }
       if (name === "setup-seed") {
         if (!window.confirm("Bestehende Company-Agenten und Abteilungen einmalig ergänzen? Die KI-Provider werden dadurch nicht aktiviert.")) return;
-        await api("/api/departments/seed", {method:"POST",body:JSON.stringify({})});
-        toast("Company Agents initialisiert"); await loadView("setup"); return;
+        const workspace = state.workspaceId;
+        a.disabled = true;
+        try {
+          await api("/api/departments/seed", {method:"POST",body:JSON.stringify({})});
+          if (workspace !== state.workspaceId || state.view !== "setup") return;
+          toast("Company Agents initialisiert"); await loadView("setup");
+        } finally { a.disabled = false; }
+        return;
       }
       if (name === "setup-provider") {
         const provider = String(a.dataset.provider || "");
         if (!state.setup || state.setup.workspaceId !== state.workspaceId || !state.setup.providers.some(p=>p.key===provider)) throw new Error("UNKNOWN_PROVIDER");
+        const workspace = state.workspaceId;
         await loadView("api-integrations");
-        if (!state.data.apiIntegrations.some(p=>p.key===provider)) throw new Error("PROVIDER_NOT_AVAILABLE");
-        state.data.apiIntegrationDetail = await api("/api/api-integrations/"+encodeURIComponent(provider));
+        if (workspace !== state.workspaceId || state.view !== "api-integrations") return;
+        if (!(state.data.apiIntegrations || []).some(p=>p.key===provider)) throw new Error("PROVIDER_NOT_AVAILABLE");
+        const detail = await api("/api/api-integrations/"+encodeURIComponent(provider));
+        if (workspace !== state.workspaceId || state.view !== "api-integrations") return;
+        state.data.apiIntegrationDetail = detail;
         render();
         return;
       }
