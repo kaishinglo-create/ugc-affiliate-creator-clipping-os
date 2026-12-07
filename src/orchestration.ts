@@ -484,12 +484,18 @@ async function processOrchestrationJob(workspaceId: string, runId: string, jobId
     const departmentKey = String(task.departmentKey);
     // Select a concrete enabled identity in a stable order. Runtime rechecks
     // workspace, role and availability immediately before execution.
-    const selectedAgent = await withWorkspaceTransaction<{ id: string } | null>(workspaceId, (tx: any) =>
-      tx.agentDefinition.findFirst({
+    const candidates = await withWorkspaceTransaction<{ id: string; capabilities: unknown }[]>(workspaceId, (tx: any) =>
+      tx.agentDefinition.findMany({
         where: { workspaceId, enabled: true, role: { equals: departmentKey, mode: 'insensitive' } },
         orderBy: [{ name: 'asc' }, { id: 'asc' }],
-        select: { id: true },
+        take: 100,
+        select: { id: true, capabilities: true },
       }));
+    // Exact declared action match is a routing preference, never authorization.
+    // Stable ordering remains the fallback for legacy capability vocabularies.
+    const selectedAgent = candidates.find(candidate =>
+      Array.isArray(candidate.capabilities) && candidate.capabilities.includes(action)
+    ) ?? candidates[0];
     const output = await runAgentTask({
       workspaceId,
       agentId: selectedAgent?.id,
