@@ -1351,7 +1351,20 @@ app.post('/api/agents', async (req, reply) => {
 app.get('/api/agent-tasks', async (req, reply) => {
   const ctx = await requireAuthWorkspace(req, reply);
   if (!ctx) return;
-  const rows = await withWorkspaceTransaction(ctx.workspaceId, (tx: any) => tx.agentTask.findMany({ where: { workspaceId: ctx.workspaceId }, orderBy: { createdAt: 'desc' } })) as any;
+  const rows = await withWorkspaceTransaction(ctx.workspaceId, async (tx) => {
+    const tasks = await tx.agentTask.findMany({ where: { workspaceId: ctx.workspaceId }, orderBy: { createdAt: 'desc' } });
+    const keys = tasks.map(task => `agent-task:${task.id}`);
+    const runs = await tx.orchestrationRun.findMany({
+      where: { workspaceId: ctx.workspaceId, idempotencyKey: { in: keys } },
+      select: { id: true, idempotencyKey: true, status: true },
+    });
+    const byKey = new Map(runs.map(run => [run.idempotencyKey, run]));
+    return tasks.map(task => {
+      const run = byKey.get(`agent-task:${task.id}`);
+      return { ...task, executionStatus: run?.status ?? task.status, orchestrationId: run?.id ?? null };
+    });
+  });
+  reply.header('cache-control', 'no-store');
   return { tasks: rows };
 });
 app.post('/api/agent-tasks', async (req, reply) => {
