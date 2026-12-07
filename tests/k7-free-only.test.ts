@@ -7,7 +7,7 @@ import { prisma } from '../lib/db.js';
 import { agentMode, dailyRequestLimit } from '../src/ai/gateway.js';
 import { AIUpstreamError } from '../src/ai/errors.js';
 import { runAgentTask } from '../src/ai/agent-runtime.js';
-import { OpenCodeZenProvider, type AIProvider } from '../src/ai/provider.js';
+import { OpenCodeZenProvider, OpenCodeRuntimeProvider, type AIProvider } from '../src/ai/provider.js';
 
 const root = resolve(import.meta.dirname, '..');
 const workspaceIds: string[] = [];
@@ -48,6 +48,44 @@ function fakeProvider(overrides: Partial<AIProvider> = {}): AIProvider {
 const deterministic = () => ({ plan: 'deterministic' });
 
 describe('K.7 free-only operation', () => {
+  it('requires explicit runtime activation, password and valid loopback port', async () => {
+    const transport = vi.fn<typeof fetch>();
+    const provider = new OpenCodeRuntimeProvider(transport);
+    vi.stubEnv('OPENCODE_RUNTIME_ENABLED', '0');
+    vi.stubEnv('OPENCODE_SERVER_PASSWORD', 'test-only');
+    vi.stubEnv('OPENCODE_PORT', '4096');
+    expect(provider.configured).toBe(false);
+    vi.stubEnv('OPENCODE_RUNTIME_ENABLED', '1');
+    expect(provider.configured).toBe(true);
+    await expect(provider.chat({ model: 'paid-model', messages: [] })).rejects.toMatchObject({ message: 'AI_MODEL_NOT_FREE' });
+    vi.stubEnv('OPENCODE_PORT', '65536');
+    expect(provider.configured).toBe(false);
+    vi.stubEnv('OPENCODE_PORT', '4096');
+    vi.stubEnv('OPENCODE_SERVER_PASSWORD', '');
+    expect(provider.configured).toBe(false);
+    expect(transport).not.toHaveBeenCalled();
+  });
+
+  it('creates a fresh runtime session and cleans it up after generation', async () => {
+    vi.stubEnv('OPENCODE_RUNTIME_ENABLED', '1');
+    vi.stubEnv('OPENCODE_SERVER_PASSWORD', 'test-only');
+    vi.stubEnv('OPENCODE_PORT', '4096');
+    const transport = vi.fn<typeof fetch>()
+      .mockImplementationOnce(async () => Response.json({ id: 'session-test' }))
+      .mockImplementationOnce(async () => Response.json({ info: { providerID: 'opencode', modelID: 'big-pickle' }, parts: [{ type: 'text', text: '{}' }] }))
+      .mockImplementation(async () => new Response(null, { status: 204 }));
+    const provider = new OpenCodeRuntimeProvider(transport);
+    const result = await provider.chat({ model: 'opencode/big-pickle', messages: [{ role: 'user', content: 'test' }] });
+    expect(result.content).toBe('{}');
+    expect(transport.mock.calls.map(([url, init]) => [url, init?.method])).toEqual([
+      ['http://127.0.0.1:4096/api/session', 'POST'],
+      ['http://127.0.0.1:4096/api/session/session-test/message', 'POST'],
+      ['http://127.0.0.1:4096/api/session/session-test/abort', 'POST'],
+      ['http://127.0.0.1:4096/api/session/session-test', 'DELETE'],
+    ]);
+    expect(JSON.parse(String(transport.mock.calls[1][1]?.body)).tools).toEqual({ '*': false });
+  });
+
   it('requires explicit Zen activation and rejects unlisted models before network access', async () => {
     const fetchMock = vi.fn<typeof fetch>();
     vi.stubEnv('OPENCODE_ZEN_FREE_MODE_ENABLED', '0');
