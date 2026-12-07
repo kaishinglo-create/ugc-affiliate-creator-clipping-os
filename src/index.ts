@@ -1460,6 +1460,24 @@ app.post('/api/skills/evaluate-bulk', async (req, reply) => {
   }
 });
 
+app.post('/api/skills/activate-bulk', async (req, reply) => {
+  const ctx = await requireAuthWorkspace(req, reply);
+  if (!ctx || !requireOperatorRole(ctx, reply)) return;
+  const body = req.body as Record<string, unknown> | undefined;
+  if (!body || Array.isArray(body) || typeof body !== 'object'
+    || Object.keys(body).length !== 1 || body.confirm !== true) {
+    return reply.code(400).send({ error: 'ACTIVATION_CONFIRMATION_REQUIRED' });
+  }
+  const { activatePassedSkillsBulk, SkillBatchError } = await import('./skill-bulk-evaluation.js');
+  try {
+    return await activatePassedSkillsBulk(ctx.workspaceId, ctx.userId);
+  } catch (error) {
+    return reply.code(error instanceof SkillBatchError ? 409 : 500).send({
+      error: error instanceof SkillBatchError ? error.code : 'SKILL_BATCH_FAILED',
+    });
+  }
+});
+
 // Phase L.1 — central skill registry (no second runtime or queue)
 app.get('/api/skills', async (req, reply) => {
   const ctx = await requireAuthWorkspace(req, reply);
