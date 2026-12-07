@@ -2354,6 +2354,34 @@ function installAutofill() {
               fields.set(key,field);
               wrapper.appendChild(field);
               editor.appendChild(wrapper);
+              const improve = document.createElement("button");
+              improve.type = "button";
+              improve.className = "btn";
+              improve.textContent = "KI-Vorschlag";
+              improve.setAttribute("aria-label","KI-Vorschlag für "+label);
+              wrapper.appendChild(improve);
+              improve.addEventListener("click",async()=>{
+                const request = window.prompt("Was soll an diesem Feld verbessert werden?");
+                if (!request?.trim() || save.disabled) return;
+                const before = content.value;
+                improve.disabled = true;
+                try {
+                  const goal = JSON.stringify({request:request.trim(),field:key,profile:readDraft()});
+                  if (goal.length > 4000) throw new Error("Kontext zu lang. Bitte Entwurf kürzen.");
+                  const response = await api("/api/ai/agent-setup",{method:"POST",body:JSON.stringify({goal})});
+                  if (!form.isConnected || !preview.contains(wrapper) || workspace !== state.workspaceId || save.disabled || content.value !== before) return;
+                  if (response?.draft !== true || !response.profile) throw new Error("INVALID_SETUP_DRAFT");
+                  const value = response.profile[key];
+                  if (["tasks","skills","requestedIntegrations"].includes(key) ? !Array.isArray(value) || value.some(v=>typeof v !== "string") : typeof value !== "string") throw new Error("INVALID_SETUP_DRAFT");
+                  if (!window.confirm("KI-Vorschlag für "+label+" übernehmen?")) return;
+                  const draft = readDraft();
+                  draft[key] = value;
+                  content.value = JSON.stringify(draft,null,2);
+                  syncEditor();
+                } catch(err) {
+                  if (form.isConnected && workspace === state.workspaceId && err?.status !== 401) toast("KI-Vorschlag: "+errorText(err));
+                } finally { improve.disabled = false; }
+              });
               field.addEventListener("input",()=>{
                 const draft = JSON.parse(content.value);
                 draft[key] = ["tasks","skills","requestedIntegrations"].includes(key) ? field.value.split("\n").map(v=>v.trim()).filter(Boolean) : field.value;
