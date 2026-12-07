@@ -4,7 +4,7 @@ import { writeAuditEvent } from '../../lib/audit.js';
 import { AGENT_KEYS } from './agents.js';
 import { AIConfigurationError, AIGatewayError, AIUsageLimitError, AIValidationError } from './errors.js';
 import { resolveAgentModel } from './models.js';
-import { OllamaCloudProvider, OpenCodeZenProvider, OpenCodeRuntimeProvider, OpenCodeGoProvider, type AIProvider, type AIUsage } from './provider.js';
+import { OllamaCloudProvider, OpenCodeZenProvider, OpenCodeRuntimeProvider, OpenCodeGoProvider, DirectPaidProvider, type AIProvider, type AIUsage } from './provider.js';
 import { assertFreeModel, resolveFreeAgentModel } from './free-models.js';
 import { stopGateActive } from '../stop-gate.js';
 
@@ -34,6 +34,7 @@ export function defaultProvider(override?: string): AIProvider {
   if (selected === 'opencode-runtime') return new OpenCodeRuntimeProvider();
   if (selected === 'opencode-go') return new OpenCodeGoProvider();
   if (selected === 'opencode-zen') return new OpenCodeZenProvider();
+  if (selected === 'openai' || selected === 'anthropic') return new DirectPaidProvider(selected);
   if (selected === 'ollama-cloud') return new OllamaCloudProvider();
   throw new AIConfigurationError('AI_PROVIDER_NOT_SUPPORTED');
 }
@@ -196,11 +197,13 @@ export async function generateStructured<T>(input: GenerateStructuredInput<T>): 
 
   const usingDefaultProvider = !input.provider;
   const approvedGo = usingDefaultProvider && provider instanceof OpenCodeGoProvider;
-  const resolvedModel = approvedGo ? process.env.OPENCODE_GO_MODEL?.trim() : usingDefaultProvider ? resolveFreeAgentModel(input.agentKey) : null;
+  const approvedDirect = usingDefaultProvider && provider instanceof DirectPaidProvider;
+  const approvedPaid = approvedGo || approvedDirect;
+  const resolvedModel = approvedDirect ? (provider as DirectPaidProvider).approvedModel : approvedGo ? process.env.OPENCODE_GO_MODEL?.trim() : usingDefaultProvider ? resolveFreeAgentModel(input.agentKey) : null;
   if (usingDefaultProvider && !resolvedModel) throw new AIConfigurationError('AI_MODEL_NOT_FREE', { agentKey: input.agentKey });
   const model = input.model?.trim() || resolvedModel || resolveAgentModel(input.agentKey);
-  if (approvedGo && model !== resolvedModel) throw new AIConfigurationError('AI_MODEL_NOT_APPROVED');
-  if (usingDefaultProvider && !approvedGo) assertFreeModel(model);
+  if (approvedPaid && model !== resolvedModel) throw new AIConfigurationError('AI_MODEL_NOT_APPROVED');
+  if (usingDefaultProvider && !approvedPaid) assertFreeModel(model);
   const usageContext: AIUsageContext = {
     workspaceId: input.workspaceId,
     agentKey: input.agentKey,
@@ -210,7 +213,7 @@ export async function generateStructured<T>(input: GenerateStructuredInput<T>): 
     goalLength: input.goal.length,
   };
 
-  const reservationId = await reserveRequest(input.workspaceId, usageContext, provider.name, model, usingDefaultProvider && !approvedGo);
+  const reservationId = await reserveRequest(input.workspaceId, usageContext, provider.name, model, usingDefaultProvider && !approvedPaid);
   const startedAt = Date.now();
   let result;
   try {
@@ -268,6 +271,6 @@ export async function getAIStatus(workspaceId: string): Promise<AIStatus> {
     configured: provider.configured && limit > 0,
     mode: agentMode(),
     budget: { limit, used, remaining: Math.max(0, limit - used), window: 'utc_day' },
-    agents: AGENT_KEYS.map((key) => ({ agentKey: key, departmentKey: key, model: provider instanceof OpenCodeGoProvider ? (process.env.OPENCODE_GO_MODEL?.trim() || 'NOT_CONFIGURED') : resolveFreeAgentModel(key) ?? 'NOT_FREE_CONFIGURED' })),
+    agents: AGENT_KEYS.map((key) => ({ agentKey: key, departmentKey: key, model: provider instanceof DirectPaidProvider ? (provider.approvedModel || 'NOT_CONFIGURED') : provider instanceof OpenCodeGoProvider ? (process.env.OPENCODE_GO_MODEL?.trim() || 'NOT_CONFIGURED') : resolveFreeAgentModel(key) ?? 'NOT_FREE_CONFIGURED' })),
   };
 }
