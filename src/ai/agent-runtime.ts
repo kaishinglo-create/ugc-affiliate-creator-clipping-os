@@ -60,7 +60,7 @@ export async function runAgentTask(input: AgentTaskInput): Promise<any> {
   // registered definitions exist but all are disabled; preserve unseeded workspaces.
   let approvedProfile: { instructions: string; tasks: string[]; skills: string[] } | undefined;
   let modelOverride: string | undefined;
-  let providerOverride: 'opencode-go' | 'opencode-zen' | undefined;
+  let providerOverride: 'opencode-go' | 'opencode-zen' | 'openai' | 'anthropic' | undefined;
   if (input.agentId !== undefined) {
     const selected = await withWorkspaceTransaction<{ enabled: boolean; role: string; aiProvider: string | null; aiModel: string | null; configurationVersion: number; approvedConfigurationVersion: number | null; approvedConfiguration: unknown } | null>(input.workspaceId, (tx: any) =>
       tx.agentDefinition.findFirst({
@@ -79,7 +79,7 @@ export async function runAgentTask(input: AgentTaskInput): Promise<any> {
       approvedProfile = parsed.data;
     }
     if (selected.aiProvider != null) {
-      if (selected.aiProvider !== 'opencode-go' && selected.aiProvider !== 'opencode-zen') throw new AIConfigurationError('AI_PROVIDER_NOT_SUPPORTED');
+      if (selected.aiProvider !== 'opencode-go' && selected.aiProvider !== 'opencode-zen' && selected.aiProvider !== 'openai' && selected.aiProvider !== 'anthropic') throw new AIConfigurationError('AI_PROVIDER_NOT_SUPPORTED');
       providerOverride = selected.aiProvider;
     }
     modelOverride = selected.aiModel ?? undefined;
