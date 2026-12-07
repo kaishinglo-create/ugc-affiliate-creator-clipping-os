@@ -268,6 +268,33 @@ export async function activateSkillVersion(
     const guard = await activationGuardFor(workspaceId)({ workspaceId, skillId, version, tx });
     if (!guard.ok) throw invalid('ACTIVATION_BLOCKED', guard.reason ?? 'Activation guard rejected this version');
 
+    let visited = 0;
+    const dependenciesReady = async (items: unknown, ancestors: Set<string>): Promise<boolean> => {
+      if (!Array.isArray(items) || items.length > 20 || ancestors.size > 32) return false;
+      for (const dep of items) {
+        const parsed = dependencySchema.safeParse(dep);
+        if (!parsed.success || ++visited > 256) return false;
+        const d = parsed.data;
+        if (d.workspaceId && d.workspaceId !== workspaceId) return false;
+        const skill = await tx.skill.findFirst({ where: { workspaceId, key: d.key, enabled: true } });
+        if (!skill || ancestors.has(skill.id)) return false;
+        const active = await tx.skillVersion.findFirst({
+          where: { workspaceId, skillId: skill.id, status: 'ACTIVE', ...(d.version === undefined ? {} : { version: d.version }) },
+          orderBy: { version: 'desc' },
+        });
+        if (!active || !verifyVersionHash(active)) return false;
+        const evaluation = await tx.skillEvaluation.findFirst({
+          where: { workspaceId, skillVersionId: active.id },
+          orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+        });
+        if (evaluation?.outcome !== 'passed' || !await dependenciesReady(active.dependencies, new Set([...ancestors, skill.id]))) return false;
+      }
+      return true;
+    };
+    if (!await dependenciesReady(target.dependencies, new Set([skillId]))) {
+      throw invalid('ACTIVATION_BLOCKED', 'Skill dependencies must be active and evaluated');
+    }
+
     if (target.status === 'ACTIVE') return target;
 
     await tx.skillVersion.updateMany({
