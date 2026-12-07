@@ -193,3 +193,55 @@ export class OpenCodeZenProvider implements AIProvider {
     }
   }
 }
+
+
+/** Local OpenCode server transport. Requires an isolated, tool-restricted runtime. */
+export class OpenCodeRuntimeProvider implements AIProvider {
+  readonly name = 'opencode-runtime';
+  constructor(private readonly fetchImpl: typeof fetch = fetch) {}
+  get configured(): boolean {
+    return process.env.OPENCODE_RUNTIME_ENABLED === '1'
+      && Boolean(process.env.OPENCODE_SERVER_PASSWORD?.trim())
+      && /^\d{1,5}$/.test(process.env.OPENCODE_PORT ?? '4096')
+      && Number(process.env.OPENCODE_PORT ?? '4096') > 0
+      && Number(process.env.OPENCODE_PORT ?? '4096') <= 65535;
+  }
+  async chat(request: AIRequest): Promise<AIResult> {
+    if (!this.configured) throw new AIConfigurationError('AI_NOT_CONFIGURED', { provider: this.name });
+    const model = assertFreeModel(request.model);
+    if (!model.startsWith('opencode/')) throw new AIConfigurationError('AI_MODEL_NOT_FREE');
+    const base = 'http://127.0.0.1:' + (process.env.OPENCODE_PORT ?? '4096');
+    const headers = { authorization: 'Basic ' + Buffer.from('opencode:' + process.env.OPENCODE_SERVER_PASSWORD).toString('base64'), 'content-type': 'application/json' };
+    const signal = AbortSignal.timeout(Math.max(1, Math.min(120000, Math.floor(request.timeoutMs || 30000))));
+    let session: string | undefined;
+    const call = async (path: string, method: string, body?: unknown, cleanup = false) => {
+      if (!cleanup) assertStopClear('provider_request');
+      const response = await this.fetchImpl(base + path, { method, headers, redirect: 'error', signal: cleanup ? AbortSignal.timeout(5000) : signal, ...(body === undefined ? {} : { body: JSON.stringify(body) }) });
+      if (!response.ok) { await response.body?.cancel().catch(() => undefined); throw new AIUpstreamError('AI_UPSTREAM_ERROR:' + response.status); }
+      if (cleanup) { await response.body?.cancel().catch(() => undefined); return null; }
+      return response.json();
+    };
+    try {
+      const created = await call('/api/session', 'POST', { title: 'UGC isolated request' });
+      if (typeof created?.id !== 'string' || !/^[A-Za-z0-9_-]{1,128}$/.test(created.id)) throw new AIUpstreamError('AI_UPSTREAM_ERROR:INVALID_SESSION');
+      session = created.id;
+      const result = await call('/api/session/' + session + '/message', 'POST', {
+        model: { providerID: 'opencode', modelID: model.slice(9) },
+        tools: { '*': false },
+        parts: [{ type: 'text', text: JSON.stringify(request.messages) }],
+      });
+      if (result?.info?.providerID !== 'opencode' || result?.info?.modelID !== model.slice(9)) throw new AIConfigurationError('AI_MODEL_NOT_FREE');
+      const content = Array.isArray(result?.parts) ? result.parts.filter((part: {type?: string; text?: string}) => part.type === 'text' && typeof part.text === 'string').map((part: {text: string}) => part.text).join('\n') : '';
+      if (!content.trim()) throw new AIUpstreamError('AI_UPSTREAM_ERROR:EMPTY_RESPONSE');
+      return { model, content, usage: { promptTokens: null, completionTokens: null, totalTokens: null } };
+    } catch (error) {
+      if (error instanceof AIConfigurationError || error instanceof AIUpstreamError) throw error;
+      throw new AIUpstreamError(signal.aborted ? 'AI_TIMEOUT' : 'AI_UPSTREAM_ERROR');
+    } finally {
+      if (session) {
+        await call('/api/session/' + session + '/abort', 'POST', undefined, true).catch(() => undefined);
+        await call('/api/session/' + session, 'DELETE', undefined, true).catch(() => undefined);
+      }
+    }
+  }
+}
