@@ -1532,6 +1532,31 @@ app.post('/api/agents/configuration-drafts', async (req, reply) => {
   return reply.code(201).send({ agent });
 });
 
+app.post('/api/agents/:id/configuration-approval', async (req, reply) => {
+  const ctx = await requireAuthWorkspace(req, reply);
+  if (!ctx || !requireOperatorRole(ctx, reply)) return;
+  const id = (req.params as { id: string }).id;
+  const { z } = await import('zod');
+  const parsed = z.object({ expectedVersion: z.number().int().min(1), confirm: z.literal(true) }).strict().safeParse(req.body);
+  if (!parsed.success) return reply.code(400).send({ error: 'INVALID_CONFIGURATION_APPROVAL' });
+  const version = parsed.data.expectedVersion;
+  const approved = await withWorkspaceTransaction(ctx.workspaceId, async (tx: any) => {
+    const row = await tx.agentDefinition.findFirst({ where: { id, workspaceId: ctx.workspaceId, enabled: false, configurationVersion: version } });
+    if (!row?.configurationDraft) return false;
+    const profile = row.configurationDraft;
+    const changed = await tx.agentDefinition.updateMany({
+      where: { id, workspaceId: ctx.workspaceId, enabled: false, configurationVersion: version },
+      data: { approvedConfiguration: profile, approvedConfigurationVersion: version, name: profile.name, role: profile.role },
+    });
+    if (changed.count !== 1) return false;
+    await tx.auditEvent.create({ data: { workspaceId: ctx.workspaceId, type: 'agent_configuration_approved',
+      data: { agentId: id, version, actor: ctx.userId } } });
+    return true;
+  });
+  if (!approved) return reply.code(409).send({ error: 'DRAFT_VERSION_CONFLICT_OR_AGENT_ACTIVE' });
+  return { id, approvedConfigurationVersion: version, enabled: false };
+});
+
 app.patch('/api/agents/:id/configuration-draft', async (req, reply) => {
   const ctx = await requireAuthWorkspace(req, reply);
   if (!ctx || !requireOperatorRole(ctx, reply)) return;
