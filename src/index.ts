@@ -1452,6 +1452,19 @@ app.get('/api/agents', async (req, reply) => {
   return { agents: rows };
 });
 // Operator-controlled agent availability; no provider credentials or permissions are modified.
+app.get('/api/agents/model-catalog', async (req, reply) => {
+  const ctx = await requireAuthWorkspace(req, reply);
+  if (!ctx || !requireOperatorRole(ctx, reply)) return;
+  reply.header('cache-control', 'no-store');
+  const { FREE_MODEL_IDS } = await import('./ai/free-models.js');
+  const { defaultProvider } = await import('./ai/gateway.js');
+  const go = process.env.OPENCODE_GO_MODEL?.trim() ?? '';
+  return { providers: [
+    { key: 'opencode-go', configured: defaultProvider('opencode-go').configured, models: /^[a-zA-Z0-9._-]{1,100}$/.test(go) ? [go] : [] },
+    { key: 'opencode-zen', configured: defaultProvider('opencode-zen').configured, models: FREE_MODEL_IDS.filter(id => id.startsWith('opencode/') && id.length <= 100 && id === id.trim()) },
+  ], liveVerified: false };
+});
+
 app.patch('/api/agents/:id/configuration', async (req, reply) => {
   const ctx = await requireAuthWorkspace(req, reply);
   if (!ctx || !requireOperatorRole(ctx, reply)) return;
