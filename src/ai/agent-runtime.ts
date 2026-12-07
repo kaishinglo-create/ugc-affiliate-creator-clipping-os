@@ -1,3 +1,4 @@
+import { withWorkspaceTransaction } from '../../lib/db.js';
 import { getAgentSpec } from './agents.js';
 import { agentMode, defaultProvider, generateStructured, isAIConfigured } from './gateway.js';
 import { AIConfigurationError, AIUsageLimitError } from './errors.js';
@@ -54,6 +55,16 @@ export function markDeterministicOutput(output: any, fallbackReason: AgentFallba
  * enforced by the gateway; in auto mode the task then degrades to labelled planner output.
  */
 export async function runAgentTask(input: AgentTaskInput): Promise<any> {
+  // Department runtime has no individual agent ID. Block a department when
+  // registered definitions exist but all are disabled; preserve unseeded workspaces.
+  const definitions = await withWorkspaceTransaction<{ enabled: boolean }[]>(input.workspaceId, (tx: any) =>
+    tx.agentDefinition.findMany({
+      where: { workspaceId: input.workspaceId, role: { equals: input.departmentKey, mode: 'insensitive' } },
+      select: { enabled: true },
+    }));
+  if (definitions.length > 0 && !definitions.some(agent => agent.enabled)) {
+    throw new AIConfigurationError('AGENT_DISABLED', { department: input.departmentKey });
+  }
   const mode = agentMode();
   // Phase L.9: active skills, visible memory and accepted transfers are loaded
   // through the existing workspace-scoped services and become explicit runtime
