@@ -4,7 +4,7 @@ import { writeAuditEvent } from '../../lib/audit.js';
 import { AGENT_KEYS } from './agents.js';
 import { AIConfigurationError, AIGatewayError, AIUsageLimitError, AIValidationError } from './errors.js';
 import { resolveAgentModel } from './models.js';
-import { OllamaCloudProvider, type AIProvider, type AIUsage } from './provider.js';
+import { OllamaCloudProvider, OpenCodeZenProvider, type AIProvider, type AIUsage } from './provider.js';
 import { assertFreeModel, resolveFreeAgentModel } from './free-models.js';
 import { stopGateActive } from '../stop-gate.js';
 
@@ -30,7 +30,10 @@ export function dailyRequestLimit(env: NodeJS.ProcessEnv = process.env): number 
 }
 
 export function defaultProvider(): AIProvider {
-  return new OllamaCloudProvider();
+  const selected = String(process.env.AGENT_AI_PROVIDER ?? 'opencode-zen').trim();
+  if (selected === 'opencode-zen') return new OpenCodeZenProvider();
+  if (selected === 'ollama-cloud') return new OllamaCloudProvider();
+  throw new AIConfigurationError('AI_PROVIDER_NOT_SUPPORTED');
 }
 
 export function isAIConfigured(provider: AIProvider = defaultProvider()): boolean {
