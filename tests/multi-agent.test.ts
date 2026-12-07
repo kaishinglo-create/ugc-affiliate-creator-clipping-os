@@ -42,11 +42,32 @@ describe('multi-agent', () => {
     const login = await app.inject({ method: 'POST', url: '/api/auth/login', payload: { email, password: 'password1234' } });
     const headers = { cookie: login.headers['set-cookie'], 'x-workspace-id': ws };
     await prisma.membership.updateMany({ where: { workspaceId: ws }, data: { role: 'MEMBER' } });
-    for (const url of ['/api/orchestrations', '/api/orchestrations/nonexistent/cancel']) {
+    for (const url of ['/api/orchestrations', '/api/orchestrations/nonexistent/cancel', '/api/departments/seed']) {
       const result = await app.inject({ method: 'POST', url, headers, payload: { goal: 'test' } });
       expect(result.statusCode).toBe(403);
       expect(result.json().error).toBe('INSUFFICIENT_ROLE');
     }
+  });
+
+  it('initializes company agents safely under concurrent requests', async () => {
+    const stamp = Date.now();
+    const email = `ma-seed-${stamp}@x.com`;
+    const signup = await app.inject({ method:'POST', url:'/api/auth/signup', payload:{email,password:'password1234',workspaceName:'Seed test',workspaceSlug:`ma-seed-${stamp}`} });
+    expect(signup.statusCode).toBe(201);
+    const ws = signup.json().workspace.id;
+    const login = await app.inject({method:'POST',url:'/api/auth/login',payload:{email,password:'password1234'}});
+    const headers = {cookie:login.headers['set-cookie'],'x-workspace-id':ws};
+    const seed = () => app.inject({method:'POST',url:'/api/departments/seed',headers,payload:{}});
+    const results = await Promise.all([seed(),seed()]);
+    for (const result of results) expect(result.statusCode).toBe(201);
+    const read = () => app.inject({method:'GET',url:'/api/company/agents',headers});
+    const first = await read();
+    expect(first.statusCode).toBe(200);
+    const agents = first.json().agents as {id:string;name:string}[];
+    expect(agents.length).toBeGreaterThan(0);
+    expect(new Set(agents.map(a=>a.name)).size).toBe(agents.length);
+    expect((await seed()).statusCode).toBe(201);
+    expect((await read()).json().agents.map((a:{id:string})=>a.id).sort()).toEqual(agents.map(a=>a.id).sort());
   });
 
   it('blocks agent task execution when kill switch is active', async () => {
