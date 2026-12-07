@@ -2273,7 +2273,42 @@ function installAutofill() {
               }
               toast("Basisfelder übernommen. Erweiterte Konfiguration bleibt ein Entwurf.");
             });
-            preview.append(heading,content,note,apply);
+            const save = document.createElement("button");
+            save.type = "button"; save.className = "btn primary";
+            save.textContent = "Vollständigen Agentenentwurf speichern";
+            save.addEventListener("click", async () => {
+              if (!form.isConnected || workspace !== state.workspaceId || save.disabled) return;
+              if (!window.confirm("Neuen deaktivierten Agenten mit diesem Entwurf speichern?")) return;
+              save.disabled = true;
+              try {
+                const {name,role,instructions,tasks,skills,requestedIntegrations} = result.profile;
+                const saved = await api("/api/agents/configuration-drafts", {method:"POST",body:JSON.stringify({name,role,instructions,tasks,skills,requestedIntegrations,confirm:true})});
+                if (!form.isConnected || workspace !== state.workspaceId) return;
+                if (!saved?.agent?.id) throw new Error("INVALID_SAVED_AGENT");
+                heading.textContent = "Agentenentwurf gespeichert – deaktiviert";
+                note.textContent = "Konfigurationsversion "+saved.agent.configurationVersion+". Keine aktiven Tool-Berechtigungen.";
+                save.textContent = "Gespeichert";
+                apply.disabled = true;
+                const reload = document.createElement("button");
+                reload.type = "button"; reload.className = "btn";
+                reload.textContent = "Gespeicherten Entwurf laden";
+                reload.addEventListener("click",async()=>{
+                  if (!form.isConnected || workspace !== state.workspaceId) return;
+                  reload.disabled = true;
+                  try {
+                    const loaded = await api("/api/agents/"+encodeURIComponent(saved.agent.id)+"/configuration-draft");
+                    if (form.isConnected && workspace === state.workspaceId) content.value = JSON.stringify(loaded.agent.configurationDraft,null,2);
+                  } catch(err) { if (workspace === state.workspaceId && err?.status !== 401) toast(errorText(err)); }
+                  finally { reload.disabled = false; }
+                });
+                preview.appendChild(reload);
+                toast("Agentenentwurf gespeichert. Agent bleibt deaktiviert.");
+              } catch(err) {
+                if (form.isConnected && workspace === state.workspaceId && err?.status !== 401) toast("Speichern fehlgeschlagen: "+errorText(err));
+                save.disabled = false;
+              }
+            });
+            preview.append(heading,content,note,apply,save);
           } catch (err) {
             if (form.isConnected && workspace === state.workspaceId && err?.status !== 401) toast("Agent Auto Setup: "+errorText(err));
           } finally { setup.disabled = false; }
