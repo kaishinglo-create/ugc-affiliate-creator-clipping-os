@@ -71,6 +71,21 @@ export async function reserveRequest(workspaceId: string, context: AIUsageContex
       where: { workspaceId, type: AUDIT_TYPE, createdAt: { gte: day } },
     });
     if (used >= limit) throw new AIUsageLimitError('AI_BUDGET_EXCEEDED', { used, limit });
+    // Optional per-agent daily ceiling, enforced under the same workspace lock.
+    // Unattributed legacy/chat requests remain subject to the workspace ceiling.
+    const rawAgentLimit = process.env.AI_MAX_DAILY_REQUESTS_PER_AGENT;
+    if (context.agentId && rawAgentLimit !== undefined) {
+      const raw = rawAgentLimit.trim();
+      const agentLimit = /^\d+$/.test(raw) ? Number(raw) : 0;
+      if (!Number.isSafeInteger(agentLimit) || agentLimit <= 0) {
+        throw new AIUsageLimitError('AI_AGENT_BUDGET_EXCEEDED', { limit: 0 });
+      }
+      const agentUsed = await tx.auditEvent.count({
+        where: { workspaceId, type: AUDIT_TYPE, createdAt: { gte: day },
+          data: { path: ['agentId'], equals: context.agentId } },
+      });
+      if (agentUsed >= agentLimit) throw new AIUsageLimitError('AI_AGENT_BUDGET_EXCEEDED', { used: agentUsed, limit: agentLimit });
+    }
     const row = await writeAuditEvent({
       workspaceId, type: AUDIT_TYPE, actor: null, tx,
       data: {
