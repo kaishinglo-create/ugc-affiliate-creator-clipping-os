@@ -265,13 +265,14 @@ async function loadView(view) {
   try {
     switch (view) {
       case "setup": {
-        const [center, health, ai] = await Promise.all([
+        const [center, health, ai, agents] = await Promise.all([
           api("/api/api-integrations"),
           api("/api/api-integrations/health").catch(()=>null),
           api("/api/ai/status").catch(()=>null),
+          api("/api/company/agents").then(r=>r.agents || []).catch(()=>null),
         ]);
         if (workspace !== state.workspaceId) return;
-        state.setup = { workspaceId: workspace, providers: center.providers || [], health, ai };
+        state.setup = { workspaceId: workspace, providers: center.providers || [], health, ai, agents };
         break;
       }
       case "overview": {
@@ -1276,11 +1277,13 @@ function setupCenter() {
   }).join("");
   const other = providers.filter(p=>!groups.some(group=>group.keys.includes(p.key)));
   const agentAvailable = !!(snapshot && snapshot.ai && snapshot.ai.configured);
+  const agentsSeeded = !!(snapshot && snapshot.agents && snapshot.agents.length);
   const checks = [
     { name:"Workspace", done:!!state.workspaceId, note:"Angemeldet und Workspace ausgewählt" },
     { name:"Verschlüsselter Credential Store", done:health.credentialStoreAvailable===true, note:health.credentialStoreAvailable?"Bereit":"Backend-Master-Key prüfen" },
     { name:"Externe API-Verbindung", done:connected.length>0, note:connected.length+" erfolgreich live getestete Provider" },
     { name:"Agenten-KI", done:agentAvailable, note:agentAvailable?"Laut Backend konfiguriert":"Provider-Runtime serverseitig noch nicht aktiviert" },
+    { name:"Company Agents", done:agentsSeeded, note:agentsSeeded?String(snapshot.agents.length)+" Agenten angelegt":"Noch keine Company Agents – als Admin initialisieren" },
   ];
   return heading("UGC Setup Center","Schritt für Schritt starten – der Status kommt aus deinem Workspace und der API.")+
     '<div class="stats">'+stat("Workspace",state.workspaceId?"Aktiv":"Fehlt","Session-gebunden","✓")+
@@ -1291,6 +1294,7 @@ function setupCenter() {
       '<p>'+(check.done?tag("OK","green"):tag("OFFEN","orange"))+' <strong>'+esc(String(i+1)+". "+check.name)+'</strong> – '+esc(check.note)+'</p>').join("")+
       '<p class="sub">Gespeichert bedeutet nicht verbunden. Ein echter CONNECTED-Status erfordert einen erfolgreichen API-Test. Kostenpflichtige Tests nur bewusst starten.</p>'+
       '<button class="btn" data-action="setup-refresh">Status aktualisieren</button> '+
+      (agentsSeeded ? "" : '<button class="btn" data-action="setup-seed">Company Agents anlegen</button> ')+
       '<button class="btn primary" data-view="agents">Agent Control öffnen</button></section>'+
     sections+
     '<section class="panel"><h2>Weitere Integrationen</h2><div class="cards">'+(other.length?other.map(providerCard).join(""):'<p>Keine weiteren Adapter.</p>')+'</div></section>'+
@@ -1468,6 +1472,11 @@ async function wireEvents() {
     const name = a.dataset.action;
     try {
       if (name === "setup-refresh") { await loadView("setup"); return; }
+      if (name === "setup-seed") {
+        if (!window.confirm("Bestehende Company-Agenten und Abteilungen einmalig ergänzen? Die KI-Provider werden dadurch nicht aktiviert.")) return;
+        await api("/api/departments/seed", {method:"POST",body:JSON.stringify({})});
+        toast("Company Agents initialisiert"); await loadView("setup"); return;
+      }
       if (name === "setup-provider") {
         const provider = String(a.dataset.provider || "");
         if (!state.setup || state.setup.workspaceId !== state.workspaceId || !state.setup.providers.some(p=>p.key===provider)) throw new Error("UNKNOWN_PROVIDER");
