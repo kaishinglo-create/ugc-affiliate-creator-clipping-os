@@ -95,7 +95,7 @@ export async function loadMemoryContext(
   departmentKey: string,
   allDepartments = false,
   actor: string | null = null,
-): Promise<{ key: string; sourceType: string; provenance: unknown }[]> {
+): Promise<{ key: string; sourceType: string; provenance: unknown; sensitivity: string }[]> {
   try {
     const rows: any[] = await withWorkspaceTransaction(workspaceId, (tx: any) =>
       tx.enterpriseMemory.findMany({
@@ -107,7 +107,7 @@ export async function loadMemoryContext(
     const visible = rows
       .filter((row) => !row.retentionUntil || new Date(row.retentionUntil).getTime() > now)
       .filter((row) => memoryVisible(row, departmentKey, allDepartments))
-      .map((row) => ({ key: row.key, sourceType: row.sourceType, provenance: row.provenance }));
+      .map((row) => ({ key: row.key, sourceType: row.sourceType, provenance: row.provenance, sensitivity: row.sensitivity }));
     if (visible.length) {
       await withWorkspaceTransaction(workspaceId, (tx: any) => writeAuditEvent({
         workspaceId, userId: actor, actor, type: 'memory_runtime_loaded',
