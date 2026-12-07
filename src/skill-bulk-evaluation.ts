@@ -97,17 +97,31 @@ export async function activatePassedSkillsBulk(workspaceId: string, actor: strin
   let activated = 0;
   let skipped = 0;
   const failures: { skillId: string; key: string; error: string }[] = [];
-  for (const row of snapshot.rows) {
-    if (!row.enabled || row.version === null || row.outcome !== 'passed' || row.versionStatus !== 'DRAFT') {
-      skipped++;
-      continue;
+  let pending = snapshot.rows.filter((row) => {
+    const eligible = row.enabled && row.version !== null && row.outcome === 'passed' && row.versionStatus === 'DRAFT';
+    if (!eligible) skipped++;
+    return eligible;
+  });
+  // A prerequisite may sort after its dependent. Retry blocked candidates
+  // only after another activation made progress; stop at a fixed point.
+  // The individual activation guard remains authoritative on every attempt.
+  while (pending.length > 0) {
+    const blocked: typeof pending = [];
+    let progress = false;
+    for (const row of pending) {
+      try {
+        await activateSkillVersion(workspaceId, row.skillId, row.version!, actor);
+        activated++;
+        progress = true;
+      } catch {
+        blocked.push(row);
+      }
     }
-    try {
-      await activateSkillVersion(workspaceId, row.skillId, row.version, actor);
-      activated++;
-    } catch {
-      failures.push({ skillId: row.skillId, key: row.key, error: 'ACTIVATION_BLOCKED' });
-    }
+    pending = blocked;
+    if (!progress) break;
+  }
+  for (const row of pending) {
+    failures.push({ skillId: row.skillId, key: row.key, error: 'ACTIVATION_BLOCKED' });
   }
   return { activated, skipped, errors: failures.length, failures, overview: await listSkillEvaluationOverview(workspaceId) };
 }
