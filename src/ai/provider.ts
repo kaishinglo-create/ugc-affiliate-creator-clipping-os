@@ -264,3 +264,45 @@ export class OpenCodeRuntimeProvider implements AIProvider {
     }
   }
 }
+
+
+/** Go subscription transport; deliberately disabled until explicitly approved. */
+export class OpenCodeGoProvider implements AIProvider {
+  readonly name = 'opencode-go';
+  constructor(private readonly apiKey = String(process.env.OPENCODE_GO_API_KEY ?? '').trim(),
+    private readonly fetchImpl: typeof fetch = fetch) {}
+  get configured(): boolean {
+    return Boolean(this.apiKey) && process.env.OPENCODE_GO_PAID_MODE_ENABLED === '1'
+      && Boolean(process.env.OPENCODE_GO_MODEL?.trim());
+  }
+  async chat(request: AIRequest): Promise<AIResult> {
+    if (!this.configured) throw new AIConfigurationError('AI_NOT_CONFIGURED', { provider: this.name });
+    const model = String(process.env.OPENCODE_GO_MODEL).trim();
+    if (!/^[a-zA-Z0-9._-]{1,100}$/.test(model) || request.model !== model)
+      throw new AIConfigurationError('AI_MODEL_NOT_APPROVED');
+    assertStopClear('provider_request');
+    const signal = AbortSignal.timeout(Math.max(1, Math.min(120000, Math.floor(request.timeoutMs || 30000))));
+    try {
+      const response = await this.fetchImpl('https://opencode.ai/inference/go/openai/v1/chat/completions', {
+        method: 'POST', redirect: 'error', signal,
+        headers: { Authorization: 'Bearer ' + this.apiKey, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ model, messages: request.messages, stream: false, max_tokens: 1024 }),
+      });
+      if (!response.ok) {
+        await response.body?.cancel().catch(() => undefined);
+        throw new AIUpstreamError('AI_UPSTREAM_ERROR:' + response.status, { httpStatus: response.status, retryable: false });
+      }
+      const data = await response.json();
+      if (data?.model !== model) throw new AIConfigurationError('AI_MODEL_NOT_APPROVED');
+      const content = data?.choices?.[0]?.message?.content;
+      if (typeof content !== 'string' || !content.trim() || content.length > 128000)
+        throw new AIUpstreamError('AI_UPSTREAM_ERROR:INVALID_RESPONSE');
+      const token = (v: unknown) => typeof v === 'number' && Number.isSafeInteger(v) && v >= 0 ? v : null;
+      return { model, content, usage: { promptTokens: token(data?.usage?.prompt_tokens),
+        completionTokens: token(data?.usage?.completion_tokens), totalTokens: token(data?.usage?.total_tokens) } };
+    } catch (error) {
+      if (error instanceof AIConfigurationError || error instanceof AIUpstreamError) throw error;
+      throw new AIUpstreamError(signal.aborted ? 'AI_TIMEOUT' : 'AI_UPSTREAM_ERROR', { code: signal.aborted ? 'AI_TIMEOUT' : 'AI_UPSTREAM_ERROR', retryable: false });
+    }
+  }
+}
