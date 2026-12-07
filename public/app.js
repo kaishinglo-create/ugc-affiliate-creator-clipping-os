@@ -1277,20 +1277,21 @@ function setupCenter() {
   }).join("");
   const other = providers.filter(p=>!groups.some(group=>group.keys.includes(p.key)));
   const agentAvailable = !!(snapshot && snapshot.ai && snapshot.ai.configured);
-  const agentsSeeded = !!(snapshot && snapshot.agents && snapshot.agents.length);
+  const enabledAgents = snapshot && Array.isArray(snapshot.agents) ? snapshot.agents.filter(agent => agent.enabled === true) : [];
+  const agentsSeeded = enabledAgents.length > 0;
   const agentsKnown = !!(snapshot && Array.isArray(snapshot.agents));
   const checks = [
     { name:"Workspace", done:!!state.workspaceId, note:"Angemeldet und Workspace ausgewählt" },
     { name:"Verschlüsselter Credential Store", done:health.credentialStoreAvailable===true, note:health.credentialStoreAvailable?"Bereit":"Backend-Master-Key prüfen" },
     { name:"Externe API-Verbindung", done:connected.length>0, note:connected.length+" erfolgreich live getestete Provider" },
     { name:"Agenten-KI", done:agentAvailable, note:agentAvailable?"Laut Backend konfiguriert":"Provider-Runtime serverseitig noch nicht aktiviert" },
-    { name:"Company Agents", done:agentsSeeded, note:agentsSeeded?String(snapshot.agents.length)+" Agenten angelegt":agentsKnown?"Noch keine Company Agents – als Admin initialisieren":"Status nicht abrufbar" },
+    { name:"Company Agents", done:agentsSeeded, note:agentsSeeded?String(enabledAgents.length)+" aktive Agenten registriert":agentsKnown?"Noch keine Company Agents – als Admin initialisieren":"Status nicht abrufbar" },
   ];
   return heading("UGC Setup Center","Schritt für Schritt starten – der Status kommt aus deinem Workspace und der API.")+
     '<div class="stats">'+stat("Workspace",state.workspaceId?"Aktiv":"Fehlt","Session-gebunden","✓")+
     stat("Zugangsdaten",String(configured.length),"API-/OAuth-Konfigurationen","🔐")+
     stat("Verifiziert",String(connected.length),"Nur erfolgreiche Live-Tests","✓")+
-    stat("Agenten-KI",agentAvailable?"Bereit":"Nicht bereit","Konfiguration des Backends","◉")+'</div>'+
+    stat("Agenten-KI",agentAvailable?"Konfiguriert":"Nicht bereit","Live-Ausführung nicht nachgewiesen","◉")+'</div>'+
     '<section class="panel"><h2>Einrichtungs-Checkliste</h2>'+checks.map((check,i)=>
       '<p>'+(check.done?tag("OK","green"):tag("OFFEN","orange"))+' <strong>'+esc(String(i+1)+". "+check.name)+'</strong> – '+esc(check.note)+'</p>').join("")+
       '<p class="sub">Gespeichert bedeutet nicht verbunden. Ein echter CONNECTED-Status erfordert einen erfolgreichen API-Test. Kostenpflichtige Tests nur bewusst starten.</p>'+
