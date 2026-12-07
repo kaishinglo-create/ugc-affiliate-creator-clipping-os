@@ -1376,25 +1376,33 @@ app.patch('/api/agents/:id/configuration', async (req, reply) => {
   const ctx = await requireAuthWorkspace(req, reply);
   if (!ctx || !requireOperatorRole(ctx, reply)) return;
   const id = (req.params as { id: string }).id;
-  const body = req.body as { enabled?: unknown } | null;
+  const body = req.body as Record<string, unknown> | null;
+  const allowed = ['enabled', 'dailyRequestLimit'];
   if (!body || typeof body !== 'object' || Array.isArray(body)
-    || Object.keys(body).length !== 1 || typeof body.enabled !== 'boolean') {
+    || !Object.keys(body).length || Object.keys(body).some(key => !allowed.includes(key))
+    || ('enabled' in body && typeof body.enabled !== 'boolean')
+    || ('dailyRequestLimit' in body && body.dailyRequestLimit !== null &&
+      (typeof body.dailyRequestLimit !== 'number' || !Number.isSafeInteger(body.dailyRequestLimit)
+        || body.dailyRequestLimit < 0 || body.dailyRequestLimit > 100000))) {
     return reply.code(400).send({ error: 'INVALID_AGENT_CONFIGURATION' });
   }
-  const enabled = body.enabled;
+  const changes = {
+    ...('enabled' in body ? { enabled: body.enabled as boolean } : {}),
+    ...('dailyRequestLimit' in body ? { dailyRequestLimit: body.dailyRequestLimit as number | null } : {}),
+  };
   const result = await withWorkspaceTransaction(ctx.workspaceId, async (tx: any) => {
     const changed = await tx.agentDefinition.updateMany({
-      where: { id, workspaceId: ctx.workspaceId }, data: { enabled },
+      where: { id, workspaceId: ctx.workspaceId }, data: changes,
     });
     if (changed.count !== 1) return false;
     await tx.auditEvent.create({ data: {
       workspaceId: ctx.workspaceId, type: 'agent_configuration_changed',
-      data: { agentId: id, enabled, actor: ctx.userId },
+      data: { agentId: id, ...changes, actor: ctx.userId },
     } });
     return true;
   });
   if (!result) return reply.code(404).send({ error: 'AGENT_NOT_FOUND' });
-  return { id, enabled };
+  return { id, ...changes };
 });
 
 app.post('/api/agents', async (req, reply) => {
