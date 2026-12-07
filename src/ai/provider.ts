@@ -222,11 +222,11 @@ export class OpenCodeRuntimeProvider implements AIProvider {
       if (!cleanup) assertStopClear('provider_request');
       const response = await this.fetchImpl(base + path, { method, headers, redirect: 'error', signal: cleanup ? AbortSignal.timeout(5000) : signal, ...(body === undefined ? {} : { body: JSON.stringify(body) }) });
       if (!response.ok) { await response.body?.cancel().catch(() => undefined); throw new AIUpstreamError('AI_UPSTREAM_ERROR:' + response.status); }
-      if (cleanup) { await response.body?.cancel().catch(() => undefined); return null; }
+      if (cleanup || response.status === 204) { await response.body?.cancel().catch(() => undefined); return null; }
       return response.json();
     };
     try {
-      const created = await call('/api/session', 'POST', { title: 'UGC isolated request' });
+      const created = await call('/api/session', 'POST', { title: 'UGC isolated request', permissions: [{ action: '*', resource: '*', effect: 'deny' }] });
       if (typeof created?.id !== 'string' || !/^[A-Za-z0-9_-]{1,128}$/.test(created.id)) throw new AIUpstreamError('AI_UPSTREAM_ERROR:INVALID_SESSION');
       session = created.id;
       const result = await call('/api/session/' + session + '/message', 'POST', {
