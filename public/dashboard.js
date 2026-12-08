@@ -23,6 +23,8 @@ globalThis.ownerCockpit = (() => {
   function overview(snapshot, escape) {
     const d = snapshot || {};
     const count = v => Number.isInteger(v) && v >= 0 ? escape(v) + " · IST" : "— · UNBEKANNT";
+    const commission = d.revenue?.totalCommissionCents;
+    const commissionLabel = Number.isSafeInteger(commission) ? escape((commission / 100).toFixed(2)) + " · IST (100 Cent = 1 Währungseinheit)" : "— · UNBEKANNT";
     const approvals = d.summary?.summary?.pendingApprovals;
     const incidents = Array.isArray(d.incidents?.incidents) ? d.incidents.incidents.filter(x => x.status === "open") : null;
     const dead = d.operations?.operations?.jobs?.deadLetter;
@@ -36,7 +38,7 @@ globalThis.ownerCockpit = (() => {
     const situation = '<section class="panel owner-exceptions"><h2>Aktuelle Lage · Exception Inbox</h2>' + (exceptions.length ? '<ul>'+exceptions.map(x=>'<li>'+escape(x)+'</li>').join("")+'</ul>' : '<p>Keine Ausnahmen in den abgefragten Daten.</p>') + '<button class="btn" data-view="agents">Betrieb prüfen</button></section>';
     const decisions = '<section class="panel"><h2>Entscheidungszentrale</h2><p>Offene Freigaben: '+count(approvals)+'</p><p>Einzelfreigaben werden im bestehenden Freigabeprozess geprüft.</p><button class="btn" data-view="calendar">Publishing-Freigaben</button></section>';
     const businesses = '<section class="panel"><h2>Geschäftsbereiche</h2><div class="owner-business">'+[["UGC Affiliate","radar"],["Creator Revenue","youtube"],["Clipping","clipping"]].map(([label,view])=>'<button class="btn" data-view="'+view+'">'+label+' · Details</button>').join("")+'<div class="stat">Amazon KDP · GEPLANT</div></div></section>';
-    return '<section class="owner-command"><div class="heading"><div><h1>Kommandozentrale</h1><p>Workspace-Daten und operative Entscheidungen</p></div></div>'+kpis+'<div class="grid owner-command-row"><section class="panel"><h2>Geschäftsentwicklung</h2><p>Verlauf hier noch nicht angebunden · UNBEKANNT</p><button class="btn" data-view="analytics">Analysen öffnen</button></section>'+situation+'</div><div class="grid owner-command-row">'+decisions+businesses+'</div></section>';
+    return '<section class="owner-command"><div class="heading"><div><h1>Kommandozentrale</h1><p>Workspace-Daten und operative Entscheidungen</p></div></div>'+kpis+'<div class="grid owner-command-row"><section class="panel"><h2>Geschäftsentwicklung</h2><p>Erfasste Affiliate-Provisionen (gesamt, nicht MTD): '+commissionLabel+'</p><p>Gewinn und Zeitverlauf: — · UNBEKANNT</p><button class="btn" data-view="analytics">Analysen öffnen</button></section>'+situation+'</div><div class="grid owner-command-row">'+decisions+businesses+'</div></section>';
   }
   return { shell, bind, overview };
 })();
