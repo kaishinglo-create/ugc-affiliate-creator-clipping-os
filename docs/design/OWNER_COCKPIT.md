@@ -1,6 +1,11 @@
 # Owner Cockpit – verbindliche visuelle Vorgabe für OpenCode
 
-Owner-approved design references: "Futuristische UGC-Kommandozentrale im Neon-Look (1).webp" and "UGC OS_ Komplette Neon-Dashboard-Übersicht.png". Original image files must be supplied to the local checkout under docs/design/ before visual acceptance; this text is not a substitute for them.
+Owner-approved visual references:
+
+- [Reference 1 — Command center](owner-cockpit-command-center.png)
+- [Reference 2 — Full dashboard and detail views](owner-cockpit-detail-views.png)
+
+The screenshots specify the visual target. Use verified application data and capabilities for the implemented interface.
 
 ## Layout
 Desktop: match reference 1: near-black navy canvas, fixed left sidebar (~15% width), top greeting/search/status row, four compact KPI cards, purple line chart and current situation, decisions and four business cards, bottom agent/tasks/goals panels, right persistent collapsible assistant (~20% width), quick actions. Permanent workspace, authoritative STOP, system state and notifications in shell; red STOP remains reachable on every view. Reference 2 defines consistent visual treatment of all detail views. Use subtle violet borders/glow, rounded cards, compact typography, outline icons, green verified, orange action, red danger, blue running, gray unknown/planned. No decorative status that implies verification. Use CSS tokens and existing assets; no paid fonts or services.
