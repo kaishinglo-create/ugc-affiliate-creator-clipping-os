@@ -503,3 +503,18 @@ Reihenfolge: zuerst L.0/L.9 und dokumentierte Sicherheits-/Vertragsfehler, dann 
 ## Owner Cockpit – verbindliche Designvorgabe
 
 Für sämtliche Frontend-Arbeiten gilt [Owner Cockpit Design](docs/design/OWNER_COCKPIT.md). Die vom Owner freigegebenen dunkel-violetten Referenzbilder sind das visuelle Ziel; sechs Hauptgruppen mit Detailansichten, Ausnahmepriorisierung, Truth Layer und permanente STOP-/Workspace-Anzeige bleiben verbindlich. OpenCode muss vor Änderungen den lokalen Stand prüfen, bestehende Funktionen erhalten und die visuellen sowie funktionalen Abnahmekriterien nachweisen. Die beiden PNG-Referenzen sind in der Designvorgabe verlinkt. Commit 045b7da vom Owner gemeldet, auf GitHub nicht verifiziert. Keine Produktionsfreigabe oder Änderung bestehender Phase-Gates.
+
+## Erweiterung 2026-12-08 — Owner Cockpit und Unified Task & Action Layer
+
+Status: PLANNED / NOT_VERIFIED; P0 lokal als implementiert gemeldet, Abnahme offen. Diese Querschnittspakete ergänzen L–T und AAI.0–AAI.7, ersetzen keine Gates und autorisieren keine Codeimplementierung.
+
+| Paket | Phase | Umfang / Abnahme |
+|---|---|---|
+| P0.1–P0.5 | L/Q | Lokale Implementierung gemeldet; aktuelle main-Basis und vollständigen Diff prüfen, Designreferenzen erfüllen, alle bisherigen Views/Aktionen erhalten, API-Verträge und aktuelle QA/Security/E2E nachweisen; separater PR/CI/Merge nach Freigabe. |
+| P1 | L/S, AAI.2 | Einheitliche zunächst read-only Task-/Action-Projektion über Task, AgentTask, Job, WorkflowRun und OrchestrationTask; Quellen-IDs, Status, Abhängigkeiten, Priorität, Verantwortliche, Evidenz, Freigaben; bestehende DAG-Planung und Queue erweitern statt duplizieren. Automatische Zerlegung als prüfbarer Plan, keine ungeprüfte Ausführung. |
+| P2 | Q/S, M/N | Exception → Vorschlag → Freigabe (falls erforderlich) → bestehende Ausführung → Ergebnisprüfung/Audit. Versionierte Kampagnenvorlagen mit Aufgaben, DAG, Agenten, Artefakten, Rechten und Freigaben; Wiederverwendung ohne doppelte Jobs. |
+| P3 | Q/S | Optionaler ClickUp-Adapter erst nach P1/P2 und gesonderter Entscheidung; OAuth/Scopes, Mapping, Idempotenz, Konfliktregeln, Audit, Disconnect; zunächst read-only, keine zweite autoritative Task-Engine; keine kostenpflichtigen Aufrufe. |
+
+P0-Abnahme: vier KPI-Karten, feste aufklappbare Desktop-Sidebar, rechter einklappbarer Assistent, mobile Navigation gemäß Design, permanente STOP-/Workspace-Anzeige, Truth Layer, alle bisherigen Funktionen erreichbar. Alle API-Referenzen gegen reale Routen, Methoden, Schemas, Auth/RLS/Rollen/STOP/Freigaben prüfen. Lokaler Bericht nennt 27 Referenzen, 17 Renderer, 15+ Endpunkte und historische Phase-K-Tests; kein aktueller Laufzeitnachweis. Abweichung app.js 1657 vs. 2473 Zeilen durch Diff klären, nicht als bewiesenen Verlust behandeln. Fehlende DB/Session-Konfiguration als BLOCKED führen. Abschluss: OWNER_COCKPIT_FINAL_ACCEPTANCE.md mit SHA, Diff, Design-/API-Matrix, Screenshots, aktuellen Gates, Risiken und READY_FOR_PR_APPROVAL/BLOCKED/FAILED.
+
+P1/P2-Abnahme: Quellenstatus korrekt, keine Cross-Workspace-Daten, keine doppelten Jobs bei Wiederholung, STOP/Budget/Rollen/Approval negativ getestet, Vorlagen versioniert und reproduzierbar, Ergebnisprüfung mit Evidenz. P3: Sandbox/Mock-Verträge, Konflikt- und Retry-Tests; Live-Zugang separat EXTERNAL_BLOCKED bis verifiziert. T prüft alle Pakete mit bestehenden Gates. Reihenfolge P0 → L.0/L.9/L.10 (nach Abhängigkeiten) → P1/P2 in zugeordneten Phasen → optional P3 → T. Keine zweite Queue, Scheduler, Agentenregistry, DB oder Freigabeinfrastruktur. STOP, Free-only und separate Freigaben bleiben unverändert.
