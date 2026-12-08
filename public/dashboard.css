@@ -89,3 +89,19 @@ button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible,s
 .owner-legacy summary{cursor:pointer;color:var(--purple);font-size:13px;font-weight:600}
 .owner-legacy .neon-hero{margin:12px 0;border-radius:10px}
 @media(max-width:768px){.owner-command .heading h1{font-size:22px}.owner-chart-empty{min-height:150px}.owner-quick .btn{flex:1 1 42%;min-width:0;white-space:normal}.owner-legacy{padding:10px}}
+
+/* P0.2 assistant: navigation only, no additional execution path. */
+@media(min-width:1101px){.owner-assistant{width:300px;max-width:23vw}}
+.owner-assistant-head{display:flex;align-items:center;gap:12px;padding-bottom:16px;border-bottom:1px solid var(--line)}
+.owner-assistant-head h2{font-size:17px;margin:0;color:var(--text)}
+.owner-assistant-head small,.owner-assistant-note{color:var(--muted);font-size:12px}
+.owner-assistant-avatar{display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:#302252;border:1px solid #6d4db4;color:var(--purple);font-size:24px;flex-shrink:0}
+.owner-assistant-intro{margin:18px 0;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.owner-assistant-intro p{color:var(--muted);font-size:13px;line-height:1.5;margin:8px 0 0}
+.owner-assistant h3{font-size:13px;margin:18px 0 8px;color:var(--purple)}
+.owner-assistant-note{border-top:1px solid var(--line);padding-top:14px;line-height:1.5}
+.owner-decision-count{display:flex;flex-direction:column;gap:6px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.owner-decision-count strong{font-size:20px;overflow-wrap:anywhere}
+.owner-decision-count span{color:var(--muted);font-size:12px}
+.owner-kpis .stat-label{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.owner-kpis .symbol{flex-shrink:0}
