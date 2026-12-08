@@ -197,3 +197,7 @@ kein PR, kein Merge, kein Status-Flip und kein Deployment ausgeführt.
 - `origin/main` == lokales `main` == Merge-SHA; Arbeitsbaum sauber.
 - Keine Merge-Konflikte, kein fremder Arbeitsstand verworfen.
 - Nachweisdateien unter `docs/testing/evidence/phase-l/` unverändert; kein Secret-Wert in PR-Body, Logs oder Statusdateien.
+
+## Ergänzung 2026-12-08 — Owner Cockpit / P0
+
+Separater Integrationskandidat; historische K-Abnahme bleibt unverändert. Vor Code-PR aktuelle main-SHA/Merge-Base, Diff und lokale Sicherungen prüfen, Design/API/Funktionserhalt und aktuelle QA inklusive DB/RLS nachweisen; OWNER_COCKPIT_FINAL_ACCEPTANCE.md erstellen. Fehlende Voraussetzungen BLOCKED. Push, Code-PR, Merge und Deployment getrennt freigeben. P1–P3 siehe MASTER_ROADMAP_POST_K.md; dieses Dokument autorisiert keine Ausführung.
