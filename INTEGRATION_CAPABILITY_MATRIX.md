@@ -110,3 +110,17 @@ Dublettenupload, korrekte Fehlerbehandlung, Workspace-Isolation und
 Rücknahme. Bis dahin gilt die Matrix oben. STOP bleibt aktiv; Controller und
 Supervisor bleiben gestoppt; kein Deployment, kein Publishing, keine
 kostenpflichtigen Provider.
+
+## Ergänzung 2026-12-08 — Task & Action Layer (statische Einordnung)
+
+| Fähigkeit | Status | Bestand / Lücke |
+|---|---|---|
+| Queue, Retry, Lease, DAG, Approval | IMPLEMENTED / NOT_RUNTIME_VERIFIED | src/jobs.ts, src/orchestration.ts, src/workflows.ts; wiederverwenden |
+| Gemeinsame Task-/Action-Projektion | PLANNED | P1; bestehende Modelle abbilden, keine zweite Engine |
+| Automatische Aufgabenzerlegung | PARTIAL / NOT_RUNTIME_VERIFIED | bestehender deterministischer Planner; validierte Pläne und Evidenz ausbauen |
+| Exception-to-Action | PARTIAL / NOT_RUNTIME_VERIFIED | src/incident-monitor.ts, src/improvement-engine.ts, src/improvement-review.ts; P2 durchgängige Kette |
+| Kampagnenvorlagen | PLANNED | P2; vorhandene Campaign-/Workflow-Modelle nutzen |
+| Owner Cockpit | LOCAL_REPORTED / NOT_VERIFIED | P0; aktuelle Abnahme offen |
+| ClickUp | PLANNED / OPTIONAL | P3; kein nachgewiesener Adapter, Live-Zugang nicht verifiziert |
+
+Kanonische Abnahme: MASTER_ROADMAP_POST_K.md. Keine neuen Laufzeit- oder Live-Testnachweise.
