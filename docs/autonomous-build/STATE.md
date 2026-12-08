@@ -1489,3 +1489,7 @@ and verification on the target device are follow-up steps.
 - API keys are scoped to a workspace and stored through encrypted API Integration Center credentials. Chat requests require an operator, use fixed provider endpoints, and honor the workspace kill switch.
 - Chats have separate browser-memory conversations per provider. The endpoint sends bounded recent context, without tools, and does not persist messages in PostgreSQL.
 - The frontend and backend changes are local. Live verification requires deployment and provider credentials.
+
+## Owner Cockpit – verbindliche Designvorgabe
+
+Für sämtliche Frontend-Arbeiten gilt [Owner Cockpit Design](../design/OWNER_COCKPIT.md). Die vom Owner freigegebenen dunkel-violetten Referenzbilder sind das visuelle Ziel; sechs Hauptgruppen mit Detailansichten, Ausnahmepriorisierung, Truth Layer und permanente STOP-/Workspace-Anzeige bleiben verbindlich. OpenCode muss vor Änderungen den lokalen Stand prüfen, bestehende Funktionen erhalten und die visuellen sowie funktionalen Abnahmekriterien nachweisen. Originalbilder noch lokal unter docs/design/ bereitzustellen. Commit 045b7da vom Owner gemeldet, auf GitHub nicht verifiziert. Keine Produktionsfreigabe oder Änderung bestehender Phase-Gates.
