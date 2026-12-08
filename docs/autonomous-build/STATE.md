@@ -1,5 +1,9 @@
 # STATE
 
+## Roadmap-Update 2026-12-08 — P0–P3
+
+Status: ROADMAP_UPDATE_ONLY / IMPLEMENTATION_NOT_VERIFIED. Owner-Cockpit-Branch integration/owner-cockpit-integration lokal fertig gemeldet, nicht unabhängig geprüft; Commit 045b7da gemeldet. Historische Tests sind keine aktuelle Abnahme. P0 offen: aktuelle main-Basis, Funktionserhalt, Design, API-Verträge, DB-gestützte QA, Screenshots und Sicherheitsgates. P1 gemeinsame Task-/Action-Projektion, P2 Exception-to-Action und Kampagnenvorlagen, P3 optionaler ClickUp-Adapter sind geplant, nicht implementiert gemeldet. Kanonischer Plan: ../../MASTER_ROADMAP_POST_K.md. Keine Freigabe für Code, Merge, Deployment, Publishing, STOP-Aufhebung oder Paid-Provider.
+
 ## TikTok-Sandbox-Blocker & öffentliche Website (2026-12-03)
 
 - Status: **TIKTOK_DESKTOP_OAUTH_READY · PUBLIC_WEBSITE_LIVE · EXTERNAL_BLOCKERS_OPEN**.
