@@ -1332,15 +1332,373 @@ app.post('/api/incidents/:id/resolve', async (req, reply) => {
 
 
 // Multi-agent
+// Draft-only autofill for explicitly supported forms. Never writes generated values.
+app.post('/api/ai/agent-setup', async (req, reply) => {
+  const ctx = await requireAuthWorkspace(req, reply);
+  if (!ctx || !requireOperatorRole(ctx, reply)) return;
+  const body = req.body as { goal?: unknown } | null;
+  if (!body || typeof body.goal !== 'string' || !body.goal.trim() || body.goal.length > 4000)
+    return reply.code(400).send({ error: 'INVALID_SETUP_GOAL' });
+  const { z } = await import('zod');
+  const { generateStructured, agentMode } = await import('./ai/gateway.js');
+  const { listSkillEvaluationOverview } = await import('./skill-bulk-evaluation.js');
+  if (agentMode() === 'off') return reply.code(503).send({ error: 'AI_DISABLED' });
+  try {
+    const overview = await listSkillEvaluationOverview(ctx.workspaceId);
+    const available = [...new Set(overview.rows.filter(row => row.enabled && row.versionStatus === 'ACTIVE' && row.outcome === 'passed').map(row => row.capability))].slice(0,100);
+    const schema = z.object({
+      name: z.string().min(1).max(120),
+      role: z.enum(['affiliate-monitoring','analytics','ceo','coo','creative','finance','growth','publishing','qa','research','security','strategy','video']),
+      instructions: z.string().min(1).max(4000),
+      tasks: z.array(z.string().min(1).max(300)).min(1).max(12),
+      skills: z.array(z.string().refine(value => available.includes(value))).max(20),
+      requestedIntegrations: z.array(z.string().min(1).max(100)).max(15),
+    }).strict();
+    const result = await generateStructured({
+      workspaceId: ctx.workspaceId, agentKey: 'creative', departmentKey: 'creative',
+      action: 'agent_setup_draft', goal: body.goal,
+      systemPrompt: 'Return JSON with name, role, instructions, tasks, skills, requestedIntegrations. Role must be a supported department key. Skills must be selected only from the supplied evaluated active capability list. Integrations are proposals, not permissions. Never invent credentials or grant access.',
+      userPrompt: JSON.stringify({ goal: body.goal, availableSkills: available }), schema,
+    });
+    return { draft: true, profile: { ...result.data, enabled: false, aiProvider: null, aiModel: null, dailyRequestLimit: 0,
+      permissions: { autoPublish: false, autoSpend: false, manageCredentials: false } },
+      provider: result.provider, model: result.model };
+  } catch {
+    return reply.code(503).send({ error: 'AGENT_SETUP_UNAVAILABLE' });
+  }
+});
+
+app.post('/api/ai/autofill', async (req, reply) => {
+  const ctx = await requireAuthWorkspace(req, reply);
+  if (!ctx || !requireOperatorRole(ctx, reply)) return;
+  const body = req.body as { form?: unknown; goal?: unknown; field?: unknown; current?: unknown } | null;
+  if (!body || typeof body.goal !== 'string' || !body.goal.trim() || body.goal.length > 4000
+    || typeof body.form !== 'string') return reply.code(400).send({ error: 'INVALID_AUTOFILL_REQUEST' });
+  const { z } = await import('zod');
+  const schemas = {
+    'agent-form': z.object({ name: z.string().min(1).max(120), role: z.enum(['affiliate-monitoring','analytics','ceo','coo','creative','finance','growth','publishing','qa','research','security','strategy','video']) }).strict(),
+    'discovery-form': z.object({ query: z.string().min(1).max(500) }).strict(),
+    'media-highlights-form': z.object({ keywords: z.string().max(500) }).strict(),
+    'entry-form:product': z.object({ name: z.string().min(1).max(120), category: z.string().min(1).max(120) }).strict(),
+    'entry-form:creator': z.object({ niches: z.string().min(1).max(500), platforms: z.string().min(1).max(200) }).strict(),
+    'entry-form:campaign': z.object({ name: z.string().min(1).max(120), goal: z.string().min(1).max(2000) }).strict(),
+    'entry-form:idea': z.object({ title: z.string().min(1).max(200), format: z.string().min(1).max(120) }).strict(),
+    'entry-form:workflow': z.object({ name: z.string().min(1).max(120) }).strict(),
+    'entry-form:task': z.object({ title: z.string().min(1).max(200) }).strict(),
+    'entry-form:post': z.object({ title: z.string().min(1).max(200) }).strict(),
+  };
+  if (!Object.hasOwn(schemas, body.form)) return reply.code(400).send({ error: 'AUTOFILL_FORM_NOT_SUPPORTED' });
+  const fullSchema = schemas[body.form as keyof typeof schemas];
+  const shape = fullSchema.shape as Record<string, import('zod').ZodType<string>>;
+  if (body.field !== undefined && (typeof body.field !== 'string' || !Object.hasOwn(shape, body.field)))
+    return reply.code(400).send({ error: 'AUTOFILL_FIELD_NOT_SUPPORTED' });
+  const schema = typeof body.field === 'string' ? z.object({ [body.field]: shape[body.field] }).strict() : fullSchema;
+  if (body.current !== undefined && (typeof body.current !== 'string' || body.current.length > 2000 || typeof body.field !== 'string'))
+    return reply.code(400).send({ error: 'INVALID_AUTOFILL_CONTEXT' });
+  const { generateStructured, agentMode } = await import('./ai/gateway.js');
+  if (agentMode() === 'off') return reply.code(503).send({ error: 'AI_DISABLED' });
+  try {
+    const result = await generateStructured({
+      workspaceId: ctx.workspaceId, agentKey: 'creative', departmentKey: 'creative',
+      action: 'form_autofill', goal: body.goal,
+      systemPrompt: 'Generate draft form values only. Return a JSON object with exactly these fields: ' + Object.keys(schema.shape).join(', ') + '. Do not invent credentials, metrics or permissions. For role use one of: affiliate-monitoring, analytics, ceo, coo, creative, finance, growth, publishing, qa, research, security, strategy, video.',
+      userPrompt: JSON.stringify({ goal: body.goal, current: body.current ?? null }), schema: schema as import('zod').ZodType<Record<string, string>>,
+    });
+    const checked = schema.safeParse(result.data);
+    if (!checked.success) return reply.code(422).send({ error: 'INVALID_AUTOFILL_OUTPUT' });
+    return { fields: checked.data, provider: result.provider, model: result.model, draft: true };
+  } catch {
+    return reply.code(503).send({ error: 'AUTOFILL_UNAVAILABLE' });
+  }
+});
+
+app.get('/api/agents/readiness', async (req, reply) => {
+  const ctx = await requireAuthWorkspace(req, reply);
+  if (!ctx) return;
+  const { getAIStatus } = await import('./ai/gateway.js');
+  const { listSkillEvaluationOverview } = await import('./skill-bulk-evaluation.js');
+  try {
+    const [ai, skills, agents] = await Promise.all([
+      getAIStatus(ctx.workspaceId),
+      listSkillEvaluationOverview(ctx.workspaceId),
+      withWorkspaceTransaction<{ id: string; name: string; role: string; enabled: boolean; aiProvider: string | null; aiModel: string | null; dailyRequestLimit: number | null }[]>(ctx.workspaceId, (tx) => tx.agentDefinition.findMany({
+        where: { workspaceId: ctx.workspaceId }, take: 101, orderBy: { name: 'asc' },
+        select: { id: true, name: true, role: true, enabled: true, aiProvider: true, aiModel: true, dailyRequestLimit: true },
+      })),
+    ]);
+    if (agents.length > 100) return reply.code(409).send({ error: 'AGENT_READINESS_LIMIT' });
+    return { provider: ai.provider, mode: ai.mode, configured: ai.configured, budget: ai.budget,
+      agents: agents.map(agent => {
+        const department = agent.role.toLowerCase();
+        const matching = skills.rows.filter(skill => skill.capability.startsWith(department + '.'));
+        const active = matching.filter(skill => skill.enabled && skill.versionStatus === 'ACTIVE' && skill.outcome === 'passed');
+        const blockers = [
+          ...(!agent.enabled ? ['AGENT_DISABLED'] : []),
+          ...(!active.length ? ['NO_EVALUATED_ACTIVE_LATEST_SKILL'] : []),
+          ...(!ai.configured || ai.mode === 'off' ? ['AI_UNAVAILABLE'] : []),
+          ...(ai.budget.remaining <= 0 ? ['AI_BUDGET_EXHAUSTED'] : []),
+        ];
+        return { ...agent, department, skills: matching.length, activeSkills: active.length,
+          blockers, configurationReady: blockers.length === 0, liveVerified: false };
+      }) };
+  } catch {
+    return reply.code(500).send({ error: 'AGENT_READINESS_FAILED' });
+  }
+});
+
 app.get('/api/agents', async (req, reply) => {
   const ctx = await requireAuthWorkspace(req, reply);
   if (!ctx) return;
   const rows = await withWorkspaceTransaction(ctx.workspaceId, (tx: any) => tx.agentDefinition.findMany({ where: { workspaceId: ctx.workspaceId }, orderBy: { createdAt: 'desc' } })) as any;
   return { agents: rows.map((row: any) => ({ ...row, runnable: Boolean(row.enabled && manualAgentAction(row.role)) })) };
 });
+// Operator-controlled agent availability; no provider credentials or permissions are modified.
+app.patch('/api/agents/:id/configuration', async (req, reply) => {
+  const ctx = await requireAuthWorkspace(req, reply);
+  if (!ctx || !requireOperatorRole(ctx, reply)) return;
+  const id = (req.params as { id: string }).id;
+  const body = req.body as Record<string, unknown> | null;
+  const allowed = ['enabled', 'dailyRequestLimit', 'aiProvider', 'aiModel'];
+  if (!body || typeof body !== 'object' || Array.isArray(body)
+    || !Object.keys(body).length || Object.keys(body).some(key => !allowed.includes(key))
+    || ('enabled' in body && typeof body.enabled !== 'boolean')
+    || ('aiProvider' in body && body.aiProvider !== null && body.aiProvider !== 'opencode-go' && body.aiProvider !== 'opencode-zen')
+    || ('dailyRequestLimit' in body && body.dailyRequestLimit !== null &&
+      (typeof body.dailyRequestLimit !== 'number' || !Number.isSafeInteger(body.dailyRequestLimit)
+        || body.dailyRequestLimit < 0 || body.dailyRequestLimit > 100000))) {
+    return reply.code(400).send({ error: 'INVALID_AGENT_CONFIGURATION' });
+  }
+  // Model changes require an explicit provider in the same request.
+  if ('aiModel' in body && body.aiModel !== null) {
+    const { isFreeModel } = await import('./ai/free-models.js');
+    const model = body.aiModel;
+    if (typeof model !== 'string' || model.length > 100 || model !== model.trim()
+      || !((body.aiProvider === 'opencode-zen' && model.startsWith('opencode/') && isFreeModel(model))
+        || (body.aiProvider === 'opencode-go' && model === process.env.OPENCODE_GO_MODEL?.trim() && /^[a-zA-Z0-9._-]{1,100}$/.test(model)))) {
+      return reply.code(400).send({ error: 'AI_MODEL_NOT_APPROVED' });
+    }
+  }
+  const changes = {
+    ...('enabled' in body ? { enabled: body.enabled as boolean } : {}),
+    ...('aiProvider' in body ? { aiProvider: body.aiProvider as string | null, aiModel: null } : {}),
+    ...('aiModel' in body ? { aiModel: body.aiModel as string | null } : {}),
+    ...('dailyRequestLimit' in body ? { dailyRequestLimit: body.dailyRequestLimit as number | null } : {}),
+  };
+  const result = await withWorkspaceTransaction(ctx.workspaceId, async (tx: any) => {
+    const current = await tx.agentDefinition.findFirst({ where: { id, workspaceId: ctx.workspaceId } });
+    if (!current) return 'missing';
+    if (changes.enabled === true && current.configurationVersion > 0) {
+      if (current.approvedConfigurationVersion !== current.configurationVersion || !current.approvedConfiguration) return 'blocked';
+      const profile = current.approvedConfiguration;
+      if (profile.role !== current.role || profile.name !== current.name || !Array.isArray(profile.skills)) return 'blocked';
+      const { loadActiveSkills } = await import('./skill-runtime.js');
+      const available = await loadActiveSkills(ctx.workspaceId, current.role);
+      if (profile.skills.some((capability: string) => !available.some(skill => skill.capability === capability))) return 'blocked';
+      const { defaultProvider, agentMode, dailyRequestLimit } = await import('./ai/gateway.js');
+      try {
+        const provider = defaultProvider(('aiProvider' in changes ? changes.aiProvider : current.aiProvider) ?? undefined);
+        if (!provider.configured || agentMode() === 'off' || dailyRequestLimit() <= 0
+          || ('dailyRequestLimit' in changes ? changes.dailyRequestLimit : current.dailyRequestLimit) === 0) return 'blocked';
+      } catch { return 'blocked'; }
+    }
+    const changed = await tx.agentDefinition.updateMany({
+      where: { id, workspaceId: ctx.workspaceId, configurationVersion: current.configurationVersion,
+        approvedConfigurationVersion: current.approvedConfigurationVersion }, data: changes,
+    });
+    if (changed.count !== 1) return false;
+    await tx.auditEvent.create({ data: {
+      workspaceId: ctx.workspaceId, type: 'agent_configuration_changed',
+      data: { agentId: id, ...changes, actor: ctx.userId },
+    } });
+    return true;
+  });
+  if (result === 'blocked') return reply.code(409).send({ error: 'AGENT_ACTIVATION_PREFLIGHT_FAILED' });
+  if (result === 'missing') return reply.code(404).send({ error: 'AGENT_NOT_FOUND' });
+  if (!result) return reply.code(409).send({ error: 'AGENT_CONFIGURATION_CHANGED' });
+  return { id, ...changes };
+});
+
+// Store reviewed drafts without granting runtime capabilities.
+app.post('/api/agents/configuration-drafts', async (req, reply) => {
+  const ctx = await requireAuthWorkspace(req, reply);
+  if (!ctx || !requireOperatorRole(ctx, reply)) return;
+  const { z } = await import('zod');
+  const schema = z.object({
+    name: z.string().trim().min(1).max(120),
+    role: z.enum(['affiliate-monitoring','analytics','ceo','coo','creative','finance','growth','publishing','qa','research','security','strategy','video']),
+    instructions: z.string().min(1).max(4000),
+    tasks: z.array(z.string().min(1).max(300)).min(1).max(12),
+    skills: z.array(z.string().min(1).max(200)).max(20),
+    requestedIntegrations: z.array(z.string().min(1).max(100)).max(15),
+    confirm: z.literal(true),
+  }).strict();
+  const parsed = schema.safeParse(req.body);
+  if (!parsed.success) return reply.code(400).send({ error: 'INVALID_CONFIGURATION_DRAFT' });
+  const { confirm, ...draft } = parsed.data;
+  const { listSkillEvaluationOverview } = await import('./skill-bulk-evaluation.js');
+  const overview = await listSkillEvaluationOverview(ctx.workspaceId);
+  const allowed = new Set(overview.rows.filter(row => row.enabled && row.versionStatus === 'ACTIVE' && row.outcome === 'passed').map(row => row.capability));
+  if (draft.skills.some(skill => !allowed.has(skill))) return reply.code(409).send({ error: 'DRAFT_SKILLS_NO_LONGER_AVAILABLE' });
+  const agent = await withWorkspaceTransaction(ctx.workspaceId, async (tx: any) => {
+    const created = await tx.agentDefinition.create({ data: {
+      workspaceId: ctx.workspaceId, name: draft.name, role: draft.role,
+      enabled: false, capabilities: [], dailyRequestLimit: 0,
+      configurationDraft: draft, configurationVersion: 1,
+    } });
+    await tx.auditEvent.create({ data: { workspaceId: ctx.workspaceId, type: 'agent_configuration_draft_created',
+      data: { agentId: created.id, version: 1, actor: ctx.userId } } });
+    return created;
+  });
+  return reply.code(201).send({ agent });
+});
+
+app.post('/api/agents/:id/diagnostic', async (req, reply) => {
+  const ctx = await requireAuthWorkspace(req, reply);
+  if (!ctx || !requireOperatorRole(ctx, reply)) return;
+  const { z } = await import('zod');
+  const parsed = z.object({ confirm: z.literal(true), expectedVersion: z.number().int().positive() }).strict().safeParse(req.body);
+  if (!parsed.success) return reply.code(400).send({ error: 'INVALID_DIAGNOSTIC_REQUEST' });
+  const id = (req.params as { id: string }).id;
+  const agent = await withWorkspaceTransaction<any>(ctx.workspaceId, (tx: any) => tx.agentDefinition.findFirst({ where: { id, workspaceId: ctx.workspaceId } }));
+  if (!agent) return reply.code(404).send({ error: 'AGENT_NOT_FOUND' });
+  const version = parsed.data.expectedVersion;
+  if (agent.enabled || agent.configurationVersion !== version || agent.approvedConfigurationVersion !== version || !agent.approvedConfiguration)
+    return reply.code(409).send({ error: 'DIAGNOSTIC_REQUIRES_APPROVED_DISABLED_AGENT' });
+  const { generateStructured, agentMode } = await import('./ai/gateway.js');
+  if (agentMode() === 'off') return reply.code(503).send({ error: 'AI_DISABLED' });
+  if (agent.aiProvider != null && !['opencode-go','opencode-zen'].includes(agent.aiProvider)) return reply.code(409).send({ error: 'INVALID_PROVIDER' });
+  try {
+    const result = await generateStructured({
+      workspaceId: ctx.workspaceId, agentId: id, diagnosticVersion: version,
+      agentKey: agent.role, departmentKey: agent.role, action: 'agent_diagnostic',
+      goal: 'Connectivity and structured output diagnostic',
+      systemPrompt: 'Return exactly the JSON object {"status":"ok"}. No tools or external actions.',
+      userPrompt: 'Return the diagnostic JSON.', schema: z.object({ status: z.literal('ok') }).strict(),
+      providerOverride: agent.aiProvider ?? undefined, model: agent.aiModel ?? undefined, timeoutMs: 30000,
+    });
+    return { passed: true, version, provider: result.provider, model: result.model, usage: result.usage, latencyMs: result.latencyMs, scope: 'connectivity_and_json_only' };
+  } catch { return reply.code(503).send({ error: 'AGENT_DIAGNOSTIC_FAILED' }); }
+});
+
+app.get('/api/agents/:id/preflight', async (req, reply) => {
+  const ctx = await requireAuthWorkspace(req, reply);
+  if (!ctx || !requireOperatorRole(ctx, reply)) return;
+  const id = (req.params as { id: string }).id;
+  const agent = await withWorkspaceTransaction<any>(ctx.workspaceId, (tx: any) => tx.agentDefinition.findFirst({
+    where: { id, workspaceId: ctx.workspaceId },
+  }));
+  if (!agent) return reply.code(404).send({ error: 'AGENT_NOT_FOUND' });
+  const { defaultProvider, agentMode, getAIStatus } = await import('./ai/gateway.js');
+  const { loadActiveSkills } = await import('./skill-runtime.js');
+  const { isFreeModel } = await import('./ai/free-models.js');
+  const profile = agent.approvedConfiguration;
+  const checks: Record<string, boolean> = {
+    configuration: agent.configurationVersion > 0 && agent.approvedConfigurationVersion === agent.configurationVersion
+      && typeof profile?.instructions === 'string' && Array.isArray(profile?.tasks) && Array.isArray(profile?.skills)
+      && profile.role === agent.role && profile.name === agent.name,
+    aiMode: agentMode() !== 'off',
+    agentBudget: agent.dailyRequestLimit === null || agent.dailyRequestLimit > 0,
+    provider: false, model: false, workspaceBudget: false, skills: false,
+  };
+  try {
+    const provider = defaultProvider(agent.aiProvider ?? undefined);
+    checks.provider = provider.configured;
+    checks.model = agent.aiModel == null || (provider.name === 'opencode-zen' && isFreeModel(agent.aiModel))
+      || (provider.name === 'opencode-go' && agent.aiModel === process.env.OPENCODE_GO_MODEL?.trim());
+    const status = await getAIStatus(ctx.workspaceId);
+    checks.workspaceBudget = status.budget.remaining > 0;
+  } catch { /* Fail closed for unavailable provider configuration. */ }
+  if (checks.configuration) {
+    const skills = await loadActiveSkills(ctx.workspaceId, agent.role);
+    checks.skills = profile.skills.every((capability: string) => skills.some(skill => skill.capability === capability));
+  }
+  reply.header('cache-control', 'no-store');
+  return { id, version: agent.configurationVersion, checks, configurationReady: Object.values(checks).every(Boolean),
+    liveVerified: false, externalActionsPerformed: false };
+});
+
+app.post('/api/agents/:id/configuration-approval', async (req, reply) => {
+  const ctx = await requireAuthWorkspace(req, reply);
+  if (!ctx || !requireOperatorRole(ctx, reply)) return;
+  const id = (req.params as { id: string }).id;
+  const { z } = await import('zod');
+  const parsed = z.object({ expectedVersion: z.number().int().min(1), confirm: z.literal(true) }).strict().safeParse(req.body);
+  if (!parsed.success) return reply.code(400).send({ error: 'INVALID_CONFIGURATION_APPROVAL' });
+  const version = parsed.data.expectedVersion;
+  const approved = await withWorkspaceTransaction(ctx.workspaceId, async (tx: any) => {
+    const row = await tx.agentDefinition.findFirst({ where: { id, workspaceId: ctx.workspaceId, enabled: false, configurationVersion: version } });
+    if (!row?.configurationDraft) return false;
+    const profile = row.configurationDraft;
+    const { loadActiveSkills } = await import('./skill-runtime.js');
+    const available = await loadActiveSkills(ctx.workspaceId, profile.role);
+    if (!Array.isArray(profile.skills) || profile.skills.some((capability: string) => !available.some(skill => skill.capability === capability))) return false;
+    const changed = await tx.agentDefinition.updateMany({
+      where: { id, workspaceId: ctx.workspaceId, enabled: false, configurationVersion: version },
+      data: { approvedConfiguration: profile, approvedConfigurationVersion: version, name: profile.name, role: profile.role },
+    });
+    if (changed.count !== 1) return false;
+    await tx.auditEvent.create({ data: { workspaceId: ctx.workspaceId, type: 'agent_configuration_approved',
+      data: { agentId: id, version, actor: ctx.userId } } });
+    return true;
+  });
+  if (!approved) return reply.code(409).send({ error: 'DRAFT_VERSION_CONFLICT_OR_AGENT_ACTIVE' });
+  return { id, approvedConfigurationVersion: version, enabled: false };
+});
+
+app.patch('/api/agents/:id/configuration-draft', async (req, reply) => {
+  const ctx = await requireAuthWorkspace(req, reply);
+  if (!ctx || !requireOperatorRole(ctx, reply)) return;
+  const id = (req.params as { id: string }).id;
+  const { z } = await import('zod');
+  const schema = z.object({
+    expectedVersion: z.number().int().min(1).max(2147483646),
+    confirm: z.literal(true),
+    profile: z.object({
+      name: z.string().trim().min(1).max(120),
+      role: z.enum(['affiliate-monitoring','analytics','ceo','coo','creative','finance','growth','publishing','qa','research','security','strategy','video']),
+      instructions: z.string().min(1).max(4000),
+      tasks: z.array(z.string().min(1).max(300)).min(1).max(12),
+      skills: z.array(z.string().min(1).max(200)).max(20),
+      requestedIntegrations: z.array(z.string().min(1).max(100)).max(15),
+    }).strict(),
+  }).strict();
+  const parsed = schema.safeParse(req.body);
+  if (!parsed.success) return reply.code(400).send({ error: 'INVALID_CONFIGURATION_DRAFT' });
+  const { expectedVersion, profile } = parsed.data;
+  const { listSkillEvaluationOverview } = await import('./skill-bulk-evaluation.js');
+  const overview = await listSkillEvaluationOverview(ctx.workspaceId);
+  const allowed = new Set(overview.rows.filter(row => row.enabled && row.versionStatus === 'ACTIVE' && row.outcome === 'passed').map(row => row.capability));
+  if (profile.skills.some(skill => !allowed.has(skill))) return reply.code(409).send({ error: 'DRAFT_SKILLS_NO_LONGER_AVAILABLE' });
+  const updated = await withWorkspaceTransaction(ctx.workspaceId, async (tx: any) => {
+    const changed = await tx.agentDefinition.updateMany({
+      where: { id, workspaceId: ctx.workspaceId, enabled: false, configurationVersion: expectedVersion },
+      data: { configurationDraft: profile, configurationVersion: { increment: 1 } },
+    });
+    if (changed.count !== 1) return false;
+    await tx.auditEvent.create({ data: { workspaceId: ctx.workspaceId, type: 'agent_configuration_draft_updated',
+      data: { agentId: id, version: expectedVersion + 1, actor: ctx.userId } } });
+    return true;
+  });
+  if (!updated) return reply.code(409).send({ error: 'DRAFT_VERSION_CONFLICT_OR_AGENT_ACTIVE' });
+  return { id, configurationDraft: profile, configurationVersion: expectedVersion + 1, enabled: false };
+});
+
+app.get('/api/agents/:id/configuration-draft', async (req, reply) => {
+  const ctx = await requireAuthWorkspace(req, reply);
+  if (!ctx || !requireOperatorRole(ctx, reply)) return;
+  const id = (req.params as { id: string }).id;
+  const agent = await withWorkspaceTransaction(ctx.workspaceId, (tx: any) => tx.agentDefinition.findFirst({
+    where: { id, workspaceId: ctx.workspaceId },
+    select: { id: true, configurationDraft: true, configurationVersion: true, approvedConfigurationVersion: true, enabled: true },
+  }));
+  if (!agent) return reply.code(404).send({ error: 'AGENT_NOT_FOUND' });
+  reply.header('cache-control', 'no-store');
+  return { agent };
+});
+
 app.post('/api/agents', async (req, reply) => {
   const ctx = await requireAuthWorkspace(req, reply);
-  if (!ctx) return;
+  if (!ctx || !requireOperatorRole(ctx, reply)) return;
   const body = (req.body ?? {}) as any;
   const name = String(body.name ?? '').trim();
   const role = String(body.role ?? '').trim();
@@ -1352,19 +1710,134 @@ app.post('/api/agents', async (req, reply) => {
 app.get('/api/agent-tasks', async (req, reply) => {
   const ctx = await requireAuthWorkspace(req, reply);
   if (!ctx) return;
-  const rows = await withWorkspaceTransaction(ctx.workspaceId, (tx: any) => tx.agentTask.findMany({ where: { workspaceId: ctx.workspaceId }, orderBy: { createdAt: 'desc' } })) as any;
+  const rows = await withWorkspaceTransaction(ctx.workspaceId, async (tx) => {
+    const tasks: { id: string; status: string; [key: string]: unknown }[] = await tx.agentTask.findMany({ where: { workspaceId: ctx.workspaceId }, orderBy: { createdAt: 'desc' } });
+    const keys = tasks.map(task => `agent-task:${task.id}`);
+    const runs: { id: string; idempotencyKey: string | null; status: string }[] = await tx.orchestrationRun.findMany({
+      where: { workspaceId: ctx.workspaceId, idempotencyKey: { in: keys } },
+      select: { id: true, idempotencyKey: true, status: true },
+    });
+    const byKey = new Map(runs.map(run => [run.idempotencyKey, run]));
+    return tasks.map(task => {
+      const run = byKey.get(`agent-task:${task.id}`);
+      return { ...task, executionStatus: run?.status ?? task.status, orchestrationId: run?.id ?? null };
+    });
+  });
+  reply.header('cache-control', 'no-store');
   return { tasks: rows };
 });
 app.post('/api/agent-tasks', async (req, reply) => {
   const ctx = await requireAuthWorkspace(req, reply);
-  if (!ctx) return;
+  if (!ctx || !requireOperatorRole(ctx, reply)) return;
   const body = (req.body ?? {}) as any;
   const name = String(body.name ?? '').trim();
   if (!name) return reply.code(400).send({ error: 'INVALID_INPUT' });
-  const t = await withWorkspaceTransaction(ctx.workspaceId, (tx: any) => tx.agentTask.create({ data: { workspaceId: ctx.workspaceId, agentId: body.agentId ?? null, name, status: 'queued', input: body.input ?? null } }));
+  const t = await withWorkspaceTransaction(ctx.workspaceId, async (tx) => {
+    if (body.agentId != null) {
+      if (typeof body.agentId !== 'string') return null;
+      const agent = await tx.agentDefinition.findFirst({ where: { id: body.agentId, workspaceId: ctx.workspaceId, enabled: true } });
+      if (!agent) return null;
+    }
+    return tx.agentTask.create({ data: { workspaceId: ctx.workspaceId, agentId: body.agentId ?? null, name, status: 'queued', input: body.input ?? null } });
+  });
+  if (!t) return reply.code(400).send({ error: 'INVALID_OR_DISABLED_AGENT' });
   reply.code(201).send({ task: t }); return;
 });
+// Read the linked orchestration without mutating task state or claiming execution.
+app.get('/api/agent-tasks/:id/execution', async (req, reply) => {
+  const ctx = await requireAuthWorkspace(req, reply);
+  if (!ctx) return;
+  const id = (req.params as any).id;
+  const result = await withWorkspaceTransaction(ctx.workspaceId, async (tx) => {
+    const task = await tx.agentTask.findFirst({ where: { id, workspaceId: ctx.workspaceId } });
+    if (!task) return null;
+    const orchestration = await tx.orchestrationRun.findUnique({
+      where: { workspaceId_idempotencyKey: { workspaceId: ctx.workspaceId, idempotencyKey: `agent-task:${id}` } },
+      include: { tasks: true }, omit: { leaseToken: true },
+    });
+    return { task, orchestration, executionStatus: orchestration?.status ?? task.status };
+  });
+  if (!result) return reply.code(404).send({ error: 'NOT_FOUND' });
+  reply.header('cache-control', 'no-store');
+  return result;
+});
+
 app.post('/api/agent-tasks/:id/run', { config: { rateLimit: { max: 12, timeWindow: '1 minute' } } }, async (req, reply) => {
+  const ctx = await requireAuthWorkspace(req, reply);
+  if (!ctx || !requireOperatorRole(ctx, reply)) return;
+  const id = (req.params as any).id;
+  const { isKillSwitchActive } = await import('../lib/security.js');
+  const mod = await import('./orchestration.js');
+  const task = await withWorkspaceTransaction(ctx.workspaceId, async (tx) => {
+    if (await isKillSwitchActive(ctx.workspaceId, tx)) return { error: 'KILL_SWITCH_ACTIVE' } as const;
+    const row = await tx.agentTask.findFirst({ where: { id, workspaceId: ctx.workspaceId } });
+    if (!row) return { error: 'NOT_FOUND' } as const;
+    if (row.agentId && !await tx.agentDefinition.findFirst({ where: { id: row.agentId, workspaceId: ctx.workspaceId, enabled: true } })) return { error: 'INVALID_OR_DISABLED_AGENT' } as const;
+    return { row } as const;
+  });
+  if (!task.row) return reply.code(task.error === 'NOT_FOUND' ? 404 : 409).send({ error: task.error });
+  if (task.row.status !== 'queued') return reply.code(409).send({ error: 'AGENT_TASK_NOT_QUEUED' });
+  const goal = JSON.stringify({ task: task.row.name, input: task.row.input });
+  if (goal.length > 8000) return reply.code(400).send({ error: 'AGENT_INPUT_TOO_LARGE' });
+  // Delegate to the existing durable orchestration queue; never claim completion here.
+  const run = await mod.createOrchestrationRun(ctx.workspaceId, {
+    goal, requestedBy: ctx.userId, idempotencyKey: `agent-task:${id}`, sourceAgentTaskId: id,
+  });
+  return reply.code(202).send({ task: task.row, orchestration: run });
+});
+
+
+// Deterministic workspace-only batch evaluation; never activates a skill.
+app.get('/api/skills/evaluation-overview', async (req, reply) => {
+  const ctx = await requireAuthWorkspace(req, reply);
+  if (!ctx) return;
+  const { listSkillEvaluationOverview, SkillBatchError } = await import('./skill-bulk-evaluation.js');
+  try {
+    return { overview: await listSkillEvaluationOverview(ctx.workspaceId) };
+  } catch (error) {
+    return reply.code(error instanceof SkillBatchError ? 409 : 500).send({
+      error: error instanceof SkillBatchError ? error.code : 'SKILL_OVERVIEW_FAILED',
+    });
+  }
+});
+app.post('/api/skills/evaluate-bulk', async (req, reply) => {
+  const ctx = await requireAuthWorkspace(req, reply);
+  if (!ctx || !requireOperatorRole(ctx, reply)) return;
+  const body = (req.body ?? {}) as Record<string, unknown>;
+  if (!body || Array.isArray(body) || typeof body !== 'object'
+    || Object.keys(body).some((key) => key !== 'force')
+    || (body.force !== undefined && typeof body.force !== 'boolean')) {
+    return reply.code(400).send({ error: 'INVALID_BATCH_INPUT' });
+  }
+  const { evaluateSkillsBulk, SkillBatchError } = await import('./skill-bulk-evaluation.js');
+  try {
+    return await evaluateSkillsBulk(ctx.workspaceId, ctx.userId, body.force === true);
+  } catch (error) {
+    return reply.code(error instanceof SkillBatchError ? 409 : 500).send({
+      error: error instanceof SkillBatchError ? error.code : 'SKILL_BATCH_FAILED',
+    });
+  }
+});
+
+app.post('/api/skills/activate-bulk', async (req, reply) => {
+  const ctx = await requireAuthWorkspace(req, reply);
+  if (!ctx || !requireOperatorRole(ctx, reply)) return;
+  const body = req.body as Record<string, unknown> | undefined;
+  if (!body || Array.isArray(body) || typeof body !== 'object'
+    || Object.keys(body).length !== 1 || body.confirm !== true) {
+    return reply.code(400).send({ error: 'ACTIVATION_CONFIRMATION_REQUIRED' });
+  }
+  const { activatePassedSkillsBulk, SkillBatchError } = await import('./skill-bulk-evaluation.js');
+  try {
+    return await activatePassedSkillsBulk(ctx.workspaceId, ctx.userId);
+  } catch (error) {
+    return reply.code(error instanceof SkillBatchError ? 409 : 500).send({
+      error: error instanceof SkillBatchError ? error.code : 'SKILL_BATCH_FAILED',
+    });
+  }
+});
+
+app.post('/api/agent-tasks/:id/run-manual', { config: { rateLimit: { max: 12, timeWindow: '1 minute' } } }, async (req, reply) => {
   const ctx = await requireAuthWorkspace(req, reply);
   if (!ctx || !requireOperatorRole(ctx, reply)) return;
   const id = (req.params as { id: string }).id;
@@ -2517,7 +2990,7 @@ app.get('/api/departments', async (req, reply) => {
 
 app.post('/api/departments/seed', async (req, reply) => {
   const ctx = await requireAuthWorkspace(req, reply);
-  if (!ctx) return;
+  if (!ctx || !requireOperatorRole(ctx, reply)) return;
   const mod = await import('./orchestration.js');
   await mod.ensureDepartments(ctx.workspaceId);
   await mod.ensureCompanyAgents(ctx.workspaceId);
@@ -2530,7 +3003,6 @@ app.get('/api/company/agents', async (req, reply) => {
   const ctx = await requireAuthWorkspace(req, reply);
   if (!ctx) return;
   const mod = await import('./orchestration.js');
-  await mod.ensureCompanyAgents(ctx.workspaceId);
   const rows = await withWorkspaceTransaction(ctx.workspaceId, (tx: any) => tx.agentDefinition.findMany({ where: { workspaceId: ctx.workspaceId }, orderBy: { createdAt: 'asc' } }));
   return { agents: rows };
 });
@@ -3725,7 +4197,7 @@ app.get('/api/orchestrations', async (req, reply) => {
 
 app.post('/api/orchestrations', async (req, reply) => {
   const ctx = await requireAuthWorkspace(req, reply);
-  if (!ctx) return;
+  if (!ctx || !requireOperatorRole(ctx, reply)) return;
   const body = (req.body ?? {}) as any;
   const goal = String(body.goal ?? '').trim();
   if (!goal) return reply.code(400).send({ error: 'INVALID_GOAL' });
@@ -3764,7 +4236,7 @@ app.post('/api/orchestrations/:id/resume', async (req, reply) => {
 
 app.post('/api/orchestrations/:id/cancel', async (req, reply) => {
   const ctx = await requireAuthWorkspace(req, reply);
-  if (!ctx) return;
+  if (!ctx || !requireOperatorRole(ctx, reply)) return;
   const run = await (await import('./orchestration.js')).cancelOrchestrationRun(ctx.workspaceId, (req.params as any).id);
   return { orchestration: run };
 });

@@ -4,7 +4,7 @@ import { writeAuditEvent } from '../../lib/audit.js';
 import { AGENT_KEYS } from './agents.js';
 import { AIConfigurationError, AIGatewayError, AIUsageLimitError, AIValidationError } from './errors.js';
 import { resolveAgentModel } from './models.js';
-import { OllamaCloudProvider, type AIProvider, type AIUsage } from './provider.js';
+import { OllamaCloudProvider, OpenCodeZenProvider, OpenCodeRuntimeProvider, OpenCodeGoProvider, DirectPaidProvider, type AIProvider, type AIUsage } from './provider.js';
 import { assertFreeModel, resolveFreeAgentModel } from './free-models.js';
 import { stopGateActive } from '../stop-gate.js';
 
@@ -29,8 +29,14 @@ export function dailyRequestLimit(env: NodeJS.ProcessEnv = process.env): number 
   return Number.isSafeInteger(parsed) && parsed > 0 ? parsed : 0;
 }
 
-export function defaultProvider(): AIProvider {
-  return new OllamaCloudProvider();
+export function defaultProvider(override?: string): AIProvider {
+  const selected = override ?? String(process.env.AGENT_AI_PROVIDER ?? 'opencode-runtime').trim();
+  if (selected === 'opencode-runtime') return new OpenCodeRuntimeProvider();
+  if (selected === 'opencode-go') return new OpenCodeGoProvider();
+  if (selected === 'opencode-zen') return new OpenCodeZenProvider();
+  if (selected === 'openai' || selected === 'anthropic') return new DirectPaidProvider(selected);
+  if (selected === 'ollama-cloud') return new OllamaCloudProvider();
+  throw new AIConfigurationError('AI_PROVIDER_NOT_SUPPORTED');
 }
 
 export function isAIConfigured(provider: AIProvider = defaultProvider()): boolean {
@@ -66,10 +72,30 @@ export async function reserveRequest(workspaceId: string, context: AIUsageContex
       where: { workspaceId, type: AUDIT_TYPE, createdAt: { gte: day } },
     });
     if (used >= limit) throw new AIUsageLimitError('AI_BUDGET_EXCEEDED', { used, limit });
+    // Optional per-agent daily ceiling, enforced under the same workspace lock.
+    // Unattributed legacy/chat requests remain subject to the workspace ceiling.
+    const rawAgentLimit = process.env.AI_MAX_DAILY_REQUESTS_PER_AGENT;
+    if (context.agentId) {
+      const agent = await tx.agentDefinition.findFirst({
+        where: { id: context.agentId, workspaceId },
+        select: { enabled: true, dailyRequestLimit: true, configurationVersion: true, approvedConfigurationVersion: true },
+      });
+      if (!agent || (!agent.enabled && !(context.diagnosticVersion !== undefined && context.action === 'agent_diagnostic' && agent.configurationVersion === context.diagnosticVersion && agent.approvedConfigurationVersion === context.diagnosticVersion))) throw new AIConfigurationError('AGENT_DISABLED');
+      const raw = rawAgentLimit?.trim();
+      const globalLimit = raw === undefined ? limit : /^\d+$/.test(raw) ? Number(raw) : 0;
+      const ceiling = Number.isSafeInteger(globalLimit) && globalLimit >= 0 ? globalLimit : 0;
+      const agentLimit = Math.min(limit, ceiling, agent.dailyRequestLimit ?? limit);
+      if (agentLimit <= 0) throw new AIUsageLimitError('AI_AGENT_BUDGET_EXCEEDED', { limit: 0 });
+      const agentUsed = await tx.auditEvent.count({
+        where: { workspaceId, type: AUDIT_TYPE, createdAt: { gte: day },
+          data: { path: ['agentId'], equals: context.agentId } },
+      });
+      if (agentUsed >= agentLimit) throw new AIUsageLimitError('AI_AGENT_BUDGET_EXCEEDED', { used: agentUsed, limit: agentLimit });
+    }
     const row = await writeAuditEvent({
       workspaceId, type: AUDIT_TYPE, actor: null, tx,
       data: {
-        agent: context.agentKey, department: context.departmentKey,
+        agent: context.agentKey, agentId: context.agentId ?? null, diagnosticVersion: context.diagnosticVersion ?? null, department: context.departmentKey,
         action: context.action, provider, model,
         goalLength: context.goalLength, outcome: 'reserved',
       },
@@ -79,7 +105,9 @@ export async function reserveRequest(workspaceId: string, context: AIUsageContex
 }
 
 export interface AIUsageContext {
+  diagnosticVersion?: number;
   workspaceId: string;
+  agentId?: string;
   agentKey: string;
   departmentKey: string;
   action: string;
@@ -120,7 +148,7 @@ export async function recordRequestUsage(
       where: { id: reservationId, workspaceId: context.workspaceId, type: AUDIT_TYPE },
       data: { data: {
         ...(data.extra ?? {}),
-        agent: context.agentKey, department: context.departmentKey,
+        agent: context.agentKey, agentId: context.agentId ?? null, diagnosticVersion: context.diagnosticVersion ?? null, department: context.departmentKey,
         action: context.action, provider: data.provider, model: data.model,
         latencyMs: data.latencyMs, outcome: data.outcome,
         errorCode: data.errorCode, goalLength: context.goalLength,
@@ -134,7 +162,9 @@ export async function recordRequestUsage(
 }
 
 export interface GenerateStructuredInput<T> {
+  diagnosticVersion?: number;
   workspaceId: string;
+  agentId?: string;
   agentKey: string;
   departmentKey: string;
   action: string;
@@ -146,6 +176,7 @@ export interface GenerateStructuredInput<T> {
   timeoutMs?: number;
   temperature?: number;
   provider?: AIProvider;
+  providerOverride?: 'opencode-go' | 'opencode-zen';
 }
 
 export interface GeneratedStructured<T> {
@@ -163,23 +194,29 @@ export interface GeneratedStructured<T> {
  * answer on failure.
  */
 export async function generateStructured<T>(input: GenerateStructuredInput<T>): Promise<GeneratedStructured<T>> {
-  const provider = input.provider ?? defaultProvider();
+  const provider = input.provider ?? defaultProvider(input.providerOverride);
   if (!provider.configured) throw new AIConfigurationError('AI_NOT_CONFIGURED', { provider: provider.name });
 
   const usingDefaultProvider = !input.provider;
-  const resolvedModel = usingDefaultProvider ? resolveFreeAgentModel(input.agentKey) : null;
+  const approvedGo = usingDefaultProvider && provider instanceof OpenCodeGoProvider;
+  const approvedDirect = usingDefaultProvider && provider instanceof DirectPaidProvider;
+  const approvedPaid = approvedGo || approvedDirect;
+  const resolvedModel = approvedDirect ? (provider as DirectPaidProvider).approvedModel : approvedGo ? process.env.OPENCODE_GO_MODEL?.trim() : usingDefaultProvider ? resolveFreeAgentModel(input.agentKey) : null;
   if (usingDefaultProvider && !resolvedModel) throw new AIConfigurationError('AI_MODEL_NOT_FREE', { agentKey: input.agentKey });
   const model = input.model?.trim() || resolvedModel || resolveAgentModel(input.agentKey);
-  if (usingDefaultProvider) assertFreeModel(model);
+  if (approvedPaid && model !== resolvedModel) throw new AIConfigurationError('AI_MODEL_NOT_APPROVED');
+  if (usingDefaultProvider && !approvedPaid) assertFreeModel(model);
   const usageContext: AIUsageContext = {
     workspaceId: input.workspaceId,
     agentKey: input.agentKey,
+    agentId: input.agentId,
+    diagnosticVersion: input.diagnosticVersion,
     departmentKey: input.departmentKey,
     action: input.action,
     goalLength: input.goal.length,
   };
 
-  const reservationId = await reserveRequest(input.workspaceId, usageContext, provider.name, model, usingDefaultProvider);
+  const reservationId = await reserveRequest(input.workspaceId, usageContext, provider.name, model, usingDefaultProvider && !approvedPaid);
   const startedAt = Date.now();
   let result;
   try {
@@ -237,6 +274,6 @@ export async function getAIStatus(workspaceId: string): Promise<AIStatus> {
     configured: provider.configured && limit > 0,
     mode: agentMode(),
     budget: { limit, used, remaining: Math.max(0, limit - used), window: 'utc_day' },
-    agents: AGENT_KEYS.map((key) => ({ agentKey: key, departmentKey: key, model: resolveFreeAgentModel(key) ?? 'NOT_FREE_CONFIGURED' })),
+    agents: AGENT_KEYS.map((key) => ({ agentKey: key, departmentKey: key, model: provider instanceof DirectPaidProvider ? (provider.approvedModel || 'NOT_CONFIGURED') : provider instanceof OpenCodeGoProvider ? (process.env.OPENCODE_GO_MODEL?.trim() || 'NOT_CONFIGURED') : resolveFreeAgentModel(key) ?? 'NOT_FREE_CONFIGURED' })),
   };
 }

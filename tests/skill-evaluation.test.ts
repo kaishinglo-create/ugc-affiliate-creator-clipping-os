@@ -147,4 +147,151 @@ describe('Phase L.3 skill evaluation and activation gate', () => {
       tx.auditEvent.count({ where: { workspaceId: owner.workspaceId, type: 'skill_evaluation_completed' } }));
     expect(count).toBe(1);
   });
+  it('evaluates a bounded workspace batch, persists failures, and never auto-activates', async () => {
+    const ctx = await workspace();
+    const good = await makeSkill(ctx.workspaceId, 'bulk-good');
+    const bad = await makeSkill(ctx.workspaceId, 'bulk-bad');
+    const unversioned = await makeSkill(ctx.workspaceId, 'bulk-unversioned');
+    await makeVersion(ctx.headers, good.id, 1);
+    await makeVersion(ctx.headers, bad.id, 1, { steps: ['fetch'], endpoint: 'https://example.invalid' });
+
+    const before = await app.inject({ method: 'GET', url: '/api/skills/evaluation-overview', headers: ctx.headers });
+    expect(before.statusCode).toBe(200);
+    expect(before.json().overview.total).toBe(3);
+    expect(before.json().overview.notEvaluated).toBe(2);
+    expect(before.json().overview.missingVersion).toBe(1);
+
+    const bulk = await app.inject({
+      method: 'POST', url: '/api/skills/evaluate-bulk', headers: ctx.headers, payload: {},
+    });
+    expect(bulk.statusCode).toBe(200);
+    expect(bulk.json().evaluated).toBe(2);
+    expect(bulk.json().errors).toBe(0);
+    expect(bulk.json().overview.passed).toBe(1);
+    expect(bulk.json().overview.failed).toBe(1);
+    expect(bulk.json().overview.missingVersion).toBe(1);
+    const goodRow = bulk.json().overview.rows.find((row: any) => row.skillId === good.id);
+    expect(goodRow.versionStatus).not.toBe('ACTIVE');
+
+    const repeat = await app.inject({ method: 'POST', url: '/api/skills/evaluate-bulk', headers: ctx.headers, payload: {} });
+    expect(repeat.statusCode).toBe(200);
+    expect(repeat.json().evaluated).toBe(0);
+    expect(repeat.json().skipped).toBe(3);
+    const forced = await app.inject({
+      method: 'POST', url: '/api/skills/evaluate-bulk', headers: ctx.headers, payload: { force: true },
+    });
+    expect(forced.statusCode).toBe(200);
+    expect(forced.json().evaluated).toBe(2);
+
+    const invalid = await app.inject({
+      method: 'POST', url: '/api/skills/evaluate-bulk', headers: ctx.headers, payload: { force: 'yes' },
+    });
+    expect(invalid.statusCode).toBe(400);
+
+    const outsider = await workspace();
+    const outsideOverview = await app.inject({ method: 'GET', url: '/api/skills/evaluation-overview', headers: outsider.headers });
+    expect(outsideOverview.statusCode).toBe(200);
+    expect(outsideOverview.json().overview.total).toBe(0);
+    const crossWorkspace = await app.inject({
+      method: 'POST', url: '/api/skills/evaluate-bulk',
+      headers: { ...outsider.headers, 'x-workspace-id': ctx.workspaceId }, payload: {},
+    });
+    expect(crossWorkspace.statusCode).toBe(403);
+  });
+
+  it('bulk activates only passed drafts with explicit confirmation and workspace access', async () => {
+    const ctx = await workspace();
+    const good = await makeSkill(ctx.workspaceId, 'activate-good');
+    const bad = await makeSkill(ctx.workspaceId, 'activate-bad');
+    const pending = await makeSkill(ctx.workspaceId, 'activate-pending');
+    await makeVersion(ctx.headers, good.id, 1);
+    await makeVersion(ctx.headers, bad.id, 1, { steps: ['fetch'] });
+    await makeVersion(ctx.headers, pending.id, 1);
+    for (const skill of [good, bad]) {
+      const result = await app.inject({ method: 'POST', url: `/api/skills/${skill.id}/versions/1/evaluate`, headers: ctx.headers, payload: {} });
+      expect(result.statusCode).toBe(200);
+    }
+    const url = '/api/skills/activate-bulk';
+    const denied = await app.inject({ method: 'POST', url, headers: ctx.headers, payload: {} });
+    expect(denied.statusCode).toBe(400);
+    const outsider = await workspace();
+    const cross = await app.inject({ method: 'POST', url, headers: { ...outsider.headers, 'x-workspace-id': ctx.workspaceId }, payload: { confirm: true } });
+    expect(cross.statusCode).toBe(403);
+    const result = await app.inject({ method: 'POST', url, headers: ctx.headers, payload: { confirm: true } });
+    expect(result.statusCode).toBe(200);
+    expect(result.json().activated).toBe(1);
+    expect(result.json().skipped).toBe(2);
+    expect(result.json().errors).toBe(0);
+    expect(result.json().overview.rows.filter((row: any) => row.versionStatus === 'ACTIVE').map((row: any) => row.skillId)).toEqual([good.id]);
+    const repeat = await app.inject({ method: 'POST', url, headers: ctx.headers, payload: { confirm: true } });
+    expect(repeat.statusCode).toBe(200);
+    expect(repeat.json().activated).toBe(0);
+    const audits = await withWorkspaceTransaction(ctx.workspaceId, (tx: any) =>
+      tx.auditEvent.count({ where: { workspaceId: ctx.workspaceId, type: 'skill_version_activated' } }));
+    expect(audits).toBe(1);
+  });
+
+  it('resolves stored null-version dependencies and blocks until the prerequisite is active', async () => {
+    const ctx = await workspace();
+    const base = await makeSkill(ctx.workspaceId, 'prerequisite-base');
+    const dependent = await makeSkill(ctx.workspaceId, 'prerequisite-dependent');
+    await makeVersion(ctx.headers, base.id, 1);
+    const dependency = await app.inject({
+      method: 'POST', url: `/api/skills/${dependent.id}/versions`, headers: ctx.headers,
+      payload: { version: 1, payload: { steps: ['normalize'] }, dependencies: [{ key: 'prerequisite-base' }] },
+    });
+    expect(dependency.statusCode).toBe(201);
+    expect(dependency.json().version.dependencies).toEqual([{ key: 'prerequisite-base', version: null }]);
+    const evalBase = await app.inject({
+      method: 'POST', url: `/api/skills/${base.id}/versions/1/evaluate`, headers: ctx.headers, payload: {},
+    });
+    expect(evalBase.json().evaluation.outcome).toBe('passed');
+
+    const before = await app.inject({
+      method: 'POST', url: `/api/skills/${dependent.id}/versions/1/activate`, headers: ctx.headers, payload: {},
+    });
+    expect(before.statusCode).toBe(400);
+    expect(before.json().error).toBe('ACTIVATION_BLOCKED');
+
+    const activateBase = await app.inject({
+      method: 'POST', url: `/api/skills/${base.id}/versions/1/activate`, headers: ctx.headers, payload: {},
+    });
+    expect(activateBase.statusCode).toBe(200);
+    const evalDep = await app.inject({
+      method: 'POST', url: `/api/skills/${dependent.id}/versions/1/evaluate`, headers: ctx.headers, payload: {},
+    });
+    expect(evalDep.json().evaluation.outcome).toBe('passed');
+    const activateDep = await app.inject({
+      method: 'POST', url: `/api/skills/${dependent.id}/versions/1/activate`, headers: ctx.headers, payload: {},
+    });
+    expect(activateDep.statusCode).toBe(200);
+    expect(activateDep.json().version.status).toBe('ACTIVE');
+  });
+
+
+  it('activates evaluated pinned prerequisites before lexically earlier dependents', async () => {
+    const ctx = await workspace();
+    const base = await makeSkill(ctx.workspaceId, 'z-bulk-prerequisite');
+    const dependent = await makeSkill(ctx.workspaceId, 'a-bulk-dependent');
+    await makeVersion(ctx.headers, base.id, 1);
+    const created = await app.inject({
+      method: 'POST', url: `/api/skills/${dependent.id}/versions`, headers: ctx.headers,
+      payload: { version: 1, payload: { steps: ['normalize'] }, dependencies: [{ key: 'z-bulk-prerequisite', version: 1 }] },
+    });
+    expect(created.statusCode).toBe(201);
+    for (const skill of [base, dependent]) {
+      const result = await app.inject({ method: 'POST', url: `/api/skills/${skill.id}/versions/1/evaluate`, headers: ctx.headers, payload: {} });
+      expect(result.statusCode).toBe(200);
+      expect(result.json().evaluation.outcome).toBe('passed');
+    }
+    const blocked = await app.inject({ method: 'POST', url: `/api/skills/${dependent.id}/versions/1/activate`, headers: ctx.headers, payload: {} });
+    expect(blocked.statusCode).toBe(400);
+    expect(blocked.json().error).toBe('ACTIVATION_BLOCKED');
+    const bulk = await app.inject({ method: 'POST', url: '/api/skills/activate-bulk', headers: ctx.headers, payload: { confirm: true } });
+    expect(bulk.statusCode).toBe(200);
+    expect(bulk.json().activated).toBe(2);
+    expect(bulk.json().errors).toBe(0);
+    expect(bulk.json().overview.rows.every((row: any) => row.versionStatus === 'ACTIVE')).toBe(true);
+  });
+
 });

@@ -53,6 +53,12 @@ export async function executeManualAgentTask(workspaceId: string, taskId: string
       data: { status: 'running', startedAt, finishedAt: null, error: null },
     });
     if (claimed.count !== 1) throw taskError('AGENT_TASK_NOT_RUNNABLE');
+    const orchestration = await tx.orchestrationRun.findUnique({
+      where: { workspaceId_idempotencyKey: { workspaceId, idempotencyKey: `agent-task:${taskId}` } },
+      select: { id: true },
+    });
+    if (orchestration) throw taskError('AGENT_TASK_ALREADY_ORCHESTRATED');
+
     return { task, execution: { role, action, startedAt } };
   });
   if (!claim.execution) return claim.task;
@@ -75,7 +81,7 @@ export async function executeManualAgentTask(workspaceId: string, taskId: string
       output = markDeterministicOutput(departmentProduces(role, action, goal), 'mode_off');
     } else {
       output = await runAgentTask({
-        workspaceId, departmentKey: role, action, goal, timeoutMs: 30_000,
+        workspaceId, agentId: task.agentId ?? undefined, departmentKey: role, action, goal, timeoutMs: 30_000,
         deterministic: async () => {
           const [production, operations] = await Promise.all([
             phaseHAgentContext(workspaceId, role).catch(() => ({})),

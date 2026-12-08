@@ -1495,3 +1495,12 @@ and verification on the target device are follow-up steps.
 - Agent Control can submit and run an assigned task through the existing role planner, AI gateway or workspace report. Results distinguish provider output, deterministic plans and database reports.
 - Manual task claims prevent concurrent execution of the same task and can recover a stale claim. Workspace membership, operator role, stop and kill-switch checks remain in force.
 - Agent Control can evaluate and activate a catalog draft through the existing skill endpoints. Evaluation accepts registered company and specialist roles.
+
+## 2026-12-08 — Lokale Integration von PR #109
+
+- Der bestehende Endpunkt für die Orchestrierung bleibt erhalten. Zugewiesene
+  Agentenaufträge können über den manuellen Endpunkt ausgeführt werden. Beide
+  Pfade sperren dieselbe Auftragszeile, damit kein Auftrag doppelt startet.
+- Der Vercel-Preview von `461ebf2` scheiterte beim Prisma-Postinstall ohne
+  `DATABASE_URL`. Der integrierte Stand von `main` baut auf Vercel ausschließlich
+  das statische Frontend und überspringt das Backend-Postinstall.

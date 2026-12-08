@@ -4,5 +4,8 @@
       "source": "/api/:path*",
       "destination": "https://ugc-os-backend.onrender.com/api/:path*"
     }
-  ]
+  ],
+  "installCommand": "npm ci --ignore-scripts",
+  "buildCommand": "echo 'Static frontend: backend build runs on Render'",
+  "outputDirectory": "public"
 }

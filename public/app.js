@@ -1,5 +1,6 @@
 const state = {
   view: "overview",
+  setup: null,
   user: null,
   workspaces: [],
   workspaceId: localStorage.getItem("ugc_workspaceId"),
@@ -22,7 +23,7 @@ const state = {
   authMessage: ""
 };
 
-const titles = {overview:"Overview",radar:"Product Radar",creators:"Creators",campaigns:"Campaigns",scripts:"Script Studio",clipping:"Clipping Studio",youtube:"YouTube Intelligence",phaseg:"Phase G Studio",content:"Content Factory",calendar:"Publishing Calendar",analytics:"Analytics & Revenue",agents:"Agent Control",integrations:"Integrations","api-integrations":"API Integration Center","ai-chat":"AI Chat","agent-browser":"Agent Browser"};
+const titles = {setup:"Einrichtung",overview:"Overview",radar:"Product Radar",creators:"Creators",campaigns:"Campaigns",scripts:"Script Studio",clipping:"Clipping Studio",youtube:"YouTube Intelligence",phaseg:"Phase G Studio",content:"Content Factory",calendar:"Publishing Calendar",analytics:"Analytics & Revenue",agents:"Agent Control",integrations:"Integrations","api-integrations":"API Integration Center","ai-chat":"AI Chat","agent-browser":"Agent Browser"};
 const CONTROL_FALLBACK_URL = "http://127.0.0.1:3031/";
 const WORKFLOW_ACTIONS = ["echo", "delay"];
 const MEDIA_LANGUAGES = ["de", "en", "auto"];
@@ -52,6 +53,7 @@ function stat(label, value, note, symbol) { return '<article class="stat"><div c
 function clearSession() {
   state.user = null;
   state.chat = null;
+  state.setup = null;
   state.workspaces = [];
   state.workspaceId = null;
   state.authMessage = "Session expired. Sign in again.";
@@ -213,7 +215,7 @@ async function afterAuth() {
   state.error = null;
   await loadProductCount();
   await loadControlStatus();
-  await loadView(state.view);
+  await loadView("setup");
 }
 
 async function handleLogin(e) {
@@ -256,11 +258,25 @@ async function loadView(view) {
     chatThread(state.chat, state.chat.selected).draft = $("#chat-message").value;
   }
   state.view = view;
+  const workspace = state.workspaceId;
   state.loading = true;
   state.error = null;
   render();
   try {
     switch (view) {
+      case "setup": {
+        const [center, health, ai, agents, skills, readiness] = await Promise.all([
+          api("/api/api-integrations"),
+          api("/api/api-integrations/health").catch(()=>null),
+          api("/api/ai/status").catch(()=>null),
+          api("/api/company/agents").then(r=>r.agents || []).catch(()=>null),
+          api("/api/skills/evaluation-overview").then(r=>r.overview).catch(()=>null),
+          api("/api/agents/readiness").catch(()=>null),
+        ]);
+        if (workspace !== state.workspaceId) return;
+        state.setup = { workspaceId: workspace, providers: center.providers || [], health, ai, agents, skills, readiness };
+        break;
+      }
       case "overview": {
         const [status, summary, ops] = await Promise.all([
           api("/api/system/status").catch(()=>null),
@@ -803,14 +819,16 @@ function agents() {
   const agentOptions = runnableAgents.map(a=>'<option value="'+esc(a.id)+'">'+esc(a.name)+'</option>').join("");
   const runnableIds = new Set(runnableAgents.map(a=>a.id));
   const taskList = tasks.map(task=>{
-    const ready = runnableIds.has(task.agentId) && (["queued","failed"].includes(task.status)
+    const ready = !task.orchestrationId && runnableIds.has(task.agentId) && (["queued","failed"].includes(task.status)
       || (task.status==="running" && Date.now()-Date.parse(task.startedAt)>120000));
     const output = task.output;
     const source = output?._meta?.source;
     const label = source === "ai" ? "KI-Ergebnis" : source === "workspace_data" ? "Workspace-Bericht"
       : source === "deterministic_planner" ? "Planungsentwurf" : "Ergebnis";
-    return '<article><p><strong>'+esc(task.name)+'</strong> · '+esc(task.status)+' '+
-      (ready?'<button class="btn" type="button" data-action="agent-task-run" data-id="'+esc(task.id)+'">Ausführen</button>':'')+'</p>'+
+    return '<article><p><strong>'+esc(task.name)+'</strong> · '+esc(task.executionStatus || task.status)+' '+
+      (task.orchestrationId?' · Run '+esc(task.orchestrationId):'')+
+      (!task.orchestrationId && task.status === "queued" ? ' <button class="btn" type="button" data-action="agent-task-run" data-id="'+esc(task.id)+'">Orchestrierung starten</button>' : '')+
+      (ready?'<button class="btn" type="button" data-action="agent-task-run-manual" data-id="'+esc(task.id)+'">Ausführen</button>':'')+'</p>'+
       (task.error?'<p role="alert">'+esc(task.error)+'</p>':'')+
       (output?'<details><summary>'+esc(label)+'</summary><pre style="white-space:pre-wrap;overflow-wrap:anywhere">'+esc(JSON.stringify(output,null,2))+'</pre></details>':'')+
       '</article>';
@@ -827,9 +845,9 @@ function agents() {
   specialists.map(a=>'<section class="panel"><h2>'+esc(a.name)+'</h2><button class="btn" type="button" data-action="specialist-report" data-agent-role="'+esc(a.role)+'">Bericht abrufen</button>'+specialistReport(a.role)+'</section>').join("") +
   '<section class="panel"><h2>Add agent</h2><form id="agent-form" class="field-grid"><div class="field"><label>Name</label><input name="name" required></div><div class="field"><label>Role</label><input name="role" required></div><div class="field"><button class="btn primary" type="submit">Create agent</button></div></form>' + (agents.length ? agents.map(a=>'<p>'+esc(a.name)+' — '+esc(a.role)+'</p>').join("") : '<p class="sub">No agents yet.</p>') + '</section>' +
   '<section class="panel"><h2>Agentenaufträge</h2><form id="agent-task-form" class="field-grid"><div class="field"><label for="agent-task-name">Auftrag</label><input id="agent-task-name" name="name" maxlength="160" required></div>'+
-  '<div class="field"><label for="agent-task-agent">Agent</label><select id="agent-task-agent" name="agentId" required><option value="">Agent wählen</option>'+agentOptions+'</select></div>'+
+  '<div class="field"><label for="agent-task-agent">Agent</label><select id="agent-task-agent" name="agentId"><option value="">Ohne Zuordnung (Orchestrierung)</option>'+agentOptions+'</select></div>'+
   '<div class="field full"><label for="agent-task-input">Briefing</label><textarea id="agent-task-input" name="input" maxlength="4000" rows="3"></textarea></div>'+
-  '<div class="field"><button class="btn primary" type="submit"'+(agentOptions?'':' disabled')+'>Auftrag anlegen</button></div></form>'+
+  '<div class="field"><button class="btn primary" type="submit">Auftrag anlegen</button></div></form>'+
   (taskList||'<p class="sub">Noch keine Aufträge.</p>')+'</section>'+loadingBlock();
 }
 
@@ -1258,6 +1276,80 @@ function apiIntegrationCenter() {
     '<div class="cards">'+cards+'</div>'+loadingBlock();
 }
 
+function setupCenter() {
+  const snapshot = state.setup && state.setup.workspaceId === state.workspaceId ? state.setup : null;
+  const providers = snapshot ? snapshot.providers : [];
+  const health = snapshot && snapshot.health || {};
+  const configured = providers.filter(p => p.connection && p.connection.credentialSource !== "none");
+  const connected = providers.filter(p => p.connection && p.connection.status === "CONNECTED");
+  const groups = [
+    { name:"KI-Modelle", intro:"Verbinde deinen bevorzugten Chat-Provider. Ein KI-Key wird nicht automatisch für Agent-Aufgaben aktiviert.", keys:["openai_chat","claude_chat","opencode_chat","opencode_go_chat"] },
+    { name:"Social Media", intro:"Für YouTube, TikTok und Instagram zuerst die App-Credentials speichern, dann OAuth autorisieren.", keys:["youtube_google","youtube_analytics","tiktok","instagram_meta"] },
+    { name:"Creator & Produktion", intro:"Verbinde die Tools, die du wirklich nutzt. Nicht implementierte Adapter werden ausdrücklich gekennzeichnet.", keys:["opusclip","klap","clippingmini","higgsfield","yaps"] },
+  ];
+  const providerCard = p => {
+    const c = p.connection || {};
+    const verified = c.status === "CONNECTED";
+    const hint = verified ? "Verifiziert" : c.status === "CONFIGURED" ? "Gespeichert – Test ausstehend" : c.status === "ADAPTER_NOT_IMPLEMENTED" ? "Adapter fehlt" : c.status === "NOT_CONFIGURED" ? "Noch nicht eingerichtet" : c.status || "Status unbekannt";
+    return '<article class="card"><h3>'+esc(p.name)+'</h3>'+apiIntegrationStatusTag(c.status)+
+      '<p class="sub">'+esc(hint)+' · '+esc(p.authType === "oauth2" ? "OAuth" : p.authType === "api_key" ? "API-Key" : p.authType)+'</p>'+
+      '<p class="sub">'+esc(p.liveAdapter ? "Live-Test verfügbar" : "Keine Live-Verbindung verfügbar")+'</p>'+
+      '<button class="btn primary" data-action="setup-provider" data-provider="'+esc(p.key)+'">'+(verified?"Verbindung ansehen":"Einrichten")+'</button></article>';
+  };
+  const sections = groups.map(group=>{
+    const found = group.keys.map(k=>providers.find(p=>p.key===k)).filter(Boolean);
+    return '<section class="panel"><h2>'+esc(group.name)+'</h2><p class="sub">'+esc(group.intro)+'</p><div class="cards">'+(found.length?found.map(providerCard).join(""):'<p>Für diese Kategorie sind keine Provider registriert.</p>')+'</div></section>';
+  }).join("");
+  const other = providers.filter(p=>!groups.some(group=>group.keys.includes(p.key)));
+  const agentAvailable = !!(snapshot && snapshot.ai && snapshot.ai.configured);
+  const enabledAgents = snapshot && Array.isArray(snapshot.agents) ? snapshot.agents.filter(agent => agent.enabled === true) : [];
+  const agentsSeeded = enabledAgents.length > 0;
+  const agentsKnown = !!(snapshot && Array.isArray(snapshot.agents));
+  const skills = snapshot && snapshot.skills && Array.isArray(snapshot.skills.rows) ? snapshot.skills : null;
+  const skillRows = skills ? skills.rows : [];
+  const activatableSkills = skillRows.filter(row=>row.enabled === true && row.outcome === "passed" && row.versionStatus === "DRAFT");
+  const readiness = snapshot?.readiness;
+  const readinessRows = Array.isArray(readiness?.agents) ? readiness.agents : null;
+  const readinessPanel = '<section class="panel"><h2>Agent Readiness Center</h2><p class="sub">Konfigurationsprüfung – kein Nachweis einer erfolgreichen Live-Ausführung.</p>'+
+    (readinessRows ? '<p>Provider: '+esc(readiness.provider)+' · '+esc(String(readinessRows.filter(a=>a.configurationReady).length))+' / '+esc(String(readinessRows.length))+' konfigurationsbereit</p><div class="table-wrap"><table><thead><tr><th>Agent</th><th>Abteilung</th><th>Aktive Skills</th><th>Konfiguration</th><th>Blocker</th><th>Steuerung</th></tr></thead><tbody>'+
+      readinessRows.map(a=>'<tr><td>'+esc(a.name)+'</td><td>'+esc(a.department)+'</td><td>'+esc(String(a.activeSkills))+' / '+esc(String(a.skills))+'</td><td>'+(a.configurationReady?tag("Bereit","green"):tag("Offen","orange"))+'</td><td>'+esc((a.blockers || []).join(", ") || "Keine bekannten") +'</td><td><button class="btn" data-action="setup-agent-toggle" data-agent-id="'+esc(a.id)+'" data-enabled="'+(a.enabled===true?"false":"true")+'">'+(a.enabled===true?"Deaktivieren":"Aktivieren")+'</button> <button class="btn" data-action="setup-agent-profile" data-agent-id="'+esc(a.id)+'">Profil bearbeiten</button> <button class="btn" data-action="setup-agent-draft" data-agent-id="'+esc(a.id)+'">Konfigurationsentwurf</button> <button class="btn" data-action="setup-agent-preflight" data-agent-id="'+esc(a.id)+'">Agent prüfen</button><p class="sub">'+esc(a.aiProvider || "Systemstandard")+' · '+esc(a.aiModel || "Standardmodell")+' · Limit: '+esc(String(a.dailyRequestLimit ?? "Standard"))+'</p></td></tr>').join("")+'</tbody></table></div>' : '<p>Status nicht verfügbar. Backend oder Zugriffsrechte prüfen.</p>')+'</section>';
+  const skillPanel = '<section class="panel"><h2>Skill-Evaluation</h2>'+
+    '<p class="sub">Lokale, deterministische Prüfungen. Erfolgreich evaluiert bedeutet nicht automatisch aktiviert oder produktiv ausgeführt.</p>'+
+    (skills ? '<p>'+esc(String(skills.passed))+' bestanden · '+esc(String(skills.failed))+' fehlgeschlagen · '+
+      esc(String(skills.notEvaluated))+' ungeprüft · '+esc(String(skills.missingVersion))+' ohne Version</p>'+
+      '<button class="btn primary" data-action="setup-skills-evaluate" '+(!skills.total?'disabled':'')+'>Skills prüfen / erneut evaluieren</button>'+
+      '<button class="btn" data-action="setup-skills-activate" '+(!activatableSkills.length?'disabled':'')+'>Bestandene Skills aktivieren ('+esc(String(activatableSkills.length))+')</button>'+
+      '<div class="table-wrap"><table><thead><tr><th>Skill</th><th>Version</th><th>Prüfung</th><th>Aktivierung</th></tr></thead><tbody>'+
+      skillRows.map(row=>'<tr><td>'+esc(row.key)+'</td><td>'+esc(row.version == null ? '—' : String(row.version))+'</td><td>'+
+        esc(row.outcome)+'</td><td>'+esc(row.versionStatus || '—')+'</td></tr>').join('')+
+      '</tbody></table></div>' :
+      '<p class="sub">Skill-Status nicht abrufbar. Backend oder Zugriffsrechte prüfen.</p>')+
+    '</section>';
+  const checks = [
+    { name:"Workspace", done:!!state.workspaceId, note:"Angemeldet und Workspace ausgewählt" },
+    { name:"Verschlüsselter Credential Store", done:health.credentialStoreAvailable===true, note:health.credentialStoreAvailable?"Bereit":"Backend-Master-Key prüfen" },
+    { name:"Externe API-Verbindung", done:connected.length>0, note:connected.length+" erfolgreich live getestete Provider" },
+    { name:"Agenten-KI", done:agentAvailable, note:agentAvailable?"Laut Backend konfiguriert":"Provider-Runtime serverseitig noch nicht aktiviert" },
+    { name:"Company Agents", done:agentsSeeded, note:agentsSeeded?String(enabledAgents.length)+" aktive Agenten registriert":agentsKnown?"Noch keine Company Agents – als Admin initialisieren":"Status nicht abrufbar" },
+  ];
+  return heading("UGC Setup Center","Schritt für Schritt starten – der Status kommt aus deinem Workspace und der API.")+
+    '<div class="stats">'+stat("Workspace",state.workspaceId?"Aktiv":"Fehlt","Session-gebunden","✓")+
+    stat("Zugangsdaten",String(configured.length),"API-/OAuth-Konfigurationen","🔐")+
+    stat("Verifiziert",String(connected.length),"Nur erfolgreiche Live-Tests","✓")+
+    stat("Agenten-KI",agentAvailable?"Konfiguriert":"Nicht bereit","Live-Ausführung nicht nachgewiesen","◉")+'</div>'+
+    '<section class="panel"><h2>Einrichtungs-Checkliste</h2>'+checks.map((check,i)=>
+      '<p>'+(check.done?tag("OK","green"):tag("OFFEN","orange"))+' <strong>'+esc(String(i+1)+". "+check.name)+'</strong> – '+esc(check.note)+'</p>').join("")+
+      '<p class="sub">Gespeichert bedeutet nicht verbunden. Ein echter CONNECTED-Status erfordert einen erfolgreichen API-Test. Kostenpflichtige Tests nur bewusst starten.</p>'+
+      '<button class="btn" data-action="setup-refresh">Status aktualisieren</button> '+
+      (agentsKnown && !agentsSeeded ? '<button class="btn" data-action="setup-seed">Company Agents anlegen</button> ' : "")+
+      '<button class="btn primary" data-view="agents">Agent Control öffnen</button></section>'+
+    readinessPanel+
+    skillPanel+
+    sections+
+    '<section class="panel"><h2>Weitere Integrationen</h2><div class="cards">'+(other.length?other.map(providerCard).join(""):'<p>Keine weiteren Adapter.</p>')+'</div></section>'+
+    loadingBlock();
+}
+
 function chatState() {
   if (state.chat?.workspaceId !== state.workspaceId || state.chat?.userId !== state.user?.id || !state.chat) {
     state.chat = { workspaceId:state.workspaceId, userId:state.user?.id, providers:[], selected:"", threads:{} };
@@ -1343,7 +1435,7 @@ async function sendChatMessage(provider, message) {
   }
 }
 
-const views = {overview,radar,creators,campaigns,scripts,clipping,youtube,phaseg,content,calendar,analytics,agents,integrations,"api-integrations":apiIntegrationCenter,"ai-chat":aiChat,"agent-browser":agentBrowser};
+const views = {setup:setupCenter,overview,radar,creators,campaigns,scripts,clipping,youtube,phaseg,content,calendar,analytics,agents,integrations,"api-integrations":apiIntegrationCenter,"ai-chat":aiChat,"agent-browser":agentBrowser};
 
 function renderAuth() {
   const auth = $("#auth-container");
@@ -1428,6 +1520,182 @@ async function wireEvents() {
     if (!a) return;
     const name = a.dataset.action;
     try {
+      if (name === "setup-refresh") { await loadView("setup"); return; }
+      if (name === "setup-skills-evaluate") {
+        if (!state.setup || state.setup.workspaceId !== state.workspaceId || !state.setup.skills) throw new Error("SKILL_STATUS_UNAVAILABLE");
+        if (!window.confirm("Alle Skills dieses Workspaces lokal neu evaluieren? Es werden Evaluationen gespeichert, aber keine Skills aktiviert oder externen Dienste aufgerufen.")) return;
+        const workspace = state.workspaceId;
+        a.disabled = true;
+        try {
+          const result = await api("/api/skills/evaluate-bulk", {method:"POST",body:JSON.stringify({force:true})});
+          if (workspace !== state.workspaceId || state.view !== "setup") return;
+          toast(String(result.evaluated)+" Skill-Versionen geprüft; "+String(result.errors)+" technische Fehler");
+          await loadView("setup");
+        } finally { a.disabled = false; }
+        return;
+      }
+      if (name === "setup-agent-preflight") {
+        const workspace = state.workspaceId;
+        const id = a.dataset.agentId;
+        a.disabled = true;
+        try {
+          const result = await api("/api/agents/"+encodeURIComponent(id)+"/preflight");
+          if (workspace !== state.workspaceId || state.view !== "setup") return;
+          const modal = $("#modal"), body = $("#modal-body");
+          body.replaceChildren();
+          const title = document.createElement("h2"); title.textContent = "Agent Test Center";
+          const summary = document.createElement("p");
+          summary.textContent = result.configurationReady === true ? "Technische Vorabprüfung bestanden" : "Konfiguration noch nicht bereit";
+          const labels = {configuration:"Freigegebene Konfiguration",aiMode:"KI-Modus",agentBudget:"Agentenlimit",provider:"Provider-Konfiguration",model:"Modell-Konfiguration",workspaceBudget:"Workspace-Budget",skills:"Skill-Verfügbarkeit"};
+          const list = document.createElement("ul");
+          for (const [key,label] of Object.entries(labels)) {
+            const item = document.createElement("li");
+            item.textContent = (result.checks?.[key] === true ? "✓ " : "✗ ")+label;
+            list.appendChild(item);
+          }
+          const note = document.createElement("p");
+          note.textContent = "Konfigurationsversion "+result.version+". Keine echte KI-Testanfrage, kein API- oder MCP-Verbindungstest. Keine Aktivierung.";
+          body.append(title,summary,list,note); modal.showModal();
+        } finally { a.disabled = false; }
+        return;
+      }
+      if (name === "setup-agent-draft") {
+        const workspace = state.workspaceId;
+        const id = a.dataset.agentId;
+        const loaded = await api("/api/agents/"+encodeURIComponent(id)+"/configuration-draft");
+        if (workspace !== state.workspaceId || state.view !== "setup") return;
+        const agent = loaded.agent;
+        if (!agent?.configurationDraft) { toast("Kein gespeicherter KI-Entwurf vorhanden."); return; }
+        const modal = $("#modal"), body = $("#modal-body");
+        body.replaceChildren();
+        const title = document.createElement("h2"); title.textContent = "Agent Configuration Manager";
+        const status = document.createElement("p"); status.textContent = "Version "+agent.configurationVersion+(agent.enabled?" · Aktiv – nur lesen":" · Deaktiviert");
+        const editor = document.createElement("textarea"); editor.rows = 22;
+        editor.setAttribute("aria-label","Agentenkonfiguration als JSON");
+        editor.value = JSON.stringify(agent.configurationDraft,null,2); editor.readOnly = agent.enabled;
+        const save = document.createElement("button"); save.type = "button"; save.className = "btn primary";
+        save.textContent = "Neue Version speichern"; save.disabled = agent.enabled;
+        let version = agent.configurationVersion;
+        save.addEventListener("click",async()=>{
+          if (workspace !== state.workspaceId || !modal.open || !editor.isConnected) return;
+          let profile; try { profile = JSON.parse(editor.value); } catch { toast("Ungültiges JSON"); return; }
+          if (!window.confirm("Konfigurationsentwurf aktualisieren? Keine Aktivierung.")) return;
+          save.disabled = true;
+          try {
+            const updated = await api("/api/agents/"+encodeURIComponent(id)+"/configuration-draft",{method:"PATCH",body:JSON.stringify({profile,expectedVersion:version,confirm:true})});
+            if (workspace !== state.workspaceId || !editor.isConnected) return;
+            version = updated.configurationVersion;
+            editor.value = JSON.stringify(updated.configurationDraft,null,2);
+            status.textContent = "Version "+version+" · Deaktiviert";
+            toast("Konfigurationsentwurf aktualisiert");
+          } catch(err) { if (workspace === state.workspaceId && err?.status !== 401) toast(errorText(err)); }
+          finally { save.disabled = false; }
+        });
+        const approve = document.createElement("button"); approve.type = "button"; approve.className = "btn";
+        approve.textContent = "Gespeicherte Version freigeben"; approve.disabled = agent.enabled;
+        const approvalStatus = document.createElement("p");
+        approvalStatus.textContent = "Freigegebene Version: "+(agent.approvedConfigurationVersion ?? "Keine");
+        approve.addEventListener("click",async()=>{
+          if (workspace !== state.workspaceId || !modal.open || !editor.isConnected || save.disabled) return;
+          if (!window.confirm("Gespeicherte Version "+version+" freigeben? Nicht gespeicherte Änderungen werden nicht übernommen. Der Agent bleibt deaktiviert.")) return;
+          approve.disabled = true; save.disabled = true;
+          try {
+            const result = await api("/api/agents/"+encodeURIComponent(id)+"/configuration-approval",{method:"POST",body:JSON.stringify({expectedVersion:version,confirm:true})});
+            if (workspace !== state.workspaceId || !editor.isConnected) return;
+            approvalStatus.textContent = "Freigegebene Version: "+result.approvedConfigurationVersion;
+            toast("Konfiguration freigegeben. Agent bleibt deaktiviert.");
+          } catch(err) { if (workspace === state.workspaceId && err?.status !== 401) toast(errorText(err)); }
+          finally { approve.disabled = false; save.disabled = false; }
+        });
+        body.append(title,status,approvalStatus,editor,save,approve); modal.showModal();
+        return;
+      }
+      if (name === "setup-agent-profile") {
+        const workspace = state.workspaceId;
+        const id = a.dataset.agentId;
+        const agent = state.setup?.readiness?.agents?.find(row => row.id === id);
+        if (!agent || state.setup.workspaceId !== workspace) throw new Error("AGENT_STATUS_UNAVAILABLE");
+        const provider = window.prompt("Provider: opencode-zen, opencode-go oder leer für Systemstandard", agent.aiProvider || "");
+        if (provider === null) return;
+        if (!["","opencode-zen","opencode-go"].includes(provider)) throw new Error("INVALID_PROVIDER");
+        const model = window.prompt("Freigegebenes Modell (leer = Standard)", provider === agent.aiProvider ? agent.aiModel || "" : "");
+        if (model === null) return;
+        const rawLimit = window.prompt("Tageslimit (0 = keine KI-Anfragen, leer = Standard)", String(agent.dailyRequestLimit ?? ""));
+        if (rawLimit === null) return;
+        if (rawLimit !== "" && (!/^\d+$/.test(rawLimit) || Number(rawLimit)>100000)) throw new Error("INVALID_LIMIT");
+        a.disabled = true;
+        try {
+          await api("/api/agents/"+encodeURIComponent(id)+"/configuration", {method:"PATCH",body:JSON.stringify({aiProvider:provider||null,aiModel:model||null,dailyRequestLimit:rawLimit===""?null:Number(rawLimit)})});
+          if (workspace !== state.workspaceId || state.view !== "setup") return;
+          toast("Agentenprofil gespeichert");
+          await loadView("setup");
+        } finally { a.disabled = false; }
+        return;
+      }
+      if (name === "setup-agent-toggle") {
+        const workspace = state.workspaceId;
+        const id = a.dataset.agentId;
+        const enabled = a.dataset.enabled === "true";
+        const agent = state.setup?.readiness?.agents?.find(row => row.id === id);
+        if (!agent || state.setup.workspaceId !== workspace || agent.enabled === enabled) throw new Error("AGENT_STATUS_UNAVAILABLE");
+        if (!window.confirm(agent.name + (enabled ? " aktivieren?" : " deaktivieren?"))) return;
+        a.disabled = true;
+        try {
+          await api("/api/agents/"+encodeURIComponent(id)+"/configuration", {method:"PATCH",body:JSON.stringify({enabled})});
+          if (workspace !== state.workspaceId || state.view !== "setup") return;
+          toast("Agenten-Konfiguration gespeichert");
+          await loadView("setup");
+        } finally { a.disabled = false; }
+        return;
+      }
+      if (name === "setup-skills-activate") {
+        if (!state.setup || state.setup.workspaceId !== state.workspaceId || !state.setup.skills) throw new Error("SKILL_STATUS_UNAVAILABLE");
+        if (!window.confirm("Bestandene Skill-Entwürfe dieses Workspaces aktivieren? Bestehende aktive Versionen können ersetzt werden.")) return;
+        const workspace = state.workspaceId;
+        a.disabled = true;
+        try {
+          const result = await api("/api/skills/activate-bulk", {method:"POST",body:JSON.stringify({confirm:true})});
+          if (workspace !== state.workspaceId || state.view !== "setup") return;
+          toast(String(result.activated)+" Skills aktiviert; "+String(result.errors)+" blockiert");
+          await loadView("setup");
+        } finally { a.disabled = false; }
+        return;
+      }
+      if (name === "setup-seed") {
+        if (!window.confirm("Bestehende Company-Agenten und Abteilungen einmalig ergänzen? Die KI-Provider werden dadurch nicht aktiviert.")) return;
+        const workspace = state.workspaceId;
+        a.disabled = true;
+        try {
+          await api("/api/departments/seed", {method:"POST",body:JSON.stringify({})});
+          if (workspace !== state.workspaceId || state.view !== "setup") return;
+          toast("Company Agents initialisiert"); await loadView("setup");
+        } finally { a.disabled = false; }
+        return;
+      }
+      if (name === "setup-provider") {
+        const provider = String(a.dataset.provider || "");
+        if (!state.setup || state.setup.workspaceId !== state.workspaceId || !state.setup.providers.some(p=>p.key===provider)) throw new Error("UNKNOWN_PROVIDER");
+        const workspace = state.workspaceId;
+        await loadView("api-integrations");
+        if (workspace !== state.workspaceId || state.view !== "api-integrations") return;
+        if (!(state.data.apiIntegrations || []).some(p=>p.key===provider)) throw new Error("PROVIDER_NOT_AVAILABLE");
+        const detail = await api("/api/api-integrations/"+encodeURIComponent(provider));
+        if (workspace !== state.workspaceId || state.view !== "api-integrations") return;
+        state.data.apiIntegrationDetail = detail;
+        render();
+        return;
+      }
+      if (name === "agent-task-run") {
+        const workspace = state.workspaceId;
+        a.disabled = true;
+        try {
+          await api("/api/agent-tasks/" + encodeURIComponent(a.dataset.id) + "/run", { method:"POST" });
+          if (workspace !== state.workspaceId) return;
+          toast("Orchestration queued");
+          await loadView(state.view);
+        } finally { a.disabled = false; }
+        return;
+      }
       if (name === "chat-provider" || name === "chat-clear") {
         const chat = chatState();
         const draft = $("#chat-message");
@@ -1458,12 +1726,12 @@ async function wireEvents() {
         }
         return;
       }
-      if (name === "agent-task-run") {
+      if (name === "agent-task-run-manual") {
         if (a.disabled) return;
         a.disabled = true;
         const workspaceId = state.workspaceId;
         try {
-          const result = await api(`/api/agent-tasks/${encodeURIComponent(a.dataset.id)}/run`, { method:"POST" });
+          const result = await api(`/api/agent-tasks/${encodeURIComponent(a.dataset.id)}/run-manual`, { method:"POST" });
           if (state.workspaceId !== workspaceId || state.view !== "agents") return;
           const task = result.task;
           state.data.agentTasks = (state.data.agentTasks || []).map(item=>item.id === task.id ? task : item);
@@ -2040,15 +2308,165 @@ function h5Form(title, kind, fields) {
   $("#modal").showModal();
 }
 
+// Draft-only autofill controls survive dynamic view rendering.
+function installAutofill() {
+  const supported = new Map([
+    ["agent-form",["name","role"]],["discovery-form",["query"]],["media-highlights-form",["keywords"]],
+    ["entry-form:product",["name","category"]],["entry-form:creator",["niches","platforms"]],
+    ["entry-form:campaign",["name","goal"]],["entry-form:idea",["title","format"]],
+    ["entry-form:workflow",["name"]],["entry-form:task",["title"]],["entry-form:post",["title"]]
+  ]);
+  function attach() {
+    for (const form of document.querySelectorAll("form")) {
+      const formKey = form.id === "entry-form" ? form.id + ":" + form.dataset.kind : form.id;
+      if (!supported.has(formKey) || form.querySelector("[data-ai-autofill]")) continue;
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "btn";
+      button.dataset.aiAutofill = "true";
+      button.textContent = "✨ KI-Felder ausfüllen";
+      async function fill(fieldName, trigger, improve = false) {
+        const goal = window.prompt(improve ? "Wie soll der Inhalt verbessert werden?" : "Was möchtest du erreichen?");
+        if (!goal || !goal.trim()) return;
+        const workspace = state.workspaceId;
+        const before = new FormData(form);
+        trigger.disabled = true;
+        try {
+          const result = await api("/api/ai/autofill", {method:"POST",body:JSON.stringify({form:formKey,goal:goal.trim(),...(fieldName ? {field:fieldName} : {}),...(improve ? {current:String(before.get(fieldName)||"").slice(0,2000)} : {})})});
+          if (!form.isConnected || workspace !== state.workspaceId) return;
+          if (!result?.draft || !result.fields || typeof result.fields !== "object") throw new Error("INVALID_AUTOFILL_OUTPUT");
+          const allowed = fieldName ? [fieldName] : supported.get(formKey);
+          const current = new FormData(form);
+          for (const name of allowed) {
+            if (current.get(name) !== before.get(name)) throw new Error("FORM_CHANGED_DURING_AUTOFILL");
+          }
+          if (allowed.some(name => String(current.get(name)||"").trim()) && !window.confirm("Vorhandene Feldinhalte durch KI-Vorschläge ersetzen?")) return;
+          for (const name of allowed) {
+            const field = form.elements.namedItem(name);
+            const value = result.fields[name];
+            if (field instanceof HTMLInputElement && field.type === "text" && typeof value === "string") {
+              field.value = value;
+              field.dispatchEvent(new Event("input",{bubbles:true}));
+            }
+          }
+          toast("KI-Entwurf eingefügt. Bitte prüfen und manuell speichern.");
+        } catch (err) {
+          if (form.isConnected && workspace === state.workspaceId && err?.status !== 401) toast("KI-Autofill: "+errorText(err));
+        } finally { trigger.disabled = false; }
+      }
+      button.addEventListener("click",()=>fill(null,button));
+      for (const name of supported.get(formKey)) {
+        const field = form.elements.namedItem(name);
+        if (!(field instanceof HTMLInputElement) || field.type !== "text") continue;
+        for (const improve of [false,true]) {
+          const control = document.createElement("button");
+          control.type = "button"; control.className = "btn";
+          control.textContent = improve ? "KI verbessern" : "KI ausfüllen";
+          control.setAttribute("aria-label",control.textContent+" "+name);
+          control.addEventListener("click",()=>fill(name,control,improve));
+          field.parentElement.appendChild(control);
+        }
+      }
+      form.appendChild(button);
+      if (formKey === "agent-form") {
+        const setup = document.createElement("button");
+        setup.type = "button"; setup.className = "btn";
+        setup.textContent = "✨ KI Agent Auto Setup";
+        setup.addEventListener("click", async () => {
+          const goal = window.prompt("Welche Aufgaben soll der Agent übernehmen?");
+          if (!goal?.trim()) return;
+          const workspace = state.workspaceId;
+          setup.disabled = true;
+          try {
+            const result = await api("/api/ai/agent-setup",{method:"POST",body:JSON.stringify({goal:goal.trim()})});
+            if (!form.isConnected || workspace !== state.workspaceId) return;
+            if (result?.draft !== true || !result.profile || typeof result.profile.name !== "string" || typeof result.profile.role !== "string") throw new Error("INVALID_SETUP_DRAFT");
+            let preview = form.querySelector("[data-agent-setup-preview]");
+            if (!preview) {
+              preview = document.createElement("section");
+              preview.dataset.agentSetupPreview = "true";
+              preview.className = "field full";
+              form.appendChild(preview);
+            }
+            preview.replaceChildren();
+            const heading = document.createElement("h3");
+            heading.textContent = "KI-Agentenentwurf – nicht gespeichert";
+            const content = document.createElement("textarea");
+            content.readOnly = true; content.rows = 16;
+            content.setAttribute("aria-label","Vollständiger Agentenentwurf");
+            content.value = JSON.stringify(result.profile,null,2);
+            const note = document.createElement("p");
+            note.textContent = "Nur Name und Rolle können derzeit ins vorhandene Formular übernommen werden. Das übrige Profil ist ein Entwurf, keine aktive Konfiguration.";
+            const apply = document.createElement("button");
+            apply.type = "button"; apply.className = "btn";
+            apply.textContent = "Name und Rolle übernehmen";
+            apply.addEventListener("click",()=>{
+              if (!form.isConnected || workspace !== state.workspaceId) return;
+              if (!window.confirm("Name und Rolle ersetzen? Es wird noch kein Agent gespeichert.")) return;
+              for (const key of ["name","role"]) {
+                const field = form.elements.namedItem(key);
+                if (field instanceof HTMLInputElement && field.type === "text") field.value = result.profile[key];
+              }
+              toast("Basisfelder übernommen. Erweiterte Konfiguration bleibt ein Entwurf.");
+            });
+            const save = document.createElement("button");
+            save.type = "button"; save.className = "btn primary";
+            save.textContent = "Vollständigen Agentenentwurf speichern";
+            save.addEventListener("click", async () => {
+              if (!form.isConnected || workspace !== state.workspaceId || save.disabled) return;
+              if (!window.confirm("Neuen deaktivierten Agenten mit diesem Entwurf speichern?")) return;
+              save.disabled = true;
+              try {
+                const {name,role,instructions,tasks,skills,requestedIntegrations} = result.profile;
+                const saved = await api("/api/agents/configuration-drafts", {method:"POST",body:JSON.stringify({name,role,instructions,tasks,skills,requestedIntegrations,confirm:true})});
+                if (!form.isConnected || workspace !== state.workspaceId) return;
+                if (!saved?.agent?.id) throw new Error("INVALID_SAVED_AGENT");
+                heading.textContent = "Agentenentwurf gespeichert – deaktiviert";
+                note.textContent = "Konfigurationsversion "+saved.agent.configurationVersion+". Keine aktiven Tool-Berechtigungen.";
+                save.textContent = "Gespeichert";
+                apply.disabled = true;
+                const reload = document.createElement("button");
+                reload.type = "button"; reload.className = "btn";
+                reload.textContent = "Gespeicherten Entwurf laden";
+                reload.addEventListener("click",async()=>{
+                  if (!form.isConnected || workspace !== state.workspaceId) return;
+                  reload.disabled = true;
+                  try {
+                    const loaded = await api("/api/agents/"+encodeURIComponent(saved.agent.id)+"/configuration-draft");
+                    if (form.isConnected && workspace === state.workspaceId) content.value = JSON.stringify(loaded.agent.configurationDraft,null,2);
+                  } catch(err) { if (workspace === state.workspaceId && err?.status !== 401) toast(errorText(err)); }
+                  finally { reload.disabled = false; }
+                });
+                preview.appendChild(reload);
+                toast("Agentenentwurf gespeichert. Agent bleibt deaktiviert.");
+              } catch(err) {
+                if (form.isConnected && workspace === state.workspaceId && err?.status !== 401) toast("Speichern fehlgeschlagen: "+errorText(err));
+                save.disabled = false;
+              }
+            });
+            preview.append(heading,content,note,apply,save);
+          } catch (err) {
+            if (form.isConnected && workspace === state.workspaceId && err?.status !== 401) toast("Agent Auto Setup: "+errorText(err));
+          } finally { setup.disabled = false; }
+        });
+        form.appendChild(setup);
+      }
+    }
+  }
+  new MutationObserver(attach).observe(document.body,{childList:true,subtree:true});
+  attach();
+}
+
 async function boot() {
   wireEvents();
+  installAutofill();
   const prof = document.querySelector(".profile"); if (prof && !prof.querySelector("[data-action=logout]")) { const b=document.createElement("button"); b.className="btn"; b.dataset.action="logout"; b.textContent="Logout"; prof.appendChild(b); }
   const ok = await loadMe();
   if (!ok) { renderAuth(); return; }
   updateProfile();
   await loadProductCount();
   await loadControlStatus();
-  await loadView("overview");
+  await loadView("setup");
 }
 
 boot();

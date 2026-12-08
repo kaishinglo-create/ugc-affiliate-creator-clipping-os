@@ -1,11 +1,18 @@
 import { spawn } from "node:child_process";
 
-const attempts = Number(process.env.MIGRATION_RETRY_ATTEMPTS || 6);
-const delayMs = Number(process.env.MIGRATION_RETRY_DELAY_MS || 15000);
+function boundedInteger(name, fallback, min, max) {
+  const value = Number(process.env[name] ?? fallback);
+  if (!Number.isSafeInteger(value) || value < min || value > max) {
+    throw new Error(`Invalid migration setting: ${name}`);
+  }
+  return value;
+}
+const attempts = boundedInteger("MIGRATION_RETRY_ATTEMPTS", 6, 1, 20);
+const delayMs = boundedInteger("MIGRATION_RETRY_DELAY_MS", 15000, 0, 120000);
 
 function runMigration() {
   return new Promise((resolve) => {
-    const child = spawn("npx", ["prisma", "migrate", "deploy"], {
+    const child = spawn("npx", ["--no-install", "prisma", "migrate", "deploy"], {
       stdio: "inherit",
       shell: false,
       env: process.env,

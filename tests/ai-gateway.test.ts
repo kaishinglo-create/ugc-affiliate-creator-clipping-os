@@ -57,6 +57,8 @@ async function aiAuditEvents(workspaceId: string): Promise<any[]> {
 describe('ai gateway', () => {
   let app: any;
   const originalKey = process.env.OLLAMA_API_KEY;
+  const originalProvider = process.env.AGENT_AI_PROVIDER;
+  const originalRuntimeEnabled = process.env.OPENCODE_RUNTIME_ENABLED;
   const originalMode = process.env.AGENT_AI_MODE;
   const originalLimit = process.env.AI_MAX_DAILY_REQUESTS_PER_WORKSPACE;
   const originalOllamaLimit = process.env.OLLAMA_MAX_DAILY_REQUESTS_PER_WORKSPACE;
@@ -68,6 +70,8 @@ describe('ai gateway', () => {
 
   beforeEach(() => {
     delete process.env.OLLAMA_API_KEY;
+    process.env.AGENT_AI_PROVIDER = 'opencode-runtime';
+    process.env.OPENCODE_RUNTIME_ENABLED = '0';
     process.env.AGENT_AI_MODE = 'auto';
     process.env.AI_MAX_DAILY_REQUESTS_PER_WORKSPACE = '10';
     delete process.env.OLLAMA_MODEL_RESEARCH;
@@ -79,6 +83,8 @@ describe('ai gateway', () => {
       else process.env[name] = value;
     };
     restore('OLLAMA_API_KEY', originalKey);
+    restore('AGENT_AI_PROVIDER', originalProvider);
+    restore('OPENCODE_RUNTIME_ENABLED', originalRuntimeEnabled);
     restore('AGENT_AI_MODE', originalMode);
     restore('AI_MAX_DAILY_REQUESTS_PER_WORKSPACE', originalLimit);
     restore('OLLAMA_MAX_DAILY_REQUESTS_PER_WORKSPACE', originalOllamaLimit);
@@ -362,7 +368,7 @@ describe('ai gateway', () => {
     expect(res.statusCode).toBe(200);
     const body = res.json();
     expect(body.configured).toBe(false);
-    expect(body.provider).toBe('ollama-cloud');
+    expect(body.provider).toBe('opencode-runtime');
     expect(body.agents).toHaveLength(10);
     expect(body.agents.every((agent: any) => typeof agent.model === 'string')).toBe(true);
     expect(JSON.stringify(body).toLowerCase()).not.toContain('apikey');

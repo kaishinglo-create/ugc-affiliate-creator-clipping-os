@@ -263,6 +263,7 @@ const PROBES: Record<string, (credential: CredentialPayload, def: ProviderDefini
   openai_chat: probeChatProvider,
   claude_chat: probeChatProvider,
   opencode_chat: probeChatProvider,
+  opencode_go_chat: probeChatProvider,
   youtube_google: probeGoogleYouTube,
   youtube_analytics: probeGoogleAnalytics,
   tiktok: probeTikTok,

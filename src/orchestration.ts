@@ -107,6 +107,7 @@ function sanitizeError(error: unknown): string {
 
 export async function ensureDepartments(workspaceId: string): Promise<any[]> {
   return withWorkspaceTransaction(workspaceId, async (tx) => {
+    await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext(${workspaceId}), hashtext(${'departments'}))::text`;
     const existing = (await tx.department.findMany({ where: { workspaceId } })) as any[];
     const byKey = new Map(existing.map((row: any) => [row.key, row]));
     const created: any[] = [];
@@ -133,6 +134,7 @@ export async function ensureDepartments(workspaceId: string): Promise<any[]> {
 
 export async function ensureCompanyAgents(workspaceId: string): Promise<any[]> {
   return withWorkspaceTransaction(workspaceId, async (tx) => {
+    await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext(${workspaceId}), hashtext(${'company-agents'}))::text`;
     const created: any[] = [];
     // One authoritative registry supplies every seeded identity. Existing rows
     // are matched by their stable name, so no data or relation is rewritten.
@@ -260,6 +262,15 @@ export async function createOrchestrationRun(workspaceId: string, input: any): P
   const normalizedInput = { goal, maxConcurrency, budgetUnits };
   try {
     return await withWorkspaceTransaction(workspaceId, async (tx) => {
+      if (input.sourceAgentTaskId) {
+        const locked = await tx.agentTask.updateMany({
+          where: { id: input.sourceAgentTaskId, workspaceId, status: 'queued' },
+          data: { status: 'queued' },
+        });
+        if (locked.count !== 1) {
+          throw Object.assign(new Error('AGENT_TASK_NOT_QUEUED'), { statusCode: 409 });
+        }
+      }
       if (idempotencyKey) {
         const existing = await tx.orchestrationRun.findUnique({ where: { workspaceId_idempotencyKey: { workspaceId, idempotencyKey } }, include: { tasks: true }, omit: { leaseToken: true } });
         if (existing) {
@@ -479,9 +490,25 @@ async function processOrchestrationJob(workspaceId: string, runId: string, jobId
   try {
     // The agent runtime enforces the task timeout on the provider request and
     // returns deterministic planner output only when AI is not configured.
+    const departmentKey = String(task.departmentKey);
+    // Select a concrete enabled identity in a stable order. Runtime rechecks
+    // workspace, role and availability immediately before execution.
+    const candidates = await withWorkspaceTransaction<{ id: string; capabilities: unknown }[]>(workspaceId, (tx: any) =>
+      tx.agentDefinition.findMany({
+        where: { workspaceId, enabled: true, role: { equals: departmentKey, mode: 'insensitive' } },
+        orderBy: [{ name: 'asc' }, { id: 'asc' }],
+        take: 100,
+        select: { id: true, capabilities: true },
+      }));
+    // Exact declared action match is a routing preference, never authorization.
+    // Stable ordering remains the fallback for legacy capability vocabularies.
+    const selectedAgent = candidates.find(candidate =>
+      Array.isArray(candidate.capabilities) && candidate.capabilities.includes(action)
+    ) ?? candidates[0];
     const output = await runAgentTask({
       workspaceId,
-      departmentKey: String(task.departmentKey),
+      agentId: selectedAgent?.id,
+      departmentKey,
       action,
       goal: taskRunGoal,
       timeoutMs: Number(task.timeoutMs ?? 30000),

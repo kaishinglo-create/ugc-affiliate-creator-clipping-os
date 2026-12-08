@@ -19,7 +19,7 @@ const ALLOWED_BEHAVIOUR_STEPS = new Set([
 ]);
 const EXTERNAL_EFFECT_KEYS = ['url', 'endpoint', 'publish', 'fetch', 'network', 'webhook', 'apiCall', 'httpRequest', 'destination'];
 
-export type RuntimeSkill = { key: string; version: number; payload: Record<string, unknown>; steps: string[] };
+export type RuntimeSkill = { capability?: string; key: string; version: number; payload: Record<string, unknown>; steps: string[] };
 
 /** Behaviour check: only deterministic local transform steps may be executed. */
 export function evaluateSkillBehaviour(payload: Record<string, unknown>): { ok: boolean; reason: string; steps: string[] } {
@@ -65,15 +65,29 @@ export async function loadActiveSkills(
         const evaluation = await getLatestEvaluation(workspaceId, skill.id, version.version);
         if (!evaluation || evaluation.outcome !== 'passed') continue;
         const dependencies: any[] = Array.isArray(version.dependencies) ? version.dependencies : [];
-        const dependenciesOk = dependencies.every((dependency: any) => {
-          const target = byKey.get(String(dependency?.key));
-          return Boolean(target) && (dependency.version === undefined || dependency.version === null || Number(dependency.version) > 0);
-        });
+        const validateDependencies = async (items: any[], ancestors: Set<string>): Promise<boolean> => {
+          if (ancestors.size > 32 || items.length > 64) return false;
+          for (const dependency of items) {
+            const target = byKey.get(String(dependency?.key));
+            if (!target || ancestors.has(target.id)) return false;
+            const active = await activeVersionFor(tx, workspaceId, target.id);
+            if (!active || !verifyVersionHash(active)
+              || (dependency.version != null && (!Number.isSafeInteger(dependency.version) || dependency.version !== active.version))
+              || !evaluateSkillBehaviour((active.payload ?? {}) as Record<string, unknown>).ok) return false;
+            const evaluation = await getLatestEvaluation(workspaceId, target.id, active.version);
+            if (evaluation?.outcome !== 'passed') return false;
+            if (++visitedDependencies > 256) return false;
+            if (!await validateDependencies(Array.isArray(active.dependencies) ? active.dependencies : [], new Set([...ancestors, target.id]))) return false;
+          }
+          return true;
+        };
+        let visitedDependencies = 0;
+        const dependenciesOk = await validateDependencies(dependencies, new Set<string>([skill.id]));
         if (!dependenciesOk) continue;
         const payload = (version.payload ?? {}) as Record<string, unknown>;
         const behaviour = evaluateSkillBehaviour(payload);
         if (!behaviour.ok) continue;
-        resolved.push({ key: skill.key, version: version.version, payload, steps: behaviour.steps });
+        resolved.push({ capability: String(skill.capability), key: skill.key, version: version.version, payload, steps: behaviour.steps });
       }
       if (resolved.length) {
         await writeAuditEvent({
@@ -95,7 +109,7 @@ export async function loadMemoryContext(
   departmentKey: string,
   allDepartments = false,
   actor: string | null = null,
-): Promise<{ key: string; sourceType: string; provenance: unknown }[]> {
+): Promise<{ key: string; sourceType: string; provenance: unknown; sensitivity: string }[]> {
   try {
     const rows: any[] = await withWorkspaceTransaction(workspaceId, (tx: any) =>
       tx.enterpriseMemory.findMany({
@@ -107,7 +121,7 @@ export async function loadMemoryContext(
     const visible = rows
       .filter((row) => !row.retentionUntil || new Date(row.retentionUntil).getTime() > now)
       .filter((row) => memoryVisible(row, departmentKey, allDepartments))
-      .map((row) => ({ key: row.key, sourceType: row.sourceType, provenance: row.provenance }));
+      .map((row) => ({ key: row.key, sourceType: row.sourceType, provenance: row.provenance, sensitivity: row.sensitivity }));
     if (visible.length) {
       await withWorkspaceTransaction(workspaceId, (tx: any) => writeAuditEvent({
         workspaceId, userId: actor, actor, type: 'memory_runtime_loaded',

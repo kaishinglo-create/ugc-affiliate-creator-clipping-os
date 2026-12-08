@@ -725,6 +725,13 @@ model AgentDefinition {
   name         String
   role         String
   capabilities Json
+  aiProvider   String?
+  aiModel      String?
+  dailyRequestLimit Int?
+  configurationDraft Json?
+  approvedConfiguration Json?
+  approvedConfigurationVersion Int?
+  configurationVersion Int @default(0)
   enabled      Boolean     @default(true)
   createdAt    DateTime    @default(now())
   updatedAt    DateTime    @updatedAt

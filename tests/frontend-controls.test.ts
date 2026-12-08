@@ -255,6 +255,34 @@ describe('frontend controls regression', () => {
     expect(requests[1].opts.headers['X-Workspace-Id']).toBe('ws-1');
   });
 
+  it('loads setup state from workspace-scoped endpoints and does not invent connection success', async () => {
+    const h = createHarness({
+      '/api/api-integrations': { body: { providers: [
+        { key:'openai_chat', name:'OpenAI', authType:'api_key', liveAdapter:true, connection:{status:'CONFIGURED',credentialSource:'workspace'} },
+        { key:'youtube_google', name:'YouTube', authType:'oauth2', liveAdapter:true, connection:{status:'NOT_CONFIGURED',credentialSource:'none'} },
+      ] } },
+      '/api/api-integrations/health': { body: { credentialStoreAvailable:true } },
+      '/api/ai/status': { body: { configured:false } },
+      '/api/company/agents': { body: { agents:[] } },
+    });
+    h.hooks.state.user = { id:'user-1' };
+    h.hooks.state.workspaceId = 'ws-1';
+    await h.hooks.loadView('setup');
+    const page = h.elements.get('page')!.innerHTML;
+    expect(page).toContain('UGC Setup Center');
+    expect(page).toContain('Gespeichert');
+    expect(page).toContain('Noch nicht eingerichtet');
+    expect(page).toContain('Company Agents anlegen');
+    expect(h.hooks.state.setup.providers.filter((p:any)=>p.connection.status==='CONNECTED')).toHaveLength(0);
+    for (const endpoint of ['/api/api-integrations','/api/api-integrations/health','/api/ai/status','/api/company/agents']) {
+      const call = h.calls.find(c=>c.url===endpoint);
+      expect(call?.opts.headers['X-Workspace-Id']).toBe('ws-1');
+    }
+    h.hooks.state.workspaceId = 'ws-2';
+    h.hooks.renderPage();
+    expect(h.elements.get('page')!.innerHTML).not.toContain('OpenAI');
+  });
+
   it('clears session and shows login on 401 instead of a stale-data banner', async () => {
     const h = createHarness({ '/api/products': { status: 401, body: { error: 'NOT_AUTHENTICATED' } } });
     h.hooks.state.user = { id: 'user-1', email: 'user@example.test' };
@@ -306,6 +334,8 @@ describe('frontend controls regression', () => {
     expect(appSource).toContain('/api/auth/me');
     expect(appSource).toContain('/api/control/status');
     expect(appSource).toContain('data-action="agent-task-run"');
+    expect(appSource).toContain('case "setup":');
+    expect(indexSource).toContain('data-view="setup"');
     expect(appSource).toContain('liveAdapter:false');
     expect(indexSource).not.toContain('class="demo"');
     expect(indexSource).not.toContain('external integrations disconnected');

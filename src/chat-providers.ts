@@ -15,6 +15,13 @@ export const CHAT_PROVIDERS = {
     portal: 'https://platform.claude.com/settings/keys',
     docs: 'https://platform.claude.com/docs/en/api/messages/create',
   },
+  opencode_go_chat: {
+    name: 'OpenCode Go',
+    model: 'kimi-k3',
+    endpoint: 'https://opencode.ai/inference/go/openai/v1/chat/completions',
+    portal: 'https://opencode.ai/console/go',
+    docs: 'https://opencode.ai/docs/console/go/',
+  },
   opencode_chat: {
     name: 'OpenCode Zen',
     model: 'big-pickle',
@@ -27,7 +34,7 @@ export const CHAT_PROVIDERS = {
 export type ChatProvider = keyof typeof CHAT_PROVIDERS;
 
 export const chatInput = z.object({
-  provider: z.enum(['openai_chat', 'claude_chat', 'opencode_chat']),
+  provider: z.enum(['openai_chat', 'claude_chat', 'opencode_chat', 'opencode_go_chat']),
   messages: z.array(z.object({
     role: z.enum(['user', 'assistant']),
     content: z.string().trim().min(1).max(8000),
@@ -84,6 +91,12 @@ export async function sendProviderChat(
 ) {
   const { endpoint, model } = CHAT_PROVIDERS[provider];
   const maxTokens = options.maxTokens ?? 1024;
+  if (!Number.isSafeInteger(maxTokens) || maxTokens < 1 || maxTokens > 4096) {
+    throw new ChatProviderError('CHAT_INVALID_TOKEN_LIMIT', 400);
+  }
+  if (!apiKey.trim()) throw new ChatProviderError('CHAT_PROVIDER_CREDENTIAL_REQUIRED', 403);
+  const validated = chatInput.safeParse({ provider, messages });
+  if (!validated.success) throw new ChatProviderError('INVALID_CHAT_INPUT', 400);
   const headers: Record<string, string> = { 'content-type': 'application/json' };
   let body: Record<string, unknown>;
   if (provider === 'claude_chat') {

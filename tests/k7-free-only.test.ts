@@ -7,7 +7,7 @@ import { prisma } from '../lib/db.js';
 import { agentMode, dailyRequestLimit } from '../src/ai/gateway.js';
 import { AIUpstreamError } from '../src/ai/errors.js';
 import { runAgentTask } from '../src/ai/agent-runtime.js';
-import type { AIProvider } from '../src/ai/provider.js';
+import { OpenCodeZenProvider, OpenCodeRuntimeProvider, DirectPaidProvider, type AIProvider } from '../src/ai/provider.js';
 
 const root = resolve(import.meta.dirname, '..');
 const workspaceIds: string[] = [];
@@ -48,7 +48,96 @@ function fakeProvider(overrides: Partial<AIProvider> = {}): AIProvider {
 const deterministic = () => ({ plan: 'deterministic' });
 
 describe('K.7 free-only operation', () => {
-  it('isolates workspace-key chat from free-only automation', () => {
+  it('requires explicit runtime activation, password and valid loopback port', async () => {
+    const transport = vi.fn<typeof fetch>();
+    const provider = new OpenCodeRuntimeProvider(transport);
+    vi.stubEnv('OPENCODE_RUNTIME_ENABLED', '0');
+    vi.stubEnv('OPENCODE_SERVER_PASSWORD', 'test-only');
+    vi.stubEnv('OPENCODE_PORT', '4096');
+    expect(provider.configured).toBe(false);
+    vi.stubEnv('OPENCODE_RUNTIME_ENABLED', '1');
+    vi.stubEnv('OPENCODE_RUNTIME_ISOLATION_VERIFIED', '1');
+    expect(provider.configured).toBe(true);
+    vi.stubEnv('OPENCODE_RUNTIME_ISOLATION_VERIFIED', '0');
+    expect(provider.configured).toBe(false);
+    vi.stubEnv('OPENCODE_RUNTIME_ISOLATION_VERIFIED', '1');
+    await expect(provider.chat({ model: 'paid-model', messages: [] })).rejects.toMatchObject({ message: 'AI_MODEL_NOT_FREE' });
+    vi.stubEnv('OPENCODE_PORT', '65536');
+    expect(provider.configured).toBe(false);
+    vi.stubEnv('OPENCODE_PORT', '4096');
+    vi.stubEnv('OPENCODE_SERVER_PASSWORD', '');
+    expect(provider.configured).toBe(false);
+    expect(transport).not.toHaveBeenCalled();
+  });
+
+  it('creates a fresh runtime session and cleans it up after generation', async () => {
+    vi.stubEnv('OPENCODE_RUNTIME_ENABLED', '1');
+    vi.stubEnv('OPENCODE_RUNTIME_ISOLATION_VERIFIED', '1');
+    vi.stubEnv('OPENCODE_SERVER_PASSWORD', 'test-only');
+    vi.stubEnv('OPENCODE_PORT', '4096');
+    const transport = vi.fn<typeof fetch>()
+      .mockImplementationOnce(async () => Response.json({ id: 'session-test' }))
+      .mockImplementationOnce(async () => Response.json({ info: { providerID: 'opencode', modelID: 'big-pickle', tokens: { input: 12, output: 5, total: 17 } }, parts: [{ type: 'text', text: '{}' }] }))
+      .mockImplementation(async () => new Response(null, { status: 204 }));
+    const provider = new OpenCodeRuntimeProvider(transport);
+    const result = await provider.chat({ model: 'opencode/big-pickle', messages: [{ role: 'user', content: 'test' }] });
+    expect(result.content).toBe('{}');
+    expect(result.usage).toEqual({ promptTokens: 12, completionTokens: 5, totalTokens: 17 });
+    expect(transport.mock.calls.map(([url, init]) => [url, init?.method])).toEqual([
+      ['http://127.0.0.1:4096/api/session', 'POST'],
+      ['http://127.0.0.1:4096/api/session/session-test/message', 'POST'],
+      ['http://127.0.0.1:4096/api/session/session-test/abort', 'POST'],
+      ['http://127.0.0.1:4096/api/session/session-test', 'DELETE'],
+    ]);
+    expect(JSON.parse(String(transport.mock.calls[1][1]?.body)).tools).toEqual({ '*': false });
+  });
+
+  it('rejects failed runtime messages and still cleans up the session', async () => {
+    vi.stubEnv('OPENCODE_RUNTIME_ENABLED', '1');
+    vi.stubEnv('OPENCODE_RUNTIME_ISOLATION_VERIFIED', '1');
+    vi.stubEnv('OPENCODE_SERVER_PASSWORD', 'test-only');
+    vi.stubEnv('OPENCODE_PORT', '4096');
+    for (const info of [{ role: 'user' }, { role: 'assistant', error: { name: 'failure' } }]) {
+      const transport = vi.fn<typeof fetch>()
+        .mockImplementationOnce(async () => Response.json({ id: 'session-test' }))
+        .mockImplementationOnce(async () => Response.json({ info: { providerID: 'opencode', modelID: 'big-pickle', ...info }, parts: [{ type: 'text', text: '{}' }] }))
+        .mockImplementation(async () => new Response(null, { status: 204 }));
+      const provider = new OpenCodeRuntimeProvider(transport);
+      await expect(provider.chat({ model: 'opencode/big-pickle', messages: [{ role: 'user', content: 'test' }] })).rejects.toThrow(/AI_UPSTREAM_ERROR/);
+      expect(transport.mock.calls.map(([,init]) => init?.method)).toEqual(['POST','POST','POST','DELETE']);
+      expect(JSON.parse(String(transport.mock.calls[0][1]?.body)).permissions).toEqual([{ action: '*', resource: '*', effect: 'deny' }]);
+    }
+  });
+
+  it('requires explicit Zen activation and rejects unlisted models before network access', async () => {
+    const fetchMock = vi.fn<typeof fetch>();
+    vi.stubEnv('OPENCODE_ZEN_FREE_MODE_ENABLED', '0');
+    const provider = new OpenCodeZenProvider('test-key', fetchMock);
+    const request = { model: 'opencode/big-pickle', messages: [] };
+    expect(provider.configured).toBe(false);
+    await expect(provider.chat(request)).rejects.toMatchObject({ code: 'AI_NOT_CONFIGURED' });
+    vi.stubEnv('OPENCODE_ZEN_FREE_MODE_ENABLED', '1');
+    await expect(provider.chat({ ...request, model: 'paid-model' })).rejects.toMatchObject({ message: 'AI_MODEL_NOT_FREE' });
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('maps Zen model IDs and records usage without accepting model substitution', async () => {
+    vi.stubEnv('OPENCODE_ZEN_FREE_MODE_ENABLED', '1');
+    const fetchMock = vi.fn<typeof fetch>().mockImplementation(async () => new Response(JSON.stringify({
+      model: 'big-pickle', choices: [{ message: { content: '{}' } }],
+      usage: { prompt_tokens: 3, completion_tokens: 2, total_tokens: 5 },
+    })));
+    const provider = new OpenCodeZenProvider('test-key', fetchMock);
+    const request = { model: 'opencode/big-pickle', messages: [] };
+    const result = await provider.chat(request);
+    expect(result.model).toBe(request.model);
+    expect(result.usage.totalTokens).toBe(5);
+    expect(JSON.parse(String(fetchMock.mock.calls[0][1]?.body)).model).toBe('big-pickle');
+    fetchMock.mockImplementation(async () => new Response(JSON.stringify({ model: 'paid-model' })));
+    await expect(provider.chat(request)).rejects.toMatchObject({ message: 'AI_MODEL_NOT_FREE' });
+  });
+
+  it('restricts paid endpoints to manual chat and explicitly gated providers', () => {
     const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
     const deps = { ...pkg.dependencies, ...pkg.devDependencies };
     const paidSdk = /^(openai|@anthropic-ai\/sdk|@google\/generative-ai|cohere-ai|groq-sdk|replicate|mistralai|@mistralai\/mistralai)$/;
@@ -57,7 +146,7 @@ describe('K.7 free-only operation', () => {
     const endpoints = /api\.openai\.com|api\.anthropic\.com|generativelanguage\.googleapis\.com|api\.mistral\.ai|api\.cohere\.ai|api\.groq\.com/;
     const files = sourceFiles();
     const manualChat = join(root, 'src', 'chat-providers.ts');
-    expect(files.filter((file) => endpoints.test(readFileSync(file, 'utf8')))).toEqual([manualChat]);
+    expect(files.filter((file) => endpoints.test(readFileSync(file, 'utf8'))).sort()).toEqual([manualChat, join(root, 'src', 'ai', 'provider.ts')].sort());
     const manualChatCallers = files.filter((file) =>
       file !== manualChat && /\bsendProviderChat\s*\(/.test(readFileSync(file, 'utf8')),
     ).sort();
@@ -71,6 +160,23 @@ describe('K.7 free-only operation', () => {
     const envExample = readFileSync(join(root, '.env.example'), 'utf8');
     expect(envExample).toContain('OLLAMA_API_KEY=');
     expect(envExample).not.toMatch(/OPENAI_API_KEY|ANTHROPIC_API_KEY|GOOGLE_API_KEY|MISTRAL_API_KEY/);
+  });
+
+  it('blocks direct paid providers without explicit opt-in and exact approved model', async () => {
+    for (const name of ['openai', 'anthropic'] as const) {
+      const prefix = name === 'openai' ? 'OPENAI' : 'ANTHROPIC';
+      const transport = vi.fn<typeof fetch>();
+      const provider = new DirectPaidProvider(name, transport);
+      vi.stubEnv(prefix + '_API_KEY', 'test-only');
+      vi.stubEnv(prefix + '_AGENT_MODEL', 'approved-test-model');
+      vi.stubEnv(prefix + '_AGENT_PAID_MODE_ENABLED', '0');
+      expect(provider.configured).toBe(false);
+      await expect(provider.chat({ model: 'approved-test-model', messages: [] })).rejects.toMatchObject({ code: 'AI_NOT_CONFIGURED' });
+      vi.stubEnv(prefix + '_AGENT_PAID_MODE_ENABLED', '1');
+      expect(provider.configured).toBe(true);
+      await expect(provider.chat({ model: 'unapproved-model', messages: [] })).rejects.toMatchObject({ message: 'AI_MODEL_NOT_APPROVED' });
+      expect(transport).not.toHaveBeenCalled();
+    }
   });
 
   it('enforces the daily request cap and AI mode configuration', () => {
