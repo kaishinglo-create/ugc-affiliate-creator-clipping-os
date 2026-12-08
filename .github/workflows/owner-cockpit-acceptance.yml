@@ -6,6 +6,8 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/owner-cockpit-acceptance.yml'
+      - 'public/**'
+      - 'scripts/owner-cockpit-visual-acceptance.mjs'
 
 permissions:
   contents: read
