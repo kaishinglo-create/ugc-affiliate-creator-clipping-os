@@ -2657,7 +2657,7 @@ app.get('/api/publishing/overview', async (req, reply) => {
   const blockers: string[] = [];
   if (killSwitch) blockers.push('KILL_SWITCH_ACTIVE');
   for (const adapter of adapters as any[]) {
-    if (adapter.credentialError) blockers.push(`${adapter.platform}:CREDENTIAL_DECRYPT_FAILED`);
+    if (adapter.credentialError) blockers.push(`${adapter.platform}:${adapter.credentialError}`);
     else if (!adapter.credentials?.present) blockers.push(`${adapter.platform}:NOT_CONFIGURED`);
     else if (!adapter.liveEnabled) blockers.push(`${adapter.platform}:LIVE_OPT_IN_REQUIRED`);
   }

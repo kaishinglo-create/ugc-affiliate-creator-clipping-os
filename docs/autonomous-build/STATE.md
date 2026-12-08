@@ -1525,3 +1525,11 @@ Für sämtliche Frontend-Arbeiten gilt [Owner Cockpit Design](../design/OWNER_CO
 - PRs #109, #110 und #111 sind über #112 in `main` (`5badb27`) enthalten.
 - Beide gelieferten PNG-Dateien liegen unverändert unter `docs/design/`. Die Spezifikation verlinkt die Kommandozentrale und die Detailansichten direkt.
 - Die visuelle Abnahme umfasst weiterhin den Vergleich der implementierten Oberfläche mit den beiden Referenzen.
+## 2026-12-08 — Publishing-Status nach Verbindungstests
+
+- Verbindungstests können einen Verbindungsdatensatz ohne Credential erzeugen.
+  Der Publishing-Status unterscheidet fehlende Zugangsdaten, deaktivierte
+  Provider und fehlgeschlagene Entschlüsselung. Der Zugriff auf
+  Umgebungszugangsdaten bleibt in diesen Fällen gesperrt.
+- Der geprüfte Vercel-Preview leitet API-Aufrufe an Render weiter.
+  Provider-Autorisierungen und Live-Abnahme stehen aus.
