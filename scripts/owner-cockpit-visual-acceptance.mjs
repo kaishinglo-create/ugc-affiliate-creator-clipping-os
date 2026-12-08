@@ -20,15 +20,13 @@ try {
       await page.locator('#show-signup').waitFor();
       await page.screenshot({ path: join(out, width+'-login.png') });
       const id = randomUUID().slice(0,12);
-      const response = await context.request.post(base+'/api/auth/signup', { data: {
-        email: 'p0-'+id+'@example.test', password: 'P0-test-'+id+'-pw',
-        name: 'P0 Test', workspaceName: 'P0 Test Workspace', workspaceSlug: 'p0-'+id
-      }});
-      if (response.status() !== 201) throw new Error('Synthetic signup failed');
-      const session = await response.json();
-      const stop = await context.request.get(base+'/api/security/kill-switch', { headers: {'x-workspace-id':session.workspace.id} });
-      if (!stop.ok() || (await stop.json()).active !== true) throw new Error('STOP not confirmed; refusing further acceptance');
-      await page.reload();
+      await page.locator('#show-signup').click();
+      for (const [name,value] of Object.entries({email:'p0-'+id+'@example.test',password:'P0-test-'+id+'-pw',name:'P0 Test',workspaceName:'P0 Test Workspace',workspaceSlug:'p0-'+id})) {
+        await page.locator('#signup-form input[name="'+name+'"]').fill(value);
+      }
+      await page.locator('#signup-form button[type="submit"]').click();
+      await page.locator('#page .heading h1').first().waitFor({timeout:20000});
+      await page.waitForFunction(() => document.getElementById('owner-stop')?.textContent === 'STOP: AKTIV',undefined,{timeout:15000});
       const nav = width < 768 ? page.locator('.owner-mobile [data-view="overview"]') : page.locator('button.nav[data-view="overview"]');
       await nav.click();
       await page.locator('.owner-kpis').waitFor();
@@ -44,8 +42,8 @@ try {
       await page.locator('#owner-assistant-toggle').click();
       const closed = await page.locator('#owner-assistant').isHidden();
       results.push({width,height,groups,kpis,businesses,overflow,errors,closed,pass:groups===6&&kpis===4&&businesses===4&&!overflow&&!errors&&closed});
-    } catch {
-      results.push({width,height,pass:false,reason:'Browser or safety assertion failed',errors});
+    } catch (error) {
+      results.push({width,height,pass:false,reason:error?.name === 'TimeoutError' ? 'Browser or STOP assertion timed out' : 'Browser or safety assertion failed',errors});
     } finally { await context.close(); }
   }
 } finally {
