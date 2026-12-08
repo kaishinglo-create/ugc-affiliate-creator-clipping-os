@@ -28,6 +28,20 @@ try {
       }
       await page.locator('#signup-form button[type="submit"]').click();
       await page.locator('#page .heading h1').first().waitFor({timeout:20000});
+      stage = 'isolated STOP fixture';
+      if (process.env.NODE_ENV !== 'test' || process.env.GITHUB_ACTIONS !== 'true') throw new Error('Isolated CI required');
+      const workspaceId = await page.evaluate(() => localStorage.getItem('ugc_workspaceId'));
+      if (!workspaceId) throw new Error('Missing test workspace');
+      const me = await page.request.get(base + '/api/auth/me');
+      if (!me.ok()) throw new Error('Test session unavailable');
+      const identity = await me.json();
+      if (!identity.workspaces?.some(w => w.id === workspaceId && w.name === 'P0 Test Workspace' && w.slug === 'p0-'+id)) throw new Error('Unexpected test workspace');
+      const headers = {'X-Workspace-Id': workspaceId};
+      const activation = await page.request.post(base + '/api/security/kill-switch/activate', {headers, data:{reason:'Isolated P0 acceptance fixture'}});
+      if (!activation.ok() || (await activation.json()).active !== true) throw new Error('STOP activation failed');
+      const verified = await page.request.get(base + '/api/security/kill-switch', {headers});
+      if (!verified.ok() || (await verified.json()).active !== true) throw new Error('Backend STOP verification failed');
+      await page.reload();
       stage = 'initial STOP';
       await page.waitForFunction(() => document.getElementById('owner-stop')?.textContent === 'STOP: AKTIV',undefined,{timeout:15000});
       stage = 'overview navigation';
