@@ -1,5 +1,5 @@
 /* Owner Cockpit presentation helpers. Authentication, API and routing remain in app.js. */
-const ownerCockpit = (() => {
+globalThis.ownerCockpit = (() => {
   function shell(session, workspace, snapshot) {
     const set = (id, value) => { const el = document.getElementById(id); if (el) el.textContent = value; };
     const data = session && snapshot && snapshot.workspaceId === workspace?.id ? snapshot : null;
