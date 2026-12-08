@@ -64,6 +64,7 @@ jobs:
 
       - run: npm run lint
       - name: Install browser test dependencies
+        id: browser_setup
         run: |
           npm --prefix browser-runtime-host ci
           node browser-runtime-host/node_modules/playwright/cli.js install --with-deps chromium
@@ -82,18 +83,28 @@ jobs:
             if curl -fsS http://127.0.0.1:3000/health >/dev/null && curl -fsS http://127.0.0.1:3031/ >/dev/null; then break; fi
             sleep 1
           done
-          node scripts/owner-cockpit-visual-acceptance.mjs
-          PHASE_G_EVIDENCE_DIR="$P0_EVIDENCE_DIR/frontend" npm run verify:frontend
-          PHASE_G_EVIDENCE_DIR="$P0_EVIDENCE_DIR/mece" npm run verify:mece-browser
+          status=0
+          node scripts/owner-cockpit-visual-acceptance.mjs || status=1
+          PHASE_G_EVIDENCE_DIR="$P0_EVIDENCE_DIR/frontend" npm run verify:frontend || status=1
+          PHASE_G_EVIDENCE_DIR="$P0_EVIDENCE_DIR/mece" npm run verify:mece-browser || status=1
+          exit "$status"
       - name: Media verification
+        if: ${{ !cancelled() && steps.browser_setup.outcome == 'success' }}
         run: npm run verify:media
       - name: Isolated full QA twice
+        if: ${{ !cancelled() && steps.browser_setup.outcome == 'success' }}
         run: |
           mkdir -p /tmp/opencode /tmp/owner-cockpit-evidence
+          status=0
           for n in 1 2; do
-            QA_FULL_OUT_DIR="/tmp/opencode/p0-qa-$n" npm run qa:full
-            cp "/tmp/opencode/p0-qa-$n/report.json" "/tmp/owner-cockpit-evidence/qa-$n.json"
+            QA_FULL_OUT_DIR="/tmp/opencode/p0-qa-$n" npm run qa:full || status=1
+            if test -f "/tmp/opencode/p0-qa-$n/report.json"; then
+              node -e 'const r=JSON.parse(require("fs").readFileSync(process.argv[1])); console.log(JSON.stringify({exitCode:typeof r.exitCode==="number"?r.exitCode:null,status:typeof r.status==="string"&&/^(PASS|FAIL|BLOCKED)$/i.test(r.status)?r.status:null}))' "/tmp/opencode/p0-qa-$n/report.json" > "/tmp/owner-cockpit-evidence/qa-$n-summary.json"
+            else
+              status=1
+            fi
           done
+          exit "$status"
       - name: Upload visual evidence
         if: always()
         uses: actions/upload-artifact@v4
@@ -102,5 +113,6 @@ jobs:
           path: |
             /tmp/owner-cockpit-evidence/*.png
             /tmp/owner-cockpit-evidence/visual-results.json
+            /tmp/owner-cockpit-evidence/qa-*-summary.json
           retention-days: 1
           if-no-files-found: warn
