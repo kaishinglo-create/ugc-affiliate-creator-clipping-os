@@ -16,3 +16,61 @@
 .owner-kpis .value{font-size:18px;overflow-wrap:anywhere}
 .owner-exceptions li{margin:8px 0}
 @media(max-width:768px){.app{display:block}.sidebar{position:fixed;left:-260px;top:0;z-index:50;width:245px}.sidebar.open{left:0}.menu{display:block}.owner-assistant{position:fixed;right:0;top:auto;bottom:64px;z-index:20;width:min(90vw,320px)}.owner-mobile{display:flex;position:fixed;bottom:0;left:0;right:0;z-index:20;background:var(--panel);justify-content:space-around;padding:8px;gap:4px}.owner-mobile button{min-width:0;background:var(--panel);color:var(--text);border:1px solid var(--line);padding:8px;border-radius:6px}main{padding-bottom:72px}.owner-system{padding:8px;gap:6px}.owner-business{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* v0 handoff palette, adapted to the existing single-runtime shell. */
+:root{--bg:#080910;--side:#0b0c17;--panel:#111321;--surface:#17192b;--line:#282b40;--accent:#8b5cf6;--violet:#a855f7;--purple:#c4b5fd;--text:#f5f5fa;--muted:#a1a4b8;--green:#22e58a;--orange:#facc15;--red:#ef4444;--cyan:#22d3ee}
+.sidebar{background:linear-gradient(165deg,var(--side),#090a14 70%,#100c23)}
+@media(min-width:769px){.sidebar{width:248px}}
+.brand .mark{background:#302252;color:var(--purple);border:1px solid #53408b}
+.owner-group summary{color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.09em}
+.sidebar .nav{color:#e2e1ee;border:1px solid transparent;border-radius:10px}
+.sidebar .nav:hover{background:var(--surface)}
+.sidebar .nav.active{background:linear-gradient(110deg,#48309a,#1b1738);border-color:#6d4db4;color:#fff;box-shadow:inset 0 0 18px #8b5cf626,0 0 16px #8b5cf61c}
+.topbar,.owner-system{background:var(--side);border-color:var(--line)}
+.owner-kpis .stat,.owner-exceptions,.owner-business>*{background:linear-gradient(145deg,#151726,#101321);border:1px solid var(--line);border-radius:13px;box-shadow:0 8px 28px #0002}
+.owner-kpis .symbol{background:#302252;color:var(--purple)}
+.owner-assistant{background:linear-gradient(145deg,#151726,#101321);border-color:var(--line)}
+#owner-assistant-toggle{background:#302252;border:1px solid #8152d5;color:var(--text);border-radius:10px}
+#owner-stop[data-truth="warning"]{background:#2b111e;border:1px solid #71303e;border-radius:8px;padding:4px 8px;color:#ff9ca5}
+button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--purple);outline-offset:2px}
+
+/* Command center layout adapted from handoff row-two/row-three. */
+.owner-command{display:flex;flex-direction:column;gap:14px;min-width:0;margin-bottom:24px}
+.owner-command .heading,.owner-command .stats,.owner-command .panel{margin-bottom:0}
+.owner-command .heading h1{font-size:26px;line-height:1.2;letter-spacing:-.045em;margin:0}
+.owner-command .owner-kpis{gap:14px}
+.owner-command .owner-kpis .stat{min-height:110px;padding:12px 14px;min-width:0}
+.owner-command .owner-kpis .value{font-size:20px;line-height:1.2}
+.owner-command-row{grid-template-columns:minmax(0,1.34fr) minmax(0,1fr);gap:14px}
+.owner-command-row:last-child{grid-template-columns:minmax(0,.9fr) minmax(0,1.24fr)}
+.owner-command .panel{padding:13px 15px;background:linear-gradient(145deg,#151726,#101321);border-radius:13px;min-width:0}
+.owner-command .panel h2{font-size:16px;letter-spacing:-.025em;margin:0 0 12px}
+.owner-command .panel p{color:var(--muted);line-height:1.5}
+.owner-command .owner-business{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.owner-command .owner-business>*{min-height:76px;padding:12px;white-space:normal;overflow-wrap:anywhere;text-align:left;border-left:3px solid var(--accent)}
+.owner-command .owner-business>:nth-child(2){border-left-color:#e879f9}
+.owner-command .owner-business>:nth-child(3){border-left-color:#2dd4bf}
+.owner-command .owner-business>:nth-child(4){border-left-color:var(--cyan);font-size:12px;color:var(--muted)}
+@media(max-width:1100px){.owner-command-row,.owner-command-row:last-child{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:768px){.owner-command .owner-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.owner-command .owner-kpis .value{font-size:16px}.owner-command .heading h1{font-size:23px}.owner-command .panel{padding:12px}}
+
+/* Shared detail-view styling adapted from handoff detail-views.css.
+   Keep existing form, table, navigation and runtime contracts. */
+.page .heading{gap:16px}
+.page .heading h1{font-size:24px;letter-spacing:-.04em}
+.page .panel,.page .card,.page .stat{background:linear-gradient(145deg,#151726,#111321);border-color:var(--line);border-radius:13px}
+.page .panel-head h2{font-size:15px}
+.page .search,.page .select,.page .field input,.page .field textarea,.page .field select{background:#1a1d2e;border-color:#3b3e56;color:var(--text);border-radius:8px}
+.page .btn:not(.primary){border-color:#40375e;background:#1b1930;color:#e1d5f8}
+.page .btn.primary{background:#6741c2;border-color:#9870e7;color:#fff}
+.page .table-wrap{max-width:100%;overflow:auto}
+.page .table th{color:#a1a4b8;letter-spacing:.06em;font-weight:600}
+.page .table td,.page .table th{border-color:#292b3d}
+.page .tag.purple{background:#28243d;color:#d0b8ff}
+.owner-assistant{border-left:1px solid var(--line);padding:16px}
+.owner-assistant .btn{width:100%;white-space:normal;text-align:left;background:#1b1930;border-color:#40375e;color:#e1d5f8}
+@media(max-width:768px){.page{padding:16px 12px}.page .heading{flex-wrap:wrap}.page .heading h1{font-size:22px}.owner-mobile{background:var(--side);border-top:1px solid var(--line);padding-bottom:max(8px,env(safe-area-inset-bottom))}.owner-mobile button{min-height:44px;flex:1}.owner-assistant{max-height:calc(100dvh - 100px)}}
+
+/* At <=700px the legacy hero uses -13px margins while the v0 page uses 12px padding.
+   Remove that negative-margin mismatch rather than hiding document overflow. */
+@media(max-width:700px){.page .neon-hero{margin-left:0;margin-right:0}}

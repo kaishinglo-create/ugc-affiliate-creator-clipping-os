@@ -60,7 +60,17 @@ try {
       const groups = await page.locator('details.owner-group').count();
       const kpis = await page.locator('.owner-kpis .stat').count();
       const businesses = await page.locator('.owner-business > *').count();
-      const overflow = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth);
+      const overflowDetails = await page.evaluate(() => ({
+        documentWidth: document.documentElement.scrollWidth,
+        viewportWidth: innerWidth,
+        elements: [...document.querySelectorAll('body *')].filter(el => {
+          const rect = el.getBoundingClientRect();
+          const style = getComputedStyle(el);
+          return style.display !== 'none' && style.position !== 'fixed' && rect.width > 0 && rect.right > innerWidth + 0.5;
+        }).slice(0,8).map(el => ({ tag: el.tagName.toLowerCase(), className: String(el.className).slice(0,90), right: Math.round(el.getBoundingClientRect().right) }))
+      }));
+      const overflow = overflowDetails.documentWidth > overflowDetails.viewportWidth;
+      if (overflow) console.log('P0 mobile overflow diagnostics: '+JSON.stringify(overflowDetails));
       stage = 'assistant opening';
       await page.locator('#owner-assistant-toggle').click();
       await page.locator('#owner-assistant').waitFor();

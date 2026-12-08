@@ -344,12 +344,14 @@ async function loadView(view) {
   } finally {
     if (state.user && workspace === state.workspaceId) {
       const read = path => api(path).catch(() => null);
-      const [stop, status, summary, incidents, operations] = await Promise.all([
+      const [stop, status, summary, incidents, operations, revenue, agents, agentTasks] = await Promise.all([
         read("/api/security/kill-switch"), read("/api/system/status"),
         read("/api/orchestrator/summary"), read("/api/system/incidents"),
-        read("/api/system/operations")
+        read("/api/system/operations"), view === "overview" ? read("/api/affiliate/revenue") : Promise.resolve(null),
+        view === "overview" ? read("/api/agents") : Promise.resolve(null),
+        view === "overview" ? read("/api/agent-tasks") : Promise.resolve(null)
       ]);
-      if (state.user && workspace === state.workspaceId) state.data.ownerSnapshot = { workspaceId: workspace, stop, status, summary, incidents, operations };
+      if (state.user && workspace === state.workspaceId) state.data.ownerSnapshot = { workspaceId: workspace, stop, status, summary, incidents, operations, revenue, agents, agentTasks };
     }
     state.loading = false;
     render();
