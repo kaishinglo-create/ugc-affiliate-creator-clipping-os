@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { createContext, runInContext } from 'node:vm';
 
 const appSource = readFileSync(fileURLToPath(new URL('../public/app.js', import.meta.url)), 'utf8');
+const dashboardSource = readFileSync(fileURLToPath(new URL('../public/dashboard.js', import.meta.url)), 'utf8');
 const indexSource = readFileSync(fileURLToPath(new URL('../public/index.html', import.meta.url)), 'utf8');
 
 type AnyFn = (...args: any[]) => any;
@@ -131,7 +132,9 @@ function createHarness(responses: Responses = {}) {
   const navs = ['overview', 'radar', 'creators', 'campaigns', 'scripts', 'clipping', 'youtube', 'content', 'calendar', 'analytics', 'integrations', 'api-integrations', 'agent-browser'].map((view) => new StubElement('', 'BUTTON', { class: 'nav', 'data-view': view }));
   const profile = new StubElement('', 'DIV', { class: 'profile' });
 
+  htmlRegistry(indexSource);
   const documentStub: any = {
+    getElementById(id: string): any { return elements.get(id) || null; },
     body: {
       get innerHTML() { return ''; },
       set innerHTML(_value: string) { throw new Error('document.body.innerHTML must not be replaced'); },
@@ -213,6 +216,7 @@ globalThis.__hooks = {
   loadAnalyticsData, apiIntegrationCenter, apiIntegrationDetailPanel,
   loadAgentsData, loadKnowledgeData, knowledgePanel
 };`;
+  runInContext(dashboardSource, context);
   runInContext(source + hooksSource, context);
 
   const fire = async (type: string, event: any) => {
