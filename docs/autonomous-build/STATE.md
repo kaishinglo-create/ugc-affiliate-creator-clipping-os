@@ -1,4 +1,12 @@
+## 2026-12-08 — PR #115 P0 regression repair (DRAFT / CI_PENDING)
+
+Restored all 17 legacy navigation targets and radar-count in the grouped shell; reused app.js authentication, API and routing instead of duplicate dashboard runtime. Added read-only cockpit status, exception summary, assistant toggle, responsive CSS and regression tests. No backend changes, no STOP mutation, no P1–P3, no merge or deployment authorized. Prior CI 546/550 is historical for e08b5a0 only. Current full CI, browser acceptance, design screenshots, MECE/RLS and two isolated qa:full runs remain unverified. Local uncommitted reports not available. Final P0 acceptance BLOCKED pending evidence.
+
 # STATE
+
+## 2026-12-08 — PR #115 regression recovery
+Draft only. Restored legacy app.js as sole runtime and all 17 navigation contracts; cockpit shell and read-only publishing exception summary use existing data. Global STOP remains unknown in UI unless authoritative evidence exists; publishing blocker is explicitly scoped. No backend changes or activation. Full design, five-factor exceptions, browser, CI and quality gates remain pending. No merge/deployment approval.
+
 
 ## Roadmap-Update 2026-12-08 — P0–P3
 

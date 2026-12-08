@@ -52,6 +52,7 @@ function stat(label, value, note, symbol) { return '<article class="stat"><div c
 
 function clearSession() {
   state.user = null;
+  state.data.ownerSnapshot = null;
   state.chat = null;
   state.setup = null;
   state.workspaces = [];
@@ -278,11 +279,14 @@ async function loadView(view) {
         break;
       }
       case "overview": {
-        const [status, summary, ops] = await Promise.all([
+        const [status, summary, ops, publishing] = await Promise.all([
           api("/api/system/status").catch(()=>null),
           api("/api/orchestrator/summary").catch(()=>null),
-          api("/api/operations/summary").catch(()=>null)
+          api("/api/operations/summary").catch(()=>null),
+          api("/api/publishing/overview").catch(()=>null)
         ]);
+        if (workspace !== state.workspaceId || !state.user) return;
+        state.data.publishingOverview = publishing;
         state.data.systemStatus = status;
         state.data.summary = summary;
         state.data.ops = ops;
@@ -338,6 +342,15 @@ async function loadView(view) {
     state.error = errorText(e);
     toast("Error: " + errorText(e));
   } finally {
+    if (state.user && workspace === state.workspaceId) {
+      const read = path => api(path).catch(() => null);
+      const [stop, status, summary, incidents, operations] = await Promise.all([
+        read("/api/security/kill-switch"), read("/api/system/status"),
+        read("/api/orchestrator/summary"), read("/api/system/incidents"),
+        read("/api/system/operations")
+      ]);
+      if (state.user && workspace === state.workspaceId) state.data.ownerSnapshot = { workspaceId: workspace, stop, status, summary, incidents, operations };
+    }
     state.loading = false;
     render();
   }
@@ -497,13 +510,13 @@ function overview() {
   const plugins = ["Research & Quellen", "Browser & Discovery", "Video-Produktion", "Build & Design", "Voiceover & Musik", "Clipping & Transkription", "Publishing Scheduler", "Analytics & Reports", "Affiliate & Kampagnen", "Skillbibliothek", "Automatisierung & Selbstheilung", "Multi-Account & Datenschutz"];
   const workspaceHtml = workspaceCards.map(([name, flow, tone, view]) => '<button class="workspace-card '+tone+'" data-view="'+view+'"><div class="workspace-card-head"><span class="workspace-icon">'+(tone === "cyan" ? "⌁" : tone === "violet" ? "▣" : tone === "green" ? "▷" : "▤")+'</span><strong>'+name+'</strong><span class="workspace-arrow">↗</span></div><p>'+flow+'</p></button>').join("");
   const pluginHtml = plugins.map((p, i) => '<span class="plugin-chip p'+(i % 4)+'">'+esc(p)+'</span>').join("");
-  return '<section class="neon-hero"><div class="hero-kicker">ZENTRALE STEUERUNG · LOKALE KI-PLATTFORM</div><div class="hero-title-row"><div><h1>PLUGIN-ÖKOSYSTEM</h1><p>Gemeinsame, wiederverwendbare KI-Plugins für alle 4 Workspaces</p></div><div class="hero-orb"><span>UGC</span><b>OS</b><small>CEO · Agenten · Freigaben · Audit-Log</small></div></div><div class="workspace-grid">'+workspaceHtml+'</div><div class="plugin-ribbon"><strong>Geteilte Plugin-Power</strong><span>◆ Einheitlich</span><span>◆ Wiederverwendbar</span><span>◆ Zentral gesteuert</span><span>◆ In alle Workflows integriert</span></div><div class="plugin-list">'+pluginHtml+'</div></section>' +
+  return ownerCockpit.overview(state.data.ownerSnapshot?.workspaceId === state.workspaceId && !state.loading ? state.data.ownerSnapshot : null, esc) + '<section class="neon-hero"><div class="hero-kicker">ZENTRALE STEUERUNG · LOKALE KI-PLATTFORM</div><div class="hero-title-row"><div><h1>PLUGIN-ÖKOSYSTEM</h1><p>Gemeinsame, wiederverwendbare KI-Plugins für alle 4 Workspaces</p></div><div class="hero-orb"><span>UGC</span><b>OS</b><small>CEO · Agenten · Freigaben · Audit-Log</small></div></div><div class="workspace-grid">'+workspaceHtml+'</div><div class="plugin-ribbon"><strong>Geteilte Plugin-Power</strong><span>◆ Einheitlich</span><span>◆ Wiederverwendbar</span><span>◆ Zentral gesteuert</span><span>◆ In alle Workflows integriert</span></div><div class="plugin-list">'+pluginHtml+'</div></section>' +
   heading("Deine zentrale Steuerung","Live-Daten aus dem Backend. Produkte, Creator, Kampagnen und Aufgaben werden in PostgreSQL gespeichert.", button("Aktualisieren","refresh",true)) +
   '<div class="stats">' +
     stat("Datenbank", s ? s.status : "—", s ? "Version "+s.version : "wird geprüft", "◈") +
-    stat("Workflows", o && o.summary ? o.summary.workflows : "0", "Gespeichert", "⌁") +
-    stat("Offene Incidents", o && o.summary ? o.summary.incidents : "0", "Systemgesundheit", "⚠") +
-    stat("Content-Ideen", o && o.summary ? o.summary.ideas : "0", "Gespeichert", "✦") +
+    stat("Workflows", o && o.summary ? o.summary.workflows : "—", "Gespeichert", "⌁") +
+    stat("Offene Incidents", o && o.summary ? o.summary.incidents : "—", "Systemgesundheit", "⚠") +
+    stat("Content-Ideen", o && o.summary ? o.summary.ideas : "—", "Gespeichert", "✦") +
   '</div>' +
   '<div class="notice">Frontend mit Backend verbunden. Daten werden in PostgreSQL persistiert. Integrationen zeigen den echten Status aus <code>/api/integrations</code>.</div>' +
   loadingBlock();
@@ -1438,6 +1451,7 @@ async function sendChatMessage(provider, message) {
 const views = {setup:setupCenter,overview,radar,creators,campaigns,scripts,clipping,youtube,phaseg,content,calendar,analytics,agents,integrations,"api-integrations":apiIntegrationCenter,"ai-chat":aiChat,"agent-browser":agentBrowser};
 
 function renderAuth() {
+  ownerCockpit.shell(state.user, state.workspaces.find(w => w.id === state.workspaceId), state.loading ? null : state.data.ownerSnapshot);
   const auth = $("#auth-container");
   const markup = authMode === "login" ? authScreen() : signupScreen();
   if (auth) {
@@ -1469,6 +1483,7 @@ function renderPage() {
   updateProfile();
   updateRadarBadge();
   updateControlLink();
+  ownerCockpit.shell(state.user, state.workspaces.find(w => w.id === state.workspaceId), state.loading ? null : state.data.ownerSnapshot);
   const badge = $("#live-badge");
   if (badge) {
     badge.textContent = state.error ? '● STALE DATA' : state.loading ? '● LOADING' : '● WORKSPACE DATA';
@@ -2458,6 +2473,7 @@ function installAutofill() {
 }
 
 async function boot() {
+  ownerCockpit.bind();
   wireEvents();
   installAutofill();
   const prof = document.querySelector(".profile"); if (prof && !prof.querySelector("[data-action=logout]")) { const b=document.createElement("button"); b.className="btn"; b.dataset.action="logout"; b.textContent="Logout"; prof.appendChild(b); }
