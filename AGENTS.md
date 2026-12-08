@@ -41,3 +41,7 @@ Required: `DATABASE_URL`, `SESSION_JWT_SECRET` (32+ in every environment; no sta
 
 - Do not commit, push, deploy, or create secrets without explicit instruction.
 - Preserve uncommitted user changes. Update `docs/autonomous-build/STATE.md` before wrapping up.
+
+## Owner Cockpit – verbindliche Designvorgabe
+
+Für sämtliche Frontend-Arbeiten gilt [Owner Cockpit Design](docs/design/OWNER_COCKPIT.md). Die vom Owner freigegebenen dunkel-violetten Referenzbilder sind das visuelle Ziel; sechs Hauptgruppen mit Detailansichten, Ausnahmepriorisierung, Truth Layer und permanente STOP-/Workspace-Anzeige bleiben verbindlich. OpenCode muss vor Änderungen den lokalen Stand prüfen, bestehende Funktionen erhalten und die visuellen sowie funktionalen Abnahmekriterien nachweisen. Originalbilder noch lokal unter docs/design/ bereitzustellen. Commit 045b7da vom Owner gemeldet, auf GitHub nicht verifiziert. Keine Produktionsfreigabe oder Änderung bestehender Phase-Gates.

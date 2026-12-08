@@ -1,0 +1,22 @@
+# Owner Cockpit – verbindliche visuelle Vorgabe für OpenCode
+
+Owner-approved design references: "Futuristische UGC-Kommandozentrale im Neon-Look (1).webp" and "UGC OS_ Komplette Neon-Dashboard-Übersicht.png". Original image files must be supplied to the local checkout under docs/design/ before visual acceptance; this text is not a substitute for them.
+
+## Layout
+Desktop: match reference 1: near-black navy canvas, fixed left sidebar (~15% width), top greeting/search/status row, four compact KPI cards, purple line chart and current situation, decisions and four business cards, bottom agent/tasks/goals panels, right persistent collapsible assistant (~20% width), quick actions. Permanent workspace, authoritative STOP, system state and notifications in shell; red STOP remains reachable on every view. Reference 2 defines consistent visual treatment of all detail views. Use subtle violet borders/glow, rounded cards, compact typography, outline icons, green verified, orange action, red danger, blue running, gray unknown/planned. No decorative status that implies verification. Use CSS tokens and existing assets; no paid fonts or services.
+
+## Navigation
+Six primary groups with expandable detail views, preserving all existing functions:
+- Kommandozentrale: overview, analyses/reports, strategy/goals.
+- Freigaben: decisions, risks, publishing.
+- Geschäftsbereiche: overview, Affiliate, Creator Revenue, Clipping, Amazon KDP (planned).
+- Betrieb: AI staff, jobs/processes, resources/assets.
+- Wissen & Assistent: learning, memory, skills, assistant.
+- Governance: system control, MCP integrations, settings, audit/protocols, help.
+Mobile: Cockpit, Freigaben, Geschäftsbereiche, Betrieb bottom navigation; other groups reachable via menu; assistant drawer; STOP always accessible; no horizontal overflow.
+
+## Implementation order
+1. Inspect actual local branch, git status, existing routes and views; owner reports commit 045b7da, not verified on remote. Preserve local changes. If present, reuse public/index.html, dashboard.css, dashboard.js and existing app.js functionality. Do not overwrite or duplicate runtime.
+2. Build shared shell and tokens, then cockpit and each detail view. Preserve existing actions and endpoint contracts. Exception inbox is highest priority, max five KPIs; quiet healthy state only when verified. Show stale/unknown explicitly. Financial values IST/GESCHÄTZT/UNBEKANNT/BLOCKIERT/VERALTET, never fake numbers from reference. No fake agent activity, integrations or live publishing. KDP and AAI features planned until evidence.
+3. Reuse workspace auth, STOP, approvals, audit, free-only and existing queue/scheduler. Assistant UI may expose only verified capabilities; voice/computer use planned if absent. Offline read-only, workspace-scoped cache; never allow stale approvals or STOP actions. No paid fallback, no deployment, no publishing, no activation.
+4. Acceptance: compare screenshots at 1440/1920 desktop and 390 mobile against both owner references; test all six groups and legacy functions, keyboard/focus/contrast, loading/empty/error/stale states, workspace isolation, STOP backend enforcement, approval integrity, no fabricated data. Run repository lint/typecheck/build/tests and report actual results, screenshot paths, remaining blockers. Do not claim visual acceptance without original references. Update STATE.md. Existing phase gates remain binding; this is a design specification, not authorization for unrelated implementation or merge.
