@@ -88,8 +88,22 @@ jobs:
           PHASE_G_EVIDENCE_DIR="$P0_EVIDENCE_DIR/frontend" npm run verify:frontend || status=1
           PHASE_G_EVIDENCE_DIR="$P0_EVIDENCE_DIR/mece" npm run verify:mece-browser || status=1
           exit "$status"
-      - name: Media verification
+      - name: Provision local speech test runtime
         if: ${{ !cancelled() && steps.browser_setup.outcome == 'success' }}
+        id: speech_setup
+        run: |
+          sudo apt-get install -y -qq espeak-ng cmake
+          git clone --depth 1 --branch v1.7.6 https://github.com/ggml-org/whisper.cpp.git /tmp/p0-whisper
+          cmake -S /tmp/p0-whisper -B /tmp/p0-whisper/build -DCMAKE_BUILD_TYPE=Release -DWHISPER_BUILD_TESTS=OFF
+          cmake --build /tmp/p0-whisper/build --config Release -j 2
+          bash /tmp/p0-whisper/models/download-ggml-model.sh tiny.en
+          bash /tmp/p0-whisper/models/download-ggml-model.sh tiny
+          espeak-ng -v en-us -s 140 -w /tmp/p0-en.wav "This is a test sentence. This is a local speech test."
+          espeak-ng -v de -s 140 -w /tmp/p0-de.wav "Deutschland ist ein Land in Europa. Deutschland."
+          ffmpeg -hide_banner -loglevel error -y -i /tmp/p0-de.wav /tmp/p0-de.flac
+          printf '%s\n' 'WHISPER_BIN=/tmp/p0-whisper/build/bin/whisper-cli' 'WHISPER_MODEL=/tmp/p0-whisper/models/ggml-tiny.en.bin' 'WHISPER_MODEL_MULTILINGUAL=/tmp/p0-whisper/models/ggml-tiny.bin' 'WHISPER_SAMPLE=/tmp/p0-en.wav' 'WHISPER_SAMPLE_DE=/tmp/p0-de.flac' >> "$GITHUB_ENV"
+      - name: Media verification
+        if: ${{ !cancelled() && steps.speech_setup.outcome == 'success' }}
         run: npm run verify:media
       - name: Isolated full QA twice
         if: ${{ !cancelled() && steps.browser_setup.outcome == 'success' }}
