@@ -416,5 +416,30 @@
     },
     "externalLiveVerification": "none",
     "productionApproval": "open"
+  },
+  "autonomousAI": {
+    "status": "planned_not_verified",
+    "date": "2026-12-07",
+    "scope": "Integrated Grok-Bot-inspired assistant; reuse existing runtime",
+    "roadmap": "MASTER_ROADMAP_POST_K.md",
+    "workPackages": {
+      "AAI.0": "L.0 governance",
+      "AAI.1": "L.9 memory and skills",
+      "AAI.2": "S agent runtime",
+      "AAI.3": "P/Q isolated computer and browser use",
+      "AAI.4": "S/Q proactive scheduling",
+      "AAI.5": "Q assistant UI",
+      "AAI.6": "M/N/O/R/S business autonomy",
+      "AAI.7": "T acceptance"
+    },
+    "gates": [
+      "STOP",
+      "free-only",
+      "workspace isolation",
+      "human publishing approval",
+      "no production activation",
+      "no duplicate runtime"
+    ],
+    "implementationAuthorized": false
   }
 }
