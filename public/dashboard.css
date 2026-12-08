@@ -70,3 +70,7 @@ button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible,s
 .owner-assistant{border-left:1px solid var(--line);padding:16px}
 .owner-assistant .btn{width:100%;white-space:normal;text-align:left;background:#1b1930;border-color:#40375e;color:#e1d5f8}
 @media(max-width:768px){.page{padding:16px 12px}.page .heading{flex-wrap:wrap}.page .heading h1{font-size:22px}.owner-mobile{background:var(--side);border-top:1px solid var(--line);padding-bottom:max(8px,env(safe-area-inset-bottom))}.owner-mobile button{min-height:44px;flex:1}.owner-assistant{max-height:calc(100dvh - 100px)}}
+
+/* At <=700px the legacy hero uses -13px margins while the v0 page uses 12px padding.
+   Remove that negative-margin mismatch rather than hiding document overflow. */
+@media(max-width:700px){.page .neon-hero{margin-left:0;margin-right:0}}
