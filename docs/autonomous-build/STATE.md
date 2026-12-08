@@ -1507,7 +1507,7 @@ and verification on the target device are follow-up steps.
 
 ## Owner Cockpit – verbindliche Designvorgabe
 
-Für sämtliche Frontend-Arbeiten gilt [Owner Cockpit Design](../design/OWNER_COCKPIT.md). Die vom Owner freigegebenen dunkel-violetten Referenzbilder sind das visuelle Ziel; sechs Hauptgruppen mit Detailansichten, Ausnahmepriorisierung, Truth Layer und permanente STOP-/Workspace-Anzeige bleiben verbindlich. OpenCode muss vor Änderungen den lokalen Stand prüfen, bestehende Funktionen erhalten und die visuellen sowie funktionalen Abnahmekriterien nachweisen. Originalbilder noch lokal unter docs/design/ bereitzustellen. Commit 045b7da vom Owner gemeldet, auf GitHub nicht verifiziert. Keine Produktionsfreigabe oder Änderung bestehender Phase-Gates.
+Für sämtliche Frontend-Arbeiten gilt [Owner Cockpit Design](../design/OWNER_COCKPIT.md). Die vom Owner freigegebenen dunkel-violetten Referenzbilder sind das visuelle Ziel; sechs Hauptgruppen mit Detailansichten, Ausnahmepriorisierung, Truth Layer und permanente STOP-/Workspace-Anzeige bleiben verbindlich. OpenCode muss vor Änderungen den lokalen Stand prüfen, bestehende Funktionen erhalten und die visuellen sowie funktionalen Abnahmekriterien nachweisen. Die beiden PNG-Referenzen sind in der Designvorgabe verlinkt. Commit 045b7da vom Owner gemeldet, auf GitHub nicht verifiziert. Keine Produktionsfreigabe oder Änderung bestehender Phase-Gates.
 
 ## 2026-12-08 — Integrationsstand für OpenCode
 
@@ -1515,3 +1515,9 @@ Für sämtliche Frontend-Arbeiten gilt [Owner Cockpit Design](../design/OWNER_CO
 - Typecheck, Build, 30 gezielte Tests sowie der Chromium-Test für Anlage, Ausführung und Ergebnisanzeige eines Agentenauftrags waren erfolgreich. ESLint meldete drei bereits in `main` vorhandene Warnungen.
 - Auf lokalem PostgreSQL liefen alle Migrationen durch. Der vollständige Vitest-Lauf meldete 539 bestandene, vier fehlgeschlagene und sieben übersprungene Tests sowie zwei fehlgeschlagene Suite-Setups. Dieselben betroffenen Tests und Setups schlugen auch im Vergleichslauf auf `main` (`093c0c6`) fehl.
 - Ausstehend sind der Abgleich mit einem separaten OpenCode-Checkout, GitHub-CI für den kombinierten Stand und die visuelle Abnahme mit beiden Originalbildern.
+
+## 2026-12-08 — Referenzbilder für das Owner Cockpit
+
+- PRs #109, #110 und #111 sind über #112 in `main` (`5badb27`) enthalten.
+- Beide gelieferten PNG-Dateien liegen unverändert unter `docs/design/`. Die Spezifikation verlinkt die Kommandozentrale und die Detailansichten direkt.
+- Die visuelle Abnahme umfasst weiterhin den Vergleich der implementierten Oberfläche mit den beiden Referenzen.
