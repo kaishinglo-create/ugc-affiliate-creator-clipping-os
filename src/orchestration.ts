@@ -262,6 +262,15 @@ export async function createOrchestrationRun(workspaceId: string, input: any): P
   const normalizedInput = { goal, maxConcurrency, budgetUnits };
   try {
     return await withWorkspaceTransaction(workspaceId, async (tx) => {
+      if (input.sourceAgentTaskId) {
+        const locked = await tx.agentTask.updateMany({
+          where: { id: input.sourceAgentTaskId, workspaceId, status: 'queued' },
+          data: { status: 'queued' },
+        });
+        if (locked.count !== 1) {
+          throw Object.assign(new Error('AGENT_TASK_NOT_QUEUED'), { statusCode: 409 });
+        }
+      }
       if (idempotencyKey) {
         const existing = await tx.orchestrationRun.findUnique({ where: { workspaceId_idempotencyKey: { workspaceId, idempotencyKey } }, include: { tasks: true }, omit: { leaseToken: true } });
         if (existing) {

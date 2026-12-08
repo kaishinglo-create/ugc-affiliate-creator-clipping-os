@@ -18,6 +18,13 @@
 3. **Ergebnisse prüfen.** Je nach Auftrag entstehen Skripte, Medienartefakte oder Auswertungen. Beim Publishing binden Zielkonto und Prüfsumme die Freigabe an den konkreten Auftrag.
 4. **Ergebnisse nachvollziehen.** PostgreSQL Row-Level Security, workspacebezogene Transaktionen und ein Audit-Log unterstützen Zugriffstrennung und Nachvollziehbarkeit. OAuth-, MCP- und API-Anything-Adapter verwalten externe Anbindungen.
 
+
+## Geplante Erweiterung: UGC Autonomous AI
+
+Das UGC OS soll einen Grok-Bot-inspirierten persönlichen KI-Assistenten direkt in die bestehende Plattform integrieren. Ziel sind eigenständige Planung, CEO-/COO-Delegation, persistentes Gedächtnis und Skills, isolierte Computer- und Browserarbeit, proaktive Hintergrundaufgaben, Benachrichtigungen und kontrolliertes Lernen über alle vier Arbeitsbereiche. Die bestehende Queue, Datenbank, MCP/API-Anbindungen und Freigaben werden wiederverwendet.
+
+**Status: geplant, nicht implementiert oder abgenommen.** Zuerst werden STOP, Rollen, Memory-ACL und Free-only-Budgets konsolidiert. Externe Aktionen bleiben an Berechtigungen, Plattformregeln und erforderliche menschliche Freigaben gebunden; keine bezahlten Fallbacks. Details und Abnahmekriterien: [Master-Roadmap nach Phase K](MASTER_ROADMAP_POST_K.md#erweiterung-2026-12-07--ugc-autonomous-ai-grok-bot-inspiriert).
+
 ## Roadmap
 
 | Priorität | Was noch zu erledigen ist |
@@ -29,3 +36,7 @@
 | **Arbeitsbereiche ausbauen** | KDP integrieren. Firecrawl, AutoClip und passende Werkzeuge aus Awesome Selfhosted für Recherche und Medienverarbeitung evaluieren. |
 
 Die Angaben zu offenen Fehlern basieren auf dem in der bisherigen README dokumentierten lokalen Audit vom 2. Dezember 2026. Den GitHub-Prüfstatus zeigen die [Actions](https://github.com/kaishinglo-create/ugc-affiliate-creator-clipping-os/actions). Laufende Änderungen lassen sich in den [Pull Requests](https://github.com/kaishinglo-create/ugc-affiliate-creator-clipping-os/pulls) verfolgen.
+
+## Owner Cockpit – verbindliche Designvorgabe
+
+Für sämtliche Frontend-Arbeiten gilt [Owner Cockpit Design](docs/design/OWNER_COCKPIT.md). Die vom Owner freigegebenen dunkel-violetten Referenzbilder sind das visuelle Ziel; sechs Hauptgruppen mit Detailansichten, Ausnahmepriorisierung, Truth Layer und permanente STOP-/Workspace-Anzeige bleiben verbindlich. OpenCode muss vor Änderungen den lokalen Stand prüfen, bestehende Funktionen erhalten und die visuellen sowie funktionalen Abnahmekriterien nachweisen. Originalbilder noch lokal unter docs/design/ bereitzustellen. Commit 045b7da vom Owner gemeldet, auf GitHub nicht verifiziert. Keine Produktionsfreigabe oder Änderung bestehender Phase-Gates.

@@ -8,7 +8,7 @@
  */
 import { withWorkspaceTransaction } from '../lib/db.js';
 import { writeAuditEvent } from '../lib/audit.js';
-import { DEPARTMENT_KEYS } from './orchestration.js';
+import { AGENT_REGISTRY } from './agent-registry.js';
 import { stableStringify, verifyVersionHash, setActivationGuard } from './skill-versioning.js';
 
 const MAX_PAYLOAD_BYTES = 32_000;
@@ -77,7 +77,7 @@ export async function evaluateSkillVersion(
     });
 
     const capability = String(skill.capability ?? '');
-    const registered = (DEPARTMENT_KEYS as readonly string[]).some(
+    const registered = Object.keys(AGENT_REGISTRY).some(
       (key) => capability === key || capability.startsWith(`${key}.`),
     );
     checks.push({

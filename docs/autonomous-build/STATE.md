@@ -1489,3 +1489,29 @@ and verification on the target device are follow-up steps.
 - API keys are scoped to a workspace and stored through encrypted API Integration Center credentials. Chat requests require an operator, use fixed provider endpoints, and honor the workspace kill switch.
 - Chats have separate browser-memory conversations per provider. The endpoint sends bounded recent context, without tools, and does not persist messages in PostgreSQL.
 - The frontend and backend changes are local. Live verification requires deployment and provider credentials.
+
+## Manual agent execution and skill activation
+
+- Agent Control can submit and run an assigned task through the existing role planner, AI gateway or workspace report. Results distinguish provider output, deterministic plans and database reports.
+- Manual task claims prevent concurrent execution of the same task and can recover a stale claim. Workspace membership, operator role, stop and kill-switch checks remain in force.
+- Agent Control can evaluate and activate a catalog draft through the existing skill endpoints. Evaluation accepts registered company and specialist roles.
+
+## 2026-12-08 — Lokale Integration von PR #109
+
+- Der bestehende Endpunkt für die Orchestrierung bleibt erhalten. Zugewiesene
+  Agentenaufträge können über den manuellen Endpunkt ausgeführt werden. Beide
+  Pfade sperren dieselbe Auftragszeile, damit kein Auftrag doppelt startet.
+- Der Vercel-Preview von `461ebf2` scheiterte beim Prisma-Postinstall ohne
+  `DATABASE_URL`. Der integrierte Stand von `main` baut auf Vercel ausschließlich
+  das statische Frontend und überspringt das Backend-Postinstall.
+
+## Owner Cockpit – verbindliche Designvorgabe
+
+Für sämtliche Frontend-Arbeiten gilt [Owner Cockpit Design](../design/OWNER_COCKPIT.md). Die vom Owner freigegebenen dunkel-violetten Referenzbilder sind das visuelle Ziel; sechs Hauptgruppen mit Detailansichten, Ausnahmepriorisierung, Truth Layer und permanente STOP-/Workspace-Anzeige bleiben verbindlich. OpenCode muss vor Änderungen den lokalen Stand prüfen, bestehende Funktionen erhalten und die visuellen sowie funktionalen Abnahmekriterien nachweisen. Originalbilder noch lokal unter docs/design/ bereitzustellen. Commit 045b7da vom Owner gemeldet, auf GitHub nicht verifiziert. Keine Produktionsfreigabe oder Änderung bestehender Phase-Gates.
+
+## 2026-12-08 — Integrationsstand für OpenCode
+
+- Der lokale Branch `integration/pr109-111` enthält die Reparatur aus #109 (`248be6d`), die Roadmap aus #110 (`0eb8d15`) und die schriftliche Designvorgabe aus #111 (`71bd54b`). OpenCode 1.19.6 hat die Projektkonfiguration in diesem Checkout geladen.
+- Typecheck, Build, 30 gezielte Tests sowie der Chromium-Test für Anlage, Ausführung und Ergebnisanzeige eines Agentenauftrags waren erfolgreich. ESLint meldete drei bereits in `main` vorhandene Warnungen.
+- Auf lokalem PostgreSQL liefen alle Migrationen durch. Der vollständige Vitest-Lauf meldete 539 bestandene, vier fehlgeschlagene und sieben übersprungene Tests sowie zwei fehlgeschlagene Suite-Setups. Dieselben betroffenen Tests und Setups schlugen auch im Vergleichslauf auf `main` (`093c0c6`) fehl.
+- Ausstehend sind der Abgleich mit einem separaten OpenCode-Checkout, GitHub-CI für den kombinierten Stand und die visuelle Abnahme mit beiden Originalbildern.

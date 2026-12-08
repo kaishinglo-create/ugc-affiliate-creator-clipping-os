@@ -1,5 +1,5 @@
 import 'dotenv/config';
-import { describe, it, expect, beforeAll, afterAll } from 'vitest';
+import { describe, it, expect, beforeAll, afterAll, vi } from 'vitest';
 import { buildServer } from '../src/index.js';
 import { prisma } from '../lib/db.js';
 
@@ -19,15 +19,38 @@ describe('multi-agent', () => {
     expect(a.statusCode).toBe(201);
     const t = await app.inject({ method: 'POST', url: '/api/agent-tasks', headers: { cookie, 'x-workspace-id': ws }, payload: { name: 'task1', agentId: a.json().agent.id, input: { q: 'test' } } });
     expect(t.statusCode).toBe(201);
-    const run = await app.inject({ method: 'POST', url: `/api/agent-tasks/${t.json().task.id}/run`, headers: { cookie, 'x-workspace-id': ws } });
+    const mode = process.env.AGENT_AI_MODE;
+    vi.stubEnv('AGENT_AI_MODE', 'off');
+    const run = await app.inject({ method: 'POST', url: `/api/agent-tasks/${t.json().task.id}/run-manual`, headers: { cookie, 'x-workspace-id': ws } });
+    vi.stubEnv('AGENT_AI_MODE', mode);
+    expect(run.statusCode).toBe(200);
+    expect(run.json().task.output._meta.source).toBe('deterministic_planner');
+    expect(run.json().task.error).toBeNull();
+    const list = await app.inject({ method: 'GET', url: '/api/agent-tasks', headers: { cookie, 'x-workspace-id': ws } });
+    const task = (list.json().tasks || []).find((x: any) => x.id === t.json().task.id);
+    expect(task.status).toBe('succeeded');
+    expect(task.output).toEqual(run.json().task.output);
+  });
+
+  it('queues an unassigned task through the existing orchestration API', async () => {
+    const stamp = Date.now();
+    const email = `ma-queue-${stamp}@x.com`;
+    const signup = await app.inject({ method: 'POST', url: '/api/auth/signup', payload: { email, password: 'password1234', workspaceName: 'Queue test', workspaceSlug: `ma-queue-${stamp}` } });
+    expect(signup.statusCode).toBe(201);
+    const ws = signup.json().workspace.id;
+    const login = await app.inject({ method: 'POST', url: '/api/auth/login', payload: { email, password: 'password1234' } });
+    const headers = { cookie: login.headers['set-cookie'], 'x-workspace-id': ws };
+    const t = await app.inject({ method: 'POST', url: '/api/agent-tasks', headers, payload: { name: 'Queued task' } });
+    expect(t.statusCode).toBe(201);
+    const run = await app.inject({ method: 'POST', url: `/api/agent-tasks/${t.json().task.id}/run`, headers });
     expect(run.statusCode).toBe(202);
     const orchestrationId = run.json().orchestration.id;
     expect(typeof orchestrationId).toBe('string');
-    const execution = await app.inject({ method: 'GET', url: `/api/agent-tasks/${t.json().task.id}/execution`, headers: { cookie, 'x-workspace-id': ws } });
+    const execution = await app.inject({ method: 'GET', url: `/api/agent-tasks/${t.json().task.id}/execution`, headers });
     expect(execution.statusCode).toBe(200);
     expect(execution.json().orchestration.id).toBe(orchestrationId);
     // No fake output: the task stays queued until a real runtime executes it.
-    const list = await app.inject({ method: 'GET', url: '/api/agent-tasks', headers: { cookie, 'x-workspace-id': ws } });
+    const list = await app.inject({ method: 'GET', url: '/api/agent-tasks', headers });
     const task = (list.json().tasks || []).find((x: any) => x.id === t.json().task.id);
     expect(task.status).toBe('queued');
     expect(task.output).toBeNull();
@@ -81,7 +104,7 @@ describe('multi-agent', () => {
     const t = await app.inject({ method: 'POST', url: '/api/agent-tasks', headers: { cookie, 'x-workspace-id': ws }, payload: { name: 'task2', agentId: a.json().agent.id, input: { q: 'test2' } } });
     const act = await app.inject({ method: 'POST', url: '/api/security/kill-switch/activate', headers: { cookie, 'x-workspace-id': ws }, payload: { reason: 'test-kill-agent' } });
     expect(act.statusCode).toBe(200);
-    const run = await app.inject({ method: 'POST', url: `/api/agent-tasks/${t.json().task.id}/run`, headers: { cookie, 'x-workspace-id': ws } });
+    const run = await app.inject({ method: 'POST', url: `/api/agent-tasks/${t.json().task.id}/run-manual`, headers: { cookie, 'x-workspace-id': ws } });
     expect(run.statusCode).toBe(409);
     expect(run.json().error).toBe('KILL_SWITCH_ACTIVE');
     const list = await app.inject({ method: 'GET', url: '/api/agent-tasks', headers: { cookie, 'x-workspace-id': ws } });

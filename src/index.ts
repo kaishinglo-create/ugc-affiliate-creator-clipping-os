@@ -18,6 +18,7 @@ import { mediaUploadLimitBytes } from './media-workspace.js';
 import { REPORT_AGENTS, type ReportAgentKey } from './agent-registry.js';
 import { readAffiliateMonitoring, readFinancialReport } from './report-agents.js';
 import { chatInput, ChatProviderError, sendProviderChat } from './chat-providers.js';
+import { executeManualAgentTask, manualAgentAction } from './manual-agent-tasks.js';
 import { hashPassword, verifyPassword, createSession, verifySession, sessionCookieHeader, readSessionCookie, revokeSession } from '../lib/auth.js';
 import {
   appendUtm,
@@ -1449,7 +1450,7 @@ app.get('/api/agents', async (req, reply) => {
   const ctx = await requireAuthWorkspace(req, reply);
   if (!ctx) return;
   const rows = await withWorkspaceTransaction(ctx.workspaceId, (tx: any) => tx.agentDefinition.findMany({ where: { workspaceId: ctx.workspaceId }, orderBy: { createdAt: 'desc' } })) as any;
-  return { agents: rows };
+  return { agents: rows.map((row: any) => ({ ...row, runnable: Boolean(row.enabled && manualAgentAction(row.role)) })) };
 });
 // Operator-controlled agent availability; no provider credentials or permissions are modified.
 app.patch('/api/agents/:id/configuration', async (req, reply) => {
@@ -1780,7 +1781,7 @@ app.post('/api/agent-tasks/:id/run', { config: { rateLimit: { max: 12, timeWindo
   if (goal.length > 8000) return reply.code(400).send({ error: 'AGENT_INPUT_TOO_LARGE' });
   // Delegate to the existing durable orchestration queue; never claim completion here.
   const run = await mod.createOrchestrationRun(ctx.workspaceId, {
-    goal, requestedBy: ctx.userId, idempotencyKey: `agent-task:${id}`,
+    goal, requestedBy: ctx.userId, idempotencyKey: `agent-task:${id}`, sourceAgentTaskId: id,
   });
   return reply.code(202).send({ task: task.row, orchestration: run });
 });
@@ -1833,6 +1834,21 @@ app.post('/api/skills/activate-bulk', async (req, reply) => {
     return reply.code(error instanceof SkillBatchError ? 409 : 500).send({
       error: error instanceof SkillBatchError ? error.code : 'SKILL_BATCH_FAILED',
     });
+  }
+});
+
+app.post('/api/agent-tasks/:id/run-manual', { config: { rateLimit: { max: 12, timeWindow: '1 minute' } } }, async (req, reply) => {
+  const ctx = await requireAuthWorkspace(req, reply);
+  if (!ctx || !requireOperatorRole(ctx, reply)) return;
+  const id = (req.params as { id: string }).id;
+  try {
+    const task = await executeManualAgentTask(ctx.workspaceId, id, ctx.userId);
+    return { task };
+  } catch (error) {
+    if (error instanceof Error && 'statusCode' in error && typeof error.statusCode === 'number' && error.statusCode < 500) {
+      return reply.code(error.statusCode).send({ error: 'code' in error ? error.code : error.message });
+    }
+    throw error;
   }
 });
 

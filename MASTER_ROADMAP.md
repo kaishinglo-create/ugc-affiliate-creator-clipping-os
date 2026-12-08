@@ -255,3 +255,26 @@ Before each phase: inspect current local/remote code, branches, PRs, schema, mig
 - AutoClip (https://github.com/zhouxiaoka/autoclip): optional clipping engine candidate; K.3.8 engine adapter and comparative benchmark, K.3.9 speaker tracking/subtitles/templates, K.3.10 authorized livestream clipping, K.3.11 cross-platform content reuse. Validate actual supported MCP tools, pinned version, license/dependencies, free local model compatibility and resource limits before implementation. Compare against native FFmpeg/Whisper pipeline on identical authorized media; measure clip quality, latency, memory, output validity. Reuse existing job queue, cancellation, rights, checksums, audit and human publishing approval. No separate scheduler or automatic publishing. K.5 load tests, K.6 security and K.7 free-only gates apply.
 
 All three candidates are planned, not installed or verified. K.2 remains the priority. Existing post-K L–T scope and governance remain unchanged.
+
+## Erweiterung 2026-12-07 — UGC Autonomous AI (Grok-Bot-inspiriert)
+
+Status: **PLANNED / NOT VERIFIED**. Ziel ist ein integrierter persönlicher KI-Assistent und autonomes Agentensystem für alle vier Geschäftsbereiche, kein separater Bot und keine zweite Runtime. Bestehende TypeScript/Fastify/Prisma/PostgreSQL-, CEO/COO-, Queue-, MCP-, Audit- und Freigabe-Infrastruktur wiederverwenden. Vor Umsetzung Inventar mit Code-/Testnachweisen; vorhandene Funktionen verifizieren statt duplizieren.
+
+| Arbeitspaket | Zuordnung | Umfang und Abnahme |
+| --- | --- | --- |
+| AAI.0 Governance | L.0 | Zentraler STOP, atomare Budgets, Free-only-Allowlist, Rollen und Freigaben; Negativtests für jeden Ausführungspfad. |
+| AAI.1 Wissen | L.9 | Persistentes Memory mit Provenance, ACL, Löschung und versionierten Skills; Transfer und Replay ohne externe Effekte; Verbesserungsvorschläge evaluiert, keine automatische Codeänderung. |
+| AAI.2 Agent Runtime | S, nach L.0/L.9 | Ziel → Plan → delegierte Jobs → Werkzeugaufruf → Prüfung → Ergebnis; persistenter Zustand, begrenzte Iterationen, Retry, Idempotenz, Abbruch und Wiederaufnahme; bestehende CEO/COO-Hierarchie und Queue nutzen. |
+| AAI.3 Werkzeuge und Computer Use | P/Q, nach AAI.0 | Isolierte lokale oder virtuelle Arbeitsumgebungen, Browsersteuerung, Recherche, Dateien, MCP/APIs; kurzlebige Berechtigungen, Netzwerk-/Dateigrenzen, Schutz vor Prompt Injection, keine CAPTCHA/MFA-Umgehung; Sandbox-Ausbruch und Cross-Workspace-Zugriffe negativ testen. |
+| AAI.4 Proaktive Arbeit | S/Q | Ereignisse, Zeitpläne und Monitoring über bestehenden Scheduler; 24/7 als Betriebsziel, Benachrichtigungen und Ausnahme-Eskalation; STOP, Quoten und Neustarttests. |
+| AAI.5 Assistenten-Oberfläche | Q | Chat/PWA im bestehenden UGC, Ziele, Fortschritt, Quellen, Artefakte, Memory-Kontrolle, Freigaben und Abbruch; E2E mit echten Backend-Verträgen. |
+| AAI.6 Geschäftsübergreifende Autonomie | M/N/O/R/S | Affiliate-Recherche, Creator-Strategie, Clipping und KDP-Produktion delegieren; Ergebnisse und tatsächliche Erlöse auswerten, kontrolliert lernen; Rechte, Attribution und menschliche Publishing-Freigabe erhalten. |
+| AAI.7 Abnahme | T | Lokale E2E-, Security-, Recovery-, Ressourcen- und Free-only-Tests, 7-/30-Tage-Soak nach Freigabe; externe Live-Nachweise separat, fehlende Zugänge als BLOCKED. |
+
+Technologiekandidaten (nicht installiert oder ausgewählt): OpenHands, browser-use, Playwright, Ollama, LiteLLM, Qdrant, Docker und Firecrawl. Vor Auswahl Lizenz, Sicherheit, Ressourcenbedarf, lokale Nutzbarkeit und Überschneidung mit bestehenden Komponenten prüfen. Keine bezahlten Provider oder Paid-Fallbacks; kostenlose Software garantiert keinen kostenlosen Betrieb. Bestehende Gateway-/PostgreSQL-Funktionen bevorzugen, keine zweite Registry, Queue oder Scheduler.
+
+Reihenfolge: zuerst L.0/L.9 und dokumentierte Sicherheits-/Vertragsfehler, dann begrenzter Agenten-Prototyp, isolierte Werkzeuge, proaktive Arbeit, Fachintegration und Abnahme. Bestehende Phasen und Gates bleiben gültig; AAI-IDs sind Querschnittsarbeitspakete, keine konkurrierende Phasenfolge. Keine Implementierungs-, Installations-, Deployment-, Publishing- oder Produktionsfreigabe durch diesen Plan.
+
+## Owner Cockpit – verbindliche Designvorgabe
+
+Für sämtliche Frontend-Arbeiten gilt [Owner Cockpit Design](docs/design/OWNER_COCKPIT.md). Die vom Owner freigegebenen dunkel-violetten Referenzbilder sind das visuelle Ziel; sechs Hauptgruppen mit Detailansichten, Ausnahmepriorisierung, Truth Layer und permanente STOP-/Workspace-Anzeige bleiben verbindlich. OpenCode muss vor Änderungen den lokalen Stand prüfen, bestehende Funktionen erhalten und die visuellen sowie funktionalen Abnahmekriterien nachweisen. Originalbilder noch lokal unter docs/design/ bereitzustellen. Commit 045b7da vom Owner gemeldet, auf GitHub nicht verifiziert. Keine Produktionsfreigabe oder Änderung bestehender Phase-Gates.

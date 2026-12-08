@@ -118,7 +118,7 @@ describe('Phase L.3 skill evaluation and activation gate', () => {
       expect.objectContaining({ name: 'no_external_effects', ok: false }),
     ]));
 
-    const foreignCapability = await makeSkill(ctx.workspaceId, 'foreign-capability', 'finance.ledger');
+    const foreignCapability = await makeSkill(ctx.workspaceId, 'foreign-capability', 'unknown-team.ledger');
     await makeVersion(ctx.headers, foreignCapability.id, 1);
     const evaluatedCapability = await app.inject({
       method: 'POST', url: `/api/skills/${foreignCapability.id}/versions/1/evaluate`, headers: ctx.headers, payload: {},
