@@ -278,3 +278,7 @@ Reihenfolge: zuerst L.0/L.9 und dokumentierte Sicherheits-/Vertragsfehler, dann 
 ## Owner Cockpit – verbindliche Designvorgabe
 
 Für sämtliche Frontend-Arbeiten gilt [Owner Cockpit Design](docs/design/OWNER_COCKPIT.md). Die vom Owner freigegebenen dunkel-violetten Referenzbilder sind das visuelle Ziel; sechs Hauptgruppen mit Detailansichten, Ausnahmepriorisierung, Truth Layer und permanente STOP-/Workspace-Anzeige bleiben verbindlich. OpenCode muss vor Änderungen den lokalen Stand prüfen, bestehende Funktionen erhalten und die visuellen sowie funktionalen Abnahmekriterien nachweisen. Die beiden PNG-Referenzen sind in der Designvorgabe verlinkt. Commit 045b7da vom Owner gemeldet, auf GitHub nicht verifiziert. Keine Produktionsfreigabe oder Änderung bestehender Phase-Gates.
+
+## Roadmap-Ergänzung 2026-12-08
+
+Kanonische Detailplanung: [MASTER_ROADMAP_POST_K.md](MASTER_ROADMAP_POST_K.md), Abschnitt Owner Cockpit und Unified Task & Action Layer. P0 (L/Q): finale Cockpit-Abnahme; P1 (L/S): gemeinsame Task-/Action-Projektion und kontrollierte Zerlegung; P2 (Q/S/M/N): Exception-to-Action und versionierte Kampagnenvorlagen; P3 (Q/S): optionaler ClickUp-Adapter. T umfasst die Abnahme. Keine parallele Runtime; keine Änderung bestehender Freigaben. Status PLANNED / NOT_VERIFIED, P0 lokal gemeldet.
