@@ -74,3 +74,18 @@ button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible,s
 /* At <=700px the legacy hero uses -13px margins while the v0 page uses 12px padding.
    Remove that negative-margin mismatch rather than hiding document overflow. */
 @media(max-width:700px){.page .neon-hero{margin-left:0;margin-right:0}}
+
+/* P0.2: compact command center, explicit empty states, accessible legacy disclosure. */
+.owner-command .heading{align-items:center}
+.owner-command .heading h1{text-shadow:none;color:var(--text);font-size:26px}
+.owner-command .panel,.owner-command .stat{box-shadow:0 6px 22px #0003}
+.owner-chart-empty{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:12px;min-height:174px;margin:12px 0;padding:16px;text-align:center;border:1px solid var(--line);border-radius:10px;background:repeating-linear-gradient(0deg,transparent 0 34px,#282b4055 34px 35px),#101321;color:var(--muted)}
+.owner-chart-empty strong{color:var(--text);font-size:15px}
+.owner-chart-empty small{font-size:11px}
+.owner-team-empty{display:flex;align-items:center;gap:16px;margin:12px 0}
+.owner-ring{display:block;width:76px;height:76px;flex-shrink:0;border:10px solid var(--line);border-radius:50%}
+.owner-quick>div{display:flex;flex-wrap:wrap;gap:8px}
+.owner-legacy{border:1px solid var(--line);border-radius:12px;padding:12px;margin:14px 0;background:var(--panel)}
+.owner-legacy summary{cursor:pointer;color:var(--purple);font-size:13px;font-weight:600}
+.owner-legacy .neon-hero{margin:12px 0;border-radius:10px}
+@media(max-width:768px){.owner-command .heading h1{font-size:22px}.owner-chart-empty{min-height:150px}.owner-quick .btn{flex:1 1 42%;min-width:0;white-space:normal}.owner-legacy{padding:10px}}
