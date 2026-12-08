@@ -76,7 +76,12 @@ jobs:
           P0_EVIDENCE_DIR: /tmp/owner-cockpit-evidence
         run: |
           mkdir -p "$P0_EVIDENCE_DIR"
-          trap 'bash scripts/services.sh stop control; bash scripts/services.sh stop ugc' EXIT
+          journal=docs/completion/controller/journal.jsonl
+          test ! -e "$journal"
+          mkdir -p "$(dirname "$journal")"
+          # Empty journal: exercises journal source without introducing executable tasks.
+          (set -o noclobber; : > "$journal")
+          trap 'bash scripts/services.sh stop control; bash scripts/services.sh stop ugc; rm -f "$journal"' EXIT
           bash scripts/services.sh start ugc
           bash scripts/services.sh start control
           for i in $(seq 1 90); do
