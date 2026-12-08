@@ -14,11 +14,13 @@ try {
     const context = await browser.newContext({ viewport: { width, height } });
     const page = await context.newPage();
     let errors = 0;
+    let stage = 'login';
     page.on('pageerror', () => { errors++; });
     try {
       await page.goto(base);
       await page.locator('#show-signup').waitFor();
       await page.screenshot({ path: join(out, width+'-login.png') });
+      stage = 'signup';
       const id = randomUUID().slice(0,12);
       await page.locator('#show-signup').click();
       for (const [name,value] of Object.entries({email:'p0-'+id+'@example.test',password:'P0-test-'+id+'-pw',name:'P0 Test',workspaceName:'P0 Test Workspace',workspaceSlug:'p0-'+id})) {
@@ -26,25 +28,39 @@ try {
       }
       await page.locator('#signup-form button[type="submit"]').click();
       await page.locator('#page .heading h1').first().waitFor({timeout:20000});
+      stage = 'initial STOP';
       await page.waitForFunction(() => document.getElementById('owner-stop')?.textContent === 'STOP: AKTIV',undefined,{timeout:15000});
+      stage = 'overview navigation';
       const nav = width < 768 ? page.locator('.owner-mobile [data-view="overview"]') : page.locator('button.nav[data-view="overview"]');
+      if (width >= 768) {
+        const group = page.locator('details.owner-group').filter({ has: nav });
+        if (await group.count() === 1 && await group.getAttribute('open') === null) await group.locator('summary').click();
+      }
       await nav.click();
+      stage = 'cockpit rendering';
       await page.locator('.owner-kpis').waitFor();
+      stage = 'cockpit STOP';
       await page.waitForFunction(() => document.getElementById('owner-stop')?.textContent === 'STOP: AKTIV');
+      stage = 'cockpit screenshot and metrics';
       await page.screenshot({ path: join(out,width+'-cockpit.png'), fullPage:true });
       const groups = await page.locator('details.owner-group').count();
       const kpis = await page.locator('.owner-kpis .stat').count();
       const businesses = await page.locator('.owner-business > *').count();
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth);
+      stage = 'assistant opening';
       await page.locator('#owner-assistant-toggle').click();
       await page.locator('#owner-assistant').waitFor();
       await page.screenshot({ path: join(out,width+'-assistant.png'), fullPage:true });
       await page.locator('#owner-assistant-toggle').click();
+      stage = 'assistant closing';
       const closed = await page.locator('#owner-assistant').isHidden();
       results.push({width,height,groups,kpis,businesses,overflow,errors,closed,pass:groups===6&&kpis===4&&businesses===4&&!overflow&&!errors&&closed});
     } catch (error) {
-      results.push({width,height,pass:false,reason:error?.name === 'TimeoutError' ? 'Browser or STOP assertion timed out' : 'Browser or safety assertion failed',errors});
-    } finally { await context.close(); }
+      results.push({width,height,pass:false,stage,reason:error?.name === 'TimeoutError' ? 'Browser or STOP assertion timed out' : 'Browser or safety assertion failed',errors});
+    } finally {
+      console.log('P0 visual result: '+JSON.stringify(results.at(-1)));
+      await context.close();
+    }
   }
 } finally {
   await browser.close();
