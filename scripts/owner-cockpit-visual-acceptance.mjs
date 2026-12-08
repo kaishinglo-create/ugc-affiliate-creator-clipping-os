@@ -10,7 +10,7 @@ await mkdir(out, { recursive: true });
 const browser = await chromium.launch({ headless: true });
 const results = [];
 try {
-  for (const [width, height] of [[1440,900],[1920,1080],[390,844]]) {
+  for (const [width, height] of [[1440,900],[1920,1080],[768,1024],[390,844]]) {
     const context = await browser.newContext({ viewport: { width, height } });
     const page = await context.newPage();
     let errors = 0;
@@ -45,8 +45,8 @@ try {
       stage = 'initial STOP';
       await page.waitForFunction(() => document.getElementById('owner-stop')?.textContent === 'STOP: AKTIV',undefined,{timeout:15000});
       stage = 'overview navigation';
-      const nav = width < 768 ? page.locator('.owner-mobile [data-view="overview"]') : page.locator('button.nav[data-view="overview"]');
-      if (width >= 768) {
+      const nav = width <= 768 ? page.locator('.owner-mobile [data-view="overview"]') : page.locator('button.nav[data-view="overview"]');
+      if (width > 768) {
         const group = page.locator('details.owner-group').filter({ has: nav });
         if (await group.count() === 1 && await group.getAttribute('open') === null) await group.locator('summary').click();
       }
@@ -57,6 +57,8 @@ try {
       await page.waitForFunction(() => document.getElementById('owner-stop')?.textContent === 'STOP: AKTIV');
       stage = 'cockpit screenshot and metrics';
       await page.screenshot({ path: join(out,width+'-cockpit.png'), fullPage:true });
+      const legacyClosed = await page.locator('.owner-legacy').evaluate(el => !el.open);
+      const quickLinks = await page.locator('.owner-quick button[data-view]').count();
       const groups = await page.locator('details.owner-group').count();
       const kpis = await page.locator('.owner-kpis .stat').count();
       const businesses = await page.locator('.owner-business > *').count();
@@ -74,11 +76,13 @@ try {
       stage = 'assistant opening';
       await page.locator('#owner-assistant-toggle').click();
       await page.locator('#owner-assistant').waitFor();
+      const assistantLinks = await page.locator('#owner-assistant button[data-view]').count();
+      const assistantOverflow = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth);
       await page.screenshot({ path: join(out,width+'-assistant.png'), fullPage:true });
       await page.locator('#owner-assistant-toggle').click();
       stage = 'assistant closing';
       const closed = await page.locator('#owner-assistant').isHidden();
-      results.push({width,height,groups,kpis,businesses,overflow,errors,closed,pass:groups===6&&kpis===4&&businesses===4&&!overflow&&!errors&&closed});
+      results.push({width,height,groups,kpis,businesses,overflow,errors,closed,legacyClosed,quickLinks,assistantLinks,assistantOverflow,pass:groups===6&&kpis===4&&businesses===4&&!overflow&&!errors&&closed&&legacyClosed&&quickLinks===4&&assistantLinks===4&&!assistantOverflow});
     } catch (error) {
       results.push({width,height,pass:false,stage,reason:error?.name === 'TimeoutError' ? 'Browser or STOP assertion timed out' : 'Browser or safety assertion failed',errors});
     } finally {
@@ -90,4 +94,4 @@ try {
   await browser.close();
   await writeFile(join(out,'visual-results.json'),JSON.stringify({commit:process.env.GITHUB_SHA||null,results},null,2));
 }
-if (results.length!==3 || results.some(r=>!r.pass)) process.exitCode=1;
+if (results.length!==4 || results.some(r=>!r.pass)) process.exitCode=1;
