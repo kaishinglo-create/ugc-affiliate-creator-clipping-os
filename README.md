@@ -29,3 +29,7 @@
 | **Arbeitsbereiche ausbauen** | KDP integrieren. Firecrawl, AutoClip und passende Werkzeuge aus Awesome Selfhosted für Recherche und Medienverarbeitung evaluieren. |
 
 Die Angaben zu offenen Fehlern basieren auf dem in der bisherigen README dokumentierten lokalen Audit vom 2. Dezember 2026. Den GitHub-Prüfstatus zeigen die [Actions](https://github.com/kaishinglo-create/ugc-affiliate-creator-clipping-os/actions). Laufende Änderungen lassen sich in den [Pull Requests](https://github.com/kaishinglo-create/ugc-affiliate-creator-clipping-os/pulls) verfolgen.
+
+## Owner Cockpit – verbindliche Designvorgabe
+
+Für sämtliche Frontend-Arbeiten gilt [Owner Cockpit Design](docs/design/OWNER_COCKPIT.md). Die vom Owner freigegebenen dunkel-violetten Referenzbilder sind das visuelle Ziel; sechs Hauptgruppen mit Detailansichten, Ausnahmepriorisierung, Truth Layer und permanente STOP-/Workspace-Anzeige bleiben verbindlich. OpenCode muss vor Änderungen den lokalen Stand prüfen, bestehende Funktionen erhalten und die visuellen sowie funktionalen Abnahmekriterien nachweisen. Originalbilder noch lokal unter docs/design/ bereitzustellen. Commit 045b7da vom Owner gemeldet, auf GitHub nicht verifiziert. Keine Produktionsfreigabe oder Änderung bestehender Phase-Gates.
