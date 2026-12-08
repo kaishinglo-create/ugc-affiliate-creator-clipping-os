@@ -1,54 +1,14 @@
-/* UGC OS Owner Cockpit — Visual System
-   Verbindliche Designvorgabe gemäß docs/design/OWNER_COCKPIT.md
-   Dunkel-violettes Designsystem, feste Sidebar, sechs Hauptgruppen,
-   vier KPI-Karten, rechter einklappbarer Assistent, mobile Navigation,
-   STOP- und Workspace-Status, Exception Inbox, Decision Center.
-   Referenzbilder: owner-cockpit-command-center.png, owner-cockpit-detail-views.png
-*/
-
-/* ==== Farben / Tokens ==== */
-:root{
-  --c-red:#e53e3e; --c-orange:#d97706; --c-green:#276749; --c-blue:#2c5aa0; --c-gray:#6b7280;
-  --c-bg:#0b1018; --c-panel:#161b22; --c-sidebar:#0f172a; --c-on:#f1f5f9; --c-on-mute:#98a2a9;
-  --c-stopeactive:#f8d7da; --c-stopready:#276749; --c-notice-bg:#30363d;
-  --c-primary-violet:#7f5af0; --c-accent-purple:#a78bfa; --c-kpi-card-bg:#21262d;
-  --c-kpi-border:#f59e0b; --c-truth-ist:#22c55e; --c-truth-geschätzt:#f59e0b;
-  --c-truth-unbekannt:#6b7280; --c-truth-blockiert:#ef4444; --c-truth-vertaltet:#9ca3af;
-  --c-font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
-}
-
-/* ==== Reset ==== */
-*, *::before, *::after{box-sizing:border-box;margin:0;padding:0;}
-body{font-family:var(--c-font-family);background:var(--c-bg);color:var(--c-on);min-height:100vh;a{color:inherit;text-decoration:none;}button{border:none;background:none;cursor:pointer;}button:focus-visible{outline:2px solid var(--c-primary-violet);outline-offset:2px;}img{max-width:100%;height:auto;display:block;}button::-moz-focus-inner,{border:0;padding:0;}input[type=text],input[type=email],input[type=password],input[type=number],textarea,select{font:inherit;appearance:none;}
-
-/* ==== App Shell ==== */
-.app{min-height:100vh;display:flex;flex-direction:column;}.app > *{flex:0 0 auto;}.app > .sidebar{width:260px;overflow-y:auto;flex-shrink:0;position:sticky;top:0;z-index:100;background:var(--c-sidebar);height:100vh;}.app > main{flex:1;padding:1rem;width:100%;}
-
-/* ==== Sidebar (feste Desktop-Sidebar) ==== */
-.sidebar{width:260px;padding:1.5rem 1rem;background:var(--c-sidebar);height:100vh;}.brand{display:flex;align-items:center;gap:0.5rem;padding:0.5rem 1rem;color:var(--c-on);font-size:0.9rem;}.brand .mark{width:32px;height:32px;background:#3b82f6;border-radius:8px;font-weight:700;color:#fff;display:flex;align-items:center;justify-content:center;font-size:0.85rem;} .brand small{font-size:0.7rem;color:var(--c-on-mute);} .nav-label{font-size:0.75rem;color:var(--c-on-mute);margin-bottom:1rem;} .pill-group{display:flex;flex-direction:column;gap:0.5rem;margin-top:1rem;}.pill-group .pill{display:inline-flex;align-items:center;gap:0.4rem;padding:0.4rem 0.8rem;font-size:0.75rem;background:var(--c-panel);color:var(--c-on-mute);border:1px solid var(--c-gray);border-radius:999px;white-space:nowrap;transition:background .2s,color .2s,border-color .2s;cursor:pointer;}.pill-group .pill:hover{background:var(--c-panel);border-color:var(--c-primary-violet);color:var(--c-on);}.pill-group .pill.active{background:var(--c-primary-violet);color:var(--c-on);border-color:var(--c-primary-violet);font-weight:600;}
-
-/* ==== Topbar ==== */
-.topbar{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:0.5rem 1rem;background:var(--c-panel);margin:-1rem -1rem 1rem;flex-wrap:wrap;}.topbar .crumb{color:var(--c-on-mute);font-size:0.85rem;}.topbar .live-badge{font-size:0.75rem;color:var(--c-on-mute);position:relative;}.topbar .live-badge::after{content:"";position:absolute;right:0;width:6px;height:6px;background:var(--c-red);border-radius:50%;top:50%;transform:translateY(-50%);}.topbar .help{margin-left:0.5rem;font-size:0.75rem;}.topbar .menu{width:32px;height:32px;}.topbar .menu:hover{color:var(--c-primary-violet);}
-
-/* ==== KPI Cards (vier kompakte KPI-Karten) ==== */
-.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:0.8rem;margin:1rem 0;}.kpi-card{background:var(--c-kpi-card-bg);border:1px solid var(--c-kpi-border);border-radius:8px;padding:0.8rem;position:relative;min-height:80px;display:flex;align-items:center;justify-content:space-between;}.kpi-card .label{font-size:0.7rem;color:var(--c-on-mute);text-transform:uppercase;letter-spacing:0.5px;}.kpi-card .value{font-size:1.3rem;font-weight:700;color:var(--c-on);}.kpi-card .truth{position:absolute;top:0.5rem;right:0.5rem;font-size:0.65rem;padding:0.2rem 0.4rem;border-radius:4px;text-transform:uppercase;}.kpi-card .truth.ist{background:var(--c-truth-ist);color:#fff;}.kpi-card .truth.geschätzt{background:var(--c-truth-geschätzt);color:#fff;}.kpi-card .truth.unbekannt{background:var(--c-truth-unbekannt);color:#fff;}.kpi-card .truth.blockiert{background:var(--c-truth-blockiert);color:#fff;}.kpi-card .truth.vertaltet{background:var(--c-truth-vertaltet);color:#222;font-weight:normal;}
-
-/* ==== Main Content Area ==== */
-.main-content{flex:1;padding:1rem;overflow:auto;}.view-content{max-width:1440px;margin:0 auto;}
-
-/* ==== Navigation Groups (sechs aufklappbare Hauptgruppen) ==== .nav-group{padding:1rem 0;border-top:1px solid var(--c-gray);border-bottom:1px solid var(--c-gray);}.nav-group .group-title{font-size:0.85rem;color:var(--c-on-mute);text-transform:uppercase;letter-spacing:0.5px;padding:0.5rem 0;margin:-0.5rem -1rem;background:var(--c-panel);}.nav-item{display:block;padding:0.5rem 1rem;margin:-0.5rem -1rem;color:var(--c-on-mute);text-decoration:none;border-radius:6px;transition:background .2s,color .2s;}.nav-item:hover{background:var(--c-panel);color:var(--c-on);}.nav-item.active{background:var(--c-primary-violet);color:var(--c-on);}.nav-item .status{font-size:0.7rem;color:var(--c-on-mute);margin-left:0.5rem;}.nav-item .badge{font-size:0.65rem;padding:0.2rem 0.4rem;border-radius:3px;text-transform:uppercase;letter-spacing:0.3px;}.badge.ist{background:var(--c-truth-ist);color:#fff;}.badge.geschätzt{background:var(--c-truth-geschätzt);color:#fff;}.badge.unbekannt{background:var(--c-truth-unbekannt);color:#222;}.badge.blockiert{background:var(--c-truth-blockiert);color:#fff;}.badge.vertaltet{background:var(--c-truth-vertaltet);color:#666;font-weight:normal;}
-
-/* ==== Exception Inbox ==== */
-.exception-panel{background:var(--c-panel);border:1px solid var(--c-gray);border-radius:8px;padding:1rem;margin:1rem 0;}.exception-panel .header{display:flex;justify-content:space-between;align-items:center;margin-bottom:0.5rem;}.exception-panel .title{font-size:1rem;color:var(--c-on);}.exception-panel .count{font-size:0.85rem;color:var(--c-on-mute);}.exception-list{margin:0;padding:0;}.exception-item{padding:0.5rem 0;border-bottom:1px solid var(--c-gray);}.exception-item:last-child{border-bottom:none;}.exception-item .why{font-size:0.85rem;color:var(--c-on-mute);}.exception-item .decision{font-size:0.85rem;color:var(--c-primary-violet);margin-top:0.2rem;}
-
-/* ==== Decision Center (Approval Center) ==== */
-.decision-center{background:var(--c-panel);border:1px solid var(--c-gray);border-radius:8px;padding:1rem;margin:1rem 0;}.decision-item{padding:0.5rem 0;margin:0.2rem 0;border-bottom:1px solid var(--c-gray);}.decision-item:last-child{border-bottom:none;}.decision-item .action{color:var(--c-primary-violet);text-decoration:underline cursor-pointer;}.decision-item .status{font-size:0.75rem;color:var(--c-on-mute);margin-left:0.5rem;}
-
-/* ==== Permanent STOP- und Workspace-Status ==== */
-.system-bar{position:sticky;top:0;z-index:100;background:var(--c-panel);padding:0.5rem 1rem;border-bottom:1px solid var(--c-gray);display:flex;align-items:center;gap:1rem;flex-wrap:wrap;margin:-1rem -1rem 1rem;}.system-bar .workspace{font-size:0.85rem;color:var(--c-on-mute);}.system-bar .stop{padding:0.3rem 0.6rem;border-radius:6px;background:var(--c-stopready);color:#fff;font-weight:600;font-size:0.85rem;}.system-bar .stop.active{background:var(--c-red);}.system-bar .status{font-size:0.85rem;color:var(--c-on-mute);margin-left:auto;}.system-bar .notifications{position:relative;}.system-bar .notifications::after{content:"";position:absolute;right:0;width:6px;height:6px;background:var(--c-red);border-radius:50%;top:50%;transform:translateY(-50%);}
-
-/* ==== Rechter einklappbarer KI-Assistent ==== */
-.sidebar-right{position:fixed;right:0;top:0;bottom:0;width:20%;background:var(--c-panel);padding:1.5rem;overflow-y:auto;transform:translateX(100%);transition:transform .3s ease;z-index:90;}.sidebar-right.open{transform:translateX(0);}.sidebar-right .section{margin-bottom:1.5rem;}.sidebar-right .section-title{font-size:0.85rem;color:var(--c-on-mute);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:0.8rem;padding-bottom:0.4rem;border-bottom:1px solid var(--c-gray);}.sidebar-right .assistant-item{padding:0.5rem 0;border-bottom:1px solid var(--c-gray);}.sidebar-right .assistant-item:last-child{border-bottom:none;}.sidebar-right .action-link{color:var(--c-primary-violet);text-decoration:underline cursor-pointer;font-size:0.85rem;}
-
-/* ==== Mobile Navigation ==== */
-@media (max-width: 768px){.sidebar{display:none;}.sidebar-right{transform:translateX(0);width:100%;}.pill-group{flex-direction:row;flex-wrap:wrap;}.kpi-grid{grid-template-columns:repeat(2,1fr);}.nav-group{display:none;}}.bottom-nav{display:flex;background:var(--c-sidebar);padding:0.5rem;gap:0.5rem;}.bottom-nav .tab{flex:1;padding:0.5rem;background:var(--c-panel);border-radius:6px;color:var(--c-on-mute);text-align:center;}.bottom-nav .tab.active{background:var(--c-primary-violet);color:var(--c-on);}.bottom-nav .tab .icon{font-size:1.2rem;margin-bottom:0.2rem;}}
+/* Owner Cockpit shell; legacy detail styles remain authoritative. */
+:root{--purple:#bba2ff;--line:#39304e;--bg:#0b1018;--panel:#161b29}
+.app{flex-direction:row;align-items:flex-start}
+.sidebar{position:sticky;top:0;height:100dvh;overflow-y:auto;flex-shrink:0}
+.owner-group{border-bottom:1px solid var(--line);padding:6px 0}
+.owner-group summary,.owner-assistant summary{cursor:pointer;color:var(--purple);padding:10px;font-weight:600}
+.owner-group .nav{padding-left:18px}
+.owner-system{position:sticky;top:0;z-index:10;display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:10px 24px;background:var(--panel);border-bottom:1px solid var(--line)}
+#owner-stop{color:#ff9b9b}
+.owner-assistant{position:sticky;top:0;width:180px;flex-shrink:0;background:var(--panel);padding:12px;border-left:1px solid var(--line)}
+.owner-assistant:not([open]){width:44px;padding:4px;writing-mode:vertical-rl}
+.owner-assistant .btn{display:block;margin:8px 0}
+.owner-mobile{display:none}
+@media(max-width:768px){.app{display:block}.owner-assistant{position:fixed;right:0;top:auto;bottom:64px;z-index:20;width:min(90vw,320px);writing-mode:horizontal-tb}.owner-assistant:not([open]){width:auto;writing-mode:horizontal-tb}.owner-mobile{display:flex;position:fixed;bottom:0;left:0;right:0;z-index:20;background:var(--panel);justify-content:space-around;padding:8px}.owner-mobile button{background:var(--panel);color:var(--text);border:1px solid var(--line);padding:10px;border-radius:6px}main{padding-bottom:72px}.owner-system{padding:8px;gap:6px}.sidebar{height:100dvh}}
