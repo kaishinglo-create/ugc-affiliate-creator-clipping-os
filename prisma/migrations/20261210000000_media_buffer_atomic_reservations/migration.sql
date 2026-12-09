@@ -69,8 +69,8 @@ BEGIN
   IF v_current > 800000000 - p_bytes THEN
     RAISE EXCEPTION 'MEDIA_BUFFER_FULL';
   END IF;
-  -- A cryptographically random identifier, generated server-side.
-  v_id := (SELECT encode(gen_random_bytes(16), 'hex'));
+  -- An opaque identifier; not an authorization credential.
+  v_id := md5(random()::text || clock_timestamp()::text || p_workspace_id || p_key);
   INSERT INTO "MediaReservation" ("id", "workspaceId", "idempotencyKey", "reservedBytes")
     VALUES (v_id, p_workspace_id, p_key, p_bytes);
   UPDATE "MediaBufferQuota" SET "reservedBytes" = v_current + p_bytes,
