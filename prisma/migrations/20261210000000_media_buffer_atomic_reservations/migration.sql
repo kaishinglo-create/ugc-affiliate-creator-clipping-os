@@ -43,7 +43,7 @@ SET search_path = pg_catalog, public
 AS $function$
 DECLARE
   v_current BIGINT;
-  v_existing "MediaReservation"%ROWTYPE;
+  v_existing public."MediaReservation"%ROWTYPE;
   v_id TEXT;
 BEGIN
   IF p_workspace_id IS NULL OR p_workspace_id IS DISTINCT FROM nullif(current_setting('app.current_workspace_id', true), '')
@@ -52,13 +52,13 @@ BEGIN
      OR p_bytes IS NULL OR p_bytes < 1 OR p_bytes > 40000000 THEN
     RAISE EXCEPTION 'MEDIA_RESERVATION_INVALID';
   END IF;
-  IF NOT EXISTS (SELECT 1 FROM "Workspace" WHERE "id" = p_workspace_id) THEN
+  IF NOT EXISTS (SELECT 1 FROM public."Workspace" WHERE "id" = p_workspace_id) THEN
     RAISE EXCEPTION 'MEDIA_RESERVATION_WORKSPACE_NOT_FOUND';
   END IF;
   SELECT q."reservedBytes" INTO v_current
-    FROM "MediaBufferQuota" q WHERE q."id" = 'global' FOR UPDATE;
+    FROM public."MediaBufferQuota" q WHERE q."id" = 'global' FOR UPDATE;
   IF NOT FOUND THEN RAISE EXCEPTION 'MEDIA_QUOTA_UNKNOWN'; END IF;
-  SELECT * INTO v_existing FROM "MediaReservation" r
+  SELECT * INTO v_existing FROM public."MediaReservation" r
     WHERE r."workspaceId" = p_workspace_id AND r."idempotencyKey" = p_key;
   IF FOUND THEN
     IF v_existing."reservedBytes" <> p_bytes OR v_existing."status" <> 'RESERVED' THEN
@@ -71,9 +71,9 @@ BEGIN
   END IF;
   -- An opaque identifier; not an authorization credential.
   v_id := md5(random()::text || clock_timestamp()::text || p_workspace_id || p_key);
-  INSERT INTO "MediaReservation" ("id", "workspaceId", "idempotencyKey", "reservedBytes")
+  INSERT INTO public."MediaReservation" ("id", "workspaceId", "idempotencyKey", "reservedBytes")
     VALUES (v_id, p_workspace_id, p_key, p_bytes);
-  UPDATE "MediaBufferQuota" SET "reservedBytes" = v_current + p_bytes,
+  UPDATE public."MediaBufferQuota" SET "reservedBytes" = v_current + p_bytes,
     "updatedAt" = CURRENT_TIMESTAMP WHERE "id" = 'global';
   "reservationId" := v_id; "reservedBytes" := p_bytes; RETURN NEXT;
 END;
