@@ -23,7 +23,7 @@ const state = {
   authMessage: ""
 };
 
-const titles = {setup:"Einrichtung",overview:"Overview",radar:"Product Radar",creators:"Creators",campaigns:"Campaigns",scripts:"Script Studio",clipping:"Clipping Studio",youtube:"YouTube Intelligence",phaseg:"Phase G Studio",content:"Content Factory",calendar:"Publishing Calendar",analytics:"Analytics & Revenue",agents:"Agent Control",integrations:"Integrations","api-integrations":"API Integration Center","ai-chat":"AI Chat","agent-browser":"Agent Browser"};
+const titles = {setup:"Einrichtung",overview:"Kommandozentrale",radar:"Product Radar",creators:"Creators",campaigns:"Campaigns",scripts:"Script Studio",clipping:"Clipping Studio",youtube:"YouTube Intelligence",phaseg:"Phase G Studio",content:"Content Factory",calendar:"Publishing Calendar",analytics:"Analytics & Revenue",agents:"Agent Control",integrations:"Integrations","api-integrations":"API Integration Center","ai-chat":"AI Chat","agent-browser":"Agent Browser"};
 const CONTROL_FALLBACK_URL = "http://127.0.0.1:3031/";
 const WORKFLOW_ACTIONS = ["echo", "delay"];
 const MEDIA_LANGUAGES = ["de", "en", "auto"];
@@ -247,7 +247,9 @@ async function afterAuth() {
   state.error = null;
   await loadProductCount();
   await loadControlStatus();
-  await loadView("setup");
+  // Default landing is Kommandozentrale (overview). Setup remains available
+  // via navigation; do not force the Setup/Einrichtung view after auth.
+  await loadView("overview");
 }
 
 async function handleLogin(e) {
@@ -365,6 +367,45 @@ async function loadView(view) {
         break;
       }
       case "agent-browser": state.data.browser = await loadBrowserData(); break;
+      case "decisions": {
+        const approvals = await api("/api/approvals").catch(()=>({approvals:[]}));
+        state.data.approvals = approvals.approvals || approvals.items || [];
+        break;
+      }
+      case "risks": {
+        const [incidents, sec] = await Promise.all([api("/api/incidents").catch(()=>({incidents:[]})), api("/api/security/events").catch(()=>({events:[]}))]);
+        state.data.incidents = incidents.incidents || incidents.items || [];
+        state.data.securityEvents = sec.events || sec.items || [];
+        break;
+      }
+      case "audit": {
+        const sec = await api("/api/security/events").catch(()=>({events:[]}));
+        state.data.securityEvents = sec.events || sec.items || [];
+        break;
+      }
+      case "assets": {
+        const a = await api("/api/assets").catch(()=>({assets:[]}));
+        state.data.assets = a.assets || a.items || [];
+        break;
+      }
+      case "jobs": {
+        const [engine, ops, history] = await Promise.all([
+          api("/api/engine/status").catch(()=>null),
+          api("/api/system/operations").catch(()=>null),
+          api("/api/system/operations/history").catch(()=>({available:false,samples:[]}))
+        ]);
+        state.data.engine = engine; state.data.operations = ops; state.data.operationsHistory = history;
+        break;
+      }
+      case "system": await loadAgentsData(); break;
+      case "business":
+      case "strategy":
+      case "kdp":
+      case "help":
+        break;
+      case "knowledge":
+        await loadKnowledge();
+        break;
     }
   } catch (e) {
     // 401 already switched to the login screen inside api(). Never call it
@@ -529,30 +570,11 @@ async function loadAnalyticsData() {
   state.data.affiliateLinks = links;
 }
 
-function loadingBlock() { return state.loading ? '<p class="sub">Loading…</p>' : ''; }
+function loadingBlock() { return state.loading && state.view !== 'overview' ? '<p class="sub">Loading…</p>' : ''; }
 
 function overview() {
-  const s = state.data.systemStatus;
-  const o = state.data.ops || state.data.summary;
-  const workspaceCards = [
-    ["UGC Affiliate", "Research → Produkte → Links → Creatives → Publishing → Conversions", "cyan", "radar"],
-    ["Clipping Studio", "Discovery → Kandidaten → Analyse → Clips → Review → Export", "violet", "clipping"],
-    ["Creator Revenue", "Channel → Content → Uploads → Live → Community → Analytics", "green", "youtube"],
-    ["Amazon KDP", "Research → Inhalt → Layout → Qualität → Upload → Reports", "gold", "content"]
-  ];
-  const plugins = ["Research & Quellen", "Browser & Discovery", "Video-Produktion", "Build & Design", "Voiceover & Musik", "Clipping & Transkription", "Publishing Scheduler", "Analytics & Reports", "Affiliate & Kampagnen", "Skillbibliothek", "Automatisierung & Selbstheilung", "Multi-Account & Datenschutz"];
-  const workspaceHtml = workspaceCards.map(([name, flow, tone, view]) => '<button class="workspace-card '+tone+'" data-view="'+view+'"><div class="workspace-card-head"><span class="workspace-icon">'+(tone === "cyan" ? "⌁" : tone === "violet" ? "▣" : tone === "green" ? "▷" : "▤")+'</span><strong>'+name+'</strong><span class="workspace-arrow">↗</span></div><p>'+flow+'</p></button>').join("");
-  const pluginHtml = plugins.map((p, i) => '<span class="plugin-chip p'+(i % 4)+'">'+esc(p)+'</span>').join("");
-  return ownerCockpit.overview(state.data.ownerSnapshot?.workspaceId === state.workspaceId && !state.loading ? state.data.ownerSnapshot : null, esc) + '<details class="owner-legacy"><summary>Plugin-Ökosystem und bisherige Übersicht</summary><section class="neon-hero"><div class="hero-kicker">ZENTRALE STEUERUNG · LOKALE KI-PLATTFORM</div><div class="hero-title-row"><div><h1>PLUGIN-ÖKOSYSTEM</h1><p>Gemeinsame, wiederverwendbare KI-Plugins für alle 4 Workspaces</p></div><div class="hero-orb"><span>UGC</span><b>OS</b><small>CEO · Agenten · Freigaben · Audit-Log</small></div></div><div class="workspace-grid">'+workspaceHtml+'</div><div class="plugin-ribbon"><strong>Geteilte Plugin-Power</strong><span>◆ Einheitlich</span><span>◆ Wiederverwendbar</span><span>◆ Zentral gesteuert</span><span>◆ In alle Workflows integriert</span></div><div class="plugin-list">'+pluginHtml+'</div></section>' +
-  heading("Deine zentrale Steuerung","Live-Daten aus dem Backend. Produkte, Creator, Kampagnen und Aufgaben werden in PostgreSQL gespeichert.", button("Aktualisieren","refresh",true)) +
-  '<div class="stats">' +
-    stat("Datenbank", s ? s.status : "—", s ? "Version "+s.version : "wird geprüft", "◈") +
-    stat("Workflows", o && o.summary ? o.summary.workflows : "—", "Gespeichert", "⌁") +
-    stat("Offene Incidents", o && o.summary ? o.summary.incidents : "—", "Systemgesundheit", "⚠") +
-    stat("Content-Ideen", o && o.summary ? o.summary.ideas : "—", "Gespeichert", "✦") +
-  '</div>' +
-  '<div class="notice">Frontend mit Backend verbunden. Daten werden in PostgreSQL persistiert. Integrationen zeigen den echten Status aus <code>/api/integrations</code>.</div>' +
-  '</details>' + loadingBlock();
+  // Command center is primary. Legacy/secondary functions remain reachable via sidebar "Weitere Module".
+  return ownerCockpit.overview(state.data.ownerSnapshot?.workspaceId === state.workspaceId && !state.loading ? state.data.ownerSnapshot : null, esc);
 }
 
 function radar() {
@@ -876,7 +898,7 @@ function agents() {
       (!task.orchestrationId && task.status === "queued" ? ' <button class="btn" type="button" data-action="agent-task-run" data-id="'+esc(task.id)+'">Orchestrierung starten</button>' : '')+
       (ready?'<button class="btn" type="button" data-action="agent-task-run-manual" data-id="'+esc(task.id)+'">Ausführen</button>':'')+'</p>'+
       (task.error?'<p role="alert">'+esc(task.error)+'</p>':'')+
-      (output?'<details><summary>'+esc(label)+'</summary><pre style="white-space:pre-wrap;overflow-wrap:anywhere">'+esc(JSON.stringify(output,null,2))+'</pre></details>':'')+
+      (output?'<details><summary>'+esc(label)+'</summary><pre class="pre-wrap">'+esc(JSON.stringify(output,null,2))+'</pre></details>':'')+
       '</article>';
   }).join("");
   const specialists = agents.filter(a=>a.enabled && ["finance", "affiliate-monitoring"].includes(a.role));
@@ -1138,7 +1160,7 @@ function mediaPanel() {
     '<form id="media-upload-form" class="field-grid"><div class="field full"><label>Video/audio file</label><input id="media-file" name="file" type="file" accept="video/*,audio/*" required></div><div class="field"><button class="btn primary" type="submit">Upload</button></div></form>' +
     '<form id="media-job-form" class="field-grid"><div class="field full"><label>Uploaded file name</label><input id="media-name" name="name" value="'+esc(assetName)+'" required></div><div class="field"><label>Language</label><select id="media-language" name="language">'+MEDIA_LANGUAGES.map((l) => '<option value="'+l+'"'+(l === "auto" ? ' selected' : '')+'>'+l+'</option>').join("")+'</select></div><div class="field"><button class="btn" type="submit">Start transcription job</button></div><div class="field"><button class="btn" type="button" data-action="media-preview">Preview file</button></div></form>' +
     '<div class="metrics"><div><small>Job</small><b>'+esc(job && job.id || "—")+'</b></div><div><small>Stage</small><b>'+stage+'</b></div><div><small>Progress</small><b>'+progress+'</b></div></div>' + controls +
-    (media.previewUrl ? '<video controls style="max-width:100%" src="'+esc(media.previewUrl)+'"></video>' : '<p class="sub">No preview loaded. Preview uses GET /api/media/files/:name.</p>') +
+    (media.previewUrl ? '<video controls class="max-w-full" src="'+esc(media.previewUrl)+'"></video>' : '<p class="sub">No preview loaded. Preview uses GET /api/media/files/:name.</p>') +
     '<h3>Subtitle preview</h3><textarea id="media-subtitle-text" rows="5" readonly>'+esc(media.subtitles || "")+'</textarea>' +
     '<form id="media-highlights-form" class="field-grid"><div class="field full"><label>Keywords (comma separated)</label><input id="media-keywords" name="keywords"></div><div class="field"><button class="btn" type="submit">Detect highlights</button></div><div class="field"><button class="btn" type="button" data-action="media-subtitles">Write SRT</button></div></form>' +
     '<h3>Highlight selection</h3>'+highlights+
@@ -1218,7 +1240,7 @@ function agentBrowser() {
       '<div class="field"><button class="btn" data-action="browser-close-session">Close session</button></div>' +
     '</div>' +
     '<div class="panel"><h3>Tabs</h3>'+tabsHtml+'</div>' +
-    (screen && screen.base64 ? '<img alt="browser screenshot" style="max-width:100%;border:1px solid #333" src="data:'+esc(screen.mimeType||'image/png')+';base64,'+screen.base64+'">' : '<div class="panel">No screenshot (runtime may be blocked).</div>') +
+    (screen && screen.base64 ? '<img alt="browser screenshot" class="max-w-full border-subtle" src="data:'+esc(screen.mimeType||'image/png')+';base64,'+screen.base64+'">' : '<div class="panel">No screenshot (runtime may be blocked).</div>') +
     '</section>' +
     '<section class="panel"><h2>Page actions</h2><div class="field-grid">' +
       '<div class="field full"><label>Selector</label><input id="browser-selector" placeholder="css selector"></div>' +
@@ -1481,7 +1503,96 @@ async function sendChatMessage(provider, message) {
   }
 }
 
-const views = {setup:setupCenter,overview,radar,creators,campaigns,scripts,clipping,youtube,phaseg,content,calendar,analytics,agents,integrations,"api-integrations":apiIntegrationCenter,"ai-chat":aiChat,"agent-browser":agentBrowser};
+
+function strategy() {
+  const d = state.data.ownerSnapshot || {};
+  const revenue = d.revenue?.totalCommissionCents;
+  const goals = Array.isArray(state.data.goals) ? state.data.goals : null;
+  return heading("Strategie & Ziele","Ziele und Kennzahlen aus echten Workspace-Daten. Keine erfundenen Zielwerte.", button("Aktualisieren","refresh",true)) +
+    '<div class="stats">'+
+      stat("Umsatz gesamt (IST)", revenue===undefined||revenue===null?"—": "€ "+(Number(revenue)/100).toLocaleString("de-DE",{maximumFractionDigits:0}), revenue===undefined||revenue===null?"UNBEKANNT":"Erfasste Provisionen","€")+
+      stat("Gewinn MTD","—","UNBEKANNT (keine Kostenbasis)","↗")+
+      stat("Zielerreichung","—","UNBEKANNT (keine Ziele erfasst)","◎")+
+      stat("Offene Freigaben", d.summary?.summary?.pendingApprovals ?? "—", "IST aus Summary","✓")+
+    '</div>' +
+    '<section class="panel"><h2>Ziele</h2>' + (goals && goals.length ? '<div class="table-wrap"><table class="table"><thead><tr><th>Ziel</th><th>Status</th><th>Wert</th></tr></thead><tbody>'+goals.map(g=>'<tr><td>'+esc(g.name||g.title||g.id)+'</td><td>'+esc(g.status||"—")+'</td><td>'+esc(g.targetValue??"—")+'</td></tr>').join("")+'</tbody></table></div>' : '<p class="sub">Keine Ziele im Backend gespeichert. Anzeige bleibt leer statt Beispielwerte zu zeigen.</p>') + '</section>' +
+    '<section class="panel"><h2>Strategie-Hinweise (datenbasiert)</h2><p class="sub">Empfehlungen werden nur aus verifizierten Workspace-Signalen abgeleitet. Bei fehlenden Daten: UNBEKANNT.</p><ul class="exception-list">'+
+      ((d.stop?.active===true)?'<li class="exception-item"><span class="dot red"></span><span>STOP aktiv — Strategieausführung blockiert.</span></li>':'')+
+      ((Number(d.summary?.summary?.pendingApprovals)>0)?'<li class="exception-item"><span class="dot orange"></span><span>Offene Freigaben blockieren operative Umsetzung.</span></li>':'')+
+      ((d.stop?.active!==true && !Number(d.summary?.summary?.pendingApprovals))?'<li class="exception-item"><span class="dot gray"></span><span>Keine kritischen Blocker aus den abgefragten Quellen.</span></li>':'')+
+    '</ul></section>' + loadingBlock();
+}
+function decisions() {
+  const rows = Array.isArray(state.data.approvals) ? state.data.approvals : [];
+  const pending = rows.filter(r => String(r.status||'').toLowerCase() === 'pending' || (!r.decidedAt && !r.status) || r.status==='PENDING');
+  const body = rows.length ? '<section class="panel"><div class="table-wrap"><table class="table"><thead><tr><th>Titel/Typ</th><th>Status</th><th>Erstellt</th><th>Aktion</th></tr></thead><tbody>'+rows.map(r=>{
+    const st = String(r.status||'pending');
+    const isPending = st.toLowerCase()==='pending';
+    return '<tr><td>'+esc(r.title||r.actionType||r.type||r.id)+'</td><td>'+tag(st, st==='approved'?'green':st==='rejected'?'red':'orange')+'</td><td>'+esc(r.createdAt?new Date(r.createdAt).toLocaleString():"—")+'</td><td>'+(isPending?'<button class="btn" data-action="approval-approve" data-id="'+esc(r.id)+'">Freigeben</button> <button class="btn" data-action="approval-reject" data-id="'+esc(r.id)+'">Ablehnen</button>':'—')+'</td></tr>';
+  }).join("")+'</tbody></table></div></section>' : '<section class="panel"><p class="sub">Keine Freigaben geladen. Leerer Zustand = keine erfassten Freigaben oder kein Zugriff.</p></section>';
+  return heading("Entscheidungen","Reale Freigaben aus /api/approvals. Aktionen nutzen bestehende Backend-Endpunkte.", button("Aktualisieren","refresh",true)) +
+    '<div class="stats">'+stat("Offen", pending.length, "IST", "✓")+stat("Gesamt", rows.length, "IST", "▤")+stat("Genehmigt", rows.filter(r=>String(r.status).toLowerCase()==='approved').length, "IST","✓")+stat("Abgelehnt", rows.filter(r=>String(r.status).toLowerCase()==='rejected').length, "IST","×")+'</div>' +
+    body + loadingBlock();
+}
+function risks() {
+  const incidents = Array.isArray(state.data.incidents) ? state.data.incidents : [];
+  const open = incidents.filter(i => i.status === 'open');
+  const body = incidents.length ? '<section class="panel"><div class="table-wrap"><table class="table"><thead><tr><th>Incident</th><th>Schweregrad</th><th>Status</th><th>Erkannt</th></tr></thead><tbody>'+incidents.map(i=>'<tr><td>'+esc(i.title||i.type||i.id)+'</td><td>'+esc(i.severity||"—")+'</td><td>'+tag(i.status||"open", i.status==='open'?'orange':'green')+'</td><td>'+esc(i.detectedAt?new Date(i.detectedAt).toLocaleString():"—")+'</td></tr>').join("")+'</tbody></table></div></section>' : '<section class="panel"><p class="sub">Keine Incidents geladen.</p></section>';
+  return heading("Risiken","Incidents und Sicherheitsereignisse aus realen Backend-Endpunkten.") +
+    '<div class="stats">'+stat("Offene Incidents", open.length, "IST", "⚠")+stat("Gesamt", incidents.length, "IST", "▤")+stat("STOP", (state.data.ownerSnapshot?.stop?.active===true?"AKTIV":state.data.ownerSnapshot?.stop?.active===false?"INAKTIV":"UNBEKANNT"), "Backend-Status", "■")+'</div>' +
+    body + loadingBlock();
+}
+function business() {
+  const d = state.data.ownerSnapshot || {};
+  const rev = d.revenue?.totalCommissionCents;
+  const revText = Number.isSafeInteger(rev) ? "€ "+(rev/100).toLocaleString("de-DE",{maximumFractionDigits:0}) : "—";
+  const card = (name,desc,metric,meta,view,statusCls,planned) => '<article class="panel business-card '+(planned?'planned':'')+'" data-view="'+esc(view)+'"><div class="b-head"><span class="b-name">'+esc(name)+'</span><span class="tag '+(planned?'gray':statusCls)+'">'+esc(planned?'GEPLANT':(statusCls==='green'?'Verbunden':'Status offen'))+'</span></div><p class="sub">'+esc(desc)+'</p><div class="b-metric '+(metric==='—'?'unknown':'')+'">'+esc(metric)+'</div><div class="b-sub">'+esc(meta)+'</div></article>';
+  return heading("Geschäftsübersicht","Reale Bereiche und Status. Keine erfundenen Umsätze.", button("Aktualisieren","refresh",true)) +
+    '<div class="owner-business" class="grid-2">' +
+      card("UGC Affiliate","Produkte, Creators, Kampagnen, Affiliate-Links",revText, Number.isSafeInteger(rev)?"IST (erfasste Provisionen)":"UNBEKANNT","radar","green",false) +
+      card("Creator Revenue","YouTube/Creator-Workflows und Publishing", "—","UNBEKANNT (keine Kanaldaten verknüpft)","youtube","green",false) +
+      card("Clipping","Clipping-Workflows, Media-Jobs, Exporte","—","UNBEKANNT (keine Renditedaten)","clipping","green",false) +
+      card("Amazon KDP","KDP-Pipeline ist geplant und nicht verbunden.","—","GEPLANT · nicht verbunden · keine Daten","kdp","gray",true) +
+    '</div>' + loadingBlock();
+}
+function kdp() {
+  return heading("Amazon KDP","Geplanter Geschäftsbereich. Keine Fake-Daten, keine Verbindung vor Implementierung.") +
+    '<section class="panel"><span class="tag gray">GEPLANT</span><h2 class="mt-10">Noch nicht verbunden</h2><p class="sub">Amazon KDP ist in der Roadmap als geplanter Bereich markiert. Es werden keine Umsätze, Listings oder Veröffentlichungen angezeigt, solange keine verifizierte Integration existiert.</p></section>' +
+    '<div class="stats">'+stat("Status","GEPLANT","Nicht implementiert","▤")+stat("Umsatz","—","UNBEKANNT","€")+stat("Listings","—","UNBEKANNT","▤")+stat("Verbindung","—","Nicht verbunden","⚡")+'</div>' + loadingBlock();
+}
+function jobs() {
+  const q = state.data.engine?.queue?.counts || state.data.ops?.queue?.counts || {};
+  return heading("Jobs & Prozesse","Echte Queue-/Engine-/Operations-Daten.", button("Aktualisieren","refresh",true)) +
+    enginePanel() + phaseJOperationsPanel() + phaseJHistoryPanel() +
+    '<section class="panel"><h2>Queue-Überblick</h2><div class="stats">'+
+      stat("Queued", q.queued ?? "—","IST","◷")+stat("Running", q.running ?? "—","IST","▶")+stat("Retry/Wait", q.retryWait ?? "—","IST","↻")+stat("Dead letter", q.deadLetter ?? "—","IST","⚠")+
+    '</div></section>' + loadingBlock();
+}
+function assets() {
+  const assets = Array.isArray(state.data.assets) ? state.data.assets : [];
+  return heading("Ressourcen & Assets","Persistierte Assets aus /api/assets.", button("Aktualisieren","refresh",true)) +
+    '<div class="stats">'+stat("Assets", assets.length, "IST", "◫")+stat("Workflows", (state.data.workflows||[]).length || "—", "geladen wenn vorhanden","⚙")+stat("Posts", (state.data.contentPosts||[]).length || "—", "geladen wenn vorhanden","✳")+'</div>' +
+    (assets.length ? '<section class="panel"><div class="table-wrap"><table class="table"><thead><tr><th>Name</th><th>Typ</th><th>Status</th></tr></thead><tbody>'+assets.map(a=>'<tr><td>'+esc(a.name||a.title||a.id)+'</td><td>'+esc(a.type||a.kind||"—")+'</td><td>'+esc(a.status||"—")+'</td></tr>').join("")+'</tbody></table></div></section>' : '<section class="panel"><p class="sub">Keine Assets geladen. Leerer Zustand = keine erfassten Assets oder Endpoint nicht verfügbar.</p></section>') + loadingBlock();
+}
+function knowledge() { return knowledgePanel() + loadingBlock(); }
+function system() {
+  return heading("Systemkontrolle","STOP, Runtime, Sicherheit und Betrieb. Nur echte Backend-Zustände.") +
+    '<div class="notice">STOP nutzt den bestehenden Backend-Kill-Switch. Keine kosmetische UI.</div>' +
+    phaseIHealthPanel() + phaseJOperationsPanel() + enginePanel() + aiPanel() + loadingBlock();
+}
+function audit() {
+  const events = Array.isArray(state.data.securityEvents) ? state.data.securityEvents : [];
+  return heading("Audit & Protokolle","Sicherheits- und Betriebsereignisse aus dem Workspace.", button("Aktualisieren","refresh",true)) +
+    (events.length ? '<section class="panel"><div class="table-wrap"><table class="table"><thead><tr><th>Zeit</th><th>Typ</th><th>Ergebnis</th></tr></thead><tbody>'+events.slice(0,100).map(e=>'<tr><td>'+esc(e.createdAt?new Date(e.createdAt).toLocaleString():"—")+'</td><td>'+esc(e.type||e.action||"—")+'</td><td>'+esc(e.result||e.status||"—")+'</td></tr>').join("")+'</tbody></table></div></section>' : '<section class="panel"><p class="sub">Keine Audit-Ereignisse geladen. Endpoint /api/security/events wird beim Öffnen abgefragt.</p></section>') + loadingBlock();
+}
+function help() {
+  return heading("Hilfe & Dokumentation","Betriebsdokumentation und sichere Nutzung des Owner Cockpits.") +
+    '<section class="panel"><h2>Sicherheit</h2><ul class="exception-list"><li class="exception-item"><span class="dot red"></span><span>STOP blockiert autonome Ausführung über den echten Backend-Kill-Switch.</span></li><li class="exception-item"><span class="dot orange"></span><span>Freigaben sind erforderlich, bevor sensible Aktionen ausgeführt werden.</span></li><li class="exception-item"><span class="dot gray"></span><span>Keine bezahlten Provider, kein Publishing, keine Produktion ohne explizite Freigabe.</span></li></ul></section>' +
+    '<section class="panel"><h2>Wahrheitsregeln</h2><p class="sub">Kennzahlen werden nur als IST/UNBEKANNT/BLOCKIERT/GEPLANT angezeigt. Leere Zustände bleiben leer. Keine Beispielumsätze als echte Daten.</p></section>' +
+    '<section class="panel"><h2>Navigation</h2><p class="sub">Die sechs Hauptgruppen entsprechen der Design-Referenz: Kommandozentrale, Freigaben, Geschäftsbereiche, Betrieb, Wissen &amp; Assistent, Governance.</p></section>' + loadingBlock();
+}
+const views = {setup:setupCenter,overview,radar,creators,campaigns,scripts,clipping,youtube,phaseg,content,calendar,analytics,agents,integrations,"api-integrations":apiIntegrationCenter,"ai-chat":aiChat,"agent-browser":agentBrowser,strategy,decisions,risks,business,kdp,jobs,assets,knowledge,system,audit,help};
+
 
 function renderAuth() {
   ownerCockpit.shell(state.user, state.workspaces.find(w => w.id === state.workspaceId), state.loading ? null : state.data.ownerSnapshot);
@@ -1511,6 +1622,7 @@ function renderPage() {
   const page = $("#page");
   if (!page) { if (window && window.location) window.location.reload(); return; }
   page.hidden = false;
+  document.body.dataset.view = state.view || "";
   const errorBanner = state.error
     ? '<div class="notice" role="alert">Data could not be refreshed: '+esc(state.error)+'. Displayed values may be out of date.</div>'
     : '';
@@ -1522,9 +1634,10 @@ function renderPage() {
   const badge = $("#live-badge");
   if (badge) {
     badge.textContent = state.error ? '● STALE DATA' : state.loading ? '● LOADING' : '● WORKSPACE DATA';
-    badge.style.color = state.error ? '#ff8a8a' : '';
+    badge.classList.toggle('is-error', Boolean(state.error));
   }
   const crumb = $("#crumb"); if (crumb) crumb.textContent = titles[state.view]||"Overview";
+  const avTop = $("#profile-avatar-top"); if (avTop) { const n=(state.user?.name||state.user?.email||"—").trim(); avTop.textContent=(n.slice(0,1)||"—").toUpperCase(); }
   document.querySelectorAll(".nav[data-view]").forEach(b=>{b.classList.toggle("active",b.dataset.view===state.view);b.setAttribute("aria-current",b.dataset.view===state.view?"page":"false");});
   const sb = $("#sidebar"); if (sb) sb.classList.remove("open");
 }
@@ -2534,7 +2647,6 @@ async function boot() {
   ownerCockpit.bind();
   wireEvents();
   installAutofill();
-  const prof = document.querySelector(".profile"); if (prof && !prof.querySelector("[data-action=logout]")) { const b=document.createElement("button"); b.className="btn"; b.dataset.action="logout"; b.textContent="Logout"; prof.appendChild(b); }
   const fragment = new URLSearchParams(window.location.hash.slice(1));
   if (fragment.has("resetToken")) {
     resetToken = fragment.get("resetToken") || "";
@@ -2549,7 +2661,8 @@ async function boot() {
   updateProfile();
   await loadProductCount();
   await loadControlStatus();
-  await loadView("setup");
+  // Restore into command center by default; setup is reachable from nav.
+  await loadView("overview");
 }
 
 boot();
