@@ -201,7 +201,7 @@ async function loadControlStatus() {
 }
 
 function authScreen() {
-  return '<div class="page auth-wrap"><section class="panel"><h2>Sign in</h2><form id="login-form" class="field-grid"><div class="field full"><label>Email</label><input name="email" type="email" required></div><div class="field full"><label>Password</label><input name="password" type="password" required></div><div class="field full"><button class="btn primary" type="submit">Login</button></div></form><p class="sub">No account? <a href="#" id="show-signup">Sign up</a></p><div id="auth-msg" class="sub" role="status">'+esc(state.authMessage)+'</div></section></div>';
+  return '<div class="page auth-wrap"><section class="panel"><h2>Sign in</h2><form id="login-form" class="field-grid"><div class="field full"><label>Email</label><input name="email" type="email" required></div><div class="field full"><label>Password</label><input name="password" type="password" required></div><div class="field full"><button class="btn primary" type="submit">Login</button></div></form><p class="sub"><a href="#" id="show-forgot">Passwort vergessen?</a></p><p class="sub">No account? <a href="#" id="show-signup">Sign up</a></p><div id="auth-msg" class="sub" role="status">'+esc(state.authMessage)+'</div></section></div>';
 }
 
 function signupScreen() {
@@ -209,6 +209,37 @@ function signupScreen() {
 }
 
 let authMode = "login";
+let resetToken = "";
+function recoveryScreen() {
+  const reset = authMode === "reset";
+  return '<div class="page auth-wrap"><section class="panel"><h2>'+(reset?'Neues Passwort':'Passwort vergessen')+'</h2><form id="recovery-form" class="field-grid">'+(reset?'<div class="field full"><label for="reset-password">Neues Passwort (mindestens 10 Zeichen)</label><input id="reset-password" name="password" type="password" autocomplete="new-password" minlength="10" maxlength="200" required></div><div class="field full"><label for="reset-confirm">Passwort wiederholen</label><input id="reset-confirm" name="confirm" type="password" autocomplete="new-password" required></div>':'<div class="field full"><label for="recovery-email">E-Mail</label><input id="recovery-email" name="email" type="email" autocomplete="email" required></div>')+'<div class="field full"><button class="btn primary" type="submit">'+(reset?'Passwort speichern':'Reset-Link anfordern')+'</button></div></form><p><a href="#" id="show-login">Zur Anmeldung</a></p><div id="auth-msg" role="status">'+esc(state.authMessage)+'</div></section></div>';
+}
+async function handleRecovery(e) {
+  e.preventDefault();
+  const form = e.target;
+  const d = Object.fromEntries(new FormData(form));
+  const button = form.querySelector('button[type="submit"]');
+  if (button.disabled) return;
+  button.disabled = true;
+  const msg = $("#auth-msg");
+  try {
+    if (authMode === "reset") {
+      if (!/^[a-f0-9]{64}$/.test(resetToken)) throw new Error("Reset-Link ungültig oder abgelaufen.");
+      if (d.password !== d.confirm) throw new Error("Passwörter stimmen nicht überein.");
+      await api("/api/auth/reset", {method:"POST",body:JSON.stringify({token:resetToken,password:d.password})});
+      resetToken = "";
+      clearSession();
+      authMode = "login";
+      state.authMessage = "Passwort geändert. Bitte erneut anmelden.";
+      renderAuth();
+    } else {
+      await api("/api/auth/forgot", {method:"POST",body:JSON.stringify({email:d.email})});
+      if (msg) msg.textContent = "Falls ein Konto existiert, wird ein Reset-Link angefordert.";
+    }
+  } catch (err) {
+    if (msg) msg.textContent = err?.status === 503 ? "Passwort-Wiederherstellung ist derzeit nicht verfügbar." : errorText(err);
+  } finally { button.disabled = false; }
+}
 
 async function afterAuth() {
   const ok = await loadMe();
@@ -1455,7 +1486,7 @@ const views = {setup:setupCenter,overview,radar,creators,campaigns,scripts,clipp
 function renderAuth() {
   ownerCockpit.shell(state.user, state.workspaces.find(w => w.id === state.workspaceId), state.loading ? null : state.data.ownerSnapshot);
   const auth = $("#auth-container");
-  const markup = authMode === "login" ? authScreen() : signupScreen();
+  const markup = authMode === "login" ? authScreen() : authMode === "signup" ? signupScreen() : recoveryScreen();
   if (auth) {
     auth.innerHTML = markup;
     auth.hidden = false;
@@ -1465,9 +1496,11 @@ function renderAuth() {
     const page = $("#page");
     if (page) { page.innerHTML = markup; page.hidden = false; }
   }
+  const rf = $("#recovery-form"); if (rf) rf.addEventListener("submit", handleRecovery);
+  const fg = $("#show-forgot"); if (fg) fg.addEventListener("click", e=>{e.preventDefault(); authMode="forgot"; state.authMessage=""; renderAuth();});
   const lf = $("#login-form"); if (lf) lf.addEventListener("submit", handleLogin);
   const sf = $("#signup-form"); if (sf) sf.addEventListener("submit", handleSignup);
-  const sl = $("#show-login"); if (sl) sl.addEventListener("click", (e)=>{e.preventDefault(); authMode="login"; renderAuth();});
+  const sl = $("#show-login"); if (sl) sl.addEventListener("click", (e)=>{e.preventDefault(); authMode="login"; resetToken=""; state.authMessage=""; renderAuth();});
   const ss = $("#show-signup"); if (ss) ss.addEventListener("click", (e)=>{e.preventDefault(); authMode="signup"; renderAuth();});
 }
 
@@ -2502,6 +2535,15 @@ async function boot() {
   wireEvents();
   installAutofill();
   const prof = document.querySelector(".profile"); if (prof && !prof.querySelector("[data-action=logout]")) { const b=document.createElement("button"); b.className="btn"; b.dataset.action="logout"; b.textContent="Logout"; prof.appendChild(b); }
+  const fragment = new URLSearchParams(window.location.hash.slice(1));
+  if (fragment.has("resetToken")) {
+    resetToken = fragment.get("resetToken") || "";
+    window.history.replaceState(null, "", "/");
+    clearSession();
+    authMode = "reset";
+    renderAuth();
+    return;
+  }
   const ok = await loadMe();
   if (!ok) { renderAuth(); return; }
   updateProfile();
