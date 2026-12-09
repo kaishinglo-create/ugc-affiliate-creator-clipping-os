@@ -46,7 +46,7 @@ DECLARE
   v_existing "MediaReservation"%ROWTYPE;
   v_id TEXT;
 BEGIN
-  IF p_workspace_id IS NULL OR p_workspace_id <> current_setting('app.current_workspace_id', true)
+  IF p_workspace_id IS NULL OR p_workspace_id IS DISTINCT FROM nullif(current_setting('app.current_workspace_id', true), '')
      OR length(p_workspace_id) < 1 OR length(p_workspace_id) > 64
      OR p_key IS NULL OR length(p_key) < 1 OR length(p_key) > 160
      OR p_bytes IS NULL OR p_bytes < 1 OR p_bytes > 40000000 THEN
@@ -80,5 +80,6 @@ END;
 $function$;
 REVOKE ALL ON FUNCTION reserve_media_buffer(TEXT,TEXT,INTEGER) FROM PUBLIC;
 -- Allow only the runtime's non-superuser role to call the privileged operation.
--- This role is provisioned in CI and for the production application.
-GRANT EXECUTE ON FUNCTION reserve_media_buffer(TEXT,TEXT,INTEGER) TO ugc_os_app;
+-- Grant only to application roles explicitly provisioned by the operator.
+-- CI grants ugc_os_app in its isolated test database; production grant is a
+-- separate reviewed rollout decision. No PUBLIC execute access.
