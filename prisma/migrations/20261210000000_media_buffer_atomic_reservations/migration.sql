@@ -13,10 +13,13 @@ INSERT INTO "MediaBufferQuota" ("id", "reservedBytes") VALUES ('global', 0);
 REVOKE ALL ON TABLE "MediaBufferQuota" FROM PUBLIC;
 ALTER TABLE "MediaBufferQuota" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "MediaBufferQuota" FORCE ROW LEVEL SECURITY;
+-- The migration/function owner needs access even under FORCE RLS.
+-- Production runtime must be a distinct non-owner role.
+CREATE POLICY "MediaBufferQuota_owner" ON "MediaBufferQuota" TO CURRENT_USER USING (true) WITH CHECK (true);
 
 CREATE TABLE "MediaReservation" (
   "id" TEXT NOT NULL PRIMARY KEY,
-  "workspaceId" TEXT NOT NULL REFERENCES "Workspace"("id") ON DELETE RESTRICT,
+  "workspaceId" TEXT NOT NULL REFERENCES "Workspace"("id") ON DELETE RESTRICT ON UPDATE CASCADE,
   "idempotencyKey" TEXT NOT NULL,
   "reservedBytes" INTEGER NOT NULL,
   "status" TEXT NOT NULL DEFAULT 'RESERVED',
@@ -31,6 +34,8 @@ ALTER TABLE "MediaReservation" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "MediaReservation" FORCE ROW LEVEL SECURITY;
 CREATE POLICY "MediaReservation_workspace_isolation" ON "MediaReservation"
   FOR SELECT USING ("workspaceId" = current_workspace_id());
+CREATE POLICY "MediaReservation_owner_insert" ON "MediaReservation" FOR INSERT TO CURRENT_USER
+  WITH CHECK ("workspaceId" = current_workspace_id());
 
 -- All writes to the ledger go through this atomic, workspace-scoped operation.
 -- It locks the singleton before checking global space, and repeats return for
@@ -39,7 +44,7 @@ CREATE POLICY "MediaReservation_workspace_isolation" ON "MediaReservation"
 CREATE FUNCTION reserve_media_buffer(p_workspace_id TEXT, p_key TEXT, p_bytes INTEGER)
 RETURNS TABLE ("reservationId" TEXT, "reservedBytes" INTEGER)
 LANGUAGE plpgsql SECURITY DEFINER
-SET search_path = pg_catalog, public
+SET search_path = pg_catalog, public, pg_temp
 AS $function$
 DECLARE
   v_current BIGINT;
@@ -70,7 +75,7 @@ BEGIN
     RAISE EXCEPTION 'MEDIA_BUFFER_FULL';
   END IF;
   -- An opaque identifier; not an authorization credential.
-  v_id := md5(random()::text || clock_timestamp()::text || p_workspace_id || p_key);
+  v_id := gen_random_uuid()::text;
   INSERT INTO public."MediaReservation" ("id", "workspaceId", "idempotencyKey", "reservedBytes")
     VALUES (v_id, p_workspace_id, p_key, p_bytes);
   UPDATE public."MediaBufferQuota" SET "reservedBytes" = v_current + p_bytes,
