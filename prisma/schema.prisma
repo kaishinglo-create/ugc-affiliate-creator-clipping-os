@@ -82,6 +82,7 @@ model Workspace {
   apiIntegrationEvents ApiIntegrationEvent[]
   oauthAuthorizations  OAuthAuthorization[]
   mediaSources         MediaSource[]
+  mediaReservations    MediaReservation[]
   researchReports      ResearchReport[]
   qualityReports       QualityReport[]
   skills               Skill[]
@@ -1342,4 +1343,21 @@ model PasswordResetToken {
   expiresAt DateTime
   used Boolean @default(false)
   @@index([userId])
+}
+
+
+// A reservation is a workspace-owned claim against one shared cloud media pool.
+// Reserving is NOT evidence that an object was uploaded or that storage is provisioned.
+model MediaReservation {
+  id             String   @id @default(cuid())
+  workspaceId    String
+  idempotencyKey String
+  reservedBytes  Int
+  status         String   @default("RESERVED")
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  workspace      Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@unique([workspaceId, idempotencyKey])
+  @@index([workspaceId, status])
 }
