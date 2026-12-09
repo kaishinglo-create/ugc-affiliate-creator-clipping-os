@@ -2,7 +2,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://ugc-os-backend.onrender.com/api/:path*"
+      "destination": "https://ugc-os-staging-backend.onrender.com/api/:path*"
     }
   ],
   "installCommand": "npm ci --ignore-scripts",
