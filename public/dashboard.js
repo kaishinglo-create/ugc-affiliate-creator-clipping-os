@@ -10,7 +10,7 @@ globalThis.ownerCockpit = (() => {
     if (stop) stop.dataset.truth = data?.stop?.active === false ? "clear" : "warning";
 
     // Show/hide STOP control buttons based on stop state
-    const control_container = document.querySelector('.owner-stop-control');
+    const control_container = document.getElementById('owner-stop-control');
     const btn_deactivate = document.getElementById('stop-deactivate');
     const btn_activate = document.getElementById('stop-activate');
 
