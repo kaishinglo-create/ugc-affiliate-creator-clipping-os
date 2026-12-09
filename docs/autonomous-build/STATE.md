@@ -1,3 +1,7 @@
+## PR #137 — no automatic Vercel deployments
+
+The owner keeps the previously pinned Vercel frontend deployment as a static existing release, but PR #137 and subsequent Git commits must not automatically deploy to Vercel. `vercel.json` now sets `git.deploymentEnabled=false`; CI and Render/Neon workflows remain unchanged. Vercel's historical rate-limit commit status cannot be erased retroactively and should not be mistaken for a failing code test. No production rollout, domain change, or new paid resource was performed by this PR.
+
 ## Hybrid media archive — CI pending
 
 PR #136 merged. Owner permits optional USB archive; compute stays cloud-only. Added design and pure buffer capacity preflight with eight test cases. No storage provisioning, atomic reservations, device sync or deletion implemented. No live changes.
