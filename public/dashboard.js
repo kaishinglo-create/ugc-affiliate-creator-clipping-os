@@ -8,6 +8,22 @@ globalThis.ownerCockpit = (() => {
     set("owner-health", "System: " + (data?.status?.db === true ? "DB erreichbar" : data?.status?.db === false ? "DB gestört" : "UNBEKANNT"));
     const stop = document.getElementById("owner-stop");
     if (stop) stop.dataset.truth = data?.stop?.active === false ? "clear" : "warning";
+    // Show/hide STOP control buttons based on stop state
+    const control_container = document.getElementById('owner-stop-control');
+    const btn_deactivate = document.getElementById('stop-deactivate');
+    const btn_activate = document.getElementById('stop-activate');
+
+    if (control_container && btn_deactivate && btn_activate) {
+      const is_active = data?.stop?.active === true;
+      const is_inactive = data?.stop?.active === false;
+
+      const role = session && workspace ? workspace.role : null;
+      const can_activate = role === 'OWNER' || role === 'ADMIN';
+      const can_deactivate = role === 'OWNER';
+      btn_deactivate.hidden = !(is_active && can_deactivate);
+      btn_activate.hidden = !(is_inactive && can_activate);
+      control_container.hidden = btn_deactivate.hidden && btn_activate.hidden;
+    }
   }
   function bind() {
     const toggle = document.getElementById("owner-assistant-toggle");
