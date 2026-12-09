@@ -1546,7 +1546,9 @@ async function wireEvents() {
         if (!window.confirm(prompt)) return;
         a.disabled = true;
         try {
-          await api("/api/security/kill-switch/" + (activate ? "activate" : "deactivate"), {method:"POST",body:JSON.stringify({reason:"owner_control"})});
+          const options = {method:"POST",body:JSON.stringify({reason:"owner_control"})};
+          if (activate) await api("/api/security/kill-switch/activate", options);
+          else await api("/api/security/kill-switch/deactivate", options);
           const workspace = state.workspaceId;
           if (workspace !== state.workspaceId) return;
           await loadView(state.view);
