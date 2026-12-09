@@ -361,6 +361,7 @@ describe('frontend controls regression', () => {
 
   it('does not imply live rights or a live data feed from UI badges/actions', () => {
     expect(indexSource).toContain('id="live-badge"');
+    expect(indexSource).toContain('● LIVE');
     expect(dashboardSource).toContain('WORKSPACE LIVE');
     expect(appSource).toContain("'● WORKSPACE DATA'");
     expect(appSource).toContain('operator assertion, not as proof of verified rights');
@@ -374,6 +375,7 @@ describe('frontend controls regression', () => {
     const h = createHarness();
     h.hooks.state.user = { id: 'user-1' };
     h.hooks.state.view = 'phaseg';
+    h.hooks.state.data = {};
     h.hooks.renderPage();
     expect(h.elements.get('crumb')!.textContent).toBe('Phase G Studio');
   });

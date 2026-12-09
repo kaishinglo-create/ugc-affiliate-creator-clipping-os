@@ -1622,7 +1622,7 @@ function renderPage() {
   const page = $("#page");
   if (!page) { if (window && window.location) window.location.reload(); return; }
   page.hidden = false;
-  document.body.dataset.view = state.view || "";
+  if (typeof document !== 'undefined' && document.body && document.body.dataset) document.body.dataset.view = state.view || "";
   const errorBanner = state.error
     ? '<div class="notice" role="alert">Data could not be refreshed: '+esc(state.error)+'. Displayed values may be out of date.</div>'
     : '';
