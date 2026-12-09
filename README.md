@@ -1,5 +1,7 @@
 # UGC OS
 
+**Vercel-Preview:** [UGC OS öffnen](https://ugc-affiliate-creator-clipping-3wohwjykg.vercel.app)
+
 **UGC Affiliate Creator Clipping OS** ist eine lokal ausgerichtete Plattform für Content-Produktion und Erlösauswertung. Sie verbindet vier Arbeitsbereiche mit einer gemeinsamen Job-Queue, Medienverarbeitung und Freigabe. Ein Creator kann damit beispielsweise aus einem langen Video mehrere Kurzclips erstellen, sie für verschiedene Kanäle aufbereiten und nach der Veröffentlichung die importierten Leistungsdaten auswerten.
 
 ## Vier Arbeitsbereiche
