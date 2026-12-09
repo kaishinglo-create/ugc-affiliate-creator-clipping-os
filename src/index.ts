@@ -243,8 +243,8 @@ app.post('/api/auth/forgot', { config: { rateLimit: { max: 3, timeWindow: '1 min
   const user = await prisma.user.findUnique({ where: { email: parsed.data.email } });
   if (user) {
     const rawToken = await generateResetToken(user.id);
-    const resetUrl = new URL('/reset-password', origin);
-    resetUrl.searchParams.set('token', rawToken);
+    const resetUrl = new URL('/', origin);
+    resetUrl.hash = new URLSearchParams({ resetToken: rawToken }).toString();
     try {
       const delivery = await fetch('https://api.resend.com/emails', {
         method: 'POST',
