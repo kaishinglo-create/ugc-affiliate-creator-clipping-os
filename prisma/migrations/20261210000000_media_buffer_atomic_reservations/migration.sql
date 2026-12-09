@@ -16,7 +16,7 @@ ALTER TABLE "MediaBufferQuota" FORCE ROW LEVEL SECURITY;
 
 CREATE TABLE "MediaReservation" (
   "id" TEXT NOT NULL PRIMARY KEY,
-  "workspaceId" TEXT NOT NULL REFERENCES "Workspace"("id") ON DELETE CASCADE,
+  "workspaceId" TEXT NOT NULL REFERENCES "Workspace"("id") ON DELETE RESTRICT,
   "idempotencyKey" TEXT NOT NULL,
   "reservedBytes" INTEGER NOT NULL,
   "status" TEXT NOT NULL DEFAULT 'RESERVED',
