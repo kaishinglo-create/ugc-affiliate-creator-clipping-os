@@ -583,8 +583,9 @@ describe('frontend controls regression', () => {
     expect(indexSource).toContain('data-view="api-integrations"');
 
     const detailButton = { dataset: { action: 'api-integration-detail', provider: 'ollama_cloud' } };
-    await h.fire('click', { target: { closest: (selector: string) => selector.includes('data-view') ? null : detailButton }, preventDefault() {} });
-    expect(h.hooks.state.data.apiIntegrationDetail.key).toBe('ollama_cloud');
+    await h.fire('click', { target: { closest: (selector: string) => selector === '[data-action]' ? detailButton : null }, preventDefault() {} });
+    expect(h.calls.some((call) => call.url === '/api/api-integrations/ollama_cloud')).toBe(true);
+    expect(h.hooks.state.data.apiIntegrationDetail).toMatchObject({ key: 'ollama_cloud' });
 
     const form = h.ensure('api-integration-credential-form', 'FORM', { 'data-provider': 'ollama_cloud' });
     form.fields = { apiKey: 'frontend-secret-value' };
