@@ -1548,11 +1548,9 @@ async function wireEvents() {
         try {
           await api("/api/security/kill-switch/" + (activate ? "activate" : "deactivate"), {method:"POST",body:JSON.stringify({reason:"owner_control"})});
           const workspace = state.workspaceId;
-          const snapshot = await api("/api/owner/snapshot");
           if (workspace !== state.workspaceId) return;
-          state.data.ownerSnapshot = snapshot;
-          ownerCockpit.shell(state.user, state.workspace, snapshot);
-          toast(activate ? "STOP aktiviert" : "STOP deaktiviert");
+          await loadView(state.view);
+          if (workspace === state.workspaceId) toast(activate ? "STOP aktiviert" : "STOP deaktiviert");
         } finally { a.disabled = false; }
         return;
       }
