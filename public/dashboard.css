@@ -139,3 +139,11 @@ button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible,s
   .owner-command .owner-business>*{min-width:0}
   .owner-mobile button{font-size:11px;overflow-wrap:anywhere}
 }
+
+/* Three independent operational panels; keep mobile reading order. */
+.owner-command .owner-team-row{grid-template-columns:repeat(3,minmax(0,1fr))}
+.owner-team-row .panel{display:flex;flex-direction:column;align-items:flex-start}
+.owner-team-row .panel .btn{margin-top:auto}
+.owner-assistant-head .owner-assistant-close{margin-left:auto;flex-shrink:0}
+@media(max-width:1100px){.owner-command .owner-team-row{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:768px){.owner-command .owner-team-row{grid-template-columns:minmax(0,1fr)}}
