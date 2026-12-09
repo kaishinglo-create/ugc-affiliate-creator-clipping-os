@@ -1258,7 +1258,7 @@ app.get('/api/security/kill-switch', async (req, reply) => {
 
 app.post('/api/security/kill-switch/activate', async (req, reply) => {
   const ctx = await requireAuthWorkspace(req, reply);
-  if (!ctx) return;
+  if (!ctx || !requireOperatorRole(ctx, reply)) return;
   const body = (req.body ?? {}) as any;
   const reason = String(body.reason ?? 'manual').slice(0, 500);
   const { activateKillSwitch, logSecurityEvent } = await import('../lib/security.js');
@@ -1269,7 +1269,7 @@ app.post('/api/security/kill-switch/activate', async (req, reply) => {
 
 app.post('/api/security/kill-switch/deactivate', async (req, reply) => {
   const ctx = await requireAuthWorkspace(req, reply);
-  if (!ctx) return;
+  if (!ctx || !requireOperatorRole(ctx, reply)) return;
   const { deactivateKillSwitch, logSecurityEvent } = await import('../lib/security.js');
   await withWorkspaceTransaction(ctx.workspaceId, (tx: any) => deactivateKillSwitch(ctx.workspaceId, tx));
   await withWorkspaceTransaction(ctx.workspaceId, (tx: any) => logSecurityEvent(ctx.workspaceId, 'kill_switch_deactivated', 'success', tx, undefined, ctx.userId));
