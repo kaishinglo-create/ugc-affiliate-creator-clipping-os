@@ -102,7 +102,9 @@ try {
   await check('27 UGC dashboard is reachable and links the control center', async () => {
     const response = await fetch(UGC + '/');
     ok(response.status === 200, `UGC HTTP ${response.status}`);
-    ok((await response.text()).includes(`href="${BASE}/"`), 'no control link');
+    const html = await response.text();
+    const link = html.match(/<a\b[^>]*\bid="control-link"[^>]*>/)?.[0] || "";
+    ok(link.includes('href="#"') && link.includes('data-control-link="pending"') && link.includes('aria-disabled="true"'), 'missing fail-closed control link');
   });
 
   const ugcContext = await browser.newContext();
