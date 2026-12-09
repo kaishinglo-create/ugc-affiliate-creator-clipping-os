@@ -21,7 +21,7 @@ describe("Owner Cockpit P0 contracts", () => {
   });
   it("does not display another workspace's STOP state", () => {
     const elements = Object.fromEntries(["owner-workspace","owner-stop","owner-health"].map(id => [id, { textContent: "", dataset: {} }]));
-    runInNewContext(js + '\nownerCockpit.shell(true, {id:"a",name:"A"}, {workspaceId:"b",stop:{active:false}})', { document: { getElementById: (id: string) => elements[id] } });
+    runInNewContext(js + '\nownerCockpit.shell(true, {id:"a",name:"A"}, {workspaceId:"b",stop:{active:false}})', { document: { getElementById: (id: string) => elements[id], querySelector: () => null } });
     expect(elements["owner-stop"].textContent).toBe("STOP: UNBEKANNT");
   });
 });
