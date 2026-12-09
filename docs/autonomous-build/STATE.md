@@ -1,3 +1,11 @@
+## PR #137 — no automatic Vercel deployments
+
+The owner keeps the previously pinned Vercel frontend deployment as a static existing release, but PR #137 and subsequent Git commits must not automatically deploy to Vercel. `vercel.json` now sets `git.deploymentEnabled=false`; CI and Render/Neon workflows remain unchanged. Vercel's historical rate-limit commit status cannot be erased retroactively and should not be mistaken for a failing code test. No production rollout, domain change, or new paid resource was performed by this PR.
+
+## Hybrid media archive — CI pending
+
+PR #136 merged. Owner permits optional USB archive; compute stays cloud-only. Added design and pure buffer capacity preflight with eight test cases. No storage provisioning, atomic reservations, device sync or deletion implemented. No live changes.
+
 ## 2026-12-09 — ClipForge inert draft creation (DRAFT / CI_PENDING)
 
 PR #136 previous head 2d68652 CI passed. Added internal workspace-scoped asset lookup and deterministic idempotent job upsert in WAITING_FOR_APPROVAL, STOP and kill switch checks. Four mocked tests added. No HTTP route, approval creation, dispatch, trusted cost/rights verification or live migration. New head CI pending.
