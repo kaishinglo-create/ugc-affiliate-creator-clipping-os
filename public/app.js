@@ -2042,7 +2042,10 @@ async function wireEvents() {
         const base = "/api/api-integrations/" + encodeURIComponent(provider);
         if (!provider) throw new Error("PROVIDER_REQUIRED");
         if (name === "api-integration-detail") {
-          state.data.apiIntegrationDetail = await api(base);
+          const workspace = state.workspaceId;
+          const detail = await api(base);
+          if (!state.user || state.workspaceId !== workspace || state.view !== "api-integrations") return;
+          state.data.apiIntegrationDetail = detail;
           render();
           return;
         }
@@ -2661,9 +2664,14 @@ async function boot() {
   const ok = await loadMe();
   if (!ok) { renderAuth(); return; }
   updateProfile();
+  const bootWorkspace = state.workspaceId;
   await loadProductCount();
+  // A user may navigate while bootstrap API requests are still pending.
+  // Never overwrite that explicit view (or a switched workspace) with the default.
+  if (!state.user || state.workspaceId !== bootWorkspace || state.view !== "overview") return;
   await loadControlStatus();
-  // Restore into command center by default; setup is reachable from nav.
+  if (!state.user || state.workspaceId !== bootWorkspace || state.view !== "overview") return;
+  // Restore into command center by default only when no navigation intervened.
   await loadView("overview");
 }
 
