@@ -57,11 +57,11 @@ try {
       await page.waitForFunction(() => document.getElementById('owner-stop')?.textContent === 'STOP: AKTIV');
       stage = 'cockpit screenshot and metrics';
       await page.screenshot({ path: join(out,width+'-cockpit.png'), fullPage:true });
-      const legacyClosed = await page.locator('.owner-legacy').evaluate(el => !el.open);
-      const quickLinks = await page.locator('.owner-quick button[data-view]').count();
+      const quickLinks = await page.locator('.quick-actions button[data-view]').count();
       const groups = await page.locator('details.owner-group').count();
+      const legacyGroups = await page.locator('details.owner-group').filter({ hasText: 'Weitere Module' }).count();
       const kpis = await page.locator('.owner-kpis .stat').count();
-      const businesses = await page.locator('.owner-business > *').count();
+      const businesses = await page.locator('.owner-business > .owner-business-card').count();
       const overflowDetails = await page.evaluate(() => ({
         documentWidth: document.documentElement.scrollWidth,
         viewportWidth: innerWidth,
@@ -76,13 +76,13 @@ try {
       stage = 'assistant opening';
       await page.locator('#owner-assistant-toggle').click();
       await page.locator('#owner-assistant').waitFor();
-      const assistantLinks = await page.locator('#owner-assistant button[data-view]').count();
+      const assistantLinks = await page.locator('#owner-assistant [data-view]').count();
       const assistantOverflow = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth);
       await page.screenshot({ path: join(out,width+'-assistant.png'), fullPage:true });
       await page.locator('#owner-assistant-toggle').click();
       stage = 'assistant closing';
       const closed = await page.locator('#owner-assistant').isHidden();
-      results.push({width,height,groups,kpis,businesses,overflow,errors,closed,legacyClosed,quickLinks,assistantLinks,assistantOverflow,pass:groups===6&&kpis===4&&businesses===4&&!overflow&&!errors&&closed&&legacyClosed&&quickLinks===4&&assistantLinks===4&&!assistantOverflow});
+      results.push({width,height,groups,kpis,businesses,overflow,errors,closed,legacyGroups,quickLinks,assistantLinks,assistantOverflow,pass:groups===6&&kpis===4&&businesses===4&&!overflow&&!errors&&closed&&legacyGroups===1&&quickLinks===6&&assistantLinks===4&&!assistantOverflow});
     } catch (error) {
       results.push({width,height,pass:false,stage,reason:error?.name === 'TimeoutError' ? 'Browser or STOP assertion timed out' : 'Browser or safety assertion failed',errors});
     } finally {
