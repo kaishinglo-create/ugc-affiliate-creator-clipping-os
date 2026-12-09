@@ -80,6 +80,7 @@ END;
 $function$;
 REVOKE ALL ON FUNCTION reserve_media_buffer(TEXT,TEXT,INTEGER) FROM PUBLIC;
 -- Allow only the runtime's non-superuser role to call the privileged operation.
--- Grant only to application roles explicitly provisioned by the operator.
--- CI grants ugc_os_app in its isolated test database; production grant is a
--- separate reviewed rollout decision. No PUBLIC execute access.
+-- This migration does not enable the RPC for any application role.
+-- A dedicated least-privilege EXECUTE grant requires a reviewed rollout after
+-- the database owner and runtime role have been verified. In CI, a separate
+-- post-migration test grant is necessary. No PUBLIC execute access.
