@@ -201,7 +201,7 @@ async function loadControlStatus() {
 }
 
 function authScreen() {
-  return '<div class="page auth-wrap"><section class="panel"><h2>Sign in</h2><form id="login-form" class="field-grid"><div class="field full"><label>Email</label><input name="email" type="email" required></div><div class="field full"><label>Password</label><input name="password" type="password" required></div><div class="field full"><button class="btn primary" type="submit">Login</button></div></form><p class="sub">No account? <a href="#" id="show-signup">Sign up</a></p><div id="auth-msg" class="sub" role="status">'+esc(state.authMessage)+'</div></section></div>';
+  return '<div class="page auth-wrap"><section class="panel"><h2>Sign in</h2><form id="login-form" class="field-grid"><div class="field full"><label>Email</label><input name="email" type="email" required></div><div class="field full"><label>Password</label><input name="password" type="password" required></div><div class="field full"><button class="btn primary" type="submit">Login</button></div></form><p class="sub"><a href="#" id="show-forgot">Passwort vergessen?</a></p><p class="sub">No account? <a href="#" id="show-signup">Sign up</a></p><div id="auth-msg" class="sub" role="status">'+esc(state.authMessage)+'</div></section></div>';
 }
 
 function signupScreen() {
@@ -209,6 +209,37 @@ function signupScreen() {
 }
 
 let authMode = "login";
+let resetToken = "";
+function recoveryScreen() {
+  const reset = authMode === "reset";
+  return '<div class="page auth-wrap"><section class="panel"><h2>'+(reset?'Neues Passwort':'Passwort vergessen')+'</h2><form id="recovery-form" class="field-grid">'+(reset?'<div class="field full"><label for="reset-password">Neues Passwort (mindestens 10 Zeichen)</label><input id="reset-password" name="password" type="password" autocomplete="new-password" minlength="10" maxlength="200" required></div><div class="field full"><label for="reset-confirm">Passwort wiederholen</label><input id="reset-confirm" name="confirm" type="password" autocomplete="new-password" required></div>':'<div class="field full"><label for="recovery-email">E-Mail</label><input id="recovery-email" name="email" type="email" autocomplete="email" required></div>')+'<div class="field full"><button class="btn primary" type="submit">'+(reset?'Passwort speichern':'Reset-Link anfordern')+'</button></div></form><p><a href="#" id="show-login">Zur Anmeldung</a></p><div id="auth-msg" role="status">'+esc(state.authMessage)+'</div></section></div>';
+}
+async function handleRecovery(e) {
+  e.preventDefault();
+  const form = e.target;
+  const d = Object.fromEntries(new FormData(form));
+  const button = form.querySelector('button[type="submit"]');
+  if (button.disabled) return;
+  button.disabled = true;
+  const msg = $("#auth-msg");
+  try {
+    if (authMode === "reset") {
+      if (!/^[a-f0-9]{64}$/.test(resetToken)) throw new Error("Reset-Link ungültig oder abgelaufen.");
+      if (d.password !== d.confirm) throw new Error("Passwörter stimmen nicht überein.");
+      await api("/api/auth/reset", {method:"POST",body:JSON.stringify({token:resetToken,password:d.password})});
+      resetToken = "";
+      clearSession();
+      authMode = "login";
+      state.authMessage = "Passwort geändert. Bitte erneut anmelden.";
+      renderAuth();
+    } else {
+      await api("/api/auth/forgot", {method:"POST",body:JSON.stringify({email:d.email})});
+      if (msg) msg.textContent = "Falls ein Konto existiert, wird ein Reset-Link angefordert.";
+    }
+  } catch (err) {
+    if (msg) msg.textContent = err?.status === 503 ? "Passwort-Wiederherstellung ist derzeit nicht verfügbar." : errorText(err);
+  } finally { button.disabled = false; }
+}
 
 async function afterAuth() {
   const ok = await loadMe();
@@ -344,12 +375,14 @@ async function loadView(view) {
   } finally {
     if (state.user && workspace === state.workspaceId) {
       const read = path => api(path).catch(() => null);
-      const [stop, status, summary, incidents, operations] = await Promise.all([
+      const [stop, status, summary, incidents, operations, revenue, agents, agentTasks] = await Promise.all([
         read("/api/security/kill-switch"), read("/api/system/status"),
         read("/api/orchestrator/summary"), read("/api/system/incidents"),
-        read("/api/system/operations")
+        read("/api/system/operations"), view === "overview" ? read("/api/affiliate/revenue") : Promise.resolve(null),
+        view === "overview" ? read("/api/agents") : Promise.resolve(null),
+        view === "overview" ? read("/api/agent-tasks") : Promise.resolve(null)
       ]);
-      if (state.user && workspace === state.workspaceId) state.data.ownerSnapshot = { workspaceId: workspace, stop, status, summary, incidents, operations };
+      if (state.user && workspace === state.workspaceId) state.data.ownerSnapshot = { workspaceId: workspace, stop, status, summary, incidents, operations, revenue, agents, agentTasks };
     }
     state.loading = false;
     render();
@@ -510,7 +543,7 @@ function overview() {
   const plugins = ["Research & Quellen", "Browser & Discovery", "Video-Produktion", "Build & Design", "Voiceover & Musik", "Clipping & Transkription", "Publishing Scheduler", "Analytics & Reports", "Affiliate & Kampagnen", "Skillbibliothek", "Automatisierung & Selbstheilung", "Multi-Account & Datenschutz"];
   const workspaceHtml = workspaceCards.map(([name, flow, tone, view]) => '<button class="workspace-card '+tone+'" data-view="'+view+'"><div class="workspace-card-head"><span class="workspace-icon">'+(tone === "cyan" ? "⌁" : tone === "violet" ? "▣" : tone === "green" ? "▷" : "▤")+'</span><strong>'+name+'</strong><span class="workspace-arrow">↗</span></div><p>'+flow+'</p></button>').join("");
   const pluginHtml = plugins.map((p, i) => '<span class="plugin-chip p'+(i % 4)+'">'+esc(p)+'</span>').join("");
-  return ownerCockpit.overview(state.data.ownerSnapshot?.workspaceId === state.workspaceId && !state.loading ? state.data.ownerSnapshot : null, esc) + '<section class="neon-hero"><div class="hero-kicker">ZENTRALE STEUERUNG · LOKALE KI-PLATTFORM</div><div class="hero-title-row"><div><h1>PLUGIN-ÖKOSYSTEM</h1><p>Gemeinsame, wiederverwendbare KI-Plugins für alle 4 Workspaces</p></div><div class="hero-orb"><span>UGC</span><b>OS</b><small>CEO · Agenten · Freigaben · Audit-Log</small></div></div><div class="workspace-grid">'+workspaceHtml+'</div><div class="plugin-ribbon"><strong>Geteilte Plugin-Power</strong><span>◆ Einheitlich</span><span>◆ Wiederverwendbar</span><span>◆ Zentral gesteuert</span><span>◆ In alle Workflows integriert</span></div><div class="plugin-list">'+pluginHtml+'</div></section>' +
+  return ownerCockpit.overview(state.data.ownerSnapshot?.workspaceId === state.workspaceId && !state.loading ? state.data.ownerSnapshot : null, esc) + '<details class="owner-legacy"><summary>Plugin-Ökosystem und bisherige Übersicht</summary><section class="neon-hero"><div class="hero-kicker">ZENTRALE STEUERUNG · LOKALE KI-PLATTFORM</div><div class="hero-title-row"><div><h1>PLUGIN-ÖKOSYSTEM</h1><p>Gemeinsame, wiederverwendbare KI-Plugins für alle 4 Workspaces</p></div><div class="hero-orb"><span>UGC</span><b>OS</b><small>CEO · Agenten · Freigaben · Audit-Log</small></div></div><div class="workspace-grid">'+workspaceHtml+'</div><div class="plugin-ribbon"><strong>Geteilte Plugin-Power</strong><span>◆ Einheitlich</span><span>◆ Wiederverwendbar</span><span>◆ Zentral gesteuert</span><span>◆ In alle Workflows integriert</span></div><div class="plugin-list">'+pluginHtml+'</div></section>' +
   heading("Deine zentrale Steuerung","Live-Daten aus dem Backend. Produkte, Creator, Kampagnen und Aufgaben werden in PostgreSQL gespeichert.", button("Aktualisieren","refresh",true)) +
   '<div class="stats">' +
     stat("Datenbank", s ? s.status : "—", s ? "Version "+s.version : "wird geprüft", "◈") +
@@ -519,7 +552,7 @@ function overview() {
     stat("Content-Ideen", o && o.summary ? o.summary.ideas : "—", "Gespeichert", "✦") +
   '</div>' +
   '<div class="notice">Frontend mit Backend verbunden. Daten werden in PostgreSQL persistiert. Integrationen zeigen den echten Status aus <code>/api/integrations</code>.</div>' +
-  loadingBlock();
+  '</details>' + loadingBlock();
 }
 
 function radar() {
@@ -1453,7 +1486,7 @@ const views = {setup:setupCenter,overview,radar,creators,campaigns,scripts,clipp
 function renderAuth() {
   ownerCockpit.shell(state.user, state.workspaces.find(w => w.id === state.workspaceId), state.loading ? null : state.data.ownerSnapshot);
   const auth = $("#auth-container");
-  const markup = authMode === "login" ? authScreen() : signupScreen();
+  const markup = authMode === "login" ? authScreen() : authMode === "signup" ? signupScreen() : recoveryScreen();
   if (auth) {
     auth.innerHTML = markup;
     auth.hidden = false;
@@ -1463,9 +1496,11 @@ function renderAuth() {
     const page = $("#page");
     if (page) { page.innerHTML = markup; page.hidden = false; }
   }
+  const rf = $("#recovery-form"); if (rf) rf.addEventListener("submit", handleRecovery);
+  const fg = $("#show-forgot"); if (fg) fg.addEventListener("click", e=>{e.preventDefault(); authMode="forgot"; state.authMessage=""; renderAuth();});
   const lf = $("#login-form"); if (lf) lf.addEventListener("submit", handleLogin);
   const sf = $("#signup-form"); if (sf) sf.addEventListener("submit", handleSignup);
-  const sl = $("#show-login"); if (sl) sl.addEventListener("click", (e)=>{e.preventDefault(); authMode="login"; renderAuth();});
+  const sl = $("#show-login"); if (sl) sl.addEventListener("click", (e)=>{e.preventDefault(); authMode="login"; resetToken=""; state.authMessage=""; renderAuth();});
   const ss = $("#show-signup"); if (ss) ss.addEventListener("click", (e)=>{e.preventDefault(); authMode="signup"; renderAuth();});
 }
 
@@ -1527,7 +1562,6 @@ async function browserScreenshot() {
 }
 
 async function wireEvents() {
-  const stopRequests = new Set();
   document.addEventListener("click", async (e)=>{
     const target = e && e.target;
     const v = target && target.closest ? target.closest("[data-view]") : null;
@@ -1537,35 +1571,26 @@ async function wireEvents() {
     const name = a.dataset.action;
     try {
       if (name === "stop-activate" || name === "stop-deactivate") {
+        if (!state.user || !state.workspaceId) throw new Error("AUTH_REQUIRED");
+        if (!state.data.ownerSnapshot || state.data.ownerSnapshot.workspaceId !== state.workspaceId) throw new Error("STOP_STATE_UNAVAILABLE");
+        const current = state.data.ownerSnapshot.stop?.active;
+        if (typeof current !== "boolean") throw new Error("STOP_STATE_UNAVAILABLE");
         const activate = name === "stop-activate";
-        const workspaceId = state.workspaceId;
-        const user = state.user;
-        if (!user || !workspaceId || stopRequests.has(workspaceId)) return;
-        if (!window.confirm(activate ? "STOP aktivieren? Damit wird die autonome Ausführung vollständig verhindert. Fortfahren?" : "STOP deaktivieren? Die autonome Ausführung wird wieder freigegeben. Fortfahren?")) return;
-        const current = () => state.workspaceId === workspaceId && state.user === user;
-        stopRequests.add(workspaceId);
+        if (current === activate) return;
+        const prompt = activate ? "STOP aktivieren? Autonome Ausführung wird blockiert." : "STOP deaktivieren? Autonome Ausführung kann wieder starten.";
+        if (!window.confirm(prompt)) return;
+        const workspace = state.workspaceId;
         a.disabled = true;
         try {
-          await api("/api/security/kill-switch/" + (activate ? "activate" : "deactivate"), {
-            method: "POST", body: JSON.stringify({ reason: activate ? "owner_activation" : "owner_deactivation" })
-          });
-          if (!current()) return;
-          const stop = await api("/api/security/kill-switch");
-          if (!current()) return;
-          const previous = state.data.ownerSnapshot;
-          state.data.ownerSnapshot = { ...(previous?.workspaceId === workspaceId ? previous : {}), workspaceId, stop: typeof stop?.active === "boolean" ? stop : null };
-          render();
-        } catch (err) {
-          if (current()) {
-            const previous = state.data.ownerSnapshot;
-            state.data.ownerSnapshot = { ...(previous?.workspaceId === workspaceId ? previous : {}), workspaceId, stop: null };
-            render();
-            toast("STOP-Status unbekannt: " + errorText(err));
-          }
-        } finally {
-          stopRequests.delete(workspaceId);
-          a.disabled = false;
-        }
+          if (activate) await api("/api/security/kill-switch/activate", {method:"POST",body:JSON.stringify({reason:"owner_control"})});
+          else await api("/api/security/kill-switch/deactivate", {method:"POST",body:JSON.stringify({reason:"owner_control"})});
+          if (workspace !== state.workspaceId) return;
+          state.data.ownerSnapshot = null;
+          await loadView(state.view);
+          if (workspace !== state.workspaceId) return;
+          if (state.data.ownerSnapshot?.workspaceId !== workspace || state.data.ownerSnapshot?.stop?.active !== activate) throw new Error("STOP_STATE_UNAVAILABLE");
+          toast(activate ? "STOP aktiviert" : "STOP deaktiviert");
+        } finally { a.disabled = false; }
         return;
       }
       if (name === "setup-refresh") { await loadView("setup"); return; }
@@ -2510,6 +2535,15 @@ async function boot() {
   wireEvents();
   installAutofill();
   const prof = document.querySelector(".profile"); if (prof && !prof.querySelector("[data-action=logout]")) { const b=document.createElement("button"); b.className="btn"; b.dataset.action="logout"; b.textContent="Logout"; prof.appendChild(b); }
+  const fragment = new URLSearchParams(window.location.hash.slice(1));
+  if (fragment.has("resetToken")) {
+    resetToken = fragment.get("resetToken") || "";
+    window.history.replaceState(null, "", "/");
+    clearSession();
+    authMode = "reset";
+    renderAuth();
+    return;
+  }
   const ok = await loadMe();
   if (!ok) { renderAuth(); return; }
   updateProfile();

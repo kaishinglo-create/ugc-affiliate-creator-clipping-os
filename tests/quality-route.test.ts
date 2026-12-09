@@ -66,6 +66,7 @@ describe('POST /api/quality/evaluate path containment', () => {
     expect(res.statusCode).toBe(200);
     const evaluation = res.json();
     expect(evaluation.passed).toBe(true);
+    expect(evaluation.checks.find((check: any) => check.key === 'checksum')).toMatchObject({ passed: true });
     expect(evaluation.checks.find((check: any) => check.key === 'rights')).toMatchObject({
       passed: true, detail: 'Rights status: AUTHORIZED.',
     });
@@ -75,6 +76,7 @@ describe('POST /api/quality/evaluate path containment', () => {
     expect(reports.statusCode).toBe(200);
     expect(reports.json().reports.map((report: any) => report.clipPath)).toContain('clip-ok.mp4');
     expect(reports.body).not.toContain(workspaceMediaRoot(workspaceId));
+    expect(reports.json().reports.find((report: any) => report.id === evaluation.reportId)?.checksum).toMatch(/^sha256:[a-f0-9]{64}$/);
   });
 
   it('rejects an absolute path outside the workspace media root', async () => {

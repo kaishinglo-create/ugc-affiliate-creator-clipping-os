@@ -19,18 +19,6 @@ model User {
   passwordResetTokens PasswordResetToken[]
 }
 
-model PasswordResetToken {
-  id            String     @id @default(cuid())
-  userId        String     @default("")
-  tokenHash     String     @unique
-  createdAt     DateTime   @default(now())
-  expiresAt     DateTime
-  used          Boolean    @default(false)
-
-  @@index([tokenHash])
-  @@index([userId])
-}
-
 model Session {
   id        String    @id @default(cuid())
   userId    String
@@ -1341,4 +1329,16 @@ model DecisionReplay {
 
   @@unique([workspaceId, key])
   @@index([workspaceId, mode, outcome])
+}
+
+
+model PasswordResetToken {
+  id String @id @default(cuid())
+  userId String
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String @unique
+  createdAt DateTime @default(now())
+  expiresAt DateTime
+  used Boolean @default(false)
+  @@index([userId])
 }

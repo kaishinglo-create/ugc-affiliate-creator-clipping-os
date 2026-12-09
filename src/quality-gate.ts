@@ -78,8 +78,11 @@ export async function evaluateClip(input: {
     detail: `Rights status: ${input.rightsStatus ?? 'UNKNOWN'}.`,
   });
 
+  const checksum = checks.every((check) => check.passed) ? await clipChecksum(clipPath) : null;
+  if (checks.every((check) => check.passed)) {
+    checks.push({ key: 'checksum', passed: checksum !== null, detail: checksum ? 'Content checksum computed.' : 'Content checksum could not be computed.' });
+  }
   const passed = checks.every((check) => check.passed);
-  const checksum = passed ? await clipChecksum(clipPath) : null;
   const report: any = await withWorkspaceTransaction(input.workspaceId, (tx: any) => tx.qualityReport.create({
     data: {
       workspaceId: input.workspaceId,

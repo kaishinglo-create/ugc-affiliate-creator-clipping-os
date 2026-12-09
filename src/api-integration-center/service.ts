@@ -277,6 +277,7 @@ async function resolveCredential(workspaceId: string, def: ProviderDefinition): 
 export type PublishingCredentialResolution = {
   source: 'workspace' | 'environment' | 'none';
   blocked: boolean;
+  error?: 'PROVIDER_DISABLED' | 'NOT_CONFIGURED' | 'CREDENTIAL_DECRYPT_FAILED';
   env: Record<string, string>;
   rowId: string | null;
   revision?: string;
@@ -388,17 +389,18 @@ export async function resolvePublishingCredentials(
       where: { workspaceId_providerKey: { workspaceId, providerKey } },
     });
     const connection = await tx.apiConnection.findUnique({ where: { workspaceId_providerKey: { workspaceId, providerKey } } });
-    if (connection?.enabled === false || (connection && !row)) return { row, payload: null, blocked: true };
+    if (connection?.enabled === false) return { row, payload: null, blocked: true, error: 'PROVIDER_DISABLED' as const };
+    if (connection && !row) return { row, payload: null, blocked: true, error: 'NOT_CONFIGURED' as const };
     if (!row) return { row: null as any | null, payload: null as Record<string, unknown> | null, blocked: false };
     try {
       return { row, payload: decryptCredential(row, workspaceId, providerKey) as Record<string, unknown>, blocked: false };
     } catch {
       // A tampered workspace credential must never silently fall back to env.
-      return { row, payload: null as Record<string, unknown> | null, blocked: true };
+      return { row, payload: null as Record<string, unknown> | null, blocked: true, error: 'CREDENTIAL_DECRYPT_FAILED' as const };
     }
   });
 
-  if (resolved.blocked) return { source: 'none', blocked: true, env: {}, rowId: resolved.row?.id ?? null };
+  if (resolved.blocked) return { source: 'none', blocked: true, error: resolved.error, env: {}, rowId: resolved.row?.id ?? null };
   if (resolved.row) {
     const mapping = PUBLISHING_PAYLOAD_TO_ENV[platform];
     const env: Record<string, string> = {};

@@ -1,188 +1,122 @@
 import 'dotenv/config';
-import { describe, it, expect, beforeAll, afterAll, beforeEach } from 'vitest';
+import { createHash, randomUUID } from 'node:crypto';
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { buildServer } from '../src/index.js';
 import { prisma } from '../lib/db.js';
+import { generateResetToken } from '../lib/auth.js';
 
-describe('password recovery', () => {
-  let app: any;
-  let originalEnv: NodeJS.ProcessEnv;
+describe('password recovery — isolated fail-closed flow', () => {
+  const id = randomUUID();
+  const email = `password-reset-${id}@x.com`;
+  let app: Awaited<ReturnType<typeof buildServer>>;
+  let workspaceId: string;
+  let userId: string;
+  let signupCookie: string;
 
   beforeAll(async () => {
-    originalEnv = { ...process.env };
     app = await buildServer();
+    const signup = await app.inject({
+      method: 'POST', url: '/api/auth/signup',
+      payload: { email, password: 'oldpassword123', workspaceName: 'Password recovery', workspaceSlug: `pwreset-${id}` },
+    });
+    expect(signup.statusCode).toBe(201);
+    workspaceId = signup.json().workspace.id;
+    userId = signup.json().user.id;
+    signupCookie = String(signup.headers['set-cookie']);
   });
-
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+  });
   afterAll(async () => {
+    if (workspaceId) await prisma.workspace.deleteMany({ where: { id: workspaceId } });
+    await prisma.user.deleteMany({ where: { email } });
     await app.close();
     await prisma.$disconnect();
-    Object.keys(originalEnv).forEach((key) => {
-      if (originalEnv[key] === undefined) delete process.env[key];
-      else process.env[key] = originalEnv[key];
-    });
   });
 
-  beforeEach(async () => {
-    // Clean password reset fields on User table
-    await prisma.user.updateMany({
-      data: { used: false },
-    });
+  it('refuses forgot-password requests when delivery is not configured', async () => {
+    vi.stubEnv('RESET_PASSWORD_ENABLED', 'false');
+    vi.stubEnv('RESEND_API_KEY', '');
+    const response = await app.inject({ method: 'POST', url: '/api/auth/forgot', payload: { email } });
+    expect(response.statusCode).toBe(503);
+    expect(response.json().error).toBe('PASSWORD_RESET_NOT_CONFIGURED');
+    expect(await prisma.passwordResetToken.count({ where: { userId } })).toBe(0);
   });
 
-  describe('Forgot Password', () => {
-    it('should fail closed when email not configured', async () => {
-      const originalSmtpHost = process.env.SMTP_HOST;
-      delete process.env.SMTP_HOST;
-
-      const res = await app.inject({
-        method: 'POST', url: '/api/auth/forgot',
-        payload: { email: 'test@example.com' },
-      });
-
-      expect(res.statusCode).toBe(503);
-      expect(res.json().error).toBe('EMAIL_NOT_CONFIGURED');
-
-      if (originalSmtpHost) process.env.SMTP_HOST = originalSmtpHost;
+  it('returns the same response for existing/unknown accounts and never exposes the reset token in HTTP', async () => {
+    vi.stubEnv('RESET_PASSWORD_ENABLED', 'true');
+    vi.stubEnv('RESEND_API_KEY', 'fake-test-only-key');
+    vi.stubEnv('PASSWORD_RESET_FROM_EMAIL', 'noreply@example.com');
+    vi.stubEnv('PUBLIC_URL', 'https://ugc-affiliate-creator-clipping-os.vercel.app');
+    const sent: { to: string[]; text: string }[] = [];
+    vi.stubGlobal('fetch', vi.fn(async (_url: string, init: RequestInit) => {
+      sent.push(JSON.parse(String(init.body)));
+      return { ok: true, status: 200 };
+    }));
+    const known = await app.inject({ method: 'POST', url: '/api/auth/forgot', payload: { email } });
+    const unknown = await app.inject({
+      method: 'POST', url: '/api/auth/forgot', payload: { email: `unknown-${id}@x.com` },
     });
-
-    it('should generate reset token for existing user', async () => {
-      const signupRes = await app.inject({
-        method: 'POST', url: '/api/auth/signup',
-        payload: { email: 'test@example.com', password: 'password1234', workspaceName: 'WS', workspaceSlug: 'ws1' },
-      });
-      expect(signupRes.statusCode).toBe(201);
-
-      process.env.SMTP_HOST = 'smtp.example.com';
-
-      const res = await app.inject({
-        method: 'POST', url: '/api/auth/forgot',
-        payload: { email: 'test@example.com' },
-      });
-
-      expect(res.statusCode).toBe(200);
-      expect(res.json().ok).toBe(true);
-
-      delete process.env.SMTP_HOST;
+    expect(known.statusCode).toBe(200);
+    expect(unknown.statusCode).toBe(200);
+    expect(known.json()).toEqual(unknown.json());
+    expect(known.body).not.toContain('token');
+    expect(sent).toHaveLength(1);
+    expect(sent[0].to).toEqual([email]);
+    const resetLink = sent[0].text.match(/https:\/\/\S+/)?.[0];
+    expect(resetLink).toBeDefined();
+    const token = new URLSearchParams(new URL(resetLink!).hash.slice(1)).get('resetToken')!;
+    expect(token).toMatch(/^[a-f0-9]{64}$/);
+    const record = await prisma.passwordResetToken.findUnique({
+      where: { tokenHash: createHash('sha256').update(token).digest('hex') },
     });
-
-    it('should prevent account enumeration - same response for existing and non-existing user', async () => {
-      // Create a test user
-      await app.inject({
-        method: 'POST', url: '/api/auth/signup',
-        payload: { email: 'existing@example.com', password: 'password1234', workspaceName: 'WS', workspaceSlug: 'ws1' },
-      });
-
-      process.env.SMTP_HOST = 'smtp.example.com';
-
-      const existingRes = await app.inject({
-        method: 'POST', url: '/api/auth/forgot',
-        payload: { email: 'existing@example.com' },
-      });
-
-      const nonExistingRes = await app.inject({
-        method: 'POST', url: '/api/auth/forgot',
-        payload: { email: 'nonexistent@example.com' },
-      });
-
-      expect(existingRes.statusCode).toBe(nonExistingRes.statusCode);
-      expect(existingRes.json().ok).toBe(nonExistingRes.json().ok);
-
-      delete process.env.SMTP_HOST;
-    });
-
-    it('should rate limit the forgot endpoint', async () => {
-      await app.inject({
-        method: 'POST', url: '/api/auth/signup',
-        payload: { email: 'ratelimit@example.com', password: 'password1234', workspaceName: 'WS', workspaceSlug: 'ws1' },
-      });
-
-      process.env.SMTP_HOST = 'smtp.example.com';
-
-      const requests = [];
-      for (let i = 0; i < 10; i++) {
-        requests.push(app.inject({
-          method: 'POST', url: '/api/auth/forgot',
-          payload: { email: 'ratelimit@example.com' },
-        }));
-      }
-
-      const results = await Promise.all(requests);
-      expect(results.every(r => r.statusCode < 500)).toBe(true);
-
-      delete process.env.SMTP_HOST;
-    });
+    expect(record?.userId).toBe(userId);
   });
 
-  describe('Reset Password', () => {
-    const crypto = require('crypto');
-
-    beforeEach(async () => {
-      await app.inject({
-        method: 'POST', url: '/api/auth/signup',
-        payload: { email: 'resetpw@example.com', password: 'oldpassword123', workspaceName: 'WS', workspaceSlug: 'ws1' },
-      });
+  it('validates password first, consumes a token only once, revokes sessions and other tokens', async () => {
+    vi.stubEnv('RESET_PASSWORD_ENABLED', 'true');
+    const token = await generateResetToken(userId);
+    const other = await generateResetToken(userId);
+    const invalidPassword = await app.inject({
+      method: 'POST', url: '/api/auth/reset', payload: { token, password: 'short' },
     });
-
-    it('should reset password with valid token stored in DB', async () => {
-      const rawToken = crypto.randomBytes(32).toString('hex');
-      const tokenHash = crypto.createHash('sha256').update(rawToken).digest('hex');
-      const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000);
-
-      await prisma.user.update({
-        where: { email: 'resetpw@example.com' },
-        data: { tokenHash, expiresAt, used: false },
-      });
-
-      process.env.SMTP_HOST = 'smtp.example.com';
-
-      const res = await app.inject({
-        method: 'POST', url: '/api/auth/reset',
-        payload: { token: rawToken, password: 'newpassword12345' },
-      });
-
-      expect(res.statusCode).toBe(200);
-      expect(res.json().ok).toBe(true);
-
-      // Try logging in with new password
-      const loginRes = await app.inject({
-        method: 'POST', url: '/api/auth/login',
-        payload: { email: 'resetpw@example.com', password: 'newpassword12345' },
-      });
-      expect(loginRes.statusCode).toBe(200);
-
-      // Clean up
-      await prisma.user.update({
-        where: { email: 'resetpw@example.com' },
-        data: { passwordResetToken: null, passwordResetExpires: null },
-      });
-
-      delete process.env.SMTP_HOST;
+    expect(invalidPassword.statusCode).toBe(400);
+    const success = await app.inject({
+      method: 'POST', url: '/api/auth/reset', payload: { token, password: 'newpassword12345' },
     });
-
-    it('should reject invalid/expired token', async () => {
-      process.env.SMTP_HOST = 'smtp.example.com';
-
-      const res = await app.inject({
-        method: 'POST', url: '/api/auth/reset',
-        payload: { token: 'invalidtoken12345', password: 'newpassword12345' },
-      });
-
-      expect(res.statusCode).toBe(400);
-      expect(res.json().error).toBe('INVALID_OR_EXPIRED_TOKEN');
-
-      delete process.env.SMTP_HOST;
+    expect(success.statusCode).toBe(200);
+    expect(success.json()).toEqual({ ok: true });
+    const replay = await app.inject({
+      method: 'POST', url: '/api/auth/reset', payload: { token, password: 'anotherpassword123' },
     });
-
-    it('should reject password shorter than 10 characters', async () => {
-      process.env.SMTP_HOST = 'smtp.example.com';
-
-      const res = await app.inject({
-        method: 'POST', url: '/api/auth/reset',
-        payload: { token: 'sometoken', password: 'short' },
-      });
-
-      expect(res.statusCode).toBe(400);
-
-      delete process.env.SMTP_HOST;
+    expect(replay.statusCode).toBe(400);
+    const another = await app.inject({
+      method: 'POST', url: '/api/auth/reset', payload: { token: other, password: 'anotherpassword123' },
     });
+    expect(another.statusCode).toBe(400);
+    const session = await app.inject({ method: 'GET', url: '/api/auth/me', headers: { cookie: signupCookie } });
+    expect(session.statusCode).toBe(401);
+    const oldLogin = await app.inject({
+      method: 'POST', url: '/api/auth/login', payload: { email, password: 'oldpassword123' },
+    });
+    expect(oldLogin.statusCode).toBe(401);
+    const newLogin = await app.inject({
+      method: 'POST', url: '/api/auth/login', payload: { email, password: 'newpassword12345' },
+    });
+    expect(newLogin.statusCode).toBe(200);
+  });
+
+  it('rejects expired tokens', async () => {
+    vi.stubEnv('RESET_PASSWORD_ENABLED', 'true');
+    const token = randomUUID().replace(/-/g, '').padEnd(64, '0');
+    await prisma.passwordResetToken.create({
+      data: { userId, tokenHash: createHash('sha256').update(token).digest('hex'), expiresAt: new Date(Date.now() - 60000) },
+    });
+    const response = await app.inject({
+      method: 'POST', url: '/api/auth/reset', payload: { token, password: 'anotherpassword123' },
+    });
+    expect(response.statusCode).toBe(400);
+    expect(response.json().error).toBe('INVALID_OR_EXPIRED_TOKEN');
   });
 });

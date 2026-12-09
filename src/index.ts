@@ -8,13 +8,18 @@ import { loadConfig, resolveTrustProxy } from './config.js';
 import { join, extname } from 'node:path';
 import { createHash, randomUUID } from 'node:crypto';
 import { createReadStream } from 'node:fs';
-import { mkdir, stat, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, rename, rm, stat, writeFile } from 'node:fs/promises';
 import { Readable } from 'node:stream';
 import { prisma, withWorkspaceTransaction } from '../lib/db.js';
 import { writeAuditEvent } from '../lib/audit.js';
 import { redactError, redactText } from '../lib/redaction.js';
 import { resolvePublicFile } from '../lib/static-files.js';
-import { hashPassword, verifyPassword, createSession, verifySession, sessionCookieHeader, readSessionCookie, revokeSession, generateResetToken, verifyResetToken, updatePassword } from '../lib/auth.js';
+import { mediaUploadLimitBytes } from './media-workspace.js';
+import { REPORT_AGENTS, type ReportAgentKey } from './agent-registry.js';
+import { readAffiliateMonitoring, readFinancialReport } from './report-agents.js';
+import { chatInput, ChatProviderError, sendProviderChat } from './chat-providers.js';
+import { executeManualAgentTask, manualAgentAction } from './manual-agent-tasks.js';
+import { hashPassword, verifyPassword, createSession, verifySession, sessionCookieHeader, readSessionCookie, revokeSession, generateResetToken, resetPasswordWithToken } from '../lib/auth.js';
 import {
   appendUtm,
   isAffiliatePayoutAction,
@@ -28,6 +33,8 @@ import { getBrowserGateway, validateBrowserUrl } from './browser-gateway.js';
 import { newSpan, trace } from './qa-trace.js';
 import {
   listProviders as listApiIntegrations,
+  listChatProviders,
+  loadChatKey,
   getProviderDetail as getApiIntegrationDetail,
   listHistory as listApiIntegrationHistory,
   saveCredentials as saveApiIntegrationCredentials,
@@ -43,6 +50,57 @@ import {
   oauthCookieName,
   readOAuthCookie,
 } from './api-integration-center/service.js';
+import {
+  createSkill,
+  getSkill,
+  listSkills,
+  skillErrorBody,
+  skillErrorStatus,
+  updateSkill,
+} from './skill-registry.js';
+import {
+  activateSkillVersion,
+  createSkillVersion,
+  getSkillVersion,
+  listSkillVersions,
+  resolveDependencies,
+  skillVersionErrorBody,
+  skillVersionErrorStatus,
+  verifyVersionHash,
+} from './skill-versioning.js';
+import {
+  evaluateSkillVersion,
+  getLatestEvaluation,
+  skillEvaluationErrorBody,
+  skillEvaluationErrorStatus,
+} from './skill-evaluation.js';
+import {
+  getMemory,
+  memoryErrorBody,
+  memoryErrorStatus,
+  memoryScopeForRole,
+  purgeExpiredMemory,
+  queryMemory,
+  recordMemory,
+  retentionReport,
+  supersedeMemory,
+} from './enterprise-memory.js';
+import {
+  decideTransfer,
+  getTransfer,
+  listTransfers,
+  proposeTransfer,
+  transferErrorBody,
+  transferErrorStatus,
+} from './knowledge-transfer.js';
+import {
+  getReplay,
+  listReplays,
+  replayErrorBody,
+  replayErrorStatus,
+  replayOrchestrationDecision,
+  simulateDecision,
+} from './decision-replay.js';
 
 function randomToken(): string {
   return randomUUID().replace(/-/g, '').slice(0, 16);
@@ -61,6 +119,7 @@ app.register(helmet, {
       scriptSrc: ["'self'"],
       styleSrc: ["'self'"],
       imgSrc: ["'self'", 'data:'],
+      mediaSrc: ["'self'", 'blob:'],
       fontSrc: ["'self'"],
       connectSrc: ["'self'"],
       objectSrc: ["'none'"],
@@ -120,12 +179,23 @@ app.post('/api/auth/signup', { config: { rateLimit: { max: 10, timeWindow: '1 mi
   if (existingWs) return reply.code(409).send({ error: 'WORKSPACE_SLUG_TAKEN' });
 
   const passwordHash = await hashPassword(input.password);
-  const { user, workspace } = await prisma.$transaction(async (tx) => {
+  const registration = await prisma.$transaction(async (tx) => {
     const u = await tx.user.create({ data: { email: input.email, passwordHash, name: input.name } });
     const w = await tx.workspace.create({ data: { name: input.workspaceName, slug: input.workspaceSlug } });
     await tx.membership.create({ data: { userId: u.id, workspaceId: w.id, role: 'OWNER' } });
     return { user: u, workspace: w };
+  }).catch((err: unknown) => {
+    if (typeof err === 'object' && err !== null && 'code' in err && err.code === 'P2002') return null;
+    throw err;
   });
+  if (!registration) {
+    const conflictingUser = await prisma.user.findUnique({ where: { email: input.email } });
+    if (conflictingUser) return reply.code(409).send({ error: 'EMAIL_ALREADY_REGISTERED' });
+    const conflictingWorkspace = await prisma.workspace.findUnique({ where: { slug: input.workspaceSlug } });
+    if (conflictingWorkspace) return reply.code(409).send({ error: 'WORKSPACE_SLUG_TAKEN' });
+    return reply.code(409).send({ error: 'REGISTRATION_CONFLICT' });
+  }
+  const { user, workspace } = registration;
   const { jwt, expiresAt } = await createSession(user.id);
   reply.header('set-cookie', sessionCookieHeader(jwt, expiresAt));
   reply.code(201).send({ user: { id: user.id, email: user.email, name: user.name }, workspace: { id: workspace.id, name: workspace.name, slug: workspace.slug } });
@@ -154,52 +224,69 @@ app.post('/api/auth/logout', async (req, reply) => {
   return { ok: true };
 });
 
+const ForgotPasswordSchema = z.object({
+  email: z.string().trim().toLowerCase().max(254).pipe(z.email()),
+});
+const ResetPasswordSchema = z.object({
+  token: z.string().regex(/^[a-f0-9]{64}$/),
+  password: z.string().min(10).max(200),
+});
+
 app.post('/api/auth/forgot', { config: { rateLimit: { max: 3, timeWindow: '1 minute' } } }, async (req, reply) => {
-  const { email } = req.body as { email: string };
-
-  // Account enumeration protection: always respond the same way
-  // whether the email exists or not, to prevent mailbox enumeration
-  const user = await prisma.user.findUnique({ where: { email } });
-
-  // Generate reset token (fails closed if not configured)
+  const parsed = ForgotPasswordSchema.safeParse(req.body);
+  if (!parsed.success) return reply.code(400).send({ error: 'INVALID_INPUT' });
+  // Require a fully configured, verified email provider before issuing any token.
+  // Never claim success based only on the presence of SMTP_HOST.
+  let origin: URL;
   try {
-    const rawToken = await generateResetToken(user?.id);
-
-    // Send reset link via email (fail closed if SMTP not configured)
-    if (!process.env.SMTP_HOST) {
-      return reply.code(503).send({ error: 'EMAIL_NOT_CONFIGURED' });
-    }
-
-    const resetUrl = `${process.env.PUBLIC_URL || 'http://localhost:5173'}/reset-password?token=${rawToken}`;
-
-    // In a full implementation, send via SMTP here
-    // await sendEmail(email, 'Password Reset', resetUrl);
-
-    // Always respond the same way to prevent enumeration
-    return { ok: true };
-  } catch (error) {
-    if (error.message === 'PASSWORD_RESET_NOT_CONFIGURED') {
-      return reply.code(503).send({ error: 'PASSWORD_RESET_NOT_CONFIGURED' });
-    }
-    return reply.code(500).send({ error: 'INTERNAL_ERROR' });
+    origin = new URL(process.env.PUBLIC_URL ?? '');
+  } catch {
+    return reply.code(503).send({ error: 'PASSWORD_RESET_NOT_CONFIGURED' });
   }
+  if (
+    process.env.RESET_PASSWORD_ENABLED !== 'true' ||
+    !process.env.RESEND_API_KEY?.trim() ||
+    !process.env.PASSWORD_RESET_FROM_EMAIL?.trim() ||
+    origin.protocol !== 'https:' ||
+    origin.username || origin.password
+  ) return reply.code(503).send({ error: 'PASSWORD_RESET_NOT_CONFIGURED' });
+
+  const user = await prisma.user.findUnique({ where: { email: parsed.data.email } });
+  if (user) {
+    const rawToken = await generateResetToken(user.id);
+    const resetUrl = new URL('/', origin);
+    resetUrl.hash = new URLSearchParams({ resetToken: rawToken }).toString();
+    try {
+      const delivery = await fetch('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: {
+          authorization: `Bearer ${process.env.RESEND_API_KEY}`,
+          'content-type': 'application/json',
+        },
+        body: JSON.stringify({
+          from: process.env.PASSWORD_RESET_FROM_EMAIL,
+          to: [parsed.data.email],
+          subject: 'UGC OS password reset',
+          text: `Reset your password using this one-time link (expires in 30 minutes): ${resetUrl.toString()}`,
+        }),
+        signal: AbortSignal.timeout(10000),
+      });
+      if (!delivery.ok) req.log.error({ providerStatus: delivery.status }, 'password reset delivery failed');
+    } catch {
+      // Do not leak whether the requested account exists.
+      req.log.error('password reset delivery failed');
+    }
+  }
+  // Constant response for registered and unregistered addresses.
+  return { ok: true };
 });
 
 app.post('/api/auth/reset', { config: { rateLimit: { max: 5, timeWindow: '1 minute' } } }, async (req, reply) => {
-  const { token, password } = req.body as { token: string; password: string };
-
-  // Verify token and consume it atomically
-  const userId = await verifyResetToken(token);
-  if (!userId) return reply.code(400).send({ error: 'INVALID_OR_EXPIRED_TOKEN' });
-
-  // Validate password length (minimum 10 characters)
-  if (password.length < 10) {
-    return reply.code(400).send({ error: 'PASSWORD_TOO_SHORT' });
-  }
-
-  // Update password (hashing and session revocation in transaction)
-  await updatePassword(userId, password);
-
+  if (process.env.RESET_PASSWORD_ENABLED !== 'true') return reply.code(503).send({ error: 'PASSWORD_RESET_NOT_CONFIGURED' });
+  const parsed = ResetPasswordSchema.safeParse(req.body);
+  if (!parsed.success) return reply.code(400).send({ error: 'INVALID_INPUT' });
+  const changed = await resetPasswordWithToken(parsed.data.token, parsed.data.password);
+  if (!changed) return reply.code(400).send({ error: 'INVALID_OR_EXPIRED_TOKEN' });
   return { ok: true };
 });
 
@@ -1136,7 +1223,9 @@ app.post('/api/approvals', async (req, reply) => {
 });
 app.post('/api/approvals/:id/decide', async (req, reply) => {
   const ctx = await requireAuthWorkspace(req, reply);
-  if (!ctx) return;
+  // Deciding an approval is an operator action; a MEMBER may never grant or
+  // revoke authority through this route.
+  if (!ctx || !requireOperatorRole(ctx, reply)) return;
   const id = (req.params as any).id;
   const body = (req.body ?? {}) as any;
   const status = body.status === 'approved' ? 'approved' : body.status === 'rejected' ? 'rejected' : null;
@@ -1269,7 +1358,7 @@ app.post('/api/security/kill-switch/activate', async (req, reply) => {
 
 app.post('/api/security/kill-switch/deactivate', async (req, reply) => {
   const ctx = await requireAuthWorkspace(req, reply);
-  if (!ctx || !requireOperatorRole(ctx, reply)) return;
+  if (!ctx || !requireOwnerRole(ctx, reply)) return;
   const { deactivateKillSwitch, logSecurityEvent } = await import('../lib/security.js');
   await withWorkspaceTransaction(ctx.workspaceId, (tx: any) => deactivateKillSwitch(ctx.workspaceId, tx));
   await withWorkspaceTransaction(ctx.workspaceId, (tx: any) => logSecurityEvent(ctx.workspaceId, 'kill_switch_deactivated', 'success', tx, undefined, ctx.userId));
@@ -1320,15 +1409,373 @@ app.post('/api/incidents/:id/resolve', async (req, reply) => {
 
 
 // Multi-agent
+// Draft-only autofill for explicitly supported forms. Never writes generated values.
+app.post('/api/ai/agent-setup', async (req, reply) => {
+  const ctx = await requireAuthWorkspace(req, reply);
+  if (!ctx || !requireOperatorRole(ctx, reply)) return;
+  const body = req.body as { goal?: unknown } | null;
+  if (!body || typeof body.goal !== 'string' || !body.goal.trim() || body.goal.length > 4000)
+    return reply.code(400).send({ error: 'INVALID_SETUP_GOAL' });
+  const { z } = await import('zod');
+  const { generateStructured, agentMode } = await import('./ai/gateway.js');
+  const { listSkillEvaluationOverview } = await import('./skill-bulk-evaluation.js');
+  if (agentMode() === 'off') return reply.code(503).send({ error: 'AI_DISABLED' });
+  try {
+    const overview = await listSkillEvaluationOverview(ctx.workspaceId);
+    const available = [...new Set(overview.rows.filter(row => row.enabled && row.versionStatus === 'ACTIVE' && row.outcome === 'passed').map(row => row.capability))].slice(0,100);
+    const schema = z.object({
+      name: z.string().min(1).max(120),
+      role: z.enum(['affiliate-monitoring','analytics','ceo','coo','creative','finance','growth','publishing','qa','research','security','strategy','video']),
+      instructions: z.string().min(1).max(4000),
+      tasks: z.array(z.string().min(1).max(300)).min(1).max(12),
+      skills: z.array(z.string().refine(value => available.includes(value))).max(20),
+      requestedIntegrations: z.array(z.string().min(1).max(100)).max(15),
+    }).strict();
+    const result = await generateStructured({
+      workspaceId: ctx.workspaceId, agentKey: 'creative', departmentKey: 'creative',
+      action: 'agent_setup_draft', goal: body.goal,
+      systemPrompt: 'Return JSON with name, role, instructions, tasks, skills, requestedIntegrations. Role must be a supported department key. Skills must be selected only from the supplied evaluated active capability list. Integrations are proposals, not permissions. Never invent credentials or grant access.',
+      userPrompt: JSON.stringify({ goal: body.goal, availableSkills: available }), schema,
+    });
+    return { draft: true, profile: { ...result.data, enabled: false, aiProvider: null, aiModel: null, dailyRequestLimit: 0,
+      permissions: { autoPublish: false, autoSpend: false, manageCredentials: false } },
+      provider: result.provider, model: result.model };
+  } catch {
+    return reply.code(503).send({ error: 'AGENT_SETUP_UNAVAILABLE' });
+  }
+});
+
+app.post('/api/ai/autofill', async (req, reply) => {
+  const ctx = await requireAuthWorkspace(req, reply);
+  if (!ctx || !requireOperatorRole(ctx, reply)) return;
+  const body = req.body as { form?: unknown; goal?: unknown; field?: unknown; current?: unknown } | null;
+  if (!body || typeof body.goal !== 'string' || !body.goal.trim() || body.goal.length > 4000
+    || typeof body.form !== 'string') return reply.code(400).send({ error: 'INVALID_AUTOFILL_REQUEST' });
+  const { z } = await import('zod');
+  const schemas = {
+    'agent-form': z.object({ name: z.string().min(1).max(120), role: z.enum(['affiliate-monitoring','analytics','ceo','coo','creative','finance','growth','publishing','qa','research','security','strategy','video']) }).strict(),
+    'discovery-form': z.object({ query: z.string().min(1).max(500) }).strict(),
+    'media-highlights-form': z.object({ keywords: z.string().max(500) }).strict(),
+    'entry-form:product': z.object({ name: z.string().min(1).max(120), category: z.string().min(1).max(120) }).strict(),
+    'entry-form:creator': z.object({ niches: z.string().min(1).max(500), platforms: z.string().min(1).max(200) }).strict(),
+    'entry-form:campaign': z.object({ name: z.string().min(1).max(120), goal: z.string().min(1).max(2000) }).strict(),
+    'entry-form:idea': z.object({ title: z.string().min(1).max(200), format: z.string().min(1).max(120) }).strict(),
+    'entry-form:workflow': z.object({ name: z.string().min(1).max(120) }).strict(),
+    'entry-form:task': z.object({ title: z.string().min(1).max(200) }).strict(),
+    'entry-form:post': z.object({ title: z.string().min(1).max(200) }).strict(),
+  };
+  if (!Object.hasOwn(schemas, body.form)) return reply.code(400).send({ error: 'AUTOFILL_FORM_NOT_SUPPORTED' });
+  const fullSchema = schemas[body.form as keyof typeof schemas];
+  const shape = fullSchema.shape as Record<string, import('zod').ZodType<string>>;
+  if (body.field !== undefined && (typeof body.field !== 'string' || !Object.hasOwn(shape, body.field)))
+    return reply.code(400).send({ error: 'AUTOFILL_FIELD_NOT_SUPPORTED' });
+  const schema = typeof body.field === 'string' ? z.object({ [body.field]: shape[body.field] }).strict() : fullSchema;
+  if (body.current !== undefined && (typeof body.current !== 'string' || body.current.length > 2000 || typeof body.field !== 'string'))
+    return reply.code(400).send({ error: 'INVALID_AUTOFILL_CONTEXT' });
+  const { generateStructured, agentMode } = await import('./ai/gateway.js');
+  if (agentMode() === 'off') return reply.code(503).send({ error: 'AI_DISABLED' });
+  try {
+    const result = await generateStructured({
+      workspaceId: ctx.workspaceId, agentKey: 'creative', departmentKey: 'creative',
+      action: 'form_autofill', goal: body.goal,
+      systemPrompt: 'Generate draft form values only. Return a JSON object with exactly these fields: ' + Object.keys(schema.shape).join(', ') + '. Do not invent credentials, metrics or permissions. For role use one of: affiliate-monitoring, analytics, ceo, coo, creative, finance, growth, publishing, qa, research, security, strategy, video.',
+      userPrompt: JSON.stringify({ goal: body.goal, current: body.current ?? null }), schema: schema as import('zod').ZodType<Record<string, string>>,
+    });
+    const checked = schema.safeParse(result.data);
+    if (!checked.success) return reply.code(422).send({ error: 'INVALID_AUTOFILL_OUTPUT' });
+    return { fields: checked.data, provider: result.provider, model: result.model, draft: true };
+  } catch {
+    return reply.code(503).send({ error: 'AUTOFILL_UNAVAILABLE' });
+  }
+});
+
+app.get('/api/agents/readiness', async (req, reply) => {
+  const ctx = await requireAuthWorkspace(req, reply);
+  if (!ctx) return;
+  const { getAIStatus } = await import('./ai/gateway.js');
+  const { listSkillEvaluationOverview } = await import('./skill-bulk-evaluation.js');
+  try {
+    const [ai, skills, agents] = await Promise.all([
+      getAIStatus(ctx.workspaceId),
+      listSkillEvaluationOverview(ctx.workspaceId),
+      withWorkspaceTransaction<{ id: string; name: string; role: string; enabled: boolean; aiProvider: string | null; aiModel: string | null; dailyRequestLimit: number | null }[]>(ctx.workspaceId, (tx) => tx.agentDefinition.findMany({
+        where: { workspaceId: ctx.workspaceId }, take: 101, orderBy: { name: 'asc' },
+        select: { id: true, name: true, role: true, enabled: true, aiProvider: true, aiModel: true, dailyRequestLimit: true },
+      })),
+    ]);
+    if (agents.length > 100) return reply.code(409).send({ error: 'AGENT_READINESS_LIMIT' });
+    return { provider: ai.provider, mode: ai.mode, configured: ai.configured, budget: ai.budget,
+      agents: agents.map(agent => {
+        const department = agent.role.toLowerCase();
+        const matching = skills.rows.filter(skill => skill.capability.startsWith(department + '.'));
+        const active = matching.filter(skill => skill.enabled && skill.versionStatus === 'ACTIVE' && skill.outcome === 'passed');
+        const blockers = [
+          ...(!agent.enabled ? ['AGENT_DISABLED'] : []),
+          ...(!active.length ? ['NO_EVALUATED_ACTIVE_LATEST_SKILL'] : []),
+          ...(!ai.configured || ai.mode === 'off' ? ['AI_UNAVAILABLE'] : []),
+          ...(ai.budget.remaining <= 0 ? ['AI_BUDGET_EXHAUSTED'] : []),
+        ];
+        return { ...agent, department, skills: matching.length, activeSkills: active.length,
+          blockers, configurationReady: blockers.length === 0, liveVerified: false };
+      }) };
+  } catch {
+    return reply.code(500).send({ error: 'AGENT_READINESS_FAILED' });
+  }
+});
+
 app.get('/api/agents', async (req, reply) => {
   const ctx = await requireAuthWorkspace(req, reply);
   if (!ctx) return;
   const rows = await withWorkspaceTransaction(ctx.workspaceId, (tx: any) => tx.agentDefinition.findMany({ where: { workspaceId: ctx.workspaceId }, orderBy: { createdAt: 'desc' } })) as any;
-  return { agents: rows };
+  return { agents: rows.map((row: any) => ({ ...row, runnable: Boolean(row.enabled && manualAgentAction(row.role)) })) };
 });
+// Operator-controlled agent availability; no provider credentials or permissions are modified.
+app.patch('/api/agents/:id/configuration', async (req, reply) => {
+  const ctx = await requireAuthWorkspace(req, reply);
+  if (!ctx || !requireOperatorRole(ctx, reply)) return;
+  const id = (req.params as { id: string }).id;
+  const body = req.body as Record<string, unknown> | null;
+  const allowed = ['enabled', 'dailyRequestLimit', 'aiProvider', 'aiModel'];
+  if (!body || typeof body !== 'object' || Array.isArray(body)
+    || !Object.keys(body).length || Object.keys(body).some(key => !allowed.includes(key))
+    || ('enabled' in body && typeof body.enabled !== 'boolean')
+    || ('aiProvider' in body && body.aiProvider !== null && body.aiProvider !== 'opencode-go' && body.aiProvider !== 'opencode-zen')
+    || ('dailyRequestLimit' in body && body.dailyRequestLimit !== null &&
+      (typeof body.dailyRequestLimit !== 'number' || !Number.isSafeInteger(body.dailyRequestLimit)
+        || body.dailyRequestLimit < 0 || body.dailyRequestLimit > 100000))) {
+    return reply.code(400).send({ error: 'INVALID_AGENT_CONFIGURATION' });
+  }
+  // Model changes require an explicit provider in the same request.
+  if ('aiModel' in body && body.aiModel !== null) {
+    const { isFreeModel } = await import('./ai/free-models.js');
+    const model = body.aiModel;
+    if (typeof model !== 'string' || model.length > 100 || model !== model.trim()
+      || !((body.aiProvider === 'opencode-zen' && model.startsWith('opencode/') && isFreeModel(model))
+        || (body.aiProvider === 'opencode-go' && model === process.env.OPENCODE_GO_MODEL?.trim() && /^[a-zA-Z0-9._-]{1,100}$/.test(model)))) {
+      return reply.code(400).send({ error: 'AI_MODEL_NOT_APPROVED' });
+    }
+  }
+  const changes = {
+    ...('enabled' in body ? { enabled: body.enabled as boolean } : {}),
+    ...('aiProvider' in body ? { aiProvider: body.aiProvider as string | null, aiModel: null } : {}),
+    ...('aiModel' in body ? { aiModel: body.aiModel as string | null } : {}),
+    ...('dailyRequestLimit' in body ? { dailyRequestLimit: body.dailyRequestLimit as number | null } : {}),
+  };
+  const result = await withWorkspaceTransaction(ctx.workspaceId, async (tx: any) => {
+    const current = await tx.agentDefinition.findFirst({ where: { id, workspaceId: ctx.workspaceId } });
+    if (!current) return 'missing';
+    if (changes.enabled === true && current.configurationVersion > 0) {
+      if (current.approvedConfigurationVersion !== current.configurationVersion || !current.approvedConfiguration) return 'blocked';
+      const profile = current.approvedConfiguration;
+      if (profile.role !== current.role || profile.name !== current.name || !Array.isArray(profile.skills)) return 'blocked';
+      const { loadActiveSkills } = await import('./skill-runtime.js');
+      const available = await loadActiveSkills(ctx.workspaceId, current.role);
+      if (profile.skills.some((capability: string) => !available.some(skill => skill.capability === capability))) return 'blocked';
+      const { defaultProvider, agentMode, dailyRequestLimit } = await import('./ai/gateway.js');
+      try {
+        const provider = defaultProvider(('aiProvider' in changes ? changes.aiProvider : current.aiProvider) ?? undefined);
+        if (!provider.configured || agentMode() === 'off' || dailyRequestLimit() <= 0
+          || ('dailyRequestLimit' in changes ? changes.dailyRequestLimit : current.dailyRequestLimit) === 0) return 'blocked';
+      } catch { return 'blocked'; }
+    }
+    const changed = await tx.agentDefinition.updateMany({
+      where: { id, workspaceId: ctx.workspaceId, configurationVersion: current.configurationVersion,
+        approvedConfigurationVersion: current.approvedConfigurationVersion }, data: changes,
+    });
+    if (changed.count !== 1) return false;
+    await tx.auditEvent.create({ data: {
+      workspaceId: ctx.workspaceId, type: 'agent_configuration_changed',
+      data: { agentId: id, ...changes, actor: ctx.userId },
+    } });
+    return true;
+  });
+  if (result === 'blocked') return reply.code(409).send({ error: 'AGENT_ACTIVATION_PREFLIGHT_FAILED' });
+  if (result === 'missing') return reply.code(404).send({ error: 'AGENT_NOT_FOUND' });
+  if (!result) return reply.code(409).send({ error: 'AGENT_CONFIGURATION_CHANGED' });
+  return { id, ...changes };
+});
+
+// Store reviewed drafts without granting runtime capabilities.
+app.post('/api/agents/configuration-drafts', async (req, reply) => {
+  const ctx = await requireAuthWorkspace(req, reply);
+  if (!ctx || !requireOperatorRole(ctx, reply)) return;
+  const { z } = await import('zod');
+  const schema = z.object({
+    name: z.string().trim().min(1).max(120),
+    role: z.enum(['affiliate-monitoring','analytics','ceo','coo','creative','finance','growth','publishing','qa','research','security','strategy','video']),
+    instructions: z.string().min(1).max(4000),
+    tasks: z.array(z.string().min(1).max(300)).min(1).max(12),
+    skills: z.array(z.string().min(1).max(200)).max(20),
+    requestedIntegrations: z.array(z.string().min(1).max(100)).max(15),
+    confirm: z.literal(true),
+  }).strict();
+  const parsed = schema.safeParse(req.body);
+  if (!parsed.success) return reply.code(400).send({ error: 'INVALID_CONFIGURATION_DRAFT' });
+  const { confirm, ...draft } = parsed.data;
+  const { listSkillEvaluationOverview } = await import('./skill-bulk-evaluation.js');
+  const overview = await listSkillEvaluationOverview(ctx.workspaceId);
+  const allowed = new Set(overview.rows.filter(row => row.enabled && row.versionStatus === 'ACTIVE' && row.outcome === 'passed').map(row => row.capability));
+  if (draft.skills.some(skill => !allowed.has(skill))) return reply.code(409).send({ error: 'DRAFT_SKILLS_NO_LONGER_AVAILABLE' });
+  const agent = await withWorkspaceTransaction(ctx.workspaceId, async (tx: any) => {
+    const created = await tx.agentDefinition.create({ data: {
+      workspaceId: ctx.workspaceId, name: draft.name, role: draft.role,
+      enabled: false, capabilities: [], dailyRequestLimit: 0,
+      configurationDraft: draft, configurationVersion: 1,
+    } });
+    await tx.auditEvent.create({ data: { workspaceId: ctx.workspaceId, type: 'agent_configuration_draft_created',
+      data: { agentId: created.id, version: 1, actor: ctx.userId } } });
+    return created;
+  });
+  return reply.code(201).send({ agent });
+});
+
+app.post('/api/agents/:id/diagnostic', async (req, reply) => {
+  const ctx = await requireAuthWorkspace(req, reply);
+  if (!ctx || !requireOperatorRole(ctx, reply)) return;
+  const { z } = await import('zod');
+  const parsed = z.object({ confirm: z.literal(true), expectedVersion: z.number().int().positive() }).strict().safeParse(req.body);
+  if (!parsed.success) return reply.code(400).send({ error: 'INVALID_DIAGNOSTIC_REQUEST' });
+  const id = (req.params as { id: string }).id;
+  const agent = await withWorkspaceTransaction<any>(ctx.workspaceId, (tx: any) => tx.agentDefinition.findFirst({ where: { id, workspaceId: ctx.workspaceId } }));
+  if (!agent) return reply.code(404).send({ error: 'AGENT_NOT_FOUND' });
+  const version = parsed.data.expectedVersion;
+  if (agent.enabled || agent.configurationVersion !== version || agent.approvedConfigurationVersion !== version || !agent.approvedConfiguration)
+    return reply.code(409).send({ error: 'DIAGNOSTIC_REQUIRES_APPROVED_DISABLED_AGENT' });
+  const { generateStructured, agentMode } = await import('./ai/gateway.js');
+  if (agentMode() === 'off') return reply.code(503).send({ error: 'AI_DISABLED' });
+  if (agent.aiProvider != null && !['opencode-go','opencode-zen'].includes(agent.aiProvider)) return reply.code(409).send({ error: 'INVALID_PROVIDER' });
+  try {
+    const result = await generateStructured({
+      workspaceId: ctx.workspaceId, agentId: id, diagnosticVersion: version,
+      agentKey: agent.role, departmentKey: agent.role, action: 'agent_diagnostic',
+      goal: 'Connectivity and structured output diagnostic',
+      systemPrompt: 'Return exactly the JSON object {"status":"ok"}. No tools or external actions.',
+      userPrompt: 'Return the diagnostic JSON.', schema: z.object({ status: z.literal('ok') }).strict(),
+      providerOverride: agent.aiProvider ?? undefined, model: agent.aiModel ?? undefined, timeoutMs: 30000,
+    });
+    return { passed: true, version, provider: result.provider, model: result.model, usage: result.usage, latencyMs: result.latencyMs, scope: 'connectivity_and_json_only' };
+  } catch { return reply.code(503).send({ error: 'AGENT_DIAGNOSTIC_FAILED' }); }
+});
+
+app.get('/api/agents/:id/preflight', async (req, reply) => {
+  const ctx = await requireAuthWorkspace(req, reply);
+  if (!ctx || !requireOperatorRole(ctx, reply)) return;
+  const id = (req.params as { id: string }).id;
+  const agent = await withWorkspaceTransaction<any>(ctx.workspaceId, (tx: any) => tx.agentDefinition.findFirst({
+    where: { id, workspaceId: ctx.workspaceId },
+  }));
+  if (!agent) return reply.code(404).send({ error: 'AGENT_NOT_FOUND' });
+  const { defaultProvider, agentMode, getAIStatus } = await import('./ai/gateway.js');
+  const { loadActiveSkills } = await import('./skill-runtime.js');
+  const { isFreeModel } = await import('./ai/free-models.js');
+  const profile = agent.approvedConfiguration;
+  const checks: Record<string, boolean> = {
+    configuration: agent.configurationVersion > 0 && agent.approvedConfigurationVersion === agent.configurationVersion
+      && typeof profile?.instructions === 'string' && Array.isArray(profile?.tasks) && Array.isArray(profile?.skills)
+      && profile.role === agent.role && profile.name === agent.name,
+    aiMode: agentMode() !== 'off',
+    agentBudget: agent.dailyRequestLimit === null || agent.dailyRequestLimit > 0,
+    provider: false, model: false, workspaceBudget: false, skills: false,
+  };
+  try {
+    const provider = defaultProvider(agent.aiProvider ?? undefined);
+    checks.provider = provider.configured;
+    checks.model = agent.aiModel == null || (provider.name === 'opencode-zen' && isFreeModel(agent.aiModel))
+      || (provider.name === 'opencode-go' && agent.aiModel === process.env.OPENCODE_GO_MODEL?.trim());
+    const status = await getAIStatus(ctx.workspaceId);
+    checks.workspaceBudget = status.budget.remaining > 0;
+  } catch { /* Fail closed for unavailable provider configuration. */ }
+  if (checks.configuration) {
+    const skills = await loadActiveSkills(ctx.workspaceId, agent.role);
+    checks.skills = profile.skills.every((capability: string) => skills.some(skill => skill.capability === capability));
+  }
+  reply.header('cache-control', 'no-store');
+  return { id, version: agent.configurationVersion, checks, configurationReady: Object.values(checks).every(Boolean),
+    liveVerified: false, externalActionsPerformed: false };
+});
+
+app.post('/api/agents/:id/configuration-approval', async (req, reply) => {
+  const ctx = await requireAuthWorkspace(req, reply);
+  if (!ctx || !requireOperatorRole(ctx, reply)) return;
+  const id = (req.params as { id: string }).id;
+  const { z } = await import('zod');
+  const parsed = z.object({ expectedVersion: z.number().int().min(1), confirm: z.literal(true) }).strict().safeParse(req.body);
+  if (!parsed.success) return reply.code(400).send({ error: 'INVALID_CONFIGURATION_APPROVAL' });
+  const version = parsed.data.expectedVersion;
+  const approved = await withWorkspaceTransaction(ctx.workspaceId, async (tx: any) => {
+    const row = await tx.agentDefinition.findFirst({ where: { id, workspaceId: ctx.workspaceId, enabled: false, configurationVersion: version } });
+    if (!row?.configurationDraft) return false;
+    const profile = row.configurationDraft;
+    const { loadActiveSkills } = await import('./skill-runtime.js');
+    const available = await loadActiveSkills(ctx.workspaceId, profile.role);
+    if (!Array.isArray(profile.skills) || profile.skills.some((capability: string) => !available.some(skill => skill.capability === capability))) return false;
+    const changed = await tx.agentDefinition.updateMany({
+      where: { id, workspaceId: ctx.workspaceId, enabled: false, configurationVersion: version },
+      data: { approvedConfiguration: profile, approvedConfigurationVersion: version, name: profile.name, role: profile.role },
+    });
+    if (changed.count !== 1) return false;
+    await tx.auditEvent.create({ data: { workspaceId: ctx.workspaceId, type: 'agent_configuration_approved',
+      data: { agentId: id, version, actor: ctx.userId } } });
+    return true;
+  });
+  if (!approved) return reply.code(409).send({ error: 'DRAFT_VERSION_CONFLICT_OR_AGENT_ACTIVE' });
+  return { id, approvedConfigurationVersion: version, enabled: false };
+});
+
+app.patch('/api/agents/:id/configuration-draft', async (req, reply) => {
+  const ctx = await requireAuthWorkspace(req, reply);
+  if (!ctx || !requireOperatorRole(ctx, reply)) return;
+  const id = (req.params as { id: string }).id;
+  const { z } = await import('zod');
+  const schema = z.object({
+    expectedVersion: z.number().int().min(1).max(2147483646),
+    confirm: z.literal(true),
+    profile: z.object({
+      name: z.string().trim().min(1).max(120),
+      role: z.enum(['affiliate-monitoring','analytics','ceo','coo','creative','finance','growth','publishing','qa','research','security','strategy','video']),
+      instructions: z.string().min(1).max(4000),
+      tasks: z.array(z.string().min(1).max(300)).min(1).max(12),
+      skills: z.array(z.string().min(1).max(200)).max(20),
+      requestedIntegrations: z.array(z.string().min(1).max(100)).max(15),
+    }).strict(),
+  }).strict();
+  const parsed = schema.safeParse(req.body);
+  if (!parsed.success) return reply.code(400).send({ error: 'INVALID_CONFIGURATION_DRAFT' });
+  const { expectedVersion, profile } = parsed.data;
+  const { listSkillEvaluationOverview } = await import('./skill-bulk-evaluation.js');
+  const overview = await listSkillEvaluationOverview(ctx.workspaceId);
+  const allowed = new Set(overview.rows.filter(row => row.enabled && row.versionStatus === 'ACTIVE' && row.outcome === 'passed').map(row => row.capability));
+  if (profile.skills.some(skill => !allowed.has(skill))) return reply.code(409).send({ error: 'DRAFT_SKILLS_NO_LONGER_AVAILABLE' });
+  const updated = await withWorkspaceTransaction(ctx.workspaceId, async (tx: any) => {
+    const changed = await tx.agentDefinition.updateMany({
+      where: { id, workspaceId: ctx.workspaceId, enabled: false, configurationVersion: expectedVersion },
+      data: { configurationDraft: profile, configurationVersion: { increment: 1 } },
+    });
+    if (changed.count !== 1) return false;
+    await tx.auditEvent.create({ data: { workspaceId: ctx.workspaceId, type: 'agent_configuration_draft_updated',
+      data: { agentId: id, version: expectedVersion + 1, actor: ctx.userId } } });
+    return true;
+  });
+  if (!updated) return reply.code(409).send({ error: 'DRAFT_VERSION_CONFLICT_OR_AGENT_ACTIVE' });
+  return { id, configurationDraft: profile, configurationVersion: expectedVersion + 1, enabled: false };
+});
+
+app.get('/api/agents/:id/configuration-draft', async (req, reply) => {
+  const ctx = await requireAuthWorkspace(req, reply);
+  if (!ctx || !requireOperatorRole(ctx, reply)) return;
+  const id = (req.params as { id: string }).id;
+  const agent = await withWorkspaceTransaction(ctx.workspaceId, (tx: any) => tx.agentDefinition.findFirst({
+    where: { id, workspaceId: ctx.workspaceId },
+    select: { id: true, configurationDraft: true, configurationVersion: true, approvedConfigurationVersion: true, enabled: true },
+  }));
+  if (!agent) return reply.code(404).send({ error: 'AGENT_NOT_FOUND' });
+  reply.header('cache-control', 'no-store');
+  return { agent };
+});
+
 app.post('/api/agents', async (req, reply) => {
   const ctx = await requireAuthWorkspace(req, reply);
-  if (!ctx) return;
+  if (!ctx || !requireOperatorRole(ctx, reply)) return;
   const body = (req.body ?? {}) as any;
   const name = String(body.name ?? '').trim();
   const role = String(body.role ?? '').trim();
@@ -1340,35 +1787,388 @@ app.post('/api/agents', async (req, reply) => {
 app.get('/api/agent-tasks', async (req, reply) => {
   const ctx = await requireAuthWorkspace(req, reply);
   if (!ctx) return;
-  const rows = await withWorkspaceTransaction(ctx.workspaceId, (tx: any) => tx.agentTask.findMany({ where: { workspaceId: ctx.workspaceId }, orderBy: { createdAt: 'desc' } })) as any;
+  const rows = await withWorkspaceTransaction(ctx.workspaceId, async (tx) => {
+    const tasks: { id: string; status: string; [key: string]: unknown }[] = await tx.agentTask.findMany({ where: { workspaceId: ctx.workspaceId }, orderBy: { createdAt: 'desc' } });
+    const keys = tasks.map(task => `agent-task:${task.id}`);
+    const runs: { id: string; idempotencyKey: string | null; status: string }[] = await tx.orchestrationRun.findMany({
+      where: { workspaceId: ctx.workspaceId, idempotencyKey: { in: keys } },
+      select: { id: true, idempotencyKey: true, status: true },
+    });
+    const byKey = new Map(runs.map(run => [run.idempotencyKey, run]));
+    return tasks.map(task => {
+      const run = byKey.get(`agent-task:${task.id}`);
+      return { ...task, executionStatus: run?.status ?? task.status, orchestrationId: run?.id ?? null };
+    });
+  });
+  reply.header('cache-control', 'no-store');
   return { tasks: rows };
 });
 app.post('/api/agent-tasks', async (req, reply) => {
   const ctx = await requireAuthWorkspace(req, reply);
-  if (!ctx) return;
+  if (!ctx || !requireOperatorRole(ctx, reply)) return;
   const body = (req.body ?? {}) as any;
   const name = String(body.name ?? '').trim();
   if (!name) return reply.code(400).send({ error: 'INVALID_INPUT' });
-  const t = await withWorkspaceTransaction(ctx.workspaceId, (tx: any) => tx.agentTask.create({ data: { workspaceId: ctx.workspaceId, agentId: body.agentId ?? null, name, status: 'queued', input: body.input ?? null } }));
+  const t = await withWorkspaceTransaction(ctx.workspaceId, async (tx) => {
+    if (body.agentId != null) {
+      if (typeof body.agentId !== 'string') return null;
+      const agent = await tx.agentDefinition.findFirst({ where: { id: body.agentId, workspaceId: ctx.workspaceId, enabled: true } });
+      if (!agent) return null;
+    }
+    return tx.agentTask.create({ data: { workspaceId: ctx.workspaceId, agentId: body.agentId ?? null, name, status: 'queued', input: body.input ?? null } });
+  });
+  if (!t) return reply.code(400).send({ error: 'INVALID_OR_DISABLED_AGENT' });
   reply.code(201).send({ task: t }); return;
 });
-app.post('/api/agent-tasks/:id/run', async (req, reply) => {
+// Read the linked orchestration without mutating task state or claiming execution.
+app.get('/api/agent-tasks/:id/execution', async (req, reply) => {
   const ctx = await requireAuthWorkspace(req, reply);
   if (!ctx) return;
   const id = (req.params as any).id;
-  const task = await withWorkspaceTransaction(ctx.workspaceId, (tx: any) => tx.agentTask.findUnique({ where: { id } })) as any;
-  if (!task) return reply.code(404).send({ error: 'NOT_FOUND' });
-  const { isKillSwitchActive } = await import('../lib/security.js');
-  const active = await withWorkspaceTransaction(ctx.workspaceId, (tx: any) => isKillSwitchActive(ctx.workspaceId, tx));
-  if (active) { return reply.code(409).send({ error: 'KILL_SWITCH_ACTIVE' }); }
-  // This route has no live agent runtime. Do not echo input back as agent
-  // output or mark the task as completed; leave it queued for a real worker.
-  return reply.code(501).send({
-    error: 'AGENT_RUNTIME_NOT_CONNECTED',
-    message: 'No live agent runtime is connected for this task. Use the orchestration AI gateway or an orchestration worker.',
+  const result = await withWorkspaceTransaction(ctx.workspaceId, async (tx) => {
+    const task = await tx.agentTask.findFirst({ where: { id, workspaceId: ctx.workspaceId } });
+    if (!task) return null;
+    const orchestration = await tx.orchestrationRun.findUnique({
+      where: { workspaceId_idempotencyKey: { workspaceId: ctx.workspaceId, idempotencyKey: `agent-task:${id}` } },
+      include: { tasks: true }, omit: { leaseToken: true },
+    });
+    return { task, orchestration, executionStatus: orchestration?.status ?? task.status };
   });
+  if (!result) return reply.code(404).send({ error: 'NOT_FOUND' });
+  reply.header('cache-control', 'no-store');
+  return result;
 });
 
+app.post('/api/agent-tasks/:id/run', { config: { rateLimit: { max: 12, timeWindow: '1 minute' } } }, async (req, reply) => {
+  const ctx = await requireAuthWorkspace(req, reply);
+  if (!ctx || !requireOperatorRole(ctx, reply)) return;
+  const id = (req.params as any).id;
+  const { isKillSwitchActive } = await import('../lib/security.js');
+  const mod = await import('./orchestration.js');
+  const task = await withWorkspaceTransaction(ctx.workspaceId, async (tx) => {
+    if (await isKillSwitchActive(ctx.workspaceId, tx)) return { error: 'KILL_SWITCH_ACTIVE' } as const;
+    const row = await tx.agentTask.findFirst({ where: { id, workspaceId: ctx.workspaceId } });
+    if (!row) return { error: 'NOT_FOUND' } as const;
+    if (row.agentId && !await tx.agentDefinition.findFirst({ where: { id: row.agentId, workspaceId: ctx.workspaceId, enabled: true } })) return { error: 'INVALID_OR_DISABLED_AGENT' } as const;
+    return { row } as const;
+  });
+  if (!task.row) return reply.code(task.error === 'NOT_FOUND' ? 404 : 409).send({ error: task.error });
+  if (task.row.status !== 'queued') return reply.code(409).send({ error: 'AGENT_TASK_NOT_QUEUED' });
+  const goal = JSON.stringify({ task: task.row.name, input: task.row.input });
+  if (goal.length > 8000) return reply.code(400).send({ error: 'AGENT_INPUT_TOO_LARGE' });
+  // Delegate to the existing durable orchestration queue; never claim completion here.
+  const run = await mod.createOrchestrationRun(ctx.workspaceId, {
+    goal, requestedBy: ctx.userId, idempotencyKey: `agent-task:${id}`, sourceAgentTaskId: id,
+  });
+  return reply.code(202).send({ task: task.row, orchestration: run });
+});
+
+
+// Deterministic workspace-only batch evaluation; never activates a skill.
+app.get('/api/skills/evaluation-overview', async (req, reply) => {
+  const ctx = await requireAuthWorkspace(req, reply);
+  if (!ctx) return;
+  const { listSkillEvaluationOverview, SkillBatchError } = await import('./skill-bulk-evaluation.js');
+  try {
+    return { overview: await listSkillEvaluationOverview(ctx.workspaceId) };
+  } catch (error) {
+    return reply.code(error instanceof SkillBatchError ? 409 : 500).send({
+      error: error instanceof SkillBatchError ? error.code : 'SKILL_OVERVIEW_FAILED',
+    });
+  }
+});
+app.post('/api/skills/evaluate-bulk', async (req, reply) => {
+  const ctx = await requireAuthWorkspace(req, reply);
+  if (!ctx || !requireOperatorRole(ctx, reply)) return;
+  const body = (req.body ?? {}) as Record<string, unknown>;
+  if (!body || Array.isArray(body) || typeof body !== 'object'
+    || Object.keys(body).some((key) => key !== 'force')
+    || (body.force !== undefined && typeof body.force !== 'boolean')) {
+    return reply.code(400).send({ error: 'INVALID_BATCH_INPUT' });
+  }
+  const { evaluateSkillsBulk, SkillBatchError } = await import('./skill-bulk-evaluation.js');
+  try {
+    return await evaluateSkillsBulk(ctx.workspaceId, ctx.userId, body.force === true);
+  } catch (error) {
+    return reply.code(error instanceof SkillBatchError ? 409 : 500).send({
+      error: error instanceof SkillBatchError ? error.code : 'SKILL_BATCH_FAILED',
+    });
+  }
+});
+
+app.post('/api/skills/activate-bulk', async (req, reply) => {
+  const ctx = await requireAuthWorkspace(req, reply);
+  if (!ctx || !requireOperatorRole(ctx, reply)) return;
+  const body = req.body as Record<string, unknown> | undefined;
+  if (!body || Array.isArray(body) || typeof body !== 'object'
+    || Object.keys(body).length !== 1 || body.confirm !== true) {
+    return reply.code(400).send({ error: 'ACTIVATION_CONFIRMATION_REQUIRED' });
+  }
+  const { activatePassedSkillsBulk, SkillBatchError } = await import('./skill-bulk-evaluation.js');
+  try {
+    return await activatePassedSkillsBulk(ctx.workspaceId, ctx.userId);
+  } catch (error) {
+    return reply.code(error instanceof SkillBatchError ? 409 : 500).send({
+      error: error instanceof SkillBatchError ? error.code : 'SKILL_BATCH_FAILED',
+    });
+  }
+});
+
+app.post('/api/agent-tasks/:id/run-manual', { config: { rateLimit: { max: 12, timeWindow: '1 minute' } } }, async (req, reply) => {
+  const ctx = await requireAuthWorkspace(req, reply);
+  if (!ctx || !requireOperatorRole(ctx, reply)) return;
+  const id = (req.params as { id: string }).id;
+  try {
+    const task = await executeManualAgentTask(ctx.workspaceId, id, ctx.userId);
+    return { task };
+  } catch (error) {
+    if (error instanceof Error && 'statusCode' in error && typeof error.statusCode === 'number' && error.statusCode < 500) {
+      return reply.code(error.statusCode).send({ error: 'code' in error ? error.code : error.message });
+    }
+    throw error;
+  }
+});
+
+// Phase L.1 — central skill registry (no second runtime or queue)
+app.get('/api/skills', async (req, reply) => {
+  const ctx = await requireAuthWorkspace(req, reply);
+  if (!ctx) return;
+  return { skills: await listSkills(ctx.workspaceId) };
+});
+app.post('/api/skills', async (req, reply) => {
+  const ctx = await requireAuthWorkspace(req, reply);
+  if (!ctx || !requireOperatorRole(ctx, reply)) return;
+  try {
+    const skill = await createSkill(ctx.workspaceId, req.body ?? {}, ctx.userId);
+    reply.code(201).send({ skill }); return;
+  } catch (error) {
+    reply.code(skillErrorStatus(error)).send(skillErrorBody(error)); return;
+  }
+});
+app.get('/api/skills/:id', async (req, reply) => {
+  const ctx = await requireAuthWorkspace(req, reply);
+  if (!ctx) return;
+  const skill = await getSkill(ctx.workspaceId, (req.params as any).id);
+  if (!skill) return reply.code(404).send({ error: 'NOT_FOUND' });
+  return { skill };
+});
+app.patch('/api/skills/:id', async (req, reply) => {
+  const ctx = await requireAuthWorkspace(req, reply);
+  if (!ctx || !requireOperatorRole(ctx, reply)) return;
+  try {
+    const skill = await updateSkill(ctx.workspaceId, (req.params as any).id, req.body ?? {}, ctx.userId);
+    if (!skill) return reply.code(404).send({ error: 'NOT_FOUND' });
+    return { skill };
+  } catch (error) {
+    reply.code(skillErrorStatus(error)).send(skillErrorBody(error)); return;
+  }
+});
+
+// Phase L.2 — versioned skills and checked dependency graphs
+app.get('/api/skills/:id/versions', async (req, reply) => {
+  const ctx = await requireAuthWorkspace(req, reply);
+  if (!ctx) return;
+  return { versions: await listSkillVersions(ctx.workspaceId, (req.params as any).id) };
+});
+app.post('/api/skills/:id/versions', async (req, reply) => {
+  const ctx = await requireAuthWorkspace(req, reply);
+  if (!ctx || !requireOperatorRole(ctx, reply)) return;
+  try {
+    const version = await createSkillVersion(ctx.workspaceId, (req.params as any).id, req.body ?? {}, ctx.userId);
+    reply.code(201).send({ version }); return;
+  } catch (error) {
+    reply.code(skillVersionErrorStatus(error)).send(skillVersionErrorBody(error)); return;
+  }
+});
+app.post('/api/skills/:id/versions/:version/activate', async (req, reply) => {
+  const ctx = await requireAuthWorkspace(req, reply);
+  if (!ctx || !requireOperatorRole(ctx, reply)) return;
+  const version = Number((req.params as any).version);
+  if (!Number.isSafeInteger(version) || version < 1) return reply.code(400).send({ error: 'INVALID_VERSION' });
+  try {
+    const activated = await activateSkillVersion(ctx.workspaceId, (req.params as any).id, version, ctx.userId);
+    return { version: activated };
+  } catch (error) {
+    reply.code(skillVersionErrorStatus(error)).send(skillVersionErrorBody(error)); return;
+  }
+});
+app.get('/api/skills/:id/versions/:version', async (req, reply) => {
+  const ctx = await requireAuthWorkspace(req, reply);
+  if (!ctx) return;
+  const version = Number((req.params as any).version);
+  if (!Number.isSafeInteger(version) || version < 1) return reply.code(400).send({ error: 'INVALID_VERSION' });
+  const row = await getSkillVersion(ctx.workspaceId, (req.params as any).id, version);
+  if (!row) return reply.code(404).send({ error: 'NOT_FOUND' });
+  return { version: row, hashValid: verifyVersionHash(row) };
+});
+app.post('/api/skills/:id/versions/:version/evaluate', async (req, reply) => {
+  const ctx = await requireAuthWorkspace(req, reply);
+  if (!ctx || !requireOperatorRole(ctx, reply)) return;
+  const version = Number((req.params as any).version);
+  if (!Number.isSafeInteger(version) || version < 1) return reply.code(400).send({ error: 'INVALID_VERSION' });
+  try {
+    const evaluation = await evaluateSkillVersion(ctx.workspaceId, (req.params as any).id, version, ctx.userId);
+    return { evaluation };
+  } catch (error) {
+    reply.code(skillEvaluationErrorStatus(error)).send(skillEvaluationErrorBody(error)); return;
+  }
+});
+app.get('/api/skills/:id/versions/:version/evaluation', async (req, reply) => {
+  const ctx = await requireAuthWorkspace(req, reply);
+  if (!ctx) return;
+  const version = Number((req.params as any).version);
+  if (!Number.isSafeInteger(version) || version < 1) return reply.code(400).send({ error: 'INVALID_VERSION' });
+  const evaluation = await getLatestEvaluation(ctx.workspaceId, (req.params as any).id, version);
+  if (!evaluation) return reply.code(404).send({ error: 'NOT_FOUND' });
+  return { evaluation };
+});
+app.get('/api/skills/:id/dependencies', async (req, reply) => {
+  const ctx = await requireAuthWorkspace(req, reply);
+  if (!ctx) return;
+  const raw = (req.query as any)?.version;
+  const version = raw === undefined ? null : Number(raw);
+  if (version !== null && (!Number.isSafeInteger(version) || version < 1)) {
+    return reply.code(400).send({ error: 'INVALID_VERSION' });
+  }
+  const resolved = version === null
+    ? [] : await resolveDependencies(ctx.workspaceId, (req.params as any).id, version);
+  return { dependencies: resolved, source: 'stored_rows' };
+});
+
+// Phase L.4 — enterprise memory (workspace RLS, provenance, retention, ACL)
+app.get('/api/memory', async (req, reply) => {
+  const ctx = await requireAuthWorkspace(req, reply);
+  if (!ctx) return;
+  const query = (req.query ?? {}) as any;
+  // Department scope is derived from the authenticated membership role. A
+  // client-supplied departmentKey is never an authorisation basis.
+  const scope = memoryScopeForRole(ctx.role);
+  const rows = await queryMemory(ctx.workspaceId, {
+    departmentKey: scope.departmentKey,
+    allDepartments: scope.allDepartments,
+    key: query.key ? String(query.key) : undefined,
+    includeSuperseded: query.includeSuperseded === '1',
+  });
+  return { memories: rows, source: 'stored_rows' };
+});
+app.post('/api/memory', async (req, reply) => {
+  const ctx = await requireAuthWorkspace(req, reply);
+  if (!ctx || !requireOperatorRole(ctx, reply)) return;
+  try {
+    const memory = await recordMemory(ctx.workspaceId, req.body ?? {}, ctx.userId);
+    reply.code(201).send({ memory }); return;
+  } catch (error) {
+    reply.code(memoryErrorStatus(error)).send(memoryErrorBody(error)); return;
+  }
+});
+app.get('/api/memory/retention', async (req, reply) => {
+  const ctx = await requireAuthWorkspace(req, reply);
+  if (!ctx) return;
+  return { retention: await retentionReport(ctx.workspaceId) };
+});
+app.post('/api/memory/purge', async (req, reply) => {
+  const ctx = await requireAuthWorkspace(req, reply);
+  if (!ctx || !requireOperatorRole(ctx, reply)) return;
+  const removed = await purgeExpiredMemory(ctx.workspaceId, new Date(), ctx.userId);
+  return { removed };
+});
+app.get('/api/memory/:id', async (req, reply) => {
+  const ctx = await requireAuthWorkspace(req, reply);
+  if (!ctx) return;
+  const scope = memoryScopeForRole(ctx.role);
+  const memory = await getMemory(ctx.workspaceId, (req.params as any).id, scope.departmentKey, scope.allDepartments);
+  if (!memory) return reply.code(404).send({ error: 'NOT_FOUND' });
+  return { memory };
+});
+app.post('/api/memory/:id/supersede', async (req, reply) => {
+  const ctx = await requireAuthWorkspace(req, reply);
+  if (!ctx || !requireOperatorRole(ctx, reply)) return;
+  const scope = memoryScopeForRole(ctx.role);
+  try {
+    const memory = await supersedeMemory(ctx.workspaceId, (req.params as any).id, req.body ?? {}, ctx.userId, scope.departmentKey, scope.allDepartments);
+    if (!memory) return reply.code(404).send({ error: 'NOT_FOUND' });
+    return { memory };
+  } catch (error) {
+    reply.code(memoryErrorStatus(error)).send(memoryErrorBody(error)); return;
+  }
+});
+
+// Phase L.5 — explicit knowledge transfer between agents in one workspace
+app.get('/api/knowledge-transfers', async (req, reply) => {
+  const ctx = await requireAuthWorkspace(req, reply);
+  if (!ctx) return;
+  const query = (req.query ?? {}) as any;
+  return {
+    transfers: await listTransfers(ctx.workspaceId, {
+      agentKey: query.agentKey ? String(query.agentKey) : undefined,
+      status: query.status ? String(query.status) : undefined,
+    }),
+  };
+});
+app.post('/api/knowledge-transfers', async (req, reply) => {
+  const ctx = await requireAuthWorkspace(req, reply);
+  if (!ctx || !requireOperatorRole(ctx, reply)) return;
+  try {
+    const transfer = await proposeTransfer(ctx.workspaceId, req.body ?? {}, ctx.userId);
+    reply.code(201).send({ transfer }); return;
+  } catch (error) {
+    reply.code(transferErrorStatus(error)).send(transferErrorBody(error)); return;
+  }
+});
+app.get('/api/knowledge-transfers/:id', async (req, reply) => {
+  const ctx = await requireAuthWorkspace(req, reply);
+  if (!ctx) return;
+  const transfer = await getTransfer(ctx.workspaceId, (req.params as any).id);
+  if (!transfer) return reply.code(404).send({ error: 'NOT_FOUND' });
+  return { transfer };
+});
+app.post('/api/knowledge-transfers/:id/decide', async (req, reply) => {
+  const ctx = await requireAuthWorkspace(req, reply);
+  if (!ctx || !requireOperatorRole(ctx, reply)) return;
+  const accept = (req.body as any)?.accept === true;
+  try {
+    const transfer = await decideTransfer(ctx.workspaceId, (req.params as any).id, accept, ctx.userId);
+    if (!transfer) return reply.code(404).send({ error: 'NOT_FOUND' });
+    return { transfer };
+  } catch (error) {
+    reply.code(transferErrorStatus(error)).send(transferErrorBody(error)); return;
+  }
+});
+
+// Phase L.6 — isolated decision replay and simulation (no external effects)
+app.get('/api/replays', async (req, reply) => {
+  const ctx = await requireAuthWorkspace(req, reply);
+  if (!ctx) return;
+  return { replays: await listReplays(ctx.workspaceId) };
+});
+app.post('/api/replays/simulate', async (req, reply) => {
+  const ctx = await requireAuthWorkspace(req, reply);
+  if (!ctx || !requireOperatorRole(ctx, reply)) return;
+  try {
+    const replay = await simulateDecision(ctx.workspaceId, req.body ?? {}, ctx.userId);
+    reply.code(201).send({ replay }); return;
+  } catch (error) {
+    reply.code(replayErrorStatus(error)).send(replayErrorBody(error)); return;
+  }
+});
+app.post('/api/replays/orchestration/:runId', async (req, reply) => {
+  const ctx = await requireAuthWorkspace(req, reply);
+  if (!ctx || !requireOperatorRole(ctx, reply)) return;
+  const mode = (req.body as any)?.mode ?? 'replay';
+  try {
+    const replay = await replayOrchestrationDecision(ctx.workspaceId, (req.params as any).runId, mode, ctx.userId);
+    reply.code(201).send({ replay }); return;
+  } catch (error) {
+    reply.code(replayErrorStatus(error)).send(replayErrorBody(error)); return;
+  }
+});
+app.get('/api/replays/:id', async (req, reply) => {
+  const ctx = await requireAuthWorkspace(req, reply);
+  if (!ctx) return;
+  const replay = await getReplay(ctx.workspaceId, (req.params as any).id);
+  if (!replay) return reply.code(404).send({ error: 'NOT_FOUND' });
+  return { replay };
+});
 
 // Cross-platform content intelligence
 app.get('/api/content-posts', async (req, reply) => {
@@ -1934,7 +2734,7 @@ app.get('/api/publishing/overview', async (req, reply) => {
   const blockers: string[] = [];
   if (killSwitch) blockers.push('KILL_SWITCH_ACTIVE');
   for (const adapter of adapters as any[]) {
-    if (adapter.credentialError) blockers.push(`${adapter.platform}:CREDENTIAL_DECRYPT_FAILED`);
+    if (adapter.credentialError) blockers.push(`${adapter.platform}:${adapter.credentialError}`);
     else if (!adapter.credentials?.present) blockers.push(`${adapter.platform}:NOT_CONFIGURED`);
     else if (!adapter.liveEnabled) blockers.push(`${adapter.platform}:LIVE_OPT_IN_REQUIRED`);
   }
@@ -2236,19 +3036,9 @@ async function engineTickHandler(ctx: any, reply: any, body: any) {
   return { summary, jobs: summary.jobs };
 }
 
-app.post('/api/jobs/scheduler/run', async (req, reply) => {
-  const ctx = await requireAuthWorkspace(req, reply);
-  if (!ctx) return;
-  if (!requireOperatorRole(ctx, reply)) return;
-  return engineTickHandler(ctx, reply, (req.body ?? {}) as any);
-});
-
-app.post('/api/scheduler/run', async (req, reply) => {
-  const ctx = await requireAuthWorkspace(req, reply);
-  if (!ctx) return;
-  if (!requireOperatorRole(ctx, reply)) return;
-  return engineTickHandler(ctx, reply, (req.body ?? {}) as any);
-});
+// Canonical scheduler entry point is POST /api/engine/tick only. The former
+// /api/scheduler/run and /api/jobs/scheduler/run aliases were removed so there
+// is exactly one operator-gated way to start engine work.
 
 app.get('/api/engine/status', async (req, reply) => {
   const ctx = await requireAuthWorkspace(req, reply);
@@ -2277,7 +3067,7 @@ app.get('/api/departments', async (req, reply) => {
 
 app.post('/api/departments/seed', async (req, reply) => {
   const ctx = await requireAuthWorkspace(req, reply);
-  if (!ctx) return;
+  if (!ctx || !requireOperatorRole(ctx, reply)) return;
   const mod = await import('./orchestration.js');
   await mod.ensureDepartments(ctx.workspaceId);
   await mod.ensureCompanyAgents(ctx.workspaceId);
@@ -2290,9 +3080,31 @@ app.get('/api/company/agents', async (req, reply) => {
   const ctx = await requireAuthWorkspace(req, reply);
   if (!ctx) return;
   const mod = await import('./orchestration.js');
-  await mod.ensureCompanyAgents(ctx.workspaceId);
   const rows = await withWorkspaceTransaction(ctx.workspaceId, (tx: any) => tx.agentDefinition.findMany({ where: { workspaceId: ctx.workspaceId }, orderBy: { createdAt: 'asc' } }));
   return { agents: rows };
+});
+
+app.get<{ Params: { key: string } }>('/api/company/agents/:key/report', async (req, reply) => {
+  const ctx = await requireAuthWorkspace(req, reply);
+  if (!ctx || !requireOperatorRole(ctx, reply)) return;
+  const { key } = req.params;
+  if (!Object.hasOwn(REPORT_AGENTS, key)) return reply.code(404).send({ error: 'REPORT_AGENT_NOT_FOUND' });
+  const agent = REPORT_AGENTS[key as ReportAgentKey];
+  const { isKillSwitchActive } = await import('../lib/security.js');
+  const result = await withWorkspaceTransaction(ctx.workspaceId, async (tx) => {
+    const registered = await tx.agentDefinition.findFirst({
+      where: { workspaceId: ctx.workspaceId, name: agent.name, role: key, enabled: true },
+      select: { id: true },
+    });
+    if (!registered) return { error: 'REPORT_AGENT_NOT_ENABLED' };
+    if (await isKillSwitchActive(ctx.workspaceId, tx)) return { error: 'KILL_SWITCH_ACTIVE' };
+    const report = key === 'finance'
+      ? await readFinancialReport(tx, ctx.workspaceId)
+      : await readAffiliateMonitoring(tx, ctx.workspaceId);
+    return { report };
+  });
+  if (result.error) return reply.code(409).send({ error: result.error });
+  return { agent: agent.name, report: result.report };
 });
 
 app.get('/api/self-improving', async (req, reply) => {
@@ -2678,8 +3490,9 @@ app.post('/api/media/jobs/:id/process', async (req, reply) => {
   };
 
   const assertActive = async (): Promise<void> => {
+    const { stopGateActive } = await import('./stop-gate.js');
     const fresh = await getJob(id, ctx.workspaceId);
-    if (!fresh || fresh.status !== 'RUNNING' || controller.signal.aborted) {
+    if (!fresh || fresh.status !== 'RUNNING' || controller.signal.aborted || stopGateActive()) {
       controller.abort();
       throw new MediaJobCancelled();
     }
@@ -2848,30 +3661,55 @@ app.get('/api/media/files/:name', async (req, reply) => {
   return reply.send(createReadStream(filePath));
 });
 
-app.post('/api/media/upload', async (req, reply) => {
+const mediaUploadBodyLimit = Math.ceil(mediaUploadLimitBytes() / 3) * 4 + 1024;
+app.post<{ Querystring: { name?: string; source?: string } }>('/api/media/upload', {
+  // Leave room for base64 and the JSON envelope used by existing clients.
+  bodyLimit: mediaUploadBodyLimit,
+  config: { rateLimit: { max: 30, timeWindow: '1 minute' } },
+  onRequest: async (req, reply) => {
+    if (!await verifySession(readSessionCookie(req))) {
+      return reply.code(401).send({ error: 'NOT_AUTHENTICATED' });
+    }
+  },
+}, async (req, reply) => {
   const ctx = await requireAuthWorkspace(req, reply);
   if (!ctx) return;
   try {
-    const { workspaceMediaPath, workspaceMediaRoot, mediaUploadLimitBytes } = await import('./media-workspace.js');
+    const { workspaceMediaPath, workspaceMediaRoot } = await import('./media-workspace.js');
     const body = (req.body ?? {}) as any;
-    const name = Buffer.isBuffer(body)
-      ? String((req.query as any)?.name ?? req.headers['x-media-name'] ?? '')
-      : String(body.name ?? '');
+    const binary = Buffer.isBuffer(body);
+    const originalName = binary ? req.query.name ?? req.headers['x-media-name'] : body.name;
+    let name = String(originalName ?? '');
+    if (req.query.source === 'ai-producer') {
+      if (!binary || typeof originalName !== 'string' || !/\.mp4$/i.test(originalName)) {
+        return reply.code(400).send({ error: 'INVALID_MP4_IMPORT' });
+      }
+      const stem = originalName.slice(0, -4).replace(/[^a-zA-Z0-9_-]+/g, '-').slice(0, 60);
+      name = `opus-${randomUUID()}-${stem || 'export'}.mp4`;
+    }
     const target = workspaceMediaPath(ctx.workspaceId, name);
-    const limit = mediaUploadLimitBytes();
     let bytes: Buffer;
-    if (Buffer.isBuffer(body)) {
+    if (binary) {
       bytes = body;
     } else {
       const encoded = String(body.contentBase64 ?? '');
-      if (!/^[A-Za-z0-9+/]*={0,2}$/.test(encoded) || encoded.length > (limit + 1024) * 2) {
+      if (!/^[A-Za-z0-9+/]*={0,2}$/.test(encoded)) {
         return reply.code(400).send({ error: 'INVALID_UPLOAD' });
       }
       bytes = Buffer.from(encoded, 'base64');
     }
-    if (bytes.length === 0 || bytes.length > limit) return reply.code(413).send({ error: 'UPLOAD_TOO_LARGE' });
-    await mkdir(workspaceMediaRoot(ctx.workspaceId), { recursive: true });
-    await writeFile(target, bytes);
+    if (!bytes.length) return reply.code(400).send({ error: 'INVALID_UPLOAD' });
+    if (bytes.length > mediaUploadLimitBytes()) return reply.code(413).send({ error: 'UPLOAD_TOO_LARGE' });
+    const root = workspaceMediaRoot(ctx.workspaceId);
+    await mkdir(root, { recursive: true });
+    const staging = await mkdtemp(join(root, '.upload-'));
+    try {
+      const stagedFile = join(staging, 'media');
+      await writeFile(stagedFile, bytes);
+      await rename(stagedFile, target);
+    } finally {
+      await rm(staging, { recursive: true, force: true });
+    }
     return reply.code(201).send({
       upload: {
         name,
@@ -2997,8 +3835,11 @@ app.post('/api/quality/evaluate', async (req, reply) => {
   if (!clipPath) return reply.code(400).send({ error: 'INVALID_INPUT' });
   try {
     const { evaluateClip } = await import('./quality-gate.js');
+    const { mediaRightsStatus } = await import('./media-ingest.js');
+    // Rights come from stored MediaSource facts, never from the request body.
+    const rightsStatus = await mediaRightsStatus(ctx.workspaceId, clipPath);
     return await evaluateClip({
-      workspaceId: ctx.workspaceId, clipPath, rightsStatus: body.rightsStatus,
+      workspaceId: ctx.workspaceId, clipPath, rightsStatus,
       minWidth: body.minWidth, minHeight: body.minHeight,
       minDurationSeconds: body.minDurationSeconds, jobId: body.jobId,
     });
@@ -3346,8 +4187,7 @@ app.post('/api/k4/governance/check', async (req, reply) => {
     actor: ctx.userId,
     actionType: String(body.actionType ?? '').slice(0, 200),
     approvalId: body.approvalId ?? null,
-    requireApproval: body.requireApproval !== false,
-    budgetCap: body.budgetCap === undefined ? undefined : Number(body.budgetCap),
+    // Approval and budget cap are derived from server-side policy only.
     sandboxCommand: body.sandboxCommand ? { command: String(body.sandboxCommand.command ?? ''), args: Array.isArray(body.sandboxCommand.args) ? body.sandboxCommand.args : [] } : undefined,
   });
   return reply.code(decision.allowed ? 200 : 403).send({ decision });
@@ -3434,7 +4274,7 @@ app.get('/api/orchestrations', async (req, reply) => {
 
 app.post('/api/orchestrations', async (req, reply) => {
   const ctx = await requireAuthWorkspace(req, reply);
-  if (!ctx) return;
+  if (!ctx || !requireOperatorRole(ctx, reply)) return;
   const body = (req.body ?? {}) as any;
   const goal = String(body.goal ?? '').trim();
   if (!goal) return reply.code(400).send({ error: 'INVALID_GOAL' });
@@ -3473,14 +4313,15 @@ app.post('/api/orchestrations/:id/resume', async (req, reply) => {
 
 app.post('/api/orchestrations/:id/cancel', async (req, reply) => {
   const ctx = await requireAuthWorkspace(req, reply);
-  if (!ctx) return;
+  if (!ctx || !requireOperatorRole(ctx, reply)) return;
   const run = await (await import('./orchestration.js')).cancelOrchestrationRun(ctx.workspaceId, (req.params as any).id);
   return { orchestration: run };
 });
 
 app.post('/api/orchestrations/:id/tasks/:taskId/approve', async (req, reply) => {
   const ctx = await requireAuthWorkspace(req, reply);
-  if (!ctx) return;
+  // Task approval is an operator action (same gate as the approvals route).
+  if (!ctx || !requireOperatorRole(ctx, reply)) return;
   const body = (req.body ?? {}) as any;
   if (body.status !== 'approved' && body.status !== 'rejected') return reply.code(400).send({ error: 'INVALID_INPUT' });
   const mod = await import('./orchestration.js');
@@ -3706,7 +4547,8 @@ app.post('/api/browser/sessions/:id/control/request', async (req, reply) => {
 
 app.post('/api/browser/sessions/:id/control/approve', async (req, reply) => {
   const ctx = await requireAuthWorkspace(req, reply);
-  if (!ctx) return;
+  // Handing browser control to an agent requires an operator decision.
+  if (!ctx || !requireOperatorRole(ctx, reply)) return;
   const body = (req.body ?? {}) as any;
   const agentId = String(body.agentId ?? '').trim();
   if (!agentId) return reply.code(400).send({ error: 'INVALID_AGENT' });
@@ -3953,50 +4795,60 @@ app.post('/api/ollama/chat', { config: { rateLimit: { max: 20, timeWindow: '1 mi
   const prompt = rawPrompt.trim();
   if (!prompt || prompt.length > 4000) return reply.code(400).send({ error: 'INVALID_INPUT' });
 
-  const maxDailyRequests = (() => {
-    const raw = process.env.OLLAMA_MAX_DAILY_REQUESTS_PER_WORKSPACE;
-    if (!raw) return 100;
-    const parsed = Number.parseInt(raw, 10);
-    return Number.isFinite(parsed) && parsed > 0 ? parsed : 0;
-  })();
+  // One authoritative daily budget shared with the AI gateway. The historical
+  // `ai_request` counter is gone; both paths reserve through `reserveRequest`,
+  // which serialises count + write behind a transaction-scoped advisory lock
+  // and leaves the durable reservation row before any provider call.
+  const { dailyRequestLimit, reserveRequest, recordRequestUsage } = await import('./ai/gateway.js');
+  const { resolveFreeAgentModel } = await import('./ai/free-models.js');
+  const { AIConfigurationError, AIUsageLimitError } = await import('./ai/errors.js');
+  const maxDailyRequests = dailyRequestLimit();
   if (maxDailyRequests <= 0) return reply.code(503).send({ error: 'OLLAMA_BUDGET_NOT_CONFIGURED', message: 'OLLAMA_BUDGET_NOT_CONFIGURED' });
 
   const { isKillSwitchActive } = await import('../lib/security.js');
   const quote = await withWorkspaceTransaction(ctx.workspaceId, async (tx) => isKillSwitchActive(ctx.workspaceId, tx));
   if (quote) return reply.code(423).send({ error: 'OPERATION_DISABLED_BY_KILL_SWITCH', message: 'OPERATION_DISABLED_BY_KILL_SWITCH' });
 
-  const startOfDay = new Date();
-  startOfDay.setUTCHours(0, 0, 0, 0);
-  const advisoryKey = `ollama:${ctx.workspaceId}:${startOfDay.toISOString().slice(0, 10)}`;
-    try {
-    await withWorkspaceTransaction(ctx.workspaceId, async (tx) => {
-      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${advisoryKey}))`;
-      const used = await tx.auditEvent.count({ where: { workspaceId: ctx.workspaceId, type: 'ollama_request', createdAt: { gte: startOfDay } } });
-      if (used >= maxDailyRequests) throw new Error('OLLAMA_BUDGET_EXCEEDED');
-    });
+  const model = resolveFreeAgentModel('ollama');
+  if (!model) return reply.code(503).send({ error: 'OLLAMA_NOT_CONFIGURED', message: 'OLLAMA_NOT_CONFIGURED' });
+  const usageContext = {
+    workspaceId: ctx.workspaceId, agentKey: 'ollama', departmentKey: 'chat',
+    action: 'chat', goalLength: prompt.length,
+  };
+  let reservationId: string;
+  try {
+    reservationId = await reserveRequest(usageContext.workspaceId, usageContext, 'ollama-chat', model, true);
   } catch (err) {
-    const errMessage = (err as Error)?.message ?? '';
-    if (errMessage === 'OLLAMA_BUDGET_EXCEEDED') {
+    if (err instanceof AIUsageLimitError) {
       try {
-        await writeAuditEvent({ workspaceId: ctx.workspaceId, userId: ctx.userId, runId: null, type: 'ollama_request', actor: ctx.userId, data: { outcome: 'budget_exceeded', status: 'budget_exceeded', model: (process.env.OLLAMA_MODEL?.trim() || 'Base 1-flash'), promptLength: prompt.length } });
+        await writeAuditEvent({ workspaceId: ctx.workspaceId, userId: ctx.userId, runId: null, type: 'ai_request', actor: ctx.userId, data: { outcome: 'budget_exceeded', status: 'budget_exceeded', model, promptLength: prompt.length } });
       } catch (auditErr) {
         req.log.error(auditErr);
       }
       return reply.code(429).send({ error: 'OLLAMA_BUDGET_EXCEEDED', message: 'OLLAMA_BUDGET_EXCEEDED' });
+    }
+    // STOP, a disabled budget or a non-allowlisted model: fail closed with the
+    // historic "not configured" contract instead of reaching the provider.
+    if (err instanceof AIConfigurationError) {
+      return reply.code(503).send({ error: 'OLLAMA_NOT_CONFIGURED', message: 'OLLAMA_NOT_CONFIGURED' });
     }
     req.log.error(err);
     return reply.code(500).send({ error: 'OLLAMA_REQUEST_FAILED', message: 'OLLAMA_REQUEST_FAILED' });
   }
 
   const startTime = Date.now();
-  let outcome = 'success';
+  let outcome: 'success' | 'error' = 'success';
   let status = 200;
   let errorCode: string | null = null;
   try {
     const { ollamaChat } = await import('./ollama.js');
     const result = await ollamaChat({ prompt });
     try {
-      await writeAuditEvent({ workspaceId: ctx.workspaceId, userId: ctx.userId, runId: null, type: 'ollama_request', actor: ctx.userId, data: { outcome: 'success', status, model: (result as any)?.model ?? (process.env.OLLAMA_MODEL?.trim() || 'Base 1-flash'), promptLength: prompt.length, durationMs: Date.now() - startTime, costMetadata: 'not-supplied-by-provider' } });
+      await recordRequestUsage(usageContext, reservationId, {
+        provider: 'ollama-chat', model: (result as any)?.model ?? model,
+        latencyMs: Date.now() - startTime, outcome: 'success', errorCode: null,
+        extra: { status, promptLength: prompt.length, durationMs: Date.now() - startTime, costMetadata: 'not-supplied-by-provider' },
+      }, null);
     } catch (auditErr) {
       req.log.error(auditErr);
     }
@@ -4011,7 +4863,11 @@ app.post('/api/ollama/chat', { config: { rateLimit: { max: 20, timeWindow: '1 mi
     else { status = 502; mappedStatus = 502; errorCode = 'OLLAMA_REQUEST_FAILED'; }
     outcome = 'error';
     try {
-      await writeAuditEvent({ workspaceId: ctx.workspaceId, userId: ctx.userId, runId: null, type: 'ollama_request', actor: ctx.userId, data: { outcome, status: mappedStatus, model: (process.env.OLLAMA_MODEL?.trim() || 'Base 1-flash'), promptLength: prompt.length, durationMs: Date.now() - startTime, errorCode, costMetadata: 'not-supplied-by-provider' } });
+      await recordRequestUsage(usageContext, reservationId, {
+        provider: 'ollama-chat', model,
+        latencyMs: Date.now() - startTime, outcome, errorCode,
+        extra: { status: mappedStatus, promptLength: prompt.length, durationMs: Date.now() - startTime, costMetadata: 'not-supplied-by-provider' },
+      }, null);
     } catch (auditErr) {
       req.log.error(auditErr);
     }
@@ -4038,7 +4894,7 @@ function apiIntegrationError(reply: any, error: unknown): any {
   if (code.startsWith('MISSING_FIELD_') || ['PROVIDER_HAS_NO_CREDENTIAL_FIELDS', 'INVALID_REDIRECT_URI', 'INVALID_INPUT', 'INVALID_WORKSPACE_ID', 'INVALID_OAUTH_CALLBACK', 'NO_REFRESH_TOKEN', 'NO_STORED_OAUTH_CREDENTIAL'].includes(code)) {
     return reply.code(400).send({ error: code });
   }
-  if (['OAUTH_REDIRECT_BASE_URL_REQUIRED', 'INVALID_OAUTH_REDIRECT_BASE_URL'].includes(code)) {
+  if (['OAUTH_REDIRECT_BASE_URL_REQUIRED', 'INVALID_OAUTH_REDIRECT_BASE_URL', 'INVALID_TIKTOK_OAUTH_MODE', 'TIKTOK_DESKTOP_LOOPBACK_REQUIRED'].includes(code)) {
     return reply.code(503).send({ error: code });
   }
   if (['INVALID_OAUTH_STATE', 'OAUTH_COOKIE_MISMATCH', 'PKCE_VERIFICATION_FAILED', 'NOT_A_WORKSPACE_MEMBER'].includes(code)) {
@@ -4060,6 +4916,32 @@ function apiIntegrationRequestOrigin(req: any): string {
   if (!host || host.length > 255 || !/^[A-Za-z0-9.\-:[\]]+$/.test(host)) return '';
   return `${req.protocol}://${host}`;
 }
+
+app.get('/api/chat/providers', async (req, reply) => {
+  const ctx = await requireAuthWorkspace(req, reply);
+  if (!ctx || !requireOperatorRole(ctx, reply)) return;
+  reply.header('cache-control', 'no-store');
+  return { providers: await listChatProviders(ctx.workspaceId) };
+});
+
+app.post('/api/chat/messages', {
+  bodyLimit: 160 * 1024,
+  config: { rateLimit: { max: 12, timeWindow: '1 minute' } },
+}, async (req, reply) => {
+  const ctx = await requireAuthWorkspace(req, reply);
+  if (!ctx || !requireOperatorRole(ctx, reply)) return;
+  reply.header('cache-control', 'no-store');
+  const input = chatInput.safeParse(req.body);
+  if (!input.success) return reply.code(400).send({ error: 'INVALID_CHAT_INPUT' });
+  const { provider, messages } = input.data;
+  try {
+    const apiKey = await loadChatKey(ctx.workspaceId, provider);
+    return await sendProviderChat(provider, apiKey, messages);
+  } catch (error) {
+    if (error instanceof ChatProviderError) return reply.code(error.status).send({ error: error.code });
+    return reply.code(500).send({ error: 'CHAT_FAILED' });
+  }
+});
 
 app.get('/api/api-integrations', async (req, reply) => {
   const ctx = await requireAuthWorkspace(req, reply);

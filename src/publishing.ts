@@ -305,7 +305,7 @@ export async function listPublishingAdapters(workspaceId: string): Promise<Publi
         source: resolved.source === 'workspace' ? 'workspace_integration' : resolved.source,
         missingEnv,
       },
-      ...(resolved.blocked ? { credentialError: 'CREDENTIAL_DECRYPT_FAILED' } : {}),
+      ...(resolved.error ? { credentialError: resolved.error } : {}),
     } as PublishingAdapterState & { credentialError?: string };
   });
 }

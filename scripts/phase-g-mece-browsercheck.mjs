@@ -120,7 +120,12 @@ try {
     await ugcPage.locator('#page .heading h1').first().waitFor({ timeout: 20_000 });
 
     await check('28 UGC calendar exposes Phase H publishing read models', async () => {
-      await ugcPage.locator('button.nav[data-view="calendar"]').click();
+      {
+        const nav = ugcPage.locator('button.nav[data-view="calendar"]');
+        const group = ugcPage.locator('details.owner-group').filter({has:nav});
+        if (await group.count() === 1 && await group.getAttribute('open') === null) await group.locator('summary').click();
+        await nav.click();
+      }
       for (const id of ['h5-publishing-queue', 'h5-publishing-schedules', 'h5-publishing-approvals', 'h5-publishing-adapters', 'h5-verification']) {
         ok(await ugcPage.locator(`[data-testid="${id}"]`).count() === 1, `${id} missing`);
       }
@@ -128,14 +133,19 @@ try {
       ok(verification.includes('EXTERNAL_LIVE_VERIFIED: NONE'), 'external verification not separated');
     });
     await check('29 UGC analytics exposes truth-first revenue and missing markers', async () => {
-      await ugcPage.locator('button.nav[data-view="analytics"]').click();
+      {
+        const nav = ugcPage.locator('button.nav[data-view="analytics"]');
+        const group = ugcPage.locator('details.owner-group').filter({has:nav});
+        if (await group.count() === 1 && await group.getAttribute('open') === null) await group.locator('summary').click();
+        await nav.click();
+      }
       ok(await ugcPage.locator('[data-testid="h5-affiliate-revenue"]').count() === 1, 'revenue panel missing');
       ok(await ugcPage.locator('[data-testid="h5-analytics-sources"]').count() === 1, 'sources panel missing');
       const text = await ugcPage.locator('[data-testid="h5-affiliate-summary"]').innerText();
       ok(text.includes('Missing values stay'), 'missing-value notice absent');
     });
     await check('30 Phase H dashboard added no extra navigation tab', async () => {
-      ok(await ugcPage.locator('button.nav[data-view]').count() === 15, 'unexpected nav count');
+      ok(await ugcPage.locator('button.nav[data-view]').count() === 17, 'unexpected nav count');
     });
   } finally {
     await ugcContext.close();
