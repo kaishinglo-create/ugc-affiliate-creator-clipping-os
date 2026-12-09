@@ -1,3 +1,7 @@
+## 2026-12-09 — ClipForge approval preflight (DRAFT / CI_PENDING)
+
+PR #134 merged. Added read-only workspace transaction for exact job and approved, non-revoked, non-expired approval; checks STOP and workspace kill switch. Five mocked tests pending. No job creation, dispatch, migration, live Neon access or production activation. Trusted cost and rights evidence and authenticated gateway remain open.
+
 ## 2026-12-09 — ClipForge production policy prerequisite (DRAFT / CI_PENDING)
 
 PR #133 merged; historical CI 578/578. New policy checks trusted workspace, approval, zero estimated cost, verified free entitlement, no paid fallback, asset rights and STOP. Pure policy only, not wired to database or external gateway. No production authorization, secrets, deployment or STOP changes. New tests pending CI.
