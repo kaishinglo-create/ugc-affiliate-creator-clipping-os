@@ -4780,7 +4780,20 @@ app.get('/api/ai/status', async (req, reply) => {
   const ctx = await requireAuthWorkspace(req, reply);
   if (!ctx) return;
   const { getAIStatus } = await import('./ai/gateway.js');
-  return getAIStatus(ctx.workspaceId);
+  try {
+    return await getAIStatus(ctx.workspaceId);
+  } catch (err: any) {
+    req.log.error({ err: redactError(err) }, 'ai status failed');
+    // Fail closed but do not crash the endpoint: report disabled/unavailable state.
+    return reply.code(200).send({
+      provider: String(process.env.AGENT_AI_PROVIDER ?? 'unknown'),
+      configured: false,
+      mode: 'off',
+      error: 'AI_STATUS_UNAVAILABLE',
+      budget: { limit: 0, used: 0, remaining: 0, window: 'utc_day' },
+      agents: [],
+    });
+  }
 });
 
 app.post('/api/ollama/chat', { config: { rateLimit: { max: 20, timeWindow: '1 minute' } } }, async (req, reply) => {
