@@ -16,6 +16,19 @@ model User {
   updatedAt    DateTime     @updatedAt
   memberships  Membership[]
   sessions     Session[]
+  passwordResetTokens PasswordResetToken[]
+}
+
+model PasswordResetToken {
+  id            String     @id @default(cuid())
+  userId        String     @default("")
+  tokenHash     String     @unique
+  createdAt     DateTime   @default(now())
+  expiresAt     DateTime
+  used          Boolean    @default(false)
+
+  @@index([tokenHash])
+  @@index([userId])
 }
 
 model Session {
