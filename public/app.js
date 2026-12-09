@@ -1527,6 +1527,7 @@ async function browserScreenshot() {
 }
 
 async function wireEvents() {
+  const stopRequests = new Set();
   document.addEventListener("click", async (e)=>{
     const target = e && e.target;
     const v = target && target.closest ? target.closest("[data-view]") : null;
@@ -1535,33 +1536,35 @@ async function wireEvents() {
     if (!a) return;
     const name = a.dataset.action;
     try {
-      if (name === "stop-activate") {
-        if (!window.confirm("STOP aktivieren? Damit wird die autonome Ausführung vollständig verhindert. Fortfahren?")) return;
+      if (name === "stop-activate" || name === "stop-deactivate") {
+        const activate = name === "stop-activate";
+        const workspaceId = state.workspaceId;
+        const user = state.user;
+        if (!user || !workspaceId || stopRequests.has(workspaceId)) return;
+        if (!window.confirm(activate ? "STOP aktivieren? Damit wird die autonome Ausführung vollständig verhindert. Fortfahren?" : "STOP deaktivieren? Die autonome Ausführung wird wieder freigegeben. Fortfahren?")) return;
+        const current = () => state.workspaceId === workspaceId && state.user === user;
+        stopRequests.add(workspaceId);
+        a.disabled = true;
         try {
-          const result = await api("/api/security/kill-switch/activate", { method: "POST", body: JSON.stringify({ reason: "owner_activation" }) });
-          if (state.user && state.workspaceId) {
-            const stop = await api("/api/security/kill-switch");
-            // Store complete validated STOP object; dashboard reads data.stop.active
-            state.data.ownerSnapshot = { workspaceId: state.workspaceId, stop, status: state.data.ownerSnapshot.status, summary: state.data.ownerSnapshot.summary, incidents: state.data.ownerSnapshot.incidents, operations: state.data.ownerSnapshot.operations };
-          }
+          await api("/api/security/kill-switch/" + (activate ? "activate" : "deactivate"), {
+            method: "POST", body: JSON.stringify({ reason: activate ? "owner_activation" : "owner_deactivation" })
+          });
+          if (!current()) return;
+          const stop = await api("/api/security/kill-switch");
+          if (!current()) return;
+          const previous = state.data.ownerSnapshot;
+          state.data.ownerSnapshot = { ...(previous?.workspaceId === workspaceId ? previous : {}), workspaceId, stop: typeof stop?.active === "boolean" ? stop : null };
           render();
         } catch (err) {
-          toast("Fehler beim Aktivieren des STOP: " + errorText(err));
-        }
-        return;
-      }
-      if (name === "stop-deactivate") {
-        if (!window.confirm("STOP deaktivieren? Die autonome Ausführung wird wieder freigegeben. Fortfahren?")) return;
-        try {
-          const result = await api("/api/security/kill-switch/deactivate", { method: "POST", body: JSON.stringify({ reason: "owner_deactivation" }) });
-          if (state.user && state.workspaceId) {
-            const stop = await api("/api/security/kill-switch");
-            // Store complete validated STOP object; dashboard reads data.stop.active
-            state.data.ownerSnapshot = { workspaceId: state.workspaceId, stop, status: state.data.ownerSnapshot.status, summary: state.data.ownerSnapshot.summary, incidents: state.data.ownerSnapshot.incidents, operations: state.data.ownerSnapshot.operations };
+          if (current()) {
+            const previous = state.data.ownerSnapshot;
+            state.data.ownerSnapshot = { ...(previous?.workspaceId === workspaceId ? previous : {}), workspaceId, stop: null };
+            render();
+            toast("STOP-Status unbekannt: " + errorText(err));
           }
-          render();
-        } catch (err) {
-          toast("Fehler beim Deaktivieren des STOP: " + errorText(err));
+        } finally {
+          stopRequests.delete(workspaceId);
+          a.disabled = false;
         }
         return;
       }
