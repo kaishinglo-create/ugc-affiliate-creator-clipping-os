@@ -2,26 +2,31 @@
 globalThis.ownerCockpit = (() => {
   function shell(session, workspace, snapshot) {
     const set = (id, value) => { const el = document.getElementById(id); if (el) el.textContent = value; };
-    const data = session && snapshot && snapshot.workspaceId === workspace?.id ? snapshot : null;
+    const data = session && workspace && snapshot && snapshot.workspaceId === workspace.id ? snapshot : null;
+    const stopActive = data?.stop?.active;
+    const stopKnown = stopActive === true || stopActive === false;
     set("owner-workspace", "Workspace: " + (session && workspace ? workspace.name : "UNBEKANNT"));
-    set("owner-stop", "STOP: " + (data?.stop?.active === true ? "AKTIV" : data?.stop?.active === false ? "NICHT AKTIV" : "UNBEKANNT"));
+    // Fail closed: only render ACTIVE/INACTIVE when backend snapshot is confirmed for the current authenticated workspace.
+    set("owner-stop", "STOP: " + (stopKnown ? (stopActive ? "AKTIV" : "NICHT AKTIV") : "UNBEKANNT"));
     set("owner-health", "System: " + (data?.status?.db === true ? "DB erreichbar" : data?.status?.db === false ? "DB gestört" : "UNBEKANNT"));
     const stop = document.getElementById("owner-stop");
-    if (stop) stop.dataset.truth = data?.stop?.active === false ? "clear" : "warning";
+    if (stop) stop.dataset.truth = stopActive === false ? "clear" : "warning";
     // Show/hide STOP control buttons based on stop state
     const control_container = document.getElementById('owner-stop-control');
     const btn_deactivate = document.getElementById('stop-deactivate');
     const btn_activate = document.getElementById('stop-activate');
 
     if (control_container && btn_deactivate && btn_activate) {
-      const is_active = data?.stop?.active === true;
-      const is_inactive = data?.stop?.active === false;
+      const is_active = stopActive === true;
+      const is_inactive = stopActive === false;
 
       const role = session && workspace ? workspace.role : null;
-      const can_activate = role === 'OWNER' || role === 'ADMIN';
-      const can_deactivate = role === 'OWNER';
-      btn_deactivate.hidden = !(is_active && can_deactivate);
-      btn_activate.hidden = !(is_inactive && can_activate);
+      const can_activate = (role === 'OWNER' || role === 'ADMIN') && is_inactive;
+      const can_deactivate = role === 'OWNER' && is_active;
+      btn_deactivate.hidden = !can_deactivate;
+      btn_activate.hidden = !can_activate;
+      btn_deactivate.disabled = !can_deactivate;
+      btn_activate.disabled = !can_activate;
       control_container.hidden = btn_deactivate.hidden && btn_activate.hidden;
     }
   }
