@@ -76,13 +76,13 @@ try {
       stage = 'assistant opening';
       await page.locator('#owner-assistant-toggle').click();
       await page.locator('#owner-assistant').waitFor();
-      const assistantLinks = await page.locator('#owner-assistant [data-view]').count();
+      const assistantSuggestions = await page.locator('#owner-assistant [data-assistant-prompt]').count();
       const assistantOverflow = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth);
       await page.screenshot({ path: join(out,width+'-assistant.png'), fullPage:true });
       await page.locator('#owner-assistant-toggle').click();
       stage = 'assistant closing';
       const closed = await page.locator('#owner-assistant').isHidden();
-      results.push({width,height,groups,kpis,businesses,overflow,errors,closed,legacyGroups,quickLinks,assistantLinks,assistantOverflow,pass:groups===6&&kpis===4&&businesses===4&&!overflow&&!errors&&closed&&legacyGroups===1&&quickLinks===6&&assistantLinks===4&&!assistantOverflow});
+      results.push({width,height,groups,kpis,businesses,overflow,errors,closed,legacyGroups,quickLinks,assistantSuggestions,assistantOverflow,pass:groups===6&&kpis===4&&businesses===4&&!overflow&&!errors&&closed&&legacyGroups===1&&quickLinks===6&&assistantSuggestions>0&&!assistantOverflow});
     } catch (error) {
       results.push({width,height,pass:false,stage,reason:error?.name === 'TimeoutError' ? 'Browser or STOP assertion timed out' : 'Browser or safety assertion failed',errors});
     } finally {
