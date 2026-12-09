@@ -19,7 +19,7 @@ import { REPORT_AGENTS, type ReportAgentKey } from './agent-registry.js';
 import { readAffiliateMonitoring, readFinancialReport } from './report-agents.js';
 import { chatInput, ChatProviderError, sendProviderChat } from './chat-providers.js';
 import { executeManualAgentTask, manualAgentAction } from './manual-agent-tasks.js';
-import { hashPassword, verifyPassword, createSession, verifySession, sessionCookieHeader, readSessionCookie, revokeSession, generateResetToken, verifyResetToken, updatePassword } from '../lib/auth.js';
+import { hashPassword, verifyPassword, createSession, verifySession, sessionCookieHeader, readSessionCookie, revokeSession, generateResetToken, resetPasswordWithToken } from '../lib/auth.js';
 import {
   appendUtm,
   isAffiliatePayoutAction,
@@ -213,52 +213,69 @@ app.post('/api/auth/logout', async (req, reply) => {
   return { ok: true };
 });
 
+const ForgotPasswordSchema = z.object({
+  email: z.string().trim().toLowerCase().max(254).pipe(z.email()),
+});
+const ResetPasswordSchema = z.object({
+  token: z.string().regex(/^[a-f0-9]{64}$/),
+  password: z.string().min(10).max(200),
+});
+
 app.post('/api/auth/forgot', { config: { rateLimit: { max: 3, timeWindow: '1 minute' } } }, async (req, reply) => {
-  const { email } = req.body as { email: string };
-
-  // Account enumeration protection: always respond the same way
-  // whether the email exists or not, to prevent mailbox enumeration
-  const user = await prisma.user.findUnique({ where: { email } });
-
-  // Generate reset token (fails closed if not configured)
+  const parsed = ForgotPasswordSchema.safeParse(req.body);
+  if (!parsed.success) return reply.code(400).send({ error: 'INVALID_INPUT' });
+  // Require a fully configured, verified email provider before issuing any token.
+  // Never claim success based only on the presence of SMTP_HOST.
+  let origin: URL;
   try {
-    const rawToken = await generateResetToken(user?.id);
-
-    // Send reset link via email (fail closed if SMTP not configured)
-    if (!process.env.SMTP_HOST) {
-      return reply.code(503).send({ error: 'EMAIL_NOT_CONFIGURED' });
-    }
-
-    const resetUrl = `${process.env.PUBLIC_URL || 'http://localhost:5173'}/reset-password?token=${rawToken}`;
-
-    // In a full implementation, send via SMTP here
-    // await sendEmail(email, 'Password Reset', resetUrl);
-
-    // Always respond the same way to prevent enumeration
-    return { ok: true };
-  } catch (error) {
-    if (error.message === 'PASSWORD_RESET_NOT_CONFIGURED') {
-      return reply.code(503).send({ error: 'PASSWORD_RESET_NOT_CONFIGURED' });
-    }
-    return reply.code(500).send({ error: 'INTERNAL_ERROR' });
+    origin = new URL(process.env.PUBLIC_URL ?? '');
+  } catch {
+    return reply.code(503).send({ error: 'PASSWORD_RESET_NOT_CONFIGURED' });
   }
+  if (
+    process.env.RESET_PASSWORD_ENABLED !== 'true' ||
+    !process.env.RESEND_API_KEY?.trim() ||
+    !process.env.PASSWORD_RESET_FROM_EMAIL?.trim() ||
+    origin.protocol !== 'https:' ||
+    origin.username || origin.password
+  ) return reply.code(503).send({ error: 'PASSWORD_RESET_NOT_CONFIGURED' });
+
+  const user = await prisma.user.findUnique({ where: { email: parsed.data.email } });
+  if (user) {
+    const rawToken = await generateResetToken(user.id);
+    const resetUrl = new URL('/reset-password', origin);
+    resetUrl.searchParams.set('token', rawToken);
+    try {
+      const delivery = await fetch('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: {
+          authorization: `Bearer ${process.env.RESEND_API_KEY}`,
+          'content-type': 'application/json',
+        },
+        body: JSON.stringify({
+          from: process.env.PASSWORD_RESET_FROM_EMAIL,
+          to: [parsed.data.email],
+          subject: 'UGC OS password reset',
+          text: `Reset your password using this one-time link (expires in 30 minutes): ${resetUrl.toString()}`,
+        }),
+        signal: AbortSignal.timeout(10000),
+      });
+      if (!delivery.ok) req.log.error({ providerStatus: delivery.status }, 'password reset delivery failed');
+    } catch {
+      // Do not leak whether the requested account exists.
+      req.log.error('password reset delivery failed');
+    }
+  }
+  // Constant response for registered and unregistered addresses.
+  return { ok: true };
 });
 
 app.post('/api/auth/reset', { config: { rateLimit: { max: 5, timeWindow: '1 minute' } } }, async (req, reply) => {
-  const { token, password } = req.body as { token: string; password: string };
-
-  // Verify token and consume it atomically
-  const userId = await verifyResetToken(token);
-  if (!userId) return reply.code(400).send({ error: 'INVALID_OR_EXPIRED_TOKEN' });
-
-  // Validate password length (minimum 10 characters)
-  if (password.length < 10) {
-    return reply.code(400).send({ error: 'PASSWORD_TOO_SHORT' });
-  }
-
-  // Update password
-  await updatePassword(userId, password);
-
+  if (process.env.RESET_PASSWORD_ENABLED !== 'true') return reply.code(503).send({ error: 'PASSWORD_RESET_NOT_CONFIGURED' });
+  const parsed = ResetPasswordSchema.safeParse(req.body);
+  if (!parsed.success) return reply.code(400).send({ error: 'INVALID_INPUT' });
+  const changed = await resetPasswordWithToken(parsed.data.token, parsed.data.password);
+  if (!changed) return reply.code(400).send({ error: 'INVALID_OR_EXPIRED_TOKEN' });
   return { ok: true };
 });
 
@@ -1310,7 +1327,7 @@ app.get('/api/orchestrator/summary', async (req, reply) => {
 
 // Security
 app.get('/api/security/kill-switch', async (req, reply) => {
-  const ctx = await requireOperatorRole(req, reply);
+  const ctx = await requireAuthWorkspace(req, reply);
   if (!ctx) return;
   const { isKillSwitchActive } = await import('../lib/security.js');
   const active = await withWorkspaceTransaction(ctx.workspaceId, (tx: any) => isKillSwitchActive(ctx.workspaceId, tx));
@@ -1318,7 +1335,7 @@ app.get('/api/security/kill-switch', async (req, reply) => {
 });
 
 app.post('/api/security/kill-switch/activate', async (req, reply) => {
-  const ctx = await requireOperatorRole(req, reply);
+  const ctx = await requireAuthWorkspace(req, reply);
   if (!ctx) return;
   const body = (req.body ?? {}) as any;
   const reason = String(body.reason ?? 'manual').slice(0, 500);
@@ -1329,7 +1346,7 @@ app.post('/api/security/kill-switch/activate', async (req, reply) => {
 });
 
 app.post('/api/security/kill-switch/deactivate', async (req, reply) => {
-  const ctx = await requireOperatorRole(req, reply);
+  const ctx = await requireAuthWorkspace(req, reply);
   if (!ctx) return;
   const { deactivateKillSwitch, logSecurityEvent } = await import('../lib/security.js');
   await withWorkspaceTransaction(ctx.workspaceId, (tx: any) => deactivateKillSwitch(ctx.workspaceId, tx));
@@ -2706,7 +2723,7 @@ app.get('/api/publishing/overview', async (req, reply) => {
   const blockers: string[] = [];
   if (killSwitch) blockers.push('KILL_SWITCH_ACTIVE');
   for (const adapter of adapters as any[]) {
-    if (adapter.credentialError) blockers.push(`${adapter.platform}:CREDENTIAL_DECRYPT_FAILED`);
+    if (adapter.credentialError) blockers.push(`${adapter.platform}:${adapter.credentialError}`);
     else if (!adapter.credentials?.present) blockers.push(`${adapter.platform}:NOT_CONFIGURED`);
     else if (!adapter.liveEnabled) blockers.push(`${adapter.platform}:LIVE_OPT_IN_REQUIRED`);
   }
