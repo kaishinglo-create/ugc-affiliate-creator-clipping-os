@@ -159,11 +159,13 @@ function updateControlLink() {
   const link = $("#control-link");
   if (!link) return;
   const status = state.data.controlStatus;
-  const url = status && typeof status.url === "string" && /^https?:\/\//.test(status.url) ? status.url : CONTROL_FALLBACK_URL;
-  link.href = url;
-  link.title = status && status.reachable
+  const verified = Boolean(state.user && state.workspaceId && status && status.reachable === true && typeof status.url === "string" && /^https?:\/\//.test(status.url));
+  link.href = verified ? status.url : "#";
+  link.dataset.controlLink = verified ? "verified" : "pending";
+  link.setAttribute("aria-disabled", verified ? "false" : "true");
+  link.title = verified
     ? "MECE Control Center (reachable; URL from /api/control/status)"
-    : "MECE Control Center (separate loopback service; default URL, status not confirmed)";
+    : "MECE Control Center (not verified; first check connection in Systemkontrolle)";
 }
 
 async function loadMe() {
@@ -1679,6 +1681,8 @@ async function browserScreenshot() {
 async function wireEvents() {
   document.addEventListener("click", async (e)=>{
     const target = e && e.target;
+    const controlLink = target && target.closest ? target.closest("#control-link") : null;
+    if (controlLink && controlLink.dataset.controlLink !== "verified") { e.preventDefault(); return; }
     const v = target && target.closest ? target.closest("[data-view]") : null;
     if (v) { e.preventDefault(); await loadView(v.dataset.view); return; }
     const a = target && target.closest ? target.closest("[data-action]") : null;
