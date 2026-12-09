@@ -147,7 +147,8 @@ try {
       ok(text.includes('Missing values stay'), 'missing-value notice absent');
     });
     await check('30 Phase H dashboard added no extra navigation tab', async () => {
-      ok(await ugcPage.locator('button.nav[data-view]').count() === 17, 'unexpected nav count');
+      const navViews = await ugcPage.locator('button.nav[data-view]').evaluateAll(nodes => nodes.map(node => node.dataset.view).sort());
+    ok(JSON.stringify(navViews) === JSON.stringify(["agent-browser","agents","ai-chat","analytics","api-integrations","assets","audit","business","calendar","campaigns","clipping","content","creators","decisions","help","integrations","jobs","kdp","knowledge","overview","phaseg","radar","risks","scripts","setup","strategy","system","youtube"]), 'unexpected navigation inventory: ' + navViews.join(', '));
     });
   } finally {
     await ugcContext.close();
