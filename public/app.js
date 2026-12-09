@@ -344,12 +344,14 @@ async function loadView(view) {
   } finally {
     if (state.user && workspace === state.workspaceId) {
       const read = path => api(path).catch(() => null);
-      const [stop, status, summary, incidents, operations] = await Promise.all([
+      const [stop, status, summary, incidents, operations, revenue, agents, agentTasks] = await Promise.all([
         read("/api/security/kill-switch"), read("/api/system/status"),
         read("/api/orchestrator/summary"), read("/api/system/incidents"),
-        read("/api/system/operations")
+        read("/api/system/operations"), view === "overview" ? read("/api/affiliate/revenue") : Promise.resolve(null),
+        view === "overview" ? read("/api/agents") : Promise.resolve(null),
+        view === "overview" ? read("/api/agent-tasks") : Promise.resolve(null)
       ]);
-      if (state.user && workspace === state.workspaceId) state.data.ownerSnapshot = { workspaceId: workspace, stop, status, summary, incidents, operations };
+      if (state.user && workspace === state.workspaceId) state.data.ownerSnapshot = { workspaceId: workspace, stop, status, summary, incidents, operations, revenue, agents, agentTasks };
     }
     state.loading = false;
     render();
@@ -510,7 +512,7 @@ function overview() {
   const plugins = ["Research & Quellen", "Browser & Discovery", "Video-Produktion", "Build & Design", "Voiceover & Musik", "Clipping & Transkription", "Publishing Scheduler", "Analytics & Reports", "Affiliate & Kampagnen", "Skillbibliothek", "Automatisierung & Selbstheilung", "Multi-Account & Datenschutz"];
   const workspaceHtml = workspaceCards.map(([name, flow, tone, view]) => '<button class="workspace-card '+tone+'" data-view="'+view+'"><div class="workspace-card-head"><span class="workspace-icon">'+(tone === "cyan" ? "⌁" : tone === "violet" ? "▣" : tone === "green" ? "▷" : "▤")+'</span><strong>'+name+'</strong><span class="workspace-arrow">↗</span></div><p>'+flow+'</p></button>').join("");
   const pluginHtml = plugins.map((p, i) => '<span class="plugin-chip p'+(i % 4)+'">'+esc(p)+'</span>').join("");
-  return ownerCockpit.overview(state.data.ownerSnapshot?.workspaceId === state.workspaceId && !state.loading ? state.data.ownerSnapshot : null, esc) + '<section class="neon-hero"><div class="hero-kicker">ZENTRALE STEUERUNG · LOKALE KI-PLATTFORM</div><div class="hero-title-row"><div><h1>PLUGIN-ÖKOSYSTEM</h1><p>Gemeinsame, wiederverwendbare KI-Plugins für alle 4 Workspaces</p></div><div class="hero-orb"><span>UGC</span><b>OS</b><small>CEO · Agenten · Freigaben · Audit-Log</small></div></div><div class="workspace-grid">'+workspaceHtml+'</div><div class="plugin-ribbon"><strong>Geteilte Plugin-Power</strong><span>◆ Einheitlich</span><span>◆ Wiederverwendbar</span><span>◆ Zentral gesteuert</span><span>◆ In alle Workflows integriert</span></div><div class="plugin-list">'+pluginHtml+'</div></section>' +
+  return ownerCockpit.overview(state.data.ownerSnapshot?.workspaceId === state.workspaceId && !state.loading ? state.data.ownerSnapshot : null, esc) + '<details class="owner-legacy"><summary>Plugin-Ökosystem und bisherige Übersicht</summary><section class="neon-hero"><div class="hero-kicker">ZENTRALE STEUERUNG · LOKALE KI-PLATTFORM</div><div class="hero-title-row"><div><h1>PLUGIN-ÖKOSYSTEM</h1><p>Gemeinsame, wiederverwendbare KI-Plugins für alle 4 Workspaces</p></div><div class="hero-orb"><span>UGC</span><b>OS</b><small>CEO · Agenten · Freigaben · Audit-Log</small></div></div><div class="workspace-grid">'+workspaceHtml+'</div><div class="plugin-ribbon"><strong>Geteilte Plugin-Power</strong><span>◆ Einheitlich</span><span>◆ Wiederverwendbar</span><span>◆ Zentral gesteuert</span><span>◆ In alle Workflows integriert</span></div><div class="plugin-list">'+pluginHtml+'</div></section>' +
   heading("Deine zentrale Steuerung","Live-Daten aus dem Backend. Produkte, Creator, Kampagnen und Aufgaben werden in PostgreSQL gespeichert.", button("Aktualisieren","refresh",true)) +
   '<div class="stats">' +
     stat("Datenbank", s ? s.status : "—", s ? "Version "+s.version : "wird geprüft", "◈") +
@@ -519,7 +521,7 @@ function overview() {
     stat("Content-Ideen", o && o.summary ? o.summary.ideas : "—", "Gespeichert", "✦") +
   '</div>' +
   '<div class="notice">Frontend mit Backend verbunden. Daten werden in PostgreSQL persistiert. Integrationen zeigen den echten Status aus <code>/api/integrations</code>.</div>' +
-  loadingBlock();
+  '</details>' + loadingBlock();
 }
 
 function radar() {
