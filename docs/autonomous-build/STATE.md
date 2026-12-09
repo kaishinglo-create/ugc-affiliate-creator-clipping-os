@@ -1541,3 +1541,6 @@ Für sämtliche Frontend-Arbeiten gilt [Owner Cockpit Design](../design/OWNER_CO
   Umgebungszugangsdaten bleibt in diesen Fällen gesperrt.
 - Der geprüfte Vercel-Preview leitet API-Aufrufe an Render weiter.
   Provider-Autorisierungen und Live-Abnahme stehen aus.
+
+## 2026-12-09 — Agnes staged provider
+Internal single-shot adapter, tests and skill added on feature branch. Not wired to live jobs; ownership, billing enforcement, UI and live verification remain blocked. No phase gate changed.
