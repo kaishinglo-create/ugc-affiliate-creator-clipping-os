@@ -75,8 +75,11 @@ test('API Integration Center renders real provider data without secrets', async 
     await expect(page.locator('body')).toContainText('CONNECTED is shown only after a successful official API call');
     await expect(page.locator('button[data-action="api-integration-test"]').first()).toBeVisible();
 
-    await page.locator('button[data-action="api-integration-detail"][data-provider="youtube_google"]').click();
-    await expect(page.locator('#page')).toContainText('Google Cloud / YouTube Data API');
+    const details = page.locator('button[data-action="api-integration-detail"][data-provider="youtube_google"]');
+    // A view's first render may still be awaiting workspace status; click after its refresh settles.
+    await expect(page.locator('#page')).not.toContainText('Loading…');
+    await details.click();
+    await expect(page.locator('#page h2')).toContainText('Google Cloud / YouTube Data API — setup');
     await expect(page.locator('#page')).toContainText('Manual steps');
     await expect(page.locator('#page')).toContainText('Required permissions');
     await expect(page.locator('#page')).toContainText('Developer portal');
