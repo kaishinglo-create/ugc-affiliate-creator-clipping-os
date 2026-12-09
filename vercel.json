@@ -7,5 +7,10 @@
   ],
   "installCommand": "npm ci --ignore-scripts",
   "buildCommand": "echo 'Static frontend: backend build runs on Render'",
-  "outputDirectory": "public"
+  "outputDirectory": "public",
+  "git": {
+    "deploymentEnabled": {
+      "feat/frontend-design-main-integration": false
+    }
+  }
 }
