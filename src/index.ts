@@ -19,7 +19,7 @@ import { REPORT_AGENTS, type ReportAgentKey } from './agent-registry.js';
 import { readAffiliateMonitoring, readFinancialReport } from './report-agents.js';
 import { chatInput, ChatProviderError, sendProviderChat } from './chat-providers.js';
 import { executeManualAgentTask, manualAgentAction } from './manual-agent-tasks.js';
-import { hashPassword, verifyPassword, createSession, verifySession, sessionCookieHeader, readSessionCookie, revokeSession } from '../lib/auth.js';
+import { hashPassword, verifyPassword, createSession, verifySession, sessionCookieHeader, readSessionCookie, revokeSession, generateResetToken, verifyResetToken, updatePassword } from '../lib/auth.js';
 import {
   appendUtm,
   isAffiliatePayoutAction,
@@ -1261,7 +1261,7 @@ app.get('/api/orchestrator/summary', async (req, reply) => {
 
 // Security
 app.get('/api/security/kill-switch', async (req, reply) => {
-  const ctx = await requireAuthWorkspace(req, reply);
+  const ctx = await requireOperatorRole(req, reply);
   if (!ctx) return;
   const { isKillSwitchActive } = await import('../lib/security.js');
   const active = await withWorkspaceTransaction(ctx.workspaceId, (tx: any) => isKillSwitchActive(ctx.workspaceId, tx));
@@ -1269,7 +1269,7 @@ app.get('/api/security/kill-switch', async (req, reply) => {
 });
 
 app.post('/api/security/kill-switch/activate', async (req, reply) => {
-  const ctx = await requireAuthWorkspace(req, reply);
+  const ctx = await requireOperatorRole(req, reply);
   if (!ctx) return;
   const body = (req.body ?? {}) as any;
   const reason = String(body.reason ?? 'manual').slice(0, 500);
@@ -1280,7 +1280,7 @@ app.post('/api/security/kill-switch/activate', async (req, reply) => {
 });
 
 app.post('/api/security/kill-switch/deactivate', async (req, reply) => {
-  const ctx = await requireAuthWorkspace(req, reply);
+  const ctx = await requireOperatorRole(req, reply);
   if (!ctx) return;
   const { deactivateKillSwitch, logSecurityEvent } = await import('../lib/security.js');
   await withWorkspaceTransaction(ctx.workspaceId, (tx: any) => deactivateKillSwitch(ctx.workspaceId, tx));
