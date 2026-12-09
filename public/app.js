@@ -24,7 +24,6 @@ const state = {
 };
 
 const titles = {setup:"Einrichtung",overview:"Kommandozentrale",radar:"Product Radar",creators:"Creators",campaigns:"Campaigns",scripts:"Script Studio",clipping:"Clipping Studio",youtube:"YouTube Intelligence",phaseg:"Phase G Studio",content:"Content Factory",calendar:"Publishing Calendar",analytics:"Analytics & Revenue",agents:"Agent Control",integrations:"Integrations","api-integrations":"API Integration Center","ai-chat":"AI Chat","agent-browser":"Agent Browser",strategy:"Strategie & Ziele",decisions:"Entscheidungen",risks:"Risiken",business:"Geschäftsbereiche",kdp:"Amazon KDP",jobs:"Aufgaben & Prozesse",assets:"Ressourcen",knowledge:"Lernen & Wissen",system:"Systemkontrolle",audit:"Protokolle & Audit",help:"Hilfe & Dokumentation"};
-const CONTROL_FALLBACK_URL = "http://127.0.0.1:3031/";
 const WORKFLOW_ACTIONS = ["echo", "delay"];
 const MEDIA_LANGUAGES = ["de", "en", "auto"];
 
