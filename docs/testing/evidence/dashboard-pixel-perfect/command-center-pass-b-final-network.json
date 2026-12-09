@@ -1,0 +1,95 @@
+{
+  "api": [
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:3010/api/auth/me",
+      "status": 401
+    },
+    {
+      "method": "POST",
+      "url": "http://127.0.0.1:3010/api/auth/signup",
+      "status": 201
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:3010/api/auth/me",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:3010/api/products",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:3010/api/control/status",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:3010/api/system/status",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:3010/api/orchestrator/summary",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:3010/api/operations/summary",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:3010/api/publishing/overview",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:3010/api/control/status",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:3010/api/system/status",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:3010/api/security/kill-switch",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:3010/api/system/incidents",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:3010/api/agents",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:3010/api/orchestrator/summary",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:3010/api/agent-tasks",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:3010/api/affiliate/revenue",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:3010/api/system/operations",
+      "status": 200
+    }
+  ],
+  "requestFailures": []
+}

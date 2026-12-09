@@ -1,0 +1,688 @@
+{
+  "startedAt": "2026-12-09T10:06:17.995Z",
+  "checks": [
+    {
+      "name": "login ownerA",
+      "status": "PASS",
+      "detail": "http=200"
+    },
+    {
+      "name": "login adminA",
+      "status": "PASS",
+      "detail": "http=200"
+    },
+    {
+      "name": "login memberA",
+      "status": "PASS",
+      "detail": "http=200"
+    },
+    {
+      "name": "login ownerB",
+      "status": "PASS",
+      "detail": "http=200"
+    },
+    {
+      "name": "baseline ownerA deactivate A",
+      "status": "PASS",
+      "detail": "http=200"
+    },
+    {
+      "name": "baseline ownerB deactivate B",
+      "status": "PASS",
+      "detail": "http=200"
+    },
+    {
+      "name": "baseline A inactive",
+      "status": "PASS",
+      "detail": "http=200 active=false expected=false"
+    },
+    {
+      "name": "baseline B inactive",
+      "status": "PASS",
+      "detail": "http=200 active=false expected=false"
+    },
+    {
+      "name": "OWNER GET A",
+      "status": "PASS"
+    },
+    {
+      "name": "OWNER ACTIVATE A",
+      "status": "PASS"
+    },
+    {
+      "name": "A active after OWNER activate",
+      "status": "PASS",
+      "detail": "http=200 active=true expected=true"
+    },
+    {
+      "name": "OWNER DEACTIVATE A",
+      "status": "PASS"
+    },
+    {
+      "name": "A inactive after OWNER deactivate",
+      "status": "PASS",
+      "detail": "http=200 active=false expected=false"
+    },
+    {
+      "name": "ADMIN GET A",
+      "status": "PASS"
+    },
+    {
+      "name": "pre-ADMIN-activate A inactive",
+      "status": "PASS",
+      "detail": "http=200 active=false expected=false"
+    },
+    {
+      "name": "ADMIN ACTIVATE A",
+      "status": "PASS",
+      "detail": "http=200"
+    },
+    {
+      "name": "A active after ADMIN activate",
+      "status": "PASS",
+      "detail": "http=200 active=true expected=true"
+    },
+    {
+      "name": "ADMIN DEACTIVATE A (must be 403)",
+      "status": "PASS",
+      "detail": "http=403"
+    },
+    {
+      "name": "A still active after denied ADMIN deactivate (no mutation)",
+      "status": "PASS",
+      "detail": "http=200 active=true expected=true"
+    },
+    {
+      "name": "MEMBER GET A",
+      "status": "PASS"
+    },
+    {
+      "name": "MEMBER ACTIVATE A (must be 403)",
+      "status": "PASS",
+      "detail": "http=403"
+    },
+    {
+      "name": "A still active after denied MEMBER activate",
+      "status": "PASS",
+      "detail": "http=200 active=true expected=true"
+    },
+    {
+      "name": "MEMBER DEACTIVATE A (must be 403)",
+      "status": "PASS",
+      "detail": "http=403"
+    },
+    {
+      "name": "A still active after denied MEMBER deactivate",
+      "status": "PASS",
+      "detail": "http=200 active=true expected=true"
+    },
+    {
+      "name": "UNAUTH GET",
+      "status": "PASS",
+      "detail": "http=401"
+    },
+    {
+      "name": "UNAUTH ACTIVATE",
+      "status": "PASS",
+      "detail": "http=401"
+    },
+    {
+      "name": "UNAUTH DEACTIVATE",
+      "status": "PASS",
+      "detail": "http=401"
+    },
+    {
+      "name": "A unchanged after unauth attempts",
+      "status": "PASS",
+      "detail": "http=200 active=true expected=true"
+    },
+    {
+      "name": "FOREIGN GET A->B",
+      "status": "PASS",
+      "detail": "http=403"
+    },
+    {
+      "name": "FOREIGN ACTIVATE A->B",
+      "status": "PASS",
+      "detail": "http=403"
+    },
+    {
+      "name": "FOREIGN DEACTIVATE A->B",
+      "status": "PASS",
+      "detail": "http=403"
+    },
+    {
+      "name": "B unchanged after foreign attempts",
+      "status": "PASS",
+      "detail": "http=200 active=false expected=false"
+    },
+    {
+      "name": "MANIPULATED/MISSING workspace missing",
+      "status": "PASS",
+      "detail": "get=400 act=400 deact=400"
+    },
+    {
+      "name": "MANIPULATED/MISSING workspace empty",
+      "status": "PASS",
+      "detail": "get=400 act=400 deact=400"
+    },
+    {
+      "name": "MANIPULATED/MISSING workspace nonexistent",
+      "status": "PASS",
+      "detail": "get=403 act=403 deact=403"
+    },
+    {
+      "name": "MANIPULATED/MISSING workspace manipulated-other",
+      "status": "PASS",
+      "detail": "get=403 act=403 deact=403"
+    },
+    {
+      "name": "A unchanged after manipulated ws attempts",
+      "status": "PASS",
+      "detail": "http=200 active=true expected=true"
+    },
+    {
+      "name": "B unchanged after manipulated ws attempts",
+      "status": "PASS",
+      "detail": "http=200 active=false expected=false"
+    },
+    {
+      "name": "FINAL ensure A active",
+      "status": "PASS",
+      "detail": "http=200"
+    },
+    {
+      "name": "FINAL ensure B active",
+      "status": "PASS",
+      "detail": "http=200"
+    },
+    {
+      "name": "FINAL A STOP ACTIVE",
+      "status": "PASS",
+      "detail": "http=200 active=true expected=true"
+    },
+    {
+      "name": "FINAL B STOP ACTIVE",
+      "status": "PASS",
+      "detail": "http=200 active=true expected=true"
+    }
+  ],
+  "http": [
+    {
+      "method": "POST",
+      "path": "/api/auth/login",
+      "status": 200,
+      "workspaceId": null,
+      "body": {
+        "keys": [
+          "user"
+        ]
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/login",
+      "status": 200,
+      "workspaceId": null,
+      "body": {
+        "keys": [
+          "user"
+        ]
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/login",
+      "status": 200,
+      "workspaceId": null,
+      "body": {
+        "keys": [
+          "user"
+        ]
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/login",
+      "status": 200,
+      "workspaceId": null,
+      "body": {
+        "keys": [
+          "user"
+        ]
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/security/kill-switch/deactivate",
+      "status": 200,
+      "workspaceId": "cmxfxx93p000548j20de0semz",
+      "body": {
+        "active": false
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/security/kill-switch/deactivate",
+      "status": 200,
+      "workspaceId": "cmxfxxf7b000h48j275ag16hp",
+      "body": {
+        "active": false
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/security/kill-switch",
+      "status": 200,
+      "workspaceId": "cmxfxx93p000548j20de0semz",
+      "body": {
+        "active": false
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/security/kill-switch",
+      "status": 200,
+      "workspaceId": "cmxfxxf7b000h48j275ag16hp",
+      "body": {
+        "active": false
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/security/kill-switch",
+      "status": 200,
+      "workspaceId": "cmxfxx93p000548j20de0semz",
+      "body": {
+        "active": false
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/security/kill-switch/activate",
+      "status": 200,
+      "workspaceId": "cmxfxx93p000548j20de0semz",
+      "body": {
+        "active": true
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/security/kill-switch",
+      "status": 200,
+      "workspaceId": "cmxfxx93p000548j20de0semz",
+      "body": {
+        "active": true
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/security/kill-switch/deactivate",
+      "status": 200,
+      "workspaceId": "cmxfxx93p000548j20de0semz",
+      "body": {
+        "active": false
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/security/kill-switch",
+      "status": 200,
+      "workspaceId": "cmxfxx93p000548j20de0semz",
+      "body": {
+        "active": false
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/security/kill-switch",
+      "status": 200,
+      "workspaceId": "cmxfxx93p000548j20de0semz",
+      "body": {
+        "active": false
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/security/kill-switch/deactivate",
+      "status": 200,
+      "workspaceId": "cmxfxx93p000548j20de0semz",
+      "body": {
+        "active": false
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/security/kill-switch",
+      "status": 200,
+      "workspaceId": "cmxfxx93p000548j20de0semz",
+      "body": {
+        "active": false
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/security/kill-switch/activate",
+      "status": 200,
+      "workspaceId": "cmxfxx93p000548j20de0semz",
+      "body": {
+        "active": true
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/security/kill-switch",
+      "status": 200,
+      "workspaceId": "cmxfxx93p000548j20de0semz",
+      "body": {
+        "active": true
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/security/kill-switch/deactivate",
+      "status": 403,
+      "workspaceId": "cmxfxx93p000548j20de0semz",
+      "body": {
+        "error": "INSUFFICIENT_ROLE"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/security/kill-switch",
+      "status": 200,
+      "workspaceId": "cmxfxx93p000548j20de0semz",
+      "body": {
+        "active": true
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/security/kill-switch",
+      "status": 200,
+      "workspaceId": "cmxfxx93p000548j20de0semz",
+      "body": {
+        "active": true
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/security/kill-switch/activate",
+      "status": 403,
+      "workspaceId": "cmxfxx93p000548j20de0semz",
+      "body": {
+        "error": "INSUFFICIENT_ROLE"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/security/kill-switch",
+      "status": 200,
+      "workspaceId": "cmxfxx93p000548j20de0semz",
+      "body": {
+        "active": true
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/security/kill-switch/deactivate",
+      "status": 403,
+      "workspaceId": "cmxfxx93p000548j20de0semz",
+      "body": {
+        "error": "INSUFFICIENT_ROLE"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/security/kill-switch",
+      "status": 200,
+      "workspaceId": "cmxfxx93p000548j20de0semz",
+      "body": {
+        "active": true
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/security/kill-switch",
+      "status": 401,
+      "workspaceId": "cmxfxx93p000548j20de0semz",
+      "body": {
+        "error": "NOT_AUTHENTICATED"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/security/kill-switch/activate",
+      "status": 401,
+      "workspaceId": "cmxfxx93p000548j20de0semz",
+      "body": {
+        "error": "NOT_AUTHENTICATED"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/security/kill-switch/deactivate",
+      "status": 401,
+      "workspaceId": "cmxfxx93p000548j20de0semz",
+      "body": {
+        "error": "NOT_AUTHENTICATED"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/security/kill-switch",
+      "status": 200,
+      "workspaceId": "cmxfxx93p000548j20de0semz",
+      "body": {
+        "active": true
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/security/kill-switch",
+      "status": 403,
+      "workspaceId": "cmxfxxf7b000h48j275ag16hp",
+      "body": {
+        "error": "NOT_A_WORKSPACE_MEMBER"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/security/kill-switch/activate",
+      "status": 403,
+      "workspaceId": "cmxfxxf7b000h48j275ag16hp",
+      "body": {
+        "error": "NOT_A_WORKSPACE_MEMBER"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/security/kill-switch/deactivate",
+      "status": 403,
+      "workspaceId": "cmxfxxf7b000h48j275ag16hp",
+      "body": {
+        "error": "NOT_A_WORKSPACE_MEMBER"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/security/kill-switch",
+      "status": 200,
+      "workspaceId": "cmxfxxf7b000h48j275ag16hp",
+      "body": {
+        "active": false
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/security/kill-switch",
+      "status": 400,
+      "workspaceId": null,
+      "body": {
+        "error": "WORKSPACE_ID_REQUIRED"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/security/kill-switch/activate",
+      "status": 400,
+      "workspaceId": null,
+      "body": {
+        "error": "WORKSPACE_ID_REQUIRED"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/security/kill-switch/deactivate",
+      "status": 400,
+      "workspaceId": null,
+      "body": {
+        "error": "WORKSPACE_ID_REQUIRED"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/security/kill-switch",
+      "status": 400,
+      "workspaceId": null,
+      "body": {
+        "error": "WORKSPACE_ID_REQUIRED"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/security/kill-switch/activate",
+      "status": 400,
+      "workspaceId": null,
+      "body": {
+        "error": "WORKSPACE_ID_REQUIRED"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/security/kill-switch/deactivate",
+      "status": 400,
+      "workspaceId": null,
+      "body": {
+        "error": "WORKSPACE_ID_REQUIRED"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/security/kill-switch",
+      "status": 403,
+      "workspaceId": "nonexistent-workspace-id",
+      "body": {
+        "error": "NOT_A_WORKSPACE_MEMBER"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/security/kill-switch/activate",
+      "status": 403,
+      "workspaceId": "nonexistent-workspace-id",
+      "body": {
+        "error": "NOT_A_WORKSPACE_MEMBER"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/security/kill-switch/deactivate",
+      "status": 403,
+      "workspaceId": "nonexistent-workspace-id",
+      "body": {
+        "error": "NOT_A_WORKSPACE_MEMBER"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/security/kill-switch",
+      "status": 403,
+      "workspaceId": "cmx0000000000000000000000",
+      "body": {
+        "error": "NOT_A_WORKSPACE_MEMBER"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/security/kill-switch/activate",
+      "status": 403,
+      "workspaceId": "cmx0000000000000000000000",
+      "body": {
+        "error": "NOT_A_WORKSPACE_MEMBER"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/security/kill-switch/deactivate",
+      "status": 403,
+      "workspaceId": "cmx0000000000000000000000",
+      "body": {
+        "error": "NOT_A_WORKSPACE_MEMBER"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/security/kill-switch",
+      "status": 200,
+      "workspaceId": "cmxfxx93p000548j20de0semz",
+      "body": {
+        "active": true
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/security/kill-switch",
+      "status": 200,
+      "workspaceId": "cmxfxxf7b000h48j275ag16hp",
+      "body": {
+        "active": false
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/security/kill-switch/activate",
+      "status": 200,
+      "workspaceId": "cmxfxx93p000548j20de0semz",
+      "body": {
+        "active": true
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/security/kill-switch/activate",
+      "status": 200,
+      "workspaceId": "cmxfxxf7b000h48j275ag16hp",
+      "body": {
+        "active": true
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/security/kill-switch",
+      "status": 200,
+      "workspaceId": "cmxfxx93p000548j20de0semz",
+      "body": {
+        "active": true
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/security/kill-switch",
+      "status": 200,
+      "workspaceId": "cmxfxxf7b000h48j275ag16hp",
+      "body": {
+        "active": true
+      }
+    }
+  ],
+  "identities": {
+    "workspaceA": "cmxfxx93p000548j20de0semz",
+    "workspaceB": "cmxfxxf7b000h48j275ag16hp",
+    "ownerA": "cmxfxx93l000448j29qtfjt2q",
+    "adminA": "cmxfxxb45000848j2vc99j7ce",
+    "memberA": "cmxfxxd9n000c48j2dg79ynkx",
+    "ownerB": "cmxfxxf77000g48j2zx05kqkz"
+  },
+  "finishedAt": "2026-12-09T10:06:35.469Z"
+}

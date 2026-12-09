@@ -10,7 +10,7 @@
  *
  * Fail-closed: any filesystem error is treated as STOP active.
  */
-import { existsSync } from 'node:fs';
+import { existsSync, statSync } from 'node:fs';
 
 export const REPOSITORY_STOP_FILE = 'docs/completion/controller/STOP';
 export const LEGACY_STOP_FILE = 'docs/completion/CONTROLLER_STOP_REQUESTED';
@@ -30,12 +30,27 @@ function configuredStopFile(): { path: string; isolated: boolean } {
   return { path: REPOSITORY_STOP_FILE, isolated: false };
 }
 
+/**
+ * Fail-closed path probe. Missing path => false. Any other fs error (e.g. EACCES)
+ * is thrown so callers can treat ambiguous state as STOP active.
+ */
+export function stopPathExists(path: string): boolean {
+  try {
+    statSync(path);
+    return true;
+  } catch (error: unknown) {
+    const code = typeof error === 'object' && error !== null && 'code' in error ? (error as { code?: unknown }).code : undefined;
+    if (code === 'ENOENT') return false;
+    throw error;
+  }
+}
+
 /** Synchronous, cheap and side-effect free. Safe to call immediately before I/O. */
 export function stopGateStatus(): StopGateStatus {
   const checkedAt = new Date().toISOString();
   const { path, isolated } = configuredStopFile();
   try {
-    if (existsSync(path) || (!isolated && existsSync(LEGACY_STOP_FILE))) {
+    if (stopPathExists(path) || (!isolated && stopPathExists(LEGACY_STOP_FILE))) {
       return { active: true, source: path, checkedAt, reason: 'STOP_FILE_PRESENT' };
     }
     return { active: false, source: path, checkedAt, reason: 'STOP_CLEARED' };

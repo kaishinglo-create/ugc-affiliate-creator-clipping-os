@@ -1,0 +1,35 @@
+{
+  "source": "real-fullstack-capture",
+  "base": "http://127.0.0.1:3010",
+  "totalApiCalls": 76,
+  "failed5xx": [],
+  "authMe": [
+    {
+      "status": 200,
+      "url": "http://127.0.0.1:3010/api/auth/me"
+    },
+    {
+      "status": 200,
+      "url": "http://127.0.0.1:3010/api/auth/me"
+    },
+    {
+      "status": 200,
+      "url": "http://127.0.0.1:3010/api/auth/me"
+    }
+  ],
+  "killSwitch": [
+    {
+      "status": 200,
+      "body": "{\"active\":false}"
+    },
+    {
+      "status": 200,
+      "body": "{\"active\":false}"
+    },
+    {
+      "status": 200,
+      "body": "{\"active\":false}"
+    }
+  ],
+  "note": "No API mocking/interception used. Real Fastify backend + real frontend."
+}

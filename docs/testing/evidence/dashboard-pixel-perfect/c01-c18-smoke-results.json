@@ -1,0 +1,211 @@
+{
+  "generatedAt": "2026-12-09T15:18:49.985Z",
+  "views": [
+    {
+      "requested": "overview",
+      "active": "overview",
+      "h1": "⌁ Geschäftsentwicklung",
+      "textLen": 1354,
+      "hasErrorLike": false,
+      "empty": false,
+      "snippet": "Heute im Überblick · verifizierte Workspace-Daten\n↻ Aktualisieren\nUmsatz MTD\n—\nUNBEKANNT\nGewinn MTD\n—\nUNBEKANNT (keine Kostenbasis verknüpft)\nZielerreichung\n—\nUNBEKANNT (keine Ziel",
+      "screenshot": "docs/testing/evidence/dashboard-pixel-perfect/view-overview-smoke-1672x941.png",
+      "ok": true
+    },
+    {
+      "requested": "decisions",
+      "active": "decisions",
+      "h1": "Entscheidungen",
+      "textLen": 284,
+      "hasErrorLike": false,
+      "empty": false,
+      "snippet": "CREATOR OPERATIONS\nEntscheidungen\n\nReale Freigaben aus /api/approvals. Aktionen nutzen bestehende Backend-Endpunkte.\n\nAktualisieren\nOffen\n✓\n0\nIST\nGesamt\n▤\n0\nIST\nGenehmigt\n✓\n0\nIST\nA",
+      "screenshot": "docs/testing/evidence/dashboard-pixel-perfect/view-decisions-smoke-1672x941.png",
+      "ok": true
+    },
+    {
+      "requested": "business",
+      "active": "business",
+      "h1": "Geschäftsübersicht",
+      "textLen": 504,
+      "hasErrorLike": false,
+      "empty": false,
+      "snippet": "CREATOR OPERATIONS\nGeschäftsübersicht\n\nReale Bereiche und Status. Keine erfundenen Umsätze.\n\nAktualisieren\nUGC Affiliate\nVerbunden\n\nProdukte, Creators, Kampagnen, Affiliate-Links\n\n",
+      "screenshot": "docs/testing/evidence/dashboard-pixel-perfect/view-business-smoke-1672x941.png",
+      "ok": true
+    },
+    {
+      "requested": "radar",
+      "active": "radar",
+      "h1": "Product Radar",
+      "textLen": 123,
+      "hasErrorLike": false,
+      "empty": false,
+      "snippet": "CREATOR OPERATIONS\nProduct Radar\n\nPersisted products from /api/products.\n\n＋ Add product\nNo products yet. Add one.\n\nLoading…",
+      "screenshot": "docs/testing/evidence/dashboard-pixel-perfect/view-radar-smoke-1672x941.png",
+      "ok": true
+    },
+    {
+      "requested": "creators",
+      "active": "creators",
+      "h1": "Creators",
+      "textLen": 99,
+      "hasErrorLike": false,
+      "empty": false,
+      "snippet": "CREATOR OPERATIONS\nCreators\n\nPersisted creators from /api/creators.\n\n＋ Add creator\nNo creators yet.",
+      "screenshot": "docs/testing/evidence/dashboard-pixel-perfect/view-creators-smoke-1672x941.png",
+      "ok": true
+    },
+    {
+      "requested": "clipping",
+      "active": "clipping",
+      "h1": "Clipping Studio",
+      "textLen": 1352,
+      "hasErrorLike": false,
+      "empty": false,
+      "snippet": "CREATOR OPERATIONS\nClipping Studio\n\nPersisted workflows via /api/workflows. Media jobs are shown only when the backend returns them.\n\nRefresh\nWorkflow step editor\nName\nStep name\nAc",
+      "screenshot": "docs/testing/evidence/dashboard-pixel-perfect/view-clipping-smoke-1672x941.png",
+      "ok": true
+    },
+    {
+      "requested": "kdp",
+      "active": "kdp",
+      "h1": "Amazon KDP",
+      "textLen": 439,
+      "hasErrorLike": false,
+      "empty": false,
+      "snippet": "CREATOR OPERATIONS\nAmazon KDP\n\nGeplanter Geschäftsbereich. Keine Fake-Daten, keine Verbindung vor Implementierung.\n\nGEPLANT\nNoch nicht verbunden\n\nAmazon KDP ist in der Roadmap als ",
+      "screenshot": "docs/testing/evidence/dashboard-pixel-perfect/view-kdp-smoke-1672x941.png",
+      "ok": true
+    },
+    {
+      "requested": "agents",
+      "active": "agents",
+      "h1": "Agent Control",
+      "textLen": 1836,
+      "hasErrorLike": false,
+      "empty": false,
+      "snippet": "CREATOR OPERATIONS\nAgent Control\n\nPersisted agents/tasks from /api/agents and /api/agent-tasks plus publishing agent status.\n\nAutomation engine\n\nRuntime status loading…\n\nOperationa",
+      "screenshot": "docs/testing/evidence/dashboard-pixel-perfect/view-agents-smoke-1672x941.png",
+      "ok": true
+    },
+    {
+      "requested": "jobs",
+      "active": "jobs",
+      "h1": "Jobs & Prozesse",
+      "textLen": 478,
+      "hasErrorLike": false,
+      "empty": false,
+      "snippet": "CREATOR OPERATIONS\nJobs & Prozesse\n\nEchte Queue-/Engine-/Operations-Daten.\n\nAktualisieren\nAutomation engine\n\nRUNNING worker engine-72444 · polls every 3s · last tick 4:18:21 PM\n\nQu",
+      "screenshot": "docs/testing/evidence/dashboard-pixel-perfect/view-jobs-smoke-1672x941.png",
+      "ok": true
+    },
+    {
+      "requested": "knowledge",
+      "active": "knowledge",
+      "h1": "Knowledge & Skills",
+      "textLen": 691,
+      "hasErrorLike": false,
+      "empty": false,
+      "snippet": "Data could not be refreshed: loadKnowledge is not defined. Displayed values may be out of date.\nCREATOR OPERATIONS\nKnowledge & Skills\n\nPhase L local knowledge systems. Truth-first:",
+      "screenshot": "docs/testing/evidence/dashboard-pixel-perfect/view-knowledge-smoke-1672x941.png",
+      "ok": true
+    },
+    {
+      "requested": "system",
+      "active": "system",
+      "h1": "Systemkontrolle",
+      "textLen": 1419,
+      "hasErrorLike": false,
+      "empty": false,
+      "snippet": "CREATOR OPERATIONS\nSystemkontrolle\n\nSTOP, Runtime, Sicherheit und Betrieb. Nur echte Backend-Zustände.\n\nSTOP nutzt den bestehenden Backend-Kill-Switch. Keine kosmetische UI.\nSystem",
+      "screenshot": "docs/testing/evidence/dashboard-pixel-perfect/view-system-smoke-1672x941.png",
+      "ok": true
+    },
+    {
+      "requested": "analytics",
+      "active": "analytics",
+      "h1": "Analytics & Revenue",
+      "textLen": 1180,
+      "hasErrorLike": false,
+      "empty": false,
+      "snippet": "CREATOR OPERATIONS\nAnalytics & Revenue\n\nAggregated from persisted snapshots/clicks. No external analytics connected.\n\nValues reflect manually recorded snapshots and clicks only. No",
+      "screenshot": "docs/testing/evidence/dashboard-pixel-perfect/view-analytics-smoke-1672x941.png",
+      "ok": true
+    },
+    {
+      "requested": "strategy",
+      "active": "strategy",
+      "h1": "Strategie & Ziele",
+      "textLen": 586,
+      "hasErrorLike": false,
+      "empty": false,
+      "snippet": "CREATOR OPERATIONS\nStrategie & Ziele\n\nZiele und Kennzahlen aus echten Workspace-Daten. Keine erfundenen Zielwerte.\n\nAktualisieren\nUmsatz gesamt (IST)\n€\n—\nUNBEKANNT\nGewinn MTD\n↗\n—\nU",
+      "screenshot": "docs/testing/evidence/dashboard-pixel-perfect/view-strategy-smoke-1672x941.png",
+      "ok": true
+    },
+    {
+      "requested": "assets",
+      "active": "assets",
+      "h1": "Ressourcen & Assets",
+      "textLen": 270,
+      "hasErrorLike": false,
+      "empty": false,
+      "snippet": "CREATOR OPERATIONS\nRessourcen & Assets\n\nPersistierte Assets aus /api/assets.\n\nAktualisieren\nAssets\n◫\n0\nIST\nWorkflows\n⚙\n—\ngeladen wenn vorhanden\nPosts\n✳\n—\ngeladen wenn vorhanden\n\nKe",
+      "screenshot": "docs/testing/evidence/dashboard-pixel-perfect/view-assets-smoke-1672x941.png",
+      "ok": true
+    },
+    {
+      "requested": "api-integrations",
+      "active": "api-integrations",
+      "h1": "API Integration Center",
+      "textLen": 651,
+      "hasErrorLike": false,
+      "empty": false,
+      "snippet": "CREATOR OPERATIONS\nAPI Integration Center\n\nOfficial provider status from real connection tests. No secrets are returned by the API.\n\nProviders\n⚡\n0\nregistry entries\nConnected\n✓\n0\nve",
+      "screenshot": "docs/testing/evidence/dashboard-pixel-perfect/view-api-integrations-smoke-1672x941.png",
+      "ok": true
+    },
+    {
+      "requested": "setup",
+      "active": "setup",
+      "h1": "UGC Setup Center",
+      "textLen": 1793,
+      "hasErrorLike": false,
+      "empty": false,
+      "snippet": "CREATOR OPERATIONS\nUGC Setup Center\n\nSchritt für Schritt starten – der Status kommt aus deinem Workspace und der API.\n\nWorkspace\n✓\nAktiv\nSession-gebunden\nZugangsdaten\n🔐\n0\nAPI-/OAu",
+      "screenshot": "docs/testing/evidence/dashboard-pixel-perfect/view-setup-smoke-1672x941.png",
+      "ok": true
+    },
+    {
+      "requested": "audit",
+      "active": "audit",
+      "h1": "Audit & Protokolle",
+      "textLen": 199,
+      "hasErrorLike": false,
+      "empty": false,
+      "snippet": "CREATOR OPERATIONS\nAudit & Protokolle\n\nSicherheits- und Betriebsereignisse aus dem Workspace.\n\nAktualisieren\n\nKeine Audit-Ereignisse geladen. Endpoint /api/security/events wird bei",
+      "screenshot": "docs/testing/evidence/dashboard-pixel-perfect/view-audit-smoke-1672x941.png",
+      "ok": true
+    },
+    {
+      "requested": "help",
+      "active": "help",
+      "h1": "Hilfe & Dokumentation",
+      "textLen": 656,
+      "hasErrorLike": false,
+      "empty": false,
+      "snippet": "CREATOR OPERATIONS\nHilfe & Dokumentation\n\nBetriebsdokumentation und sichere Nutzung des Owner Cockpits.\n\nSicherheit\nSTOP blockiert autonome Ausführung über den echten Backend-Kill-",
+      "screenshot": "docs/testing/evidence/dashboard-pixel-perfect/view-help-smoke-1672x941.png",
+      "ok": true
+    }
+  ],
+  "consoleErrors": [
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    }
+  ],
+  "pageErrors": [],
+  "api5xx": []
+}

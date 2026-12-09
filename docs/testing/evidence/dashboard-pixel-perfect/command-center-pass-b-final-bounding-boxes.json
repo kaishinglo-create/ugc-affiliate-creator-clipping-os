@@ -1,0 +1,314 @@
+{
+  "viewport": {
+    "w": 1672,
+    "h": 941,
+    "scrollH": 941,
+    "scrollW": 1672
+  },
+  "heading": {
+    "sel": ".owner-command .heading",
+    "x": 250,
+    "y": 114,
+    "w": 1108,
+    "h": 34,
+    "right": 1358,
+    "bottom": 148
+  },
+  "kpiWrap": {
+    "sel": ".owner-kpis",
+    "x": 250,
+    "y": 156,
+    "w": 1108,
+    "h": 88.3,
+    "right": 1358,
+    "bottom": 244.3
+  },
+  "kpi1": {
+    "sel": ".owner-kpis .stat:nth-child(1)",
+    "x": 250,
+    "y": 156,
+    "w": 269.5,
+    "h": 88.3,
+    "right": 519.5,
+    "bottom": 244.3
+  },
+  "kpi2": {
+    "sel": ".owner-kpis .stat:nth-child(2)",
+    "x": 529.5,
+    "y": 156,
+    "w": 269.5,
+    "h": 88.3,
+    "right": 799,
+    "bottom": 244.3
+  },
+  "kpi3": {
+    "sel": ".owner-kpis .stat:nth-child(3)",
+    "x": 809,
+    "y": 156,
+    "w": 269.5,
+    "h": 88.3,
+    "right": 1078.5,
+    "bottom": 244.3
+  },
+  "kpi4": {
+    "sel": ".owner-kpis .stat:nth-child(4)",
+    "x": 1088.5,
+    "y": 156,
+    "w": 269.5,
+    "h": 88.3,
+    "right": 1358,
+    "bottom": 244.3
+  },
+  "chart": {
+    "sel": ".owner-command-row > .panel:first-child",
+    "x": 250,
+    "y": 262.3,
+    "w": 624.7,
+    "h": 200.9,
+    "right": 874.7,
+    "bottom": 463.2
+  },
+  "situation": {
+    "sel": ".owner-exceptions",
+    "x": 884.7,
+    "y": 262.3,
+    "w": 473.3,
+    "h": 200.9,
+    "right": 1358,
+    "bottom": 463.2
+  },
+  "decisions": {
+    "sel": ".owner-command-row.row-decisions > .panel:first-child",
+    "x": 250,
+    "y": 471.2,
+    "w": 505.1,
+    "h": 192.9,
+    "right": 755.1,
+    "bottom": 664.1
+  },
+  "businesses": {
+    "sel": ".owner-command-row.row-decisions > .panel:last-child",
+    "x": 765.1,
+    "y": 471.2,
+    "w": 592.9,
+    "h": 192.9,
+    "right": 1358,
+    "bottom": 664.1
+  },
+  "biz1": {
+    "sel": ".owner-business-card:nth-child(1)",
+    "x": 776.1,
+    "y": 505.4,
+    "w": 136.7,
+    "h": 92.4,
+    "right": 912.8,
+    "bottom": 597.8
+  },
+  "biz2": {
+    "sel": ".owner-business-card:nth-child(2)",
+    "x": 920.8,
+    "y": 505.4,
+    "w": 136.7,
+    "h": 92.4,
+    "right": 1057.5,
+    "bottom": 597.8
+  },
+  "biz3": {
+    "sel": ".owner-business-card:nth-child(3)",
+    "x": 1065.5,
+    "y": 505.4,
+    "w": 136.7,
+    "h": 92.4,
+    "right": 1202.3,
+    "bottom": 597.8
+  },
+  "biz4": {
+    "sel": ".owner-business-card:nth-child(4)",
+    "x": 1210.3,
+    "y": 505.4,
+    "w": 136.7,
+    "h": 92.4,
+    "right": 1347,
+    "bottom": 597.8
+  },
+  "team": {
+    "sel": ".owner-command-row.bottom > .panel:nth-child(1)",
+    "x": 250,
+    "y": 686.1,
+    "w": 362.7,
+    "h": 179.3,
+    "right": 612.7,
+    "bottom": 865.4
+  },
+  "tasks": {
+    "sel": ".owner-command-row.bottom > .panel:nth-child(2)",
+    "x": 622.7,
+    "y": 686.1,
+    "w": 362.7,
+    "h": 179.3,
+    "right": 985.3,
+    "bottom": 865.4
+  },
+  "goals": {
+    "sel": ".owner-command-row.bottom > .panel:nth-child(3)",
+    "x": 995.3,
+    "y": 686.1,
+    "w": 362.7,
+    "h": 179.3,
+    "right": 1358,
+    "bottom": 865.4
+  },
+  "assistant": {
+    "sel": "#owner-assistant",
+    "x": 1372,
+    "y": 254,
+    "w": 300,
+    "h": 642,
+    "right": 1672,
+    "bottom": 896
+  },
+  "quickActions": {
+    "sel": ".quick-actions",
+    "x": 236,
+    "y": 896,
+    "w": 1436,
+    "h": 45,
+    "right": 1672,
+    "bottom": 941
+  },
+  "visibility": {
+    "heading": {
+      "fullyVisible": true,
+      "bottom": 148,
+      "right": 1358,
+      "overflowBottom": -793,
+      "overflowRight": -314
+    },
+    "kpiWrap": {
+      "fullyVisible": true,
+      "bottom": 244.3,
+      "right": 1358,
+      "overflowBottom": -696.7,
+      "overflowRight": -314
+    },
+    "kpi1": {
+      "fullyVisible": true,
+      "bottom": 244.3,
+      "right": 519.5,
+      "overflowBottom": -696.7,
+      "overflowRight": -1152.5
+    },
+    "kpi2": {
+      "fullyVisible": true,
+      "bottom": 244.3,
+      "right": 799,
+      "overflowBottom": -696.7,
+      "overflowRight": -873
+    },
+    "kpi3": {
+      "fullyVisible": true,
+      "bottom": 244.3,
+      "right": 1078.5,
+      "overflowBottom": -696.7,
+      "overflowRight": -593.5
+    },
+    "kpi4": {
+      "fullyVisible": true,
+      "bottom": 244.3,
+      "right": 1358,
+      "overflowBottom": -696.7,
+      "overflowRight": -314
+    },
+    "chart": {
+      "fullyVisible": true,
+      "bottom": 463.2,
+      "right": 874.7,
+      "overflowBottom": -477.8,
+      "overflowRight": -797.3
+    },
+    "situation": {
+      "fullyVisible": true,
+      "bottom": 463.2,
+      "right": 1358,
+      "overflowBottom": -477.8,
+      "overflowRight": -314
+    },
+    "decisions": {
+      "fullyVisible": true,
+      "bottom": 664.1,
+      "right": 755.1,
+      "overflowBottom": -276.9,
+      "overflowRight": -916.9
+    },
+    "businesses": {
+      "fullyVisible": true,
+      "bottom": 664.1,
+      "right": 1358,
+      "overflowBottom": -276.9,
+      "overflowRight": -314
+    },
+    "biz1": {
+      "fullyVisible": true,
+      "bottom": 597.8,
+      "right": 912.8,
+      "overflowBottom": -343.2,
+      "overflowRight": -759.2
+    },
+    "biz2": {
+      "fullyVisible": true,
+      "bottom": 597.8,
+      "right": 1057.5,
+      "overflowBottom": -343.2,
+      "overflowRight": -614.5
+    },
+    "biz3": {
+      "fullyVisible": true,
+      "bottom": 597.8,
+      "right": 1202.3,
+      "overflowBottom": -343.2,
+      "overflowRight": -469.7
+    },
+    "biz4": {
+      "fullyVisible": true,
+      "bottom": 597.8,
+      "right": 1347,
+      "overflowBottom": -343.2,
+      "overflowRight": -325
+    },
+    "team": {
+      "fullyVisible": true,
+      "bottom": 865.4,
+      "right": 612.7,
+      "overflowBottom": -75.6,
+      "overflowRight": -1059.3
+    },
+    "tasks": {
+      "fullyVisible": true,
+      "bottom": 865.4,
+      "right": 985.3,
+      "overflowBottom": -75.6,
+      "overflowRight": -686.7
+    },
+    "goals": {
+      "fullyVisible": true,
+      "bottom": 865.4,
+      "right": 1358,
+      "overflowBottom": -75.6,
+      "overflowRight": -314
+    },
+    "assistant": {
+      "fullyVisible": true,
+      "bottom": 896,
+      "right": 1672,
+      "overflowBottom": -45,
+      "overflowRight": 0
+    },
+    "quickActions": {
+      "fullyVisible": true,
+      "bottom": 941,
+      "right": 1672,
+      "overflowBottom": 0,
+      "overflowRight": 0
+    }
+  }
+}

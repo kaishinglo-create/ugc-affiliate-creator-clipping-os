@@ -1,0 +1,265 @@
+{
+  "name": "command-center-pass-a",
+  "base": "http://127.0.0.1:3010",
+  "capturedAt": "2026-12-09T14:21:56.361Z",
+  "viewport": {
+    "w": 1672,
+    "h": 941,
+    "scrollH": 941,
+    "scrollW": 1672
+  },
+  "items": {
+    "sidebar": {
+      "sel": ".sidebar",
+      "x": 0,
+      "y": 0,
+      "w": 236,
+      "h": 941,
+      "right": 236,
+      "bottom": 941
+    },
+    "topbar": {
+      "sel": ".topbar",
+      "x": 236,
+      "y": 0,
+      "w": 1436,
+      "h": 56,
+      "right": 1672,
+      "bottom": 56
+    },
+    "ownerSystem": {
+      "sel": ".owner-system",
+      "x": 236,
+      "y": 56,
+      "w": 1436,
+      "h": 40,
+      "right": 1672,
+      "bottom": 96
+    },
+    "heading": {
+      "sel": ".owner-command .heading",
+      "x": 250,
+      "y": 106,
+      "w": 1408,
+      "h": 34,
+      "right": 1658,
+      "bottom": 140
+    },
+    "kpiWrap": {
+      "sel": ".owner-kpis",
+      "x": 250,
+      "y": 148,
+      "w": 1408,
+      "h": 96,
+      "right": 1658,
+      "bottom": 244
+    },
+    "kpis": [
+      {
+        "i": 0,
+        "x": 250,
+        "y": 148,
+        "w": 344.5,
+        "h": 96,
+        "right": 594.5,
+        "bottom": 244
+      },
+      {
+        "i": 1,
+        "x": 604.5,
+        "y": 148,
+        "w": 344.5,
+        "h": 96,
+        "right": 949,
+        "bottom": 244
+      },
+      {
+        "i": 2,
+        "x": 959,
+        "y": 148,
+        "w": 344.5,
+        "h": 96,
+        "right": 1303.5,
+        "bottom": 244
+      },
+      {
+        "i": 3,
+        "x": 1313.5,
+        "y": 148,
+        "w": 344.5,
+        "h": 96,
+        "right": 1658,
+        "bottom": 244
+      }
+    ],
+    "chart": {
+      "sel": ".owner-command-row:nth-child(3) > .panel:first-child",
+      "x": 250,
+      "y": 262,
+      "w": 649.8,
+      "h": 183.7,
+      "right": 899.8,
+      "bottom": 445.7
+    },
+    "situation": {
+      "sel": ".owner-exceptions",
+      "x": 909.8,
+      "y": 262,
+      "w": 448.2,
+      "h": 183.7,
+      "right": 1358,
+      "bottom": 445.7
+    },
+    "decisions": {
+      "sel": ".owner-command-row:nth-child(4) > .panel:first-child",
+      "x": 250,
+      "y": 453.7,
+      "w": 575.1,
+      "h": 166.2,
+      "right": 825.1,
+      "bottom": 619.8
+    },
+    "businesses": {
+      "sel": ".owner-command-row:nth-child(4) > .panel:last-child",
+      "x": 835.1,
+      "y": 453.7,
+      "w": 522.9,
+      "h": 166.2,
+      "right": 1358,
+      "bottom": 619.8
+    },
+    "team": {
+      "sel": ".owner-command-row.bottom > .panel:first-child",
+      "x": 250,
+      "y": 641.8,
+      "w": 362.7,
+      "h": 188,
+      "right": 612.7,
+      "bottom": 829.8
+    },
+    "tasks": {
+      "sel": ".owner-command-row.bottom > .panel:nth-child(2)",
+      "x": 622.7,
+      "y": 641.8,
+      "w": 362.7,
+      "h": 188,
+      "right": 985.3,
+      "bottom": 829.8
+    },
+    "goals": {
+      "sel": ".owner-command-row.bottom > .panel:nth-child(3)",
+      "x": 995.3,
+      "y": 641.8,
+      "w": 362.7,
+      "h": 188,
+      "right": 1358,
+      "bottom": 829.8
+    },
+    "assistant": {
+      "sel": "#owner-assistant",
+      "x": 1372,
+      "y": 262,
+      "w": 300,
+      "h": 677,
+      "right": 1672,
+      "bottom": 939
+    },
+    "quickActions": {
+      "sel": ".quick-actions",
+      "x": 236,
+      "y": 866.5,
+      "w": 1136,
+      "h": 47,
+      "right": 1372,
+      "bottom": 913.5
+    },
+    "footer": {
+      "sel": "footer",
+      "x": 236,
+      "y": 913.5,
+      "w": 1136,
+      "h": 27.5,
+      "right": 1372,
+      "bottom": 941
+    }
+  },
+  "visibility": {
+    "heading": {
+      "fullyVisible": true,
+      "bottom": 140,
+      "right": 1658,
+      "overflowBottom": -801,
+      "overflowRight": -14
+    },
+    "kpiWrap": {
+      "fullyVisible": true,
+      "bottom": 244,
+      "right": 1658,
+      "overflowBottom": -697,
+      "overflowRight": -14
+    },
+    "chart": {
+      "fullyVisible": true,
+      "bottom": 445.7,
+      "right": 899.8,
+      "overflowBottom": -495.3,
+      "overflowRight": -772.2
+    },
+    "situation": {
+      "fullyVisible": true,
+      "bottom": 445.7,
+      "right": 1358,
+      "overflowBottom": -495.3,
+      "overflowRight": -314
+    },
+    "decisions": {
+      "fullyVisible": true,
+      "bottom": 619.8,
+      "right": 825.1,
+      "overflowBottom": -321.2,
+      "overflowRight": -846.9
+    },
+    "businesses": {
+      "fullyVisible": true,
+      "bottom": 619.8,
+      "right": 1358,
+      "overflowBottom": -321.2,
+      "overflowRight": -314
+    },
+    "team": {
+      "fullyVisible": true,
+      "bottom": 829.8,
+      "right": 612.7,
+      "overflowBottom": -111.2,
+      "overflowRight": -1059.3
+    },
+    "tasks": {
+      "fullyVisible": true,
+      "bottom": 829.8,
+      "right": 985.3,
+      "overflowBottom": -111.2,
+      "overflowRight": -686.7
+    },
+    "goals": {
+      "fullyVisible": true,
+      "bottom": 829.8,
+      "right": 1358,
+      "overflowBottom": -111.2,
+      "overflowRight": -314
+    },
+    "assistant": {
+      "fullyVisible": true,
+      "bottom": 939,
+      "right": 1672,
+      "overflowBottom": -2,
+      "overflowRight": 0
+    },
+    "quickActions": {
+      "fullyVisible": true,
+      "bottom": 913.5,
+      "right": 1372,
+      "overflowBottom": -27.5,
+      "overflowRight": -300
+    }
+  }
+}

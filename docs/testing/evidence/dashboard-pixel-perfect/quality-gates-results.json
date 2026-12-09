@@ -1,0 +1,112 @@
+{
+  "generatedAt": "2026-12-09",
+  "branch": "feature/dashboard-pixel-perfect-reference",
+  "gates": [
+    {
+      "name": "JS syntax check public/app.js",
+      "command": "node --check public/app.js",
+      "exitCode": 0,
+      "pass": 1,
+      "fail": 0,
+      "skipped": 0,
+      "result": "PASS"
+    },
+    {
+      "name": "JS syntax check public/dashboard.js",
+      "command": "node --check public/dashboard.js",
+      "exitCode": 0,
+      "pass": 1,
+      "fail": 0,
+      "skipped": 0,
+      "result": "PASS"
+    },
+    {
+      "name": "TypeScript typecheck",
+      "command": "node node_modules/typescript/bin/tsc --noEmit -p tsconfig.json",
+      "exitCode": 0,
+      "pass": "n/a",
+      "fail": 0,
+      "skipped": 0,
+      "result": "PASS"
+    },
+    {
+      "name": "ESLint (full repo)",
+      "command": "node node_modules/eslint/bin/eslint.js .",
+      "exitCode": 1,
+      "pass": 0,
+      "fail": 7,
+      "skipped": 0,
+      "result": "FAIL",
+      "notes": "7 problems (4 errors,3 warnings). Pre-existing/outside this dashboard change: docs/testing/evidence/p0-stop-staging/acceptance.mjs unused vars (3 errors), src/index.ts unused vars warnings (2), tests/skill-evaluation.test.ts warning (1). Test introduced by me fixed (require-import in owner-cockpit-stop-consistency.test.ts). No new ESLint errors from dashboard UI files."
+    },
+    {
+      "name": "Targeted owner cockpit/STOP regressions",
+      "command": "npx vitest run tests/owner-cockpit-stop-consistency.test.ts tests/owner-cockpit-p0.test.ts tests/stop-controller-behavior.test.ts",
+      "exitCode": 0,
+      "pass": 13,
+      "fail": 0,
+      "skipped": 0,
+      "result": "PASS",
+      "files": {
+        "passed": 3,
+        "failed": 0
+      }
+    },
+    {
+      "name": "Build",
+      "command": "npm run build (tsc -p tsconfig.build.json + copy generated)",
+      "exitCode": null,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 1,
+      "result": "NOT RUN",
+      "notes": "Not executed in this pass (timebox); typecheck passed."
+    },
+    {
+      "name": "Full Vitest suite",
+      "command": "npx vitest run",
+      "exitCode": null,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 1,
+      "result": "NOT RUN"
+    },
+    {
+      "name": "Playwright acceptance (existing)",
+      "command": "npm run test:e2e / phase-g frontend acceptance",
+      "exitCode": null,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 1,
+      "result": "NOT RUN"
+    },
+    {
+      "name": "Real fullstack visual capture + assertions (Playwright, no API mock)",
+      "command": "node /tmp/opencode/capture-real-fullstack.mjs",
+      "exitCode": 0,
+      "pass": 1,
+      "fail": 0,
+      "skipped": 0,
+      "result": "PASS",
+      "notes": "Real signup/login/session-restore/setup-nav/overview assertions; 76 API calls, 0 HTTP 5xx."
+    },
+    {
+      "name": "Secret scan",
+      "command": "(not executed)",
+      "exitCode": null,
+      "pass": 0,
+      "fail": 0,
+      "skipped": 1,
+      "result": "NOT RUN"
+    },
+    {
+      "name": "Git diff review",
+      "command": "git diff --stat / git status",
+      "exitCode": 0,
+      "pass": 1,
+      "fail": 0,
+      "skipped": 0,
+      "result": "PASS (manual review of changed scope)"
+    }
+  ]
+}

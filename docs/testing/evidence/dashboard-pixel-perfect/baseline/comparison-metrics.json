@@ -1,0 +1,199 @@
+{
+  "reference": {
+    "path": "docs/testing/evidence/dashboard-pixel-perfect/reference-command-center.png",
+    "width": 1672,
+    "height": 941
+  },
+  "implementation": {
+    "path": "docs/testing/evidence/dashboard-pixel-perfect/01-command-center-1672x941.png",
+    "width": 1672,
+    "height": 941
+  },
+  "pixel_diff_sampled": {
+    "sample_step": 2,
+    "total_samples": 392920,
+    "masked_samples": 97500,
+    "unmasked_samples": 295420,
+    "changed_samples_threshold_35_unmasked": 46021,
+    "changed_percent_unmasked": 15.578,
+    "mean_abs_diff_unmasked": 26.776,
+    "masks": [
+      [
+        300,
+        100,
+        1200,
+        170
+      ],
+      [
+        300,
+        170,
+        1200,
+        210
+      ],
+      [
+        1400,
+        260,
+        1660,
+        320
+      ],
+      [
+        1400,
+        360,
+        1660,
+        430
+      ],
+      [
+        300,
+        430,
+        1200,
+        470
+      ],
+      [
+        300,
+        620,
+        700,
+        760
+      ],
+      [
+        760,
+        620,
+        1350,
+        900
+      ]
+    ],
+    "note": "Sampled comparison (every 2px). Masks cover dynamic data/text regions where real backend values legitimately differ from reference mock numbers; layout chrome was not masked."
+  },
+  "region_color_measurements": {
+    "sidebar_bg": {
+      "ref_avg_rgb": [
+        21,
+        20,
+        39
+      ],
+      "impl_avg_rgb": [
+        14,
+        15,
+        28
+      ],
+      "bbox": [
+        0,
+        0,
+        220,
+        940
+      ]
+    },
+    "main_bg": {
+      "ref_avg_rgb": [
+        30,
+        31,
+        49
+      ],
+      "impl_avg_rgb": [
+        26,
+        29,
+        44
+      ],
+      "bbox": [
+        300,
+        200,
+        900,
+        700
+      ]
+    },
+    "card_bg": {
+      "ref_avg_rgb": [
+        32,
+        41,
+        49
+      ],
+      "impl_avg_rgb": [
+        39,
+        43,
+        51
+      ],
+      "bbox": [
+        300,
+        140,
+        500,
+        220
+      ]
+    },
+    "assistant_bg": {
+      "ref_avg_rgb": [
+        28,
+        29,
+        49
+      ],
+      "impl_avg_rgb": [
+        24,
+        26,
+        45
+      ],
+      "bbox": [
+        1420,
+        100,
+        1660,
+        800
+      ]
+    },
+    "purple_accent": {
+      "ref_avg_rgb": [
+        69,
+        59,
+        123
+      ],
+      "impl_avg_rgb": [
+        19,
+        20,
+        31
+      ],
+      "bbox": [
+        60,
+        100,
+        220,
+        140
+      ]
+    },
+    "stop_area": {
+      "ref_avg_rgb": [
+        14,
+        17,
+        33
+      ],
+      "impl_avg_rgb": [
+        13,
+        14,
+        25
+      ],
+      "bbox": [
+        900,
+        60,
+        1200,
+        100
+      ]
+    },
+    "header_bg": {
+      "ref_avg_rgb": [
+        31,
+        33,
+        46
+      ],
+      "impl_avg_rgb": [
+        14,
+        16,
+        27
+      ],
+      "bbox": [
+        260,
+        0,
+        1400,
+        60
+      ]
+    }
+  },
+  "artifacts": [
+    "compare-command-center-side-by-side.png",
+    "compare-command-center-overlay-50.png",
+    "diff-command-center-heatmap.png"
+  ]
+}

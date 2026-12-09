@@ -1,0 +1,538 @@
+{
+  "startedAt": "2026-12-09T09:43:13.088Z",
+  "checks": [
+    {
+      "name": "signup ownerA",
+      "status": "PASS",
+      "detail": "http=201 ws=cmxfxx93p000548j20de0semz err="
+    },
+    {
+      "name": "signup adminA",
+      "status": "PASS",
+      "detail": "http=201 ws=cmxfxxb6f000948j2n0a6k2gu err="
+    },
+    {
+      "name": "signup memberA",
+      "status": "PASS",
+      "detail": "http=201 ws=cmxfxxd9r000d48j2yw0am8ry err="
+    },
+    {
+      "name": "signup ownerB",
+      "status": "PASS",
+      "detail": "http=201 ws=cmxfxxf7b000h48j275ag16hp err="
+    },
+    {
+      "name": "ADMIN/MEMBER membership provisioning into Workspace A",
+      "status": "BLOCKED",
+      "detail": "No public membership API; staging DB fixture requires authorized Render/Neon channel. Neon fixtures already exist for OLD QA workspaces per owner handoff; cannot create sessions for old users without passwords."
+    },
+    {
+      "name": "login ownerA",
+      "status": "PASS",
+      "detail": "http=200"
+    },
+    {
+      "name": "login ownerB",
+      "status": "PASS",
+      "detail": "http=200"
+    },
+    {
+      "name": "WP4 ai/status no-500",
+      "status": "PASS",
+      "detail": "http=200 body={\"provider\":\"disabled\",\"configured\":false,\"mode\":\"off\",\"error\":\"AI_PROVIDER_NOT_SUPPORTED\",\"budget\":{\"limit\":0,\"used\":0,\"remaining\":0,\"window\":\"utc_day\"},\"agents\":[{\"agentKey\":\"ceo\",\"departmentKey\":\"c"
+    },
+    {
+      "name": "WP4 agents/readiness no-500",
+      "status": "PASS",
+      "detail": "http=200 body={\"provider\":\"disabled\",\"mode\":\"off\",\"configured\":false,\"budget\":{\"limit\":0,\"used\":0,\"remaining\":0,\"window\":\"utc_day\"},\"agents\":[]}"
+    },
+    {
+      "name": "WP4 engine/status no-500",
+      "status": "PASS",
+      "detail": "http=200 body={\"engine\":{\"enabled\":false,\"running\":false,\"workerId\":\"engine-152\",\"intervalMs\":3000,\"lastTickAt\":null,\"lastSummary\":null,\"lastError\":null},\"queue\":{\"workspaceId\":\"cmxfxx93p000548j20de0semz\",\"now\":\"20"
+    },
+    {
+      "name": "WP4 system/operations no-500",
+      "status": "PASS",
+      "detail": "http=200 body={\"operations\":{\"workspaceId\":\"cmxfxx93p000548j20de0semz\",\"measuredAt\":\"2026-12-09T09:43:35.504Z\",\"quotas\":[{\"name\":\"ai_requests\",\"used\":0,\"limit\":0,\"remaining\":0,\"exhausted\":true,\"window\":\"utc_day\"},{"
+    },
+    {
+      "name": "OWNER GET baseline A",
+      "status": "PASS"
+    },
+    {
+      "name": "OWNER ACTIVATE A",
+      "status": "PASS"
+    },
+    {
+      "name": "A active after OWNER activate",
+      "status": "PASS",
+      "detail": "active=true"
+    },
+    {
+      "name": "OWNER DEACTIVATE A",
+      "status": "PASS"
+    },
+    {
+      "name": "A inactive after OWNER deactivate",
+      "status": "PASS",
+      "detail": "active=false"
+    },
+    {
+      "name": "UNAUTH GET",
+      "status": "PASS",
+      "detail": "http=401"
+    },
+    {
+      "name": "UNAUTH ACTIVATE",
+      "status": "PASS",
+      "detail": "http=401"
+    },
+    {
+      "name": "UNAUTH DEACTIVATE",
+      "status": "PASS",
+      "detail": "http=401"
+    },
+    {
+      "name": "FOREIGN GET A->B",
+      "status": "PASS"
+    },
+    {
+      "name": "FOREIGN ACTIVATE A->B",
+      "status": "PASS"
+    },
+    {
+      "name": "FOREIGN DEACTIVATE A->B",
+      "status": "PASS"
+    },
+    {
+      "name": "MANIPULATED ws GET",
+      "status": "PASS"
+    },
+    {
+      "name": "MISSING ws GET",
+      "status": "PASS"
+    },
+    {
+      "name": "B unaffected",
+      "status": "PASS",
+      "detail": "active=false"
+    },
+    {
+      "name": "FINAL A STOP active",
+      "status": "PASS",
+      "detail": "active=true"
+    },
+    {
+      "name": "FINAL B STOP active",
+      "status": "PASS",
+      "detail": "active=true"
+    }
+  ],
+  "http": [
+    {
+      "method": "POST",
+      "path": "/api/auth/signup",
+      "status": 201,
+      "workspaceId": null,
+      "body": {
+        "keys": [
+          "user",
+          "workspace"
+        ]
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/signup",
+      "status": 201,
+      "workspaceId": null,
+      "body": {
+        "keys": [
+          "user",
+          "workspace"
+        ]
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/signup",
+      "status": 201,
+      "workspaceId": null,
+      "body": {
+        "keys": [
+          "user",
+          "workspace"
+        ]
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/signup",
+      "status": 201,
+      "workspaceId": null,
+      "body": {
+        "keys": [
+          "user",
+          "workspace"
+        ]
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/workspaces/cmxfxx93p000548j20de0semz/members",
+      "status": 404,
+      "workspaceId": "cmxfxx93p000548j20de0semz",
+      "body": {
+        "error": "Not Found"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/workspaces/cmxfxx93p000548j20de0semz/memberships",
+      "status": 404,
+      "workspaceId": "cmxfxx93p000548j20de0semz",
+      "body": {
+        "error": "Not Found"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/workspace/members",
+      "status": 404,
+      "workspaceId": "cmxfxx93p000548j20de0semz",
+      "body": {
+        "error": "Not Found"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/login",
+      "status": 200,
+      "workspaceId": null,
+      "body": {
+        "keys": [
+          "user"
+        ]
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/login",
+      "status": 200,
+      "workspaceId": null,
+      "body": {
+        "keys": [
+          "user"
+        ]
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/ai/status",
+      "status": 200,
+      "workspaceId": "cmxfxx93p000548j20de0semz",
+      "body": {
+        "error": "AI_PROVIDER_NOT_SUPPORTED"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/agents/readiness",
+      "status": 200,
+      "workspaceId": "cmxfxx93p000548j20de0semz",
+      "body": {
+        "keys": [
+          "provider",
+          "mode",
+          "configured",
+          "budget",
+          "agents"
+        ]
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/engine/status",
+      "status": 200,
+      "workspaceId": "cmxfxx93p000548j20de0semz",
+      "body": {
+        "keys": [
+          "engine",
+          "queue"
+        ]
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/system/operations",
+      "status": 200,
+      "workspaceId": "cmxfxx93p000548j20de0semz",
+      "body": {
+        "keys": [
+          "operations"
+        ]
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/ai/status",
+      "status": 200,
+      "workspaceId": "cmxfxx93p000548j20de0semz",
+      "body": {
+        "error": "AI_PROVIDER_NOT_SUPPORTED"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/security/kill-switch",
+      "status": 200,
+      "workspaceId": "cmxfxx93p000548j20de0semz",
+      "body": {
+        "active": false
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/security/kill-switch/activate",
+      "status": 200,
+      "workspaceId": "cmxfxx93p000548j20de0semz",
+      "body": {
+        "active": true
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/security/kill-switch",
+      "status": 200,
+      "workspaceId": "cmxfxx93p000548j20de0semz",
+      "body": {
+        "active": true
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/security/kill-switch/deactivate",
+      "status": 200,
+      "workspaceId": "cmxfxx93p000548j20de0semz",
+      "body": {
+        "active": false
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/security/kill-switch",
+      "status": 200,
+      "workspaceId": "cmxfxx93p000548j20de0semz",
+      "body": {
+        "active": false
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/security/kill-switch",
+      "status": 401,
+      "workspaceId": "cmxfxx93p000548j20de0semz",
+      "body": {
+        "error": "NOT_AUTHENTICATED"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/security/kill-switch/activate",
+      "status": 401,
+      "workspaceId": "cmxfxx93p000548j20de0semz",
+      "body": {
+        "error": "NOT_AUTHENTICATED"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/security/kill-switch/deactivate",
+      "status": 401,
+      "workspaceId": "cmxfxx93p000548j20de0semz",
+      "body": {
+        "error": "NOT_AUTHENTICATED"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/security/kill-switch",
+      "status": 403,
+      "workspaceId": "cmxfxxf7b000h48j275ag16hp",
+      "body": {
+        "error": "NOT_A_WORKSPACE_MEMBER"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/security/kill-switch/activate",
+      "status": 403,
+      "workspaceId": "cmxfxxf7b000h48j275ag16hp",
+      "body": {
+        "error": "NOT_A_WORKSPACE_MEMBER"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/security/kill-switch/deactivate",
+      "status": 403,
+      "workspaceId": "cmxfxxf7b000h48j275ag16hp",
+      "body": {
+        "error": "NOT_A_WORKSPACE_MEMBER"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/security/kill-switch",
+      "status": 403,
+      "workspaceId": "nonexistent",
+      "body": {
+        "error": "NOT_A_WORKSPACE_MEMBER"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/security/kill-switch",
+      "status": 400,
+      "workspaceId": null,
+      "body": {
+        "error": "WORKSPACE_ID_REQUIRED"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/security/kill-switch",
+      "status": 200,
+      "workspaceId": "cmxfxxf7b000h48j275ag16hp",
+      "body": {
+        "active": false
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/security/kill-switch/activate",
+      "status": 200,
+      "workspaceId": "cmxfxx93p000548j20de0semz",
+      "body": {
+        "active": true
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/security/kill-switch/activate",
+      "status": 200,
+      "workspaceId": "cmxfxxf7b000h48j275ag16hp",
+      "body": {
+        "active": true
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/security/kill-switch",
+      "status": 200,
+      "workspaceId": "cmxfxx93p000548j20de0semz",
+      "body": {
+        "active": true
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/security/kill-switch",
+      "status": 200,
+      "workspaceId": "cmxfxxf7b000h48j275ag16hp",
+      "body": {
+        "active": true
+      }
+    }
+  ],
+  "meta": {
+    "aiStatus": {
+      "provider": "disabled",
+      "configured": false,
+      "mode": "off",
+      "error": "AI_PROVIDER_NOT_SUPPORTED",
+      "budget": {
+        "limit": 0,
+        "used": 0,
+        "remaining": 0,
+        "window": "utc_day"
+      },
+      "agents": [
+        {
+          "agentKey": "ceo",
+          "departmentKey": "ceo",
+          "model": "opencode/big-pickle"
+        },
+        {
+          "agentKey": "research",
+          "departmentKey": "research",
+          "model": "opencode/big-pickle"
+        },
+        {
+          "agentKey": "strategy",
+          "departmentKey": "strategy",
+          "model": "opencode/big-pickle"
+        },
+        {
+          "agentKey": "creative",
+          "departmentKey": "creative",
+          "model": "opencode/big-pickle"
+        },
+        {
+          "agentKey": "video",
+          "departmentKey": "video",
+          "model": "opencode/big-pickle"
+        },
+        {
+          "agentKey": "growth",
+          "departmentKey": "growth",
+          "model": "opencode/big-pickle"
+        },
+        {
+          "agentKey": "publishing",
+          "departmentKey": "publishing",
+          "model": "opencode/big-pickle"
+        },
+        {
+          "agentKey": "analytics",
+          "departmentKey": "analytics",
+          "model": "opencode/big-pickle"
+        },
+        {
+          "agentKey": "qa",
+          "departmentKey": "qa",
+          "model": "opencode/big-pickle"
+        },
+        {
+          "agentKey": "security",
+          "departmentKey": "security",
+          "model": "opencode/big-pickle"
+        }
+      ]
+    }
+  },
+  "accounts": {
+    "ownerA": {
+      "workspaceId": "cmxfxx93p000548j20de0semz",
+      "userId": "cmxfxx93l000448j29qtfjt2q",
+      "slug": "p03-qa-a-mxfxx4ws"
+    },
+    "adminA": {
+      "workspaceId": "cmxfxxb6f000948j2n0a6k2gu",
+      "userId": "cmxfxxb45000848j2vc99j7ce",
+      "slug": "p03-admin-a-mxfxx4ws"
+    },
+    "memberA": {
+      "workspaceId": "cmxfxxd9r000d48j2yw0am8ry",
+      "userId": "cmxfxxd9n000c48j2dg79ynkx",
+      "slug": "p03-member-a-mxfxx4ws"
+    },
+    "ownerB": {
+      "workspaceId": "cmxfxxf7b000h48j275ag16hp",
+      "userId": "cmxfxxf77000g48j2zx05kqkz",
+      "slug": "p03-qa-b-mxfxx4ws"
+    }
+  },
+  "finishedAt": "2026-12-09T09:43:42.369Z"
+}

@@ -1,0 +1,232 @@
+{
+  "status": "PARTIAL — implementation measured from real fullstack DOM; reference values are approximate from master prompt and MUST be replaced by measured reference-image geometry in next pass",
+  "viewport": {
+    "w": 1672,
+    "h": 941,
+    "scrollH": 1458
+  },
+  "rows": [
+    {
+      "component": "sidebar",
+      "reference": {
+        "x": 0,
+        "y": 0,
+        "w": 250,
+        "h": 941,
+        "source": "master-prompt-approx; needs pixel measurement from reference image"
+      },
+      "implementation": {
+        "x": 0,
+        "y": 0,
+        "w": 236,
+        "h": 941
+      },
+      "delta_x": 0,
+      "delta_y": 0,
+      "delta_w": -14,
+      "delta_h": 0
+    },
+    {
+      "component": "header/topbar",
+      "reference": {
+        "x": 250,
+        "y": 0,
+        "w": 1102,
+        "h": 80,
+        "source": "master-prompt-approx"
+      },
+      "implementation": {
+        "x": 236,
+        "y": 0,
+        "w": 1132,
+        "h": 116
+      },
+      "delta_x": -14,
+      "delta_y": 0,
+      "delta_w": 30,
+      "delta_h": 36
+    },
+    {
+      "component": "kpi-row",
+      "reference": {
+        "x": 270,
+        "y": 100,
+        "w": 1060,
+        "h": 110,
+        "source": "master-prompt-approx"
+      },
+      "implementation": {
+        "x": 260,
+        "y": 225,
+        "w": 1084,
+        "h": 151
+      },
+      "delta_x": -10,
+      "delta_y": 125,
+      "delta_w": 24,
+      "delta_h": 41
+    },
+    {
+      "component": "chart-business-entwicklung",
+      "reference": {
+        "x": 270,
+        "y": 230,
+        "w": 620,
+        "h": 215,
+        "source": "master-prompt-approx"
+      },
+      "implementation": {
+        "x": 260,
+        "y": 407,
+        "w": 645,
+        "h": 372
+      },
+      "delta_x": -10,
+      "delta_y": 177,
+      "delta_w": 25,
+      "delta_h": 157
+    },
+    {
+      "component": "aktuelle-lage",
+      "reference": {
+        "x": 910,
+        "y": 230,
+        "w": 420,
+        "h": 215,
+        "source": "master-prompt-approx"
+      },
+      "implementation": {
+        "x": 921,
+        "y": 407,
+        "w": 423,
+        "h": 372
+      },
+      "delta_x": 11,
+      "delta_y": 177,
+      "delta_w": 3,
+      "delta_h": 157
+    },
+    {
+      "component": "entscheidungszentrale",
+      "reference": {
+        "x": 270,
+        "y": 465,
+        "w": 620,
+        "h": 180,
+        "source": "master-prompt-approx"
+      },
+      "implementation": {
+        "x": 260,
+        "y": 809,
+        "w": 645,
+        "h": 314,
+        "note": "row measured; card split inferred"
+      },
+      "delta_x": -10,
+      "delta_y": 344,
+      "delta_w": 25,
+      "delta_h": 134
+    },
+    {
+      "component": "geschaeftsbereiche",
+      "reference": {
+        "x": 910,
+        "y": 465,
+        "w": 420,
+        "h": 180,
+        "source": "master-prompt-approx"
+      },
+      "implementation": {
+        "x": 921,
+        "y": 809,
+        "w": 423,
+        "h": 314,
+        "note": "row measured; card split inferred"
+      },
+      "delta_x": 11,
+      "delta_y": 344,
+      "delta_w": 3,
+      "delta_h": 134
+    },
+    {
+      "component": "ki-mitarbeiter",
+      "reference": {
+        "x": 270,
+        "y": 665,
+        "w": 300,
+        "h": 190,
+        "source": "master-prompt-approx"
+      },
+      "implementation": {
+        "x": 260,
+        "y": 1152,
+        "w": 464,
+        "h": 227
+      },
+      "delta_x": -10,
+      "delta_y": 487,
+      "delta_w": 164,
+      "delta_h": 37
+    },
+    {
+      "component": "aufgaben-ziele",
+      "reference": {
+        "x": 590,
+        "y": 665,
+        "w": 740,
+        "h": 190,
+        "source": "master-prompt-approx"
+      },
+      "implementation": {
+        "x": 740,
+        "y": 1152,
+        "w": 604,
+        "h": 227
+      },
+      "delta_x": 150,
+      "delta_y": 487,
+      "delta_w": -136,
+      "delta_h": 37
+    },
+    {
+      "component": "assistant",
+      "reference": {
+        "x": 1352,
+        "y": 100,
+        "w": 320,
+        "h": 560,
+        "source": "master-prompt-approx (starts below KPI row)"
+      },
+      "implementation": {
+        "x": 1368,
+        "y": 0,
+        "w": 304,
+        "h": 941
+      },
+      "delta_x": 16,
+      "delta_y": -100,
+      "delta_w": -16,
+      "delta_h": 381
+    },
+    {
+      "component": "quick-actions",
+      "reference": {
+        "x": 250,
+        "y": 875,
+        "w": 1102,
+        "h": 65,
+        "source": "master-prompt-approx"
+      },
+      "implementation": {
+        "x": 236,
+        "y": 1438,
+        "w": 1132,
+        "h": 70
+      },
+      "delta_x": -14,
+      "delta_y": 563,
+      "delta_w": 30,
+      "delta_h": 5
+    }
+  ]
+}

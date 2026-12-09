@@ -1,0 +1,66 @@
+{
+  "pass": "pass-b-final",
+  "viewport": {
+    "w": 1672,
+    "h": 941,
+    "scrollH": 941,
+    "scrollW": 1672
+  },
+  "allMainVisible": true,
+  "noNameStatusOverlap": true,
+  "noClippedSituationLines": true,
+  "legacyExists": false,
+  "legacyOverlapsTeam": null,
+  "overflowSummary": {
+    "chartPanel": {
+      "overflowX": 0,
+      "overflowY": 0
+    },
+    "chartPlot": {
+      "overflowX": 0,
+      "overflowY": 0
+    },
+    "situation": {
+      "overflowX": 0,
+      "overflowY": 0
+    },
+    "decisions": {
+      "overflowX": 0,
+      "overflowY": 0
+    },
+    "businesses": {
+      "overflowX": 0,
+      "overflowY": 0
+    },
+    "team": {
+      "overflowX": 0,
+      "overflowY": 0
+    },
+    "tasks": {
+      "overflowX": 0,
+      "overflowY": 0
+    },
+    "goals": {
+      "overflowX": 0,
+      "overflowY": 0
+    },
+    "assistant": {
+      "overflowX": 0,
+      "overflowY": 0
+    },
+    "quickActions": {
+      "overflowX": 0,
+      "overflowY": 0
+    },
+    "page": {
+      "overflowX": 0,
+      "overflowY": 0
+    }
+  },
+  "overlaps": [],
+  "quickActionsBottom": 941,
+  "assistantBottom": 896,
+  "pageErrors": [],
+  "apiCount": 18,
+  "consoleErrors": 1
+}

@@ -1,0 +1,32 @@
+{
+  "capturedAt": "2026-12-09T11:30:20.202Z",
+  "viewport": {
+    "width": 1672,
+    "height": 941
+  },
+  "base": "http://127.0.0.1:4173",
+  "assertions": {
+    "url": "http://127.0.0.1:4173/",
+    "crumb": "Kommandozentrale",
+    "badge": "● WORKSPACE DATA",
+    "activeView": "overview",
+    "activeLabel": "Kommandozentrale",
+    "workspace": "Workspace: Kais Workspace",
+    "stop": "STOP: NICHT AKTIV",
+    "hasSetupCenter": false,
+    "hasKommando": true,
+    "hasBusinessDev": true,
+    "hasCurrentSituation": true,
+    "hasDecisionCenter": true,
+    "hasBusinessAreas": true,
+    "hasTeam": true,
+    "hasTasksGoals": true,
+    "hasQuickbar": true,
+    "hasAssistant": true,
+    "hasGreeting": true,
+    "noLoading": true,
+    "h1": "Kommandozentrale"
+  },
+  "consoleErrors": [],
+  "fixture_label": "MOCKED VISUAL FIXTURE — static server + mocked /api/* route interception. Not final acceptance evidence."
+}

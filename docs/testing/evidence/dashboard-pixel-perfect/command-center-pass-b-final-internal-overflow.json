@@ -1,0 +1,198 @@
+{
+  "overflow": {
+    "chartPanel": {
+      "sel": ".owner-command-row > .panel:first-child",
+      "clientW": 623,
+      "scrollW": 623,
+      "clientH": 199,
+      "scrollH": 199,
+      "overflowX": 0,
+      "overflowY": 0,
+      "rect": {
+        "x": 250,
+        "y": 262.3,
+        "w": 624.7,
+        "h": 200.9
+      }
+    },
+    "chartPlot": {
+      "sel": ".chart-plot",
+      "clientW": 571,
+      "scrollW": 571,
+      "clientH": 69,
+      "scrollH": 69,
+      "overflowX": 0,
+      "overflowY": 0,
+      "rect": {
+        "x": 291,
+        "y": 337.2,
+        "w": 572.7,
+        "h": 71
+      }
+    },
+    "situation": {
+      "sel": ".owner-exceptions",
+      "clientW": 471,
+      "scrollW": 471,
+      "clientH": 199,
+      "scrollH": 199,
+      "overflowX": 0,
+      "overflowY": 0,
+      "rect": {
+        "x": 884.7,
+        "y": 262.3,
+        "w": 473.3,
+        "h": 200.9
+      }
+    },
+    "decisions": {
+      "sel": ".owner-command-row.row-decisions > .panel:first-child",
+      "clientW": 503,
+      "scrollW": 503,
+      "clientH": 191,
+      "scrollH": 191,
+      "overflowX": 0,
+      "overflowY": 0,
+      "rect": {
+        "x": 250,
+        "y": 471.2,
+        "w": 505.1,
+        "h": 192.9
+      }
+    },
+    "businesses": {
+      "sel": ".owner-command-row.row-decisions > .panel:last-child",
+      "clientW": 591,
+      "scrollW": 591,
+      "clientH": 191,
+      "scrollH": 191,
+      "overflowX": 0,
+      "overflowY": 0,
+      "rect": {
+        "x": 765.1,
+        "y": 471.2,
+        "w": 592.9,
+        "h": 192.9
+      }
+    },
+    "team": {
+      "sel": ".owner-command-row.bottom > .panel:nth-child(1)",
+      "clientW": 361,
+      "scrollW": 361,
+      "clientH": 177,
+      "scrollH": 177,
+      "overflowX": 0,
+      "overflowY": 0,
+      "rect": {
+        "x": 250,
+        "y": 686.1,
+        "w": 362.7,
+        "h": 179.3
+      }
+    },
+    "tasks": {
+      "sel": ".owner-command-row.bottom > .panel:nth-child(2)",
+      "clientW": 361,
+      "scrollW": 361,
+      "clientH": 177,
+      "scrollH": 177,
+      "overflowX": 0,
+      "overflowY": 0,
+      "rect": {
+        "x": 622.7,
+        "y": 686.1,
+        "w": 362.7,
+        "h": 179.3
+      }
+    },
+    "goals": {
+      "sel": ".owner-command-row.bottom > .panel:nth-child(3)",
+      "clientW": 361,
+      "scrollW": 361,
+      "clientH": 177,
+      "scrollH": 177,
+      "overflowX": 0,
+      "overflowY": 0,
+      "rect": {
+        "x": 995.3,
+        "y": 686.1,
+        "w": 362.7,
+        "h": 179.3
+      }
+    },
+    "assistant": {
+      "sel": "#owner-assistant",
+      "clientW": 299,
+      "scrollW": 299,
+      "clientH": 642,
+      "scrollH": 642,
+      "overflowX": 0,
+      "overflowY": 0,
+      "rect": {
+        "x": 1372,
+        "y": 254,
+        "w": 300,
+        "h": 642
+      }
+    },
+    "quickActions": {
+      "sel": ".quick-actions",
+      "clientW": 1436,
+      "scrollW": 1436,
+      "clientH": 45,
+      "scrollH": 45,
+      "overflowX": 0,
+      "overflowY": 0,
+      "rect": {
+        "x": 236,
+        "y": 896,
+        "w": 1436,
+        "h": 45
+      }
+    },
+    "page": {
+      "sel": "#page",
+      "clientW": 1136,
+      "scrollW": 1136,
+      "clientH": 763,
+      "scrollH": 763,
+      "overflowX": 0,
+      "overflowY": 0,
+      "rect": {
+        "x": 236,
+        "y": 106,
+        "w": 1136,
+        "h": 763
+      }
+    }
+  },
+  "overlaps": [],
+  "clippedLines": [
+    {
+      "i": 0,
+      "text": "✓Läuft gutSTOP nicht aktiv (be",
+      "top": 296.5,
+      "bottom": 335.1,
+      "clippedByPanel": false,
+      "clippedByViewport": false
+    },
+    {
+      "i": 1,
+      "text": "!BeobachtenKeine Beobachtungsp",
+      "top": 340.1,
+      "bottom": 378.6,
+      "clippedByPanel": false,
+      "clippedByViewport": false
+    },
+    {
+      "i": 2,
+      "text": "●BrenntKeine kritischen Brennp",
+      "top": 383.6,
+      "bottom": 422.2,
+      "clippedByPanel": false,
+      "clippedByViewport": false
+    }
+  ],
+  "legacyExists": false,
+  "legacyOverlapsTeam": null
+}

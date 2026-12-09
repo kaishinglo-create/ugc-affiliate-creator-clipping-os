@@ -1,0 +1,51 @@
+{
+  "status": "VALID — CORRECT VIEW (real fullstack, authenticated, no mocked API responses). Command center vs reference.",
+  "note": "MOCKED VISUAL FIXTURE files (static server + route-mocked /api/*) are preserved separately and labeled; this file is real fullstack evidence.",
+  "reference": {
+    "path": "docs/testing/evidence/dashboard-pixel-perfect/reference-command-center.png",
+    "width": 1672,
+    "height": 941
+  },
+  "implementation": {
+    "path": "docs/testing/evidence/dashboard-pixel-perfect/command-center-real-fullstack.png",
+    "width": 1672,
+    "height": 941,
+    "captured_view": "overview/Kommandozentrale",
+    "source": "real local Fastify+frontend, real auth, real workspace, real backend responses"
+  },
+  "pixel_diff_sampled": {
+    "sample_step": 2,
+    "total_samples": 393756,
+    "masked_samples": 31250,
+    "unmasked_samples": 362506,
+    "changed_samples_threshold_35_unmasked": 55002,
+    "changed_percent_unmasked": 15.173,
+    "mean_abs_diff_unmasked": 27.031,
+    "masks": [
+      [
+        300,
+        100,
+        1200,
+        170
+      ],
+      [
+        300,
+        170,
+        1200,
+        210
+      ],
+      [
+        1400,
+        260,
+        1660,
+        320
+      ],
+      [
+        1400,
+        320,
+        1660,
+        360
+      ]
+    ]
+  }
+}

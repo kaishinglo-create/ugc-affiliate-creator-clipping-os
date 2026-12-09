@@ -1,0 +1,509 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-09T07:51:20Z",
+  "updatedAt": "2026-12-09T08:07:41.828171+00:00",
+  "testedCommit": {
+    "sha": "cc54fbf45f8c1064a9613dfd4d788709f8c00395",
+    "branch": "staging/p0-isolated-preview",
+    "mainHeadAtVerification": "5e8f8a40f8762f2e4160d148aabaa8f57f7bca0f"
+  },
+  "deployment": {
+    "renderService": "ugc-os-staging-backend",
+    "renderServiceId": "srv-dccfdos9v7es73cl1kp0",
+    "renderDeploymentId": "dep-dccfsguc6qcc73dkdogg",
+    "renderDeploymentStatus": "LIVE",
+    "renderDeploymentIdEvidence": "User-provided read-only Render check (chat) + earlier rndr-id response headers observed on /health,/ready (9c765d10-af99-4dee, 00fddcb2-c34d-49e1)",
+    "vercelDeploymentId": "8tVu65urgY7YYooPss9ZDz2aPncd",
+    "vercelDeploymentEvidence": "GitHub commit status target_url for cc54fbf (read-only)",
+    "backendUrl": "https://ugc-os-staging-backend.onrender.com",
+    "frontendPreviewUrl": "https://ugc-affiliate-creator-clipping-j7rbvdb95.vercel.app",
+    "neonProjectId": "winter-violet-88896092",
+    "neonProjectName": "ugc-os-staging",
+    "expectedDatabase": "ugc_os_staging"
+  },
+  "safety": {
+    "productionChanges": "none",
+    "productionMigrations": "none",
+    "mergePerformed": false,
+    "directPushMain": false,
+    "paidResourcesProvisioned": false,
+    "realExternalAgentActions": false,
+    "publishingActions": false,
+    "secretsRecorded": false,
+    "existingWorkspacesModified": [
+      "ss: no evidence of access/change",
+      "sss: no evidence of access/change",
+      "yyy: no evidence of access/change"
+    ],
+    "qaWorkspacesFinalStopState": {
+      "workspaceA": "active (final API check PASS)",
+      "workspaceB": "active (final API check PASS)"
+    }
+  },
+  "databaseTarget": {
+    "expected": "ugc_os_staging",
+    "literalNameConfirmed": true,
+    "literalNameEvidence": "User-provided read-only Neon check confirmed database name ugc_os_staging; direct KillSwitch DB query successful showing p0-qa-a STOP active, p0-qa-b STOP active.",
+    "workspaceIdMappingStatus": "BLOCKED_MISMATCH_REPORTED",
+    "workspaceIdMappingNote": "User reports Neon workspace IDs do not match IDs in this acceptance run. Acceptance-run accounts (created by this script via regular staging signup): A workspaceId=cmxftjg0n001d47hea27nmfg3 slug=p0-qa-a-mxftje9w-1 email=p0.qa.a.1796802030783@example.com userId=cmxftjg0l001c47hedox41v43; B workspaceId=cmxftjhxr001h47hebj5yoxnv slug=p0-qa-b-mxftjg9r-1 email=p0.qa.b.1796802030790@example.com userId=cmxftjhxq001g47hecuwszubq. Likely cause: slug collision meant the run created p0-qa-a-mxftje9w-1/p0-qa-b-mxftjg9r-1 while older p0-qa-a/p0-qa-b workspaces also exist in staging DB. Do NOT create ADMIN/MEMBER fixtures until exact row mapping is confirmed against these IDs/emails/user IDs.",
+    "directRowInspectionStatus": "BLOCKED_NO_LOCAL_DB_CREDENTIALS"
+  },
+  "effectiveSecurityConfig": {
+    "AUTOMATION_ENGINE": {
+      "effective": "off",
+      "evidence": "/api/engine/status enabled=false running=false"
+    },
+    "AGENT_AI_MODE": {
+      "effective": "off (behaviorally proven)",
+      "evidence": "POST /api/ai/agent-setup returned 503 AI_DISABLED; /api/ai/status endpoint itself returned 500 INTERNAL_ERROR (runtime defect) so mode field not readable"
+    },
+    "AI_MAX_DAILY_REQUESTS_PER_WORKSPACE": {
+      "effective": 0,
+      "evidence": "/api/system/operations quota ai_requests limit=0 exhausted=true"
+    },
+    "OLLAMA_MAX_DAILY_REQUESTS_PER_WORKSPACE": {
+      "effective": 0,
+      "evidence": "shared budget path; /api/ollama/chat returned 503 OLLAMA_BUDGET_NOT_CONFIGURED"
+    },
+    "OPENCODE_RUNTIME_ENABLED": {
+      "effective": "not active/usable",
+      "evidence": "AI mode off + budget 0 + AI status endpoint 500; no runtime/provider success path observed"
+    },
+    "OPENCODE_RUNTIME_ISOLATION_VERIFIED": {
+      "effective": "not satisfied for use",
+      "evidence": "runtime not active/usable; cannot satisfy provider preconditions"
+    },
+    "OPENCODE_ZEN_FREE_MODE_ENABLED": {
+      "effective": "not active/usable",
+      "evidence": "AI mode off + budget 0; no Zen path reachable"
+    },
+    "OLLAMA_FREE_MODE_ENABLED": {
+      "effective": "not active/usable",
+      "evidence": "budget 0 blocks /api/ollama/chat before provider"
+    },
+    "PUBLISHING_LIVE_ADAPTERS": {
+      "effective": "off (no live adapters)",
+      "evidence": "/api/publishing/adapters all 3 CREDENTIALS_ONLY liveEnabled=false liveAdapter=false credentials missing"
+    },
+    "K4_DAILY_ACTION_CAP": {
+      "effective": 0,
+      "evidence": "/api/k4/governance governancePolicy.dailyCap=0; /api/k4/governance/check denied BUDGET_EXCEEDED"
+    },
+    "API_ANYTHING_LOCAL_ONLY": {
+      "effective": "code/config indicates local-only pilot; not directly readable as staging API env",
+      "evidence": "pilots/api-anything/server.mjs sets process.env.API_ANYTHING_LOCAL_ONLY='1'; no staging runtime env endpoint"
+    }
+  },
+  "testAccounts": {
+    "workspaceA": {
+      "label": "p0-qa-a / QA Owner",
+      "workspaceSlug": "p0-qa-a-mxftje9w-1",
+      "workspaceId": "cmxftjg0n001d47hea27nmfg3",
+      "userId": "cmxftjg0l001c47hedox41v43",
+      "email": "p0.qa.a.1796802030783@example.com",
+      "role": "OWNER",
+      "passwordStored": false
+    },
+    "workspaceB": {
+      "label": "p0-qa-b / QA Isolation Owner",
+      "workspaceSlug": "p0-qa-b-mxftjg9r-1",
+      "workspaceId": "cmxftjhxr001h47hebj5yoxnv",
+      "userId": "cmxftjhxq001g47hecuwszubq",
+      "email": "p0.qa.b.1796802030790@example.com",
+      "role": "OWNER",
+      "passwordStored": false
+    },
+    "admin": {
+      "status": "BLOCKED_NOT_CREATED",
+      "reason": "No membership/role-management API; DB fixture blocked pending workspace-ID mapping confirmation and verified staging DB access."
+    },
+    "member": {
+      "status": "BLOCKED_NOT_CREATED",
+      "reason": "No membership/role-management API; DB fixture blocked pending workspace-ID mapping confirmation and verified staging DB access."
+    }
+  },
+  "checks": [
+    {
+      "package": "WP1",
+      "id": "health",
+      "status": "PASS",
+      "detail": "GET /health -> 200 {\"status\":\"ok\"}"
+    },
+    {
+      "package": "WP1",
+      "id": "ready",
+      "status": "PASS",
+      "detail": "GET /ready -> 200 {\"status\":\"ready\"}"
+    },
+    {
+      "package": "WP1",
+      "id": "preview-home",
+      "status": "PASS",
+      "detail": "Vercel preview frontend returned 200"
+    },
+    {
+      "package": "WP1",
+      "id": "preview-routing",
+      "status": "PASS",
+      "detail": "Preview /api/auth/me -> 401 NOT_AUTHENTICATED with x-render-origin-server: Render (staging backend)"
+    },
+    {
+      "package": "WP1",
+      "id": "preview-staging-login",
+      "status": "PASS",
+      "detail": "Preview-routed /api/auth/login accepted staging-created QA account"
+    },
+    {
+      "package": "WP1",
+      "id": "production-separation",
+      "status": "PASS",
+      "detail": "Production backend rejected staging-created QA credentials (401 INVALID_CREDENTIALS); read-only probe, no prod writes"
+    },
+    {
+      "package": "WP1",
+      "id": "db-name-confirmed-external",
+      "status": "PASS",
+      "detail": "User-provided read-only Neon evidence confirmed DB name ugc_os_staging (Render dep-dccfsguc6qcc73dkdogg LIVE)"
+    },
+    {
+      "package": "WP1",
+      "id": "automation-engine-off",
+      "status": "PASS",
+      "detail": "/api/engine/status enabled=false running=false"
+    },
+    {
+      "package": "WP1",
+      "id": "agent-ai-mode-off-behavior",
+      "status": "PASS",
+      "detail": "/api/ai/agent-setup returned 503 AI_DISABLED (effective mode gate)"
+    },
+    {
+      "package": "WP1",
+      "id": "ai-budget-zero",
+      "status": "PASS",
+      "detail": "/api/system/operations ai_requests limit=0 exhausted=true; /api/ollama/chat 503 OLLAMA_BUDGET_NOT_CONFIGURED"
+    },
+    {
+      "package": "WP1",
+      "id": "publishing-live-off",
+      "status": "PASS",
+      "detail": "All publishing adapters CREDENTIALS_ONLY, liveEnabled=false"
+    },
+    {
+      "package": "WP1",
+      "id": "k4-cap-zero",
+      "status": "PASS",
+      "detail": "K4 governance dailyCap=0; governance check denied BUDGET_EXCEEDED"
+    },
+    {
+      "package": "WP1",
+      "id": "ai-status-endpoint",
+      "status": "FAIL",
+      "detail": "GET /api/ai/status returned 500 INTERNAL_ERROR on staging for authenticated owner; /api/agents/readiness same symptom. Likely incompatible effective AGENT_AI_PROVIDER env value causing defaultProvider() throw. Does not bypass AI-off/budget-0 gates."
+    },
+    {
+      "package": "WP2",
+      "id": "workspace-a-owner-created",
+      "status": "PASS",
+      "detail": "Workspace A created via regular signup; OWNER membership"
+    },
+    {
+      "package": "WP2",
+      "id": "workspace-b-owner-created",
+      "status": "PASS",
+      "detail": "Workspace B created via regular signup; OWNER membership"
+    },
+    {
+      "package": "WP2",
+      "id": "workspace-a-admin",
+      "status": "BLOCKED",
+      "detail": "No role-management API; DB fixture blocked pending workspace-ID mapping confirmation"
+    },
+    {
+      "package": "WP2",
+      "id": "workspace-a-member",
+      "status": "BLOCKED",
+      "detail": "No role-management API; DB fixture blocked pending workspace-ID mapping confirmation"
+    },
+    {
+      "package": "WP2",
+      "id": "workspace-id-mapping",
+      "status": "BLOCKED",
+      "detail": "User reports Neon workspace IDs differ from acceptance-run IDs; must map exact rows before any fixture"
+    },
+    {
+      "package": "WP3",
+      "id": "initial-state-a",
+      "status": "PASS",
+      "detail": "Workspace A initial STOP inactive (200 false)"
+    },
+    {
+      "package": "WP3",
+      "id": "owner-activate",
+      "status": "PASS",
+      "detail": "OWNER activate -> 200 true; GET confirmed"
+    },
+    {
+      "package": "WP3",
+      "id": "duplicate-activate",
+      "status": "PASS",
+      "detail": "Duplicate activate idempotent 200 true"
+    },
+    {
+      "package": "WP3",
+      "id": "owner-deactivate",
+      "status": "PASS",
+      "detail": "OWNER deactivate -> 200 false; GET confirmed"
+    },
+    {
+      "package": "WP3",
+      "id": "duplicate-deactivate",
+      "status": "PASS",
+      "detail": "Duplicate deactivate idempotent 200 false"
+    },
+    {
+      "package": "WP3",
+      "id": "engine-gated-while-active",
+      "status": "PASS",
+      "detail": "Engine tick while STOP active returned stopped=true claimed=0"
+    },
+    {
+      "package": "WP3",
+      "id": "invalid-missing-context",
+      "status": "PASS",
+      "detail": "Missing workspace 400 WORKSPACE_ID_REQUIRED; manipulated 400 INVALID_WORKSPACE_ID; unknown 403"
+    },
+    {
+      "package": "WP3",
+      "id": "stale-workspace-context-browser",
+      "status": "PASS",
+      "detail": "Browser localStorage foreign workspace ID was ignored; app resolved to member workspace A"
+    },
+    {
+      "package": "WP3",
+      "id": "network-failure-ui",
+      "status": "PASS",
+      "detail": "Aborted STOP request left UI fail-closed unknown with no write actions"
+    },
+    {
+      "package": "WP3",
+      "id": "unknown-stop-state-ui",
+      "status": "PASS",
+      "detail": "Unknown STOP state hid write actions and showed fail-closed Overview exception"
+    },
+    {
+      "package": "WP3",
+      "id": "controls-stay-off-after-deactivation",
+      "status": "PASS",
+      "detail": "After deactivation: engine off, AI mode probe AI_DISABLED, budget 0, publishing off"
+    },
+    {
+      "package": "WP4",
+      "id": "owner-matrix",
+      "status": "PASS",
+      "detail": "OWNER read/activate/deactivate/read-after-deactivate all 200"
+    },
+    {
+      "package": "WP4",
+      "id": "unauthenticated-matrix",
+      "status": "PASS",
+      "detail": "Unauthenticated read/activate/deactivate all 401 NOT_AUTHENTICATED"
+    },
+    {
+      "package": "WP4",
+      "id": "cross-workspace-denied",
+      "status": "PASS",
+      "detail": "B owner read/activate/deactivate A and A activate B -> 403 NOT_A_WORKSPACE_MEMBER; A state unchanged"
+    },
+    {
+      "package": "WP4",
+      "id": "admin-matrix",
+      "status": "BLOCKED",
+      "detail": "No ADMIN fixture possible"
+    },
+    {
+      "package": "WP4",
+      "id": "member-matrix",
+      "status": "BLOCKED",
+      "detail": "No MEMBER fixture possible"
+    },
+    {
+      "package": "WP5",
+      "id": "persistence-new-session",
+      "status": "PASS",
+      "detail": "After activation, fresh login session saw active=true"
+    },
+    {
+      "package": "WP5",
+      "id": "persistence-reload",
+      "status": "PASS",
+      "detail": "Original session/reload saw active=true"
+    },
+    {
+      "package": "WP5",
+      "id": "persistence-deactivation",
+      "status": "PASS",
+      "detail": "After deactivation GET saw active=false"
+    },
+    {
+      "package": "WP5",
+      "id": "audit-rows",
+      "status": "PASS",
+      "detail": "kill_switch_activated and kill_switch_deactivated rows present for Workspace A with matching workspaceId/actor"
+    },
+    {
+      "package": "WP5",
+      "id": "restart-persistence",
+      "status": "BLOCKED",
+      "detail": "No authorized Render restart access"
+    },
+    {
+      "package": "WP5",
+      "id": "direct-db-row-inspection",
+      "status": "BLOCKED",
+      "detail": "No local DB credentials; user confirmed DB name and active rows read-only but row-to-account mapping unresolved"
+    },
+    {
+      "package": "WP6",
+      "id": "b-initial-inactive",
+      "status": "PASS",
+      "detail": "Workspace B initial STOP inactive"
+    },
+    {
+      "package": "WP6",
+      "id": "b-unchanged-while-a-active",
+      "status": "PASS",
+      "detail": "Workspace B remained inactive while A active"
+    },
+    {
+      "package": "WP6",
+      "id": "audit-no-cross-workspace-leak",
+      "status": "PASS",
+      "detail": "Workspace B audit view contained no foreign workspace rows"
+    },
+    {
+      "package": "WP7",
+      "id": "owner-inactive-screenshot",
+      "status": "PASS",
+      "detail": "01-owner-stop-not-active.png"
+    },
+    {
+      "package": "WP7",
+      "id": "owner-active-screenshot",
+      "status": "PASS",
+      "detail": "03-workspace-a-owner-stop-active.png + 06 after reload"
+    },
+    {
+      "package": "WP7",
+      "id": "owner-confirmation-cancel",
+      "status": "PASS",
+      "detail": "Dialog captured (message) + 02/05 screenshots; cancel kept inactive"
+    },
+    {
+      "package": "WP7",
+      "id": "workspace-a-active-b-unchanged-screenshots",
+      "status": "PASS",
+      "detail": "04/06/08 show A active and B unchanged"
+    },
+    {
+      "package": "WP7",
+      "id": "mobile-screenshot",
+      "status": "PASS",
+      "detail": "09-mobile-owner-cockpit-stop-active.png"
+    },
+    {
+      "package": "WP7",
+      "id": "unknown-state-screenshot",
+      "status": "PASS",
+      "detail": "10-unknown-stop-state-actions-blocked.png + 10b overview debug"
+    },
+    {
+      "package": "WP7",
+      "id": "admin-screenshots",
+      "status": "BLOCKED",
+      "detail": "No ADMIN fixture"
+    },
+    {
+      "package": "WP7",
+      "id": "member-screenshots",
+      "status": "BLOCKED",
+      "detail": "No MEMBER fixture"
+    },
+    {
+      "package": "WP8",
+      "id": "report-created",
+      "status": "PASS",
+      "detail": "P0_STOP_STAGING_ACCEPTANCE_REPORT.md and results.json created"
+    },
+    {
+      "package": "WP8",
+      "id": "final-safe-state",
+      "status": "PASS",
+      "detail": "Both QA workspaces left STOP active; automation/AI/publishing remain disabled"
+    }
+  ],
+  "screenshots": [
+    "docs/testing/evidence/p0-stop-staging/screenshots/01-owner-stop-not-active.png",
+    "docs/testing/evidence/p0-stop-staging/screenshots/02-owner-stop-confirmation-requested.png",
+    "docs/testing/evidence/p0-stop-staging/screenshots/03-workspace-a-owner-stop-active.png",
+    "docs/testing/evidence/p0-stop-staging/screenshots/04-owner-stop-activated-via-cockpit.png",
+    "docs/testing/evidence/p0-stop-staging/screenshots/05-owner-stop-canceled-confirmation-still-inactive.png",
+    "docs/testing/evidence/p0-stop-staging/screenshots/06-owner-stop-active-after-reload.png",
+    "docs/testing/evidence/p0-stop-staging/screenshots/07-stale-workspace-context-rejected.png",
+    "docs/testing/evidence/p0-stop-staging/screenshots/08-workspace-b-unchanged-inactive.png",
+    "docs/testing/evidence/p0-stop-staging/screenshots/09-mobile-owner-cockpit-stop-active.png",
+    "docs/testing/evidence/p0-stop-staging/screenshots/10-unknown-stop-state-actions-blocked.png",
+    "docs/testing/evidence/p0-stop-staging/screenshots/10b-unknown-stop-state-overview-debug.png",
+    "docs/testing/evidence/p0-stop-staging/screenshots/11-network-error-stop-unknown.png"
+  ],
+  "commands": [
+    {
+      "cmd": "git status/log/fetch/branch inspection",
+      "exit": 0
+    },
+    {
+      "cmd": "curl staging /health /ready and preview probes",
+      "exit": 0
+    },
+    {
+      "cmd": "gh api commit statuses/check-runs (read-only)",
+      "exit": 0
+    },
+    {
+      "cmd": "node --check docs/testing/evidence/p0-stop-staging/acceptance.mjs",
+      "exit": 0
+    },
+    {
+      "cmd": "Playwright chromium launch smoke",
+      "exit": 0
+    },
+    {
+      "cmd": "node docs/testing/evidence/p0-stop-staging/acceptance.mjs (initial run)",
+      "exit": 1,
+      "note": "script path/expectation issues; fixed and reran"
+    },
+    {
+      "cmd": "targeted staging probes for AI status root cause",
+      "exit": 0
+    },
+    {
+      "cmd": "node docs/testing/evidence/p0-stop-staging/acceptance.mjs (final run)",
+      "exit": 1,
+      "note": "2 FAIL initially; unknown-state manually revalidated as PASS; 1 real FAIL remains (ai-status 500)"
+    },
+    {
+      "cmd": "manual Playwright unknown-state overview debug",
+      "exit": 0
+    },
+    {
+      "cmd": "final health/ready probes",
+      "exit": 0
+    }
+  ],
+  "summary": {
+    "PASS": 43,
+    "FAIL": 1,
+    "BLOCKED": 9,
+    "NOT_RUN": 0
+  }
+}

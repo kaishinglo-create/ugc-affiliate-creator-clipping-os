@@ -1,0 +1,80 @@
+{
+  "meta": {
+    "generatedAt": "2026-12-09T15:45:00Z",
+    "branch": "feature/dashboard-pixel-perfect-reference",
+    "head": "5a8cd3e49ea10bc30e6b090ac4c8092d03c4db57",
+    "worktreeDirty": true,
+    "policy": {
+      "preserveWip": true,
+      "noPushMergeDeployProd": true,
+      "noSecrets": true,
+      "noPaidResources": true,
+      "noFakeDataOrPassClaims": true
+    }
+  },
+  "summary": {
+    "totalTasks": 47,
+    "byStatus": {
+      "NOT_STARTED": 21,
+      "IN_PROGRESS": 0,
+      "IMPLEMENTED_UNVERIFIED": 3,
+      "PARTIAL": 16,
+      "VERIFIED_PASS": 4,
+      "VERIFIED_FAIL": 0,
+      "BLOCKED": 2,
+      "OWNER_APPROVAL_REQUIRED": 1
+    }
+  },
+  "tasks": [
+    {"id":"A-BASELINE","phase":"A","status":"PARTIAL","description":"Baseline/local app foundation re-verification","evidence":["docs/autonomous-build/STATE.md","docs/autonomous-build/ACCEPTANCE.md"],"nextAction":"Run full clean gates and map current behavior"},
+    {"id":"B-CORE","phase":"B","status":"PARTIAL","description":"Core workflows/API/UI baseline","evidence":["18/18 smoke routes render"],"nextAction":"Per-view contract/wiring audit"},
+    {"id":"C-AUTOMATION","phase":"C","status":"IMPLEMENTED_UNVERIFIED","description":"Automation/jobs/orchestration","evidence":["src/jobs.ts","src/orchestration.ts","src/workflows.ts"],"nextAction":"Run full tests/build"},
+    {"id":"D-PRODUCT-WORKFLOWS","phase":"D","status":"PARTIAL","description":"Affiliate/Creator/Clipping/KDP product workflows","evidence":["smoke views","KDP marked GEPLANT"],"nextAction":"Fullstack per-area acceptance"},
+    {"id":"E-RELEASE","phase":"E","status":"PARTIAL","description":"Release/readiness hardening","evidence":["STATE.md"],"nextAction":"Full gates + release checklist"},
+    {"id":"F-OBS","phase":"F","status":"PARTIAL","description":"Observability/health/incident","evidence":["STATE.md Phase J refs"],"nextAction":"Verify endpoints/UI"},
+    {"id":"G-SECURITY","phase":"G","status":"PARTIAL","description":"Security/governance/STOP/RBAC/workspace isolation","evidence":["PR #127 #128","stop-gate.ts","RLS tests"],"nextAction":"Full STOP caller/race/worker/scheduler revalidation"},
+    {"id":"H-PREP","phase":"H","status":"PARTIAL","description":"Phase H prep/architecture hardening","evidence":["docs/autonomous-build/PHASE_H_*"],"nextAction":"Trace claims to code/tests"},
+    {"id":"I-SELF-HEAL","phase":"I","status":"IMPLEMENTED_UNVERIFIED","description":"Self-healing/improving/security governance architecture","evidence":["docs/autonomous-build/PHASE_I_*"],"nextAction":"Map to implementation/tests"},
+    {"id":"J-INCIDENT","phase":"J","status":"PARTIAL","description":"Health/incident monitor","evidence":["STATE.md Phase J"],"nextAction":"Verify"},
+    {"id":"K-INTEGRATION","phase":"K","status":"PARTIAL","description":"GitHub/local integration","evidence":["STATE.md Phase K"],"nextAction":"Verify"},
+    {"id":"L-SELF-LEARNING","phase":"L","status":"PARTIAL","description":"Self-learning local phase","evidence":["STATE.md Phase L"],"nextAction":"Verify real loops/safety boundaries"},
+    {"id":"M-CREATOR","phase":"M","status":"NOT_STARTED","description":"Creator business implementation","evidence":["STATE.md says analysis done, implementation not started"],"nextAction":"Define contracts/tasks"},
+    {"id":"N-CLIPPING","phase":"N","status":"PARTIAL","description":"Clipping/Creative Studio","evidence":["clipping view/route exists"],"nextAction":"E2E fullstack audit"},
+    {"id":"O-FINANCIAL","phase":"O","status":"NOT_STARTED","description":"Financial intelligence","evidence":["no evidence in this run"],"nextAction":"Reconstruct from repo docs"},
+    {"id":"P-HARDWARE","phase":"P","status":"PARTIAL","description":"Hardware/models/local runtime","evidence":["ollama integration files exist"],"nextAction":"Verify model/runtime management"},
+    {"id":"Q-MOBILE","phase":"Q","status":"PARTIAL","description":"Mobile company control/responsive","evidence":["mobile nav CSS/markup exists"],"nextAction":"5-viewports x 18 capture"},
+    {"id":"R-KDP","phase":"R","status":"NOT_STARTED","description":"Amazon KDP business (end-to-end)","evidence":["KDP view marked GEPLANT"],"nextAction":"Implement per contracts; keep honest"},
+    {"id":"S-CROSS","phase":"S","status":"NOT_STARTED","description":"Cross-business intelligence","evidence":["no evidence in this run"],"nextAction":"Reconstruct/plan"},
+    {"id":"T-PROD","phase":"T","status":"BLOCKED","description":"Production readiness","evidence":["gates incomplete","owner approval missing"],"nextAction":"Complete all gates + owner review"},
+
+    {"id":"DASH-A01","phase":"D","status":"PARTIAL","description":"KPI/header width/geometry","evidence":["pass-b-final bounding boxes"],"nextAction":"Structural layout so KPIs span above assistant per reference"},
+    {"id":"DASH-A02","phase":"D","status":"PARTIAL","description":"Row proportions","evidence":["pass-b-final bounding boxes"],"nextAction":"Apply reference delta matrix"},
+    {"id":"DASH-A03","phase":"D","status":"PARTIAL","description":"Assistant/quick-actions alignment","evidence":["assistantBottom=896 quickActionsBottom=941"],"nextAction":"Match reference bottom alignment"},
+    {"id":"DASH-B01-B05","phase":"D","status":"PARTIAL","description":"Tokens/typography/icons/components/assistant polish","evidence":["pass-b-final screenshots"],"nextAction":"Pass C/D component fixes"},
+    {"id":"DASH-B06","phase":"D","status":"IMPLEMENTED_UNVERIFIED","description":"Pass B final iteration recorded as IMPLEMENTED_WITH_OPEN_ISSUES","evidence":["command-center-pass-b-final-metrics.json"],"nextAction":"No more Pass-B loop; move to Pass C/D"},
+    {"id":"DASH-C-VIS-01","phase":"D","status":"NOT_STARTED","description":"Pass C chart component","evidence":[],"nextAction":"Implement + capture pass-c"},
+    {"id":"DASH-C-VIS-02","phase":"D","status":"NOT_STARTED","description":"Pass C situation component","evidence":[],"nextAction":"Implement + capture"},
+    {"id":"DASH-C-VIS-03","phase":"D","status":"NOT_STARTED","description":"Pass C decisions component","evidence":[],"nextAction":"Implement + capture"},
+    {"id":"DASH-C-VIS-04","phase":"D","status":"NOT_STARTED","description":"Pass C business cards component","evidence":[],"nextAction":"Implement + capture"},
+    {"id":"DASH-C-VIS-05","phase":"D","status":"NOT_STARTED","description":"Pass C AI workforce ring","evidence":[],"nextAction":"Implement + capture"},
+    {"id":"DASH-C-VIS-06","phase":"D","status":"NOT_STARTED","description":"Pass C tasks","evidence":[],"nextAction":"Implement + capture"},
+    {"id":"DASH-C-VIS-07","phase":"D","status":"NOT_STARTED","description":"Pass C goals/milestones","evidence":[],"nextAction":"Implement + capture"},
+    {"id":"DASH-PASS-C-EVIDENCE","phase":"D","status":"NOT_STARTED","description":"Pass C evidence package","evidence":[],"nextAction":"Capture after Pass C changes"},
+    {"id":"DASH-PASS-D","phase":"D","status":"NOT_STARTED","description":"Pass D final design refinement","evidence":[],"nextAction":"After Pass C"},
+    {"id":"DASH-PASS-D-EVIDENCE","phase":"D","status":"NOT_STARTED","description":"Pass D evidence package","evidence":[],"nextAction":"After Pass D"},
+
+    {"id":"DASH-C01-C18-SMOKE","phase":"D","status":"VERIFIED_PASS","description":"18/18 views smoke (real login, render, screenshot)","evidence":["docs/testing/evidence/dashboard-pixel-perfect/c01-c18-smoke-results.json"],"nextAction":"Full per-view acceptance"},
+    {"id":"DASH-CSP-FIX","phase":"G","status":"VERIFIED_PASS","description":"Remove CSP inline-style violations in app.js/dashboard","evidence":["c01-c18-smoke2 after fix: 1 console error (expected initial 401 pre-auth), 0 CSP violations"],"nextAction":"Keep clean in future changes"},
+    {"id":"DASH-C01-C18-FULL","phase":"D","status":"NOT_STARTED","description":"Fullstack per-view acceptance for 18 views","evidence":[],"nextAction":"Audit API/RBAC/isolation/actions/empty/error"},
+    {"id":"DASH-D01-WIRING","phase":"D","status":"NOT_STARTED","description":"Wiring matrix frontend->API->service->DB/runtime->audit","evidence":[],"nextAction":"Build matrix"},
+    {"id":"DASH-D02-ROLE-MATRIX","phase":"D","status":"NOT_STARTED","description":"Browser role/STOP/workspace isolation matrix","evidence":[],"nextAction":"Run Playwright role checks"},
+    {"id":"DASH-D03-STOP","phase":"G","status":"PARTIAL","description":"stopPathExists fail-closed export + tsc fix","evidence":["src/stop-gate.ts","tests/stop-gate-failclosed.test.ts","tsc exit 0"],"nextAction":"Full caller/race/worker/scheduler/EPERM/EIO revalidation"},
+    {"id":"DASH-D04-GATES","phase":"D","status":"PARTIAL","description":"Quality gates","evidence":["tsc exit 0","14/14 targeted vitest pass","eslint touched pass"],"nextAction":"Run full eslint/build/vitest/playwright/prisma validate"},
+    {"id":"DASH-D05-RESPONSIVE","phase":"Q","status":"NOT_STARTED","description":"Responsive matrix 18 views x 5 viewports","evidence":[],"nextAction":"Capture after stable UI"},
+    {"id":"DASH-D06-REPORTS","phase":"D","status":"PARTIAL","description":"Reports/state docs","evidence":["DASHBOARD_BULK_EXECUTION_STATE.md","UGC_OS_MASTER_COMPLETION_PLAN.md"],"nextAction":"Update after Pass C/D and gates"},
+    {"id":"DASH-D07-EVIDENCE","phase":"D","status":"NOT_STARTED","description":"Final evidence package","evidence":[],"nextAction":"After full gates"},
+
+    {"id":"CROSS-P0-STOP-REVALIDATION","phase":"G","status":"PARTIAL","description":"Full STOP security revalidation across callers/runtimes","evidence":["stop-gate tests pass"],"nextAction":"Audit callers and race scenarios"},
+    {"id":"OWNER-VISUAL-APPROVAL","phase":"T","status":"OWNER_APPROVAL_REQUIRED","description":"Owner visual acceptance of cockpit","evidence":["pass-b-final metrics 13.558%"],"nextAction":"Pass C/D + owner review"}
+  ]
+}

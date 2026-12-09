@@ -1,0 +1,321 @@
+{
+  "name": "command-center-geometry-fixed",
+  "base": "http://127.0.0.1:3010",
+  "capturedAt": "2026-12-09T12:57:18.328Z",
+  "viewport": {
+    "w": 1672,
+    "h": 941,
+    "scrollH": 941,
+    "scrollW": 1672
+  },
+  "items": {
+    "sidebar": {
+      "sel": ".sidebar",
+      "x": 0,
+      "y": 0,
+      "w": 236,
+      "h": 941,
+      "right": 236,
+      "bottom": 941,
+      "text": "U UGC OS OWNER COCKPIT WORKSPACE · ● GeomFix 4cdda06b ⌂ KO"
+    },
+    "topbar": {
+      "sel": ".topbar",
+      "x": 236,
+      "y": 0,
+      "w": 1436,
+      "h": 56,
+      "right": 1672,
+      "bottom": 56,
+      "text": "Guten Tag, Geom / Kommandozentrale ● WORKSPACE DATA ?"
+    },
+    "ownerSystem": {
+      "sel": ".owner-system",
+      "x": 236,
+      "y": 56,
+      "w": 1436,
+      "h": 40,
+      "right": 1672,
+      "bottom": 96,
+      "text": "Workspace: GeomFix 4cdda06b STOP: NICHT AKTIV System: DB err"
+    },
+    "heading": {
+      "sel": ".owner-command .heading",
+      "x": 250,
+      "y": 106,
+      "w": 1108,
+      "h": 43.2,
+      "right": 1358,
+      "bottom": 149.2,
+      "text": "Kommandozentrale Workspace-Daten und operative Entscheidung"
+    },
+    "kpiWrap": {
+      "sel": ".owner-kpis",
+      "x": 250,
+      "y": 157.2,
+      "w": 1108,
+      "h": 109.7,
+      "right": 1358,
+      "bottom": 266.9,
+      "text": "Umsatz MTD € — UNBEKANNT Gewinn MTD ↗ — UNBEKANNT (keine Kos"
+    },
+    "kpis": [
+      {
+        "sel": ".owner-kpis .stat",
+        "i": 0,
+        "x": 250,
+        "y": 157.2,
+        "w": 269.5,
+        "h": 109.7,
+        "right": 519.5,
+        "bottom": 266.9,
+        "text": "Umsatz MTD € — UNBEKANNT"
+      },
+      {
+        "sel": ".owner-kpis .stat",
+        "i": 1,
+        "x": 529.5,
+        "y": 157.2,
+        "w": 269.5,
+        "h": 109.7,
+        "right": 799,
+        "bottom": 266.9,
+        "text": "Gewinn MTD ↗ — UNBEKANNT (keine Kostenbasis verknü"
+      },
+      {
+        "sel": ".owner-kpis .stat",
+        "i": 2,
+        "x": 809,
+        "y": 157.2,
+        "w": 269.5,
+        "h": 109.7,
+        "right": 1078.5,
+        "bottom": 266.9,
+        "text": "Zielerreichung ◎ — UNBEKANNT (keine Ziele erfasst)"
+      },
+      {
+        "sel": ".owner-kpis .stat",
+        "i": 3,
+        "x": 1088.5,
+        "y": 157.2,
+        "w": 269.5,
+        "h": 109.7,
+        "right": 1358,
+        "bottom": 266.9,
+        "text": "Aktive KI-Mitarbeiter ◉ 0 IST (aktiv/enabled)"
+      }
+    ],
+    "row1": {
+      "sel": ".owner-command-row:nth-child(3)",
+      "x": 250,
+      "y": 284.9,
+      "w": 1108,
+      "h": 176.9,
+      "right": 1358,
+      "bottom": 461.9,
+      "text": "Geschäftsentwicklung Erfasste Affiliate-Provisionen (gesamt,"
+    },
+    "chart": {
+      "sel": ".owner-command-row:nth-child(3) > .panel:first-child",
+      "x": 250,
+      "y": 284.9,
+      "w": 709.1,
+      "h": 176.9,
+      "right": 959.1,
+      "bottom": 461.9,
+      "text": "Geschäftsentwicklung Erfasste Affiliate-Provisionen (gesamt,"
+    },
+    "situation": {
+      "sel": ".owner-exceptions",
+      "x": 969.1,
+      "y": 284.9,
+      "w": 388.9,
+      "h": 176.9,
+      "right": 1358,
+      "bottom": 461.9,
+      "text": "Aktuelle Lage Keine Ausnahmen in den abgefragten Daten. Betr"
+    },
+    "row2": {
+      "sel": ".owner-command-row:nth-child(4)",
+      "x": 250,
+      "y": 469.9,
+      "w": 1108,
+      "h": 160.1,
+      "right": 1358,
+      "bottom": 629.9,
+      "text": "Entscheidungszentrale Keine offenen Entscheidungen erkannt. "
+    },
+    "decisions": {
+      "sel": ".owner-command-row:nth-child(4) > .panel:first-child",
+      "x": 250,
+      "y": 469.9,
+      "w": 709.1,
+      "h": 160.1,
+      "right": 959.1,
+      "bottom": 629.9,
+      "text": "Entscheidungszentrale Keine offenen Entscheidungen erkannt. "
+    },
+    "businesses": {
+      "sel": ".owner-command-row:nth-child(4) > .panel:last-child",
+      "x": 969.1,
+      "y": 469.9,
+      "w": 388.9,
+      "h": 160.1,
+      "right": 1358,
+      "bottom": 629.9,
+      "text": "Geschäftsbereiche UGC Affiliate Status offen — UNBEKANNT Cre"
+    },
+    "row3": {
+      "sel": ".owner-command-row.bottom",
+      "x": 250,
+      "y": 637.9,
+      "w": 1108,
+      "h": 176.6,
+      "right": 1358,
+      "bottom": 814.6,
+      "text": "KI-Mitarbeiter 0 Aktiv 0 Erfasst gesamt Keine Agenten gelade"
+    },
+    "team": {
+      "sel": ".owner-command-row.bottom > .panel:first-child",
+      "x": 250,
+      "y": 651.9,
+      "w": 362.7,
+      "h": 162.6,
+      "right": 612.7,
+      "bottom": 814.6,
+      "text": "KI-Mitarbeiter 0 Aktiv 0 Erfasst gesamt Keine Agenten gelade"
+    },
+    "tasks": {
+      "sel": ".owner-command-row.bottom > .panel:nth-child(2)",
+      "x": 622.7,
+      "y": 651.9,
+      "w": 362.7,
+      "h": 162.6,
+      "right": 985.3,
+      "bottom": 814.6,
+      "text": "Aufgaben heute Erfasst: 0 · Laufend: 0 Keine Agent-Tasks gel"
+    },
+    "goals": {
+      "sel": ".owner-command-row.bottom > .panel:nth-child(3)",
+      "x": 995.3,
+      "y": 651.9,
+      "w": 362.7,
+      "h": 162.6,
+      "right": 1358,
+      "bottom": 814.6,
+      "text": "Ziele & Meilensteine Zielerreichung — UNBEKANNT (keine Ziele"
+    },
+    "assistant": {
+      "sel": "#owner-assistant",
+      "x": 1372,
+      "y": 96,
+      "w": 300,
+      "h": 845,
+      "right": 1672,
+      "bottom": 941,
+      "text": "✦ KI-Assistent Verifiziert · Workspace × Wie kann ich helfen"
+    },
+    "quickActions": {
+      "sel": ".quick-actions",
+      "x": 236,
+      "y": 824.8,
+      "w": 1136,
+      "h": 43,
+      "right": 1372,
+      "bottom": 867.8,
+      "text": "▤ Tagesreport ⌁ Wochenanalyse ◎ Ziele anpassen ◉ Aufgabe del"
+    },
+    "footer": {
+      "sel": "footer",
+      "x": 236,
+      "y": 867.8,
+      "w": 1136,
+      "h": 27.5,
+      "right": 1372,
+      "bottom": 895.3,
+      "text": "UGC OS v0.1.0 Workspace-Daten · keine erfundenen Kennzahlen"
+    },
+    "page": {
+      "sel": "#page",
+      "x": 236,
+      "y": 96,
+      "w": 1136,
+      "h": 728.8,
+      "right": 1372,
+      "bottom": 824.8,
+      "text": "Kommandozentrale Workspace-Daten und operative Entscheidung"
+    }
+  },
+  "visibility": {
+    "kpiWrap": {
+      "fullyVisible": true,
+      "bottom": 266.9,
+      "right": 1358,
+      "overflowBottom": -674.1,
+      "overflowRight": -314
+    },
+    "chart": {
+      "fullyVisible": true,
+      "bottom": 461.9,
+      "right": 959.1,
+      "overflowBottom": -479.1,
+      "overflowRight": -712.9
+    },
+    "situation": {
+      "fullyVisible": true,
+      "bottom": 461.9,
+      "right": 1358,
+      "overflowBottom": -479.1,
+      "overflowRight": -314
+    },
+    "decisions": {
+      "fullyVisible": true,
+      "bottom": 629.9,
+      "right": 959.1,
+      "overflowBottom": -311.1,
+      "overflowRight": -712.9
+    },
+    "businesses": {
+      "fullyVisible": true,
+      "bottom": 629.9,
+      "right": 1358,
+      "overflowBottom": -311.1,
+      "overflowRight": -314
+    },
+    "team": {
+      "fullyVisible": true,
+      "bottom": 814.6,
+      "right": 612.7,
+      "overflowBottom": -126.4,
+      "overflowRight": -1059.3
+    },
+    "tasks": {
+      "fullyVisible": true,
+      "bottom": 814.6,
+      "right": 985.3,
+      "overflowBottom": -126.4,
+      "overflowRight": -686.7
+    },
+    "goals": {
+      "fullyVisible": true,
+      "bottom": 814.6,
+      "right": 1358,
+      "overflowBottom": -126.4,
+      "overflowRight": -314
+    },
+    "assistant": {
+      "fullyVisible": true,
+      "bottom": 941,
+      "right": 1672,
+      "overflowBottom": 0,
+      "overflowRight": 0
+    },
+    "quickActions": {
+      "fullyVisible": true,
+      "bottom": 867.8,
+      "right": 1372,
+      "overflowBottom": -73.2,
+      "overflowRight": -300
+    }
+  }
+}

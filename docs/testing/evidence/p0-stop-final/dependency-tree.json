@@ -1,0 +1,170 @@
+{
+  "version": "0.1.0",
+  "name": "ugc-affiliate-creator-clipping-os",
+  "problems": [
+    "missing: @fastify/cors@^11.3.1, required by ugc-affiliate-creator-clipping-os@0.1.0",
+    "missing: @fastify/helmet@^13.2.0, required by ugc-affiliate-creator-clipping-os@0.1.0",
+    "missing: @fastify/rate-limit@^11.2.1, required by ugc-affiliate-creator-clipping-os@0.1.0",
+    "missing: @modelcontextprotocol/sdk@1.32.2, required by ugc-affiliate-creator-clipping-os@0.1.0",
+    "missing: @prisma/adapter-pg@^7.10.1, required by ugc-affiliate-creator-clipping-os@0.1.0",
+    "missing: @prisma/client@^7.10.1, required by ugc-affiliate-creator-clipping-os@0.1.0",
+    "missing: @types/bcryptjs@^2.4.6, required by ugc-affiliate-creator-clipping-os@0.1.0",
+    "missing: @types/node@^22.0.0, required by ugc-affiliate-creator-clipping-os@0.1.0",
+    "missing: bcryptjs@^3.0.3, required by ugc-affiliate-creator-clipping-os@0.1.0",
+    "missing: dotenv@^16.4.5, required by ugc-affiliate-creator-clipping-os@0.1.0",
+    "missing: eslint@^9.0.0, required by ugc-affiliate-creator-clipping-os@0.1.0",
+    "missing: fastify@^5.0.0, required by ugc-affiliate-creator-clipping-os@0.1.0",
+    "missing: jose@^6.2.13, required by ugc-affiliate-creator-clipping-os@0.1.0",
+    "extraneous: node_modules@ /home/kaishinglo/ugc-affiliate-creator-clipping-os/node_modules/node_modules",
+    "missing: prisma@^7.10.1, required by ugc-affiliate-creator-clipping-os@0.1.0",
+    "missing: tsx@^4.19.0, required by ugc-affiliate-creator-clipping-os@0.1.0",
+    "missing: typescript-eslint@^8.72.1, required by ugc-affiliate-creator-clipping-os@0.1.0",
+    "missing: typescript@^5.6.0, required by ugc-affiliate-creator-clipping-os@0.1.0",
+    "missing: undici@^7.30.2, required by ugc-affiliate-creator-clipping-os@0.1.0",
+    "missing: vite@^8.3.5, required by ugc-affiliate-creator-clipping-os@0.1.0",
+    "missing: vitest@^5.0.5, required by ugc-affiliate-creator-clipping-os@0.1.0",
+    "missing: zod@^4.6.7, required by ugc-affiliate-creator-clipping-os@0.1.0"
+  ],
+  "dependencies": {
+    "@fastify/cors": {
+      "required": "^11.3.1",
+      "missing": true,
+      "problems": [
+        "missing: @fastify/cors@^11.3.1, required by ugc-affiliate-creator-clipping-os@0.1.0"
+      ]
+    },
+    "@fastify/helmet": {
+      "missing": true,
+      "problems": [
+        "missing: @fastify/helmet@^13.2.0, required by ugc-affiliate-creator-clipping-os@0.1.0"
+      ]
+    },
+    "@fastify/rate-limit": {
+      "missing": true,
+      "problems": [
+        "missing: @fastify/rate-limit@^11.2.1, required by ugc-affiliate-creator-clipping-os@0.1.0"
+      ]
+    },
+    "@modelcontextprotocol/sdk": {
+      "missing": true,
+      "problems": [
+        "missing: @modelcontextprotocol/sdk@1.32.2, required by ugc-affiliate-creator-clipping-os@0.1.0"
+      ]
+    },
+    "@prisma/adapter-pg": {
+      "missing": true,
+      "problems": [
+        "missing: @prisma/adapter-pg@^7.10.1, required by ugc-affiliate-creator-clipping-os@0.1.0"
+      ]
+    },
+    "@prisma/client": {
+      "missing": true,
+      "problems": [
+        "missing: @prisma/client@^7.10.1, required by ugc-affiliate-creator-clipping-os@0.1.0"
+      ]
+    },
+    "@types/bcryptjs": {
+      "missing": true,
+      "problems": [
+        "missing: @types/bcryptjs@^2.4.6, required by ugc-affiliate-creator-clipping-os@0.1.0"
+      ]
+    },
+    "@types/node": {
+      "missing": true,
+      "problems": [
+        "missing: @types/node@^22.0.0, required by ugc-affiliate-creator-clipping-os@0.1.0"
+      ]
+    },
+    "bcryptjs": {
+      "missing": true,
+      "problems": [
+        "missing: bcryptjs@^3.0.3, required by ugc-affiliate-creator-clipping-os@0.1.0"
+      ]
+    },
+    "dotenv": {
+      "missing": true,
+      "problems": [
+        "missing: dotenv@^16.4.5, required by ugc-affiliate-creator-clipping-os@0.1.0"
+      ]
+    },
+    "eslint": {
+      "missing": true,
+      "problems": [
+        "missing: eslint@^9.0.0, required by ugc-affiliate-creator-clipping-os@0.1.0"
+      ]
+    },
+    "fastify": {
+      "missing": true,
+      "problems": [
+        "missing: fastify@^5.0.0, required by ugc-affiliate-creator-clipping-os@0.1.0"
+      ]
+    },
+    "jose": {
+      "missing": true,
+      "problems": [
+        "missing: jose@^6.2.13, required by ugc-affiliate-creator-clipping-os@0.1.0"
+      ]
+    },
+    "node_modules": {
+      "resolved": "file:",
+      "overridden": false,
+      "extraneous": true,
+      "problems": [
+        "extraneous: node_modules@ /home/kaishinglo/ugc-affiliate-creator-clipping-os/node_modules/node_modules"
+      ]
+    },
+    "prisma": {
+      "missing": true,
+      "problems": [
+        "missing: prisma@^7.10.1, required by ugc-affiliate-creator-clipping-os@0.1.0"
+      ]
+    },
+    "tsx": {
+      "missing": true,
+      "problems": [
+        "missing: tsx@^4.19.0, required by ugc-affiliate-creator-clipping-os@0.1.0"
+      ]
+    },
+    "typescript-eslint": {
+      "missing": true,
+      "problems": [
+        "missing: typescript-eslint@^8.72.1, required by ugc-affiliate-creator-clipping-os@0.1.0"
+      ]
+    },
+    "typescript": {
+      "missing": true,
+      "problems": [
+        "missing: typescript@^5.6.0, required by ugc-affiliate-creator-clipping-os@0.1.0"
+      ]
+    },
+    "undici": {
+      "missing": true,
+      "problems": [
+        "missing: undici@^7.30.2, required by ugc-affiliate-creator-clipping-os@0.1.0"
+      ]
+    },
+    "vite": {
+      "missing": true,
+      "problems": [
+        "missing: vite@^8.3.5, required by ugc-affiliate-creator-clipping-os@0.1.0"
+      ]
+    },
+    "vitest": {
+      "missing": true,
+      "problems": [
+        "missing: vitest@^5.0.5, required by ugc-affiliate-creator-clipping-os@0.1.0"
+      ]
+    },
+    "zod": {
+      "missing": true,
+      "problems": [
+        "missing: zod@^4.6.7, required by ugc-affiliate-creator-clipping-os@0.1.0"
+      ]
+    }
+  },
+  "error": {
+    "code": "ELSPROBLEMS",
+    "summary": "missing: @fastify/cors@^11.3.1, required by ugc-affiliate-creator-clipping-os@0.1.0\nmissing: @fastify/helmet@^13.2.0, required by ugc-affiliate-creator-clipping-os@0.1.0\nmissing: @fastify/rate-limit@^11.2.1, required by ugc-affiliate-creator-clipping-os@0.1.0\nmissing: @modelcontextprotocol/sdk@1.32.2, required by ugc-affiliate-creator-clipping-os@0.1.0\nmissing: @prisma/adapter-pg@^7.10.1, required by ugc-affiliate-creator-clipping-os@0.1.0\nmissing: @prisma/client@^7.10.1, required by ugc-affiliate-creator-clipping-os@0.1.0\nmissing: @types/bcryptjs@^2.4.6, required by ugc-affiliate-creator-clipping-os@0.1.0\nmissing: @types/node@^22.0.0, required by ugc-affiliate-creator-clipping-os@0.1.0\nmissing: bcryptjs@^3.0.3, required by ugc-affiliate-creator-clipping-os@0.1.0\nmissing: dotenv@^16.4.5, required by ugc-affiliate-creator-clipping-os@0.1.0\nmissing: eslint@^9.0.0, required by ugc-affiliate-creator-clipping-os@0.1.0\nmissing: fastify@^5.0.0, required by ugc-affiliate-creator-clipping-os@0.1.0\nmissing: jose@^6.2.13, required by ugc-affiliate-creator-clipping-os@0.1.0\nextraneous: node_modules@ /home/kaishinglo/ugc-affiliate-creator-clipping-os/node_modules/node_modules\nmissing: prisma@^7.10.1, required by ugc-affiliate-creator-clipping-os@0.1.0\nmissing: tsx@^4.19.0, required by ugc-affiliate-creator-clipping-os@0.1.0\nmissing: typescript-eslint@^8.72.1, required by ugc-affiliate-creator-clipping-os@0.1.0\nmissing: typescript@^5.6.0, required by ugc-affiliate-creator-clipping-os@0.1.0\nmissing: undici@^7.30.2, required by ugc-affiliate-creator-clipping-os@0.1.0\nmissing: vite@^8.3.5, required by ugc-affiliate-creator-clipping-os@0.1.0\nmissing: vitest@^5.0.5, required by ugc-affiliate-creator-clipping-os@0.1.0\nmissing: zod@^4.6.7, required by ugc-affiliate-creator-clipping-os@0.1.0",
+    "detail": ""
+  }
+}

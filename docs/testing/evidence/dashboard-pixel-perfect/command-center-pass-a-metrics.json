@@ -1,0 +1,38 @@
+{
+  "status": "VALID — CORRECT VIEW real fullstack pass A (post-A03 tweak)",
+  "pixel_diff_sampled": {
+    "sample_step": 2,
+    "total_samples": 393756,
+    "masked_samples": 31250,
+    "unmasked_samples": 362506,
+    "changed_samples_threshold_35_unmasked": 57446,
+    "changed_percent_unmasked": 15.847,
+    "mean_abs_diff_unmasked": 27.825,
+    "masks": [
+      [
+        300,
+        100,
+        1200,
+        170
+      ],
+      [
+        300,
+        170,
+        1200,
+        210
+      ],
+      [
+        1400,
+        260,
+        1660,
+        320
+      ],
+      [
+        1400,
+        320,
+        1660,
+        360
+      ]
+    ]
+  }
+}
