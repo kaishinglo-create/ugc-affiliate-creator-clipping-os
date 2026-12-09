@@ -1537,6 +1537,29 @@ async function wireEvents() {
     if (!a) return;
     const name = a.dataset.action;
     try {
+      if (name === "stop-activate" || name === "stop-deactivate") {
+        if (!state.user || !state.workspaceId) throw new Error("AUTH_REQUIRED");
+        if (!state.data.ownerSnapshot || state.data.ownerSnapshot.workspaceId !== state.workspaceId) throw new Error("STOP_STATE_UNAVAILABLE");
+        const current = state.data.ownerSnapshot.stop?.active;
+        if (typeof current !== "boolean") throw new Error("STOP_STATE_UNAVAILABLE");
+        const activate = name === "stop-activate";
+        if (current === activate) return;
+        const prompt = activate ? "STOP aktivieren? Autonome Ausführung wird blockiert." : "STOP deaktivieren? Autonome Ausführung kann wieder starten.";
+        if (!window.confirm(prompt)) return;
+        const workspace = state.workspaceId;
+        a.disabled = true;
+        try {
+          if (activate) await api("/api/security/kill-switch/activate", {method:"POST",body:JSON.stringify({reason:"owner_control"})});
+          else await api("/api/security/kill-switch/deactivate", {method:"POST",body:JSON.stringify({reason:"owner_control"})});
+          if (workspace !== state.workspaceId) return;
+          state.data.ownerSnapshot = null;
+          await loadView(state.view);
+          if (workspace !== state.workspaceId) return;
+          if (state.data.ownerSnapshot?.workspaceId !== workspace || state.data.ownerSnapshot?.stop?.active !== activate) throw new Error("STOP_STATE_UNAVAILABLE");
+          toast(activate ? "STOP aktiviert" : "STOP deaktiviert");
+        } finally { a.disabled = false; }
+        return;
+      }
       if (name === "setup-refresh") { await loadView("setup"); return; }
       if (name === "setup-skills-evaluate") {
         if (!state.setup || state.setup.workspaceId !== state.workspaceId || !state.setup.skills) throw new Error("SKILL_STATUS_UNAVAILABLE");
