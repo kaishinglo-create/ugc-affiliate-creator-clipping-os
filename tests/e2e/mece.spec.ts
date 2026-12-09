@@ -290,11 +290,12 @@ test('/api/tasks reflects the controller journal and runtime state, not legacy f
   }
 });
 
-test('UGC dashboard HTML links to the MECE control center', async ({ page }: Fixtures) => {
+test('UGC dashboard exposes workspace-scoped system control without an unauthenticated loopback link', async ({ page }: Fixtures) => {
   const response = await fetchWithRetry(`${UGC_BASE}/`);
   expect(response.status).toBe(200);
   const html = await response.text();
-  expect(html).toContain('href="http://127.0.0.1:3031/"');
+  expect(html).toContain('data-view="system"');
+  expect(html).not.toContain('href="http://127.0.0.1:3031/"');
 
   const session = await createUgcSession();
   try {
@@ -305,9 +306,11 @@ test('UGC dashboard HTML links to the MECE control center', async ({ page }: Fix
       url: UGC_BASE,
     }]);
     await page.goto(`${UGC_BASE}/`);
-    const link = page.locator('a[href="http://127.0.0.1:3031/"]');
-    await expect(link).toBeVisible();
-    await expect(link).toHaveAttribute('target', '_blank');
+    // The cockpit replaces the direct MECE link with authenticated, routed system control.
+    const control = page.locator('.owner-system button[data-view="system"]');
+    await expect(control).toBeVisible();
+    await control.click();
+    await expect(page.locator('#crumb')).toHaveText('Systemkontrolle');
   } finally {
     await ugcLogout(session);
   }
