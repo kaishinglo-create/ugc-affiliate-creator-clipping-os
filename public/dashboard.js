@@ -18,9 +18,12 @@ globalThis.ownerCockpit = (() => {
       const is_active = data?.stop?.active === true;
       const is_inactive = data?.stop?.active === false;
 
-      btn_deactivate.hidden = !is_active;
-      btn_activate.hidden = !is_inactive;
-      control_container.hidden = !(is_active || is_inactive);
+      const role = session && workspace ? workspace.role : null;
+      const can_activate = role === 'OWNER' || role === 'ADMIN';
+      const can_deactivate = role === 'OWNER';
+      btn_deactivate.hidden = !(is_active && can_deactivate);
+      btn_activate.hidden = !(is_inactive && can_activate);
+      control_container.hidden = btn_deactivate.hidden && btn_activate.hidden;
     }
   }
   function bind() {
