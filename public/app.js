@@ -1544,15 +1544,17 @@ async function wireEvents() {
         if (current === activate) return;
         const prompt = activate ? "STOP aktivieren? Autonome Ausführung wird blockiert." : "STOP deaktivieren? Autonome Ausführung kann wieder starten.";
         if (!window.confirm(prompt)) return;
+        const workspace = state.workspaceId;
         a.disabled = true;
         try {
-          const options = {method:"POST",body:JSON.stringify({reason:"owner_control"})};
-          if (activate) await api("/api/security/kill-switch/activate", options);
-          else await api("/api/security/kill-switch/deactivate", options);
-          const workspace = state.workspaceId;
+          if (activate) await api("/api/security/kill-switch/activate", {method:"POST",body:JSON.stringify({reason:"owner_control"})});
+          else await api("/api/security/kill-switch/deactivate", {method:"POST",body:JSON.stringify({reason:"owner_control"})});
           if (workspace !== state.workspaceId) return;
+          state.data.ownerSnapshot = null;
           await loadView(state.view);
-          if (workspace === state.workspaceId) toast(activate ? "STOP aktiviert" : "STOP deaktiviert");
+          if (workspace !== state.workspaceId) return;
+          if (state.data.ownerSnapshot?.workspaceId !== workspace || state.data.ownerSnapshot?.stop?.active !== activate) throw new Error("STOP_STATE_UNAVAILABLE");
+          toast(activate ? "STOP aktiviert" : "STOP deaktiviert");
         } finally { a.disabled = false; }
         return;
       }
