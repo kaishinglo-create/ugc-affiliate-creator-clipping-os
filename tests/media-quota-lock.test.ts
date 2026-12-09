@@ -22,8 +22,9 @@ describe('media quota concurrent transactions', () => {
       await Promise.race([locked, first.then(error => { throw error; })]);
       const ws = randomUUID();
       const second = withWorkspaceTransaction(ws, async tx => {
+        await tx.workspace.create({data:{id:ws,name:ws,slug:ws}});
         await tx.$executeRaw`SET LOCAL lock_timeout = '500ms'`;
-        return tx.$queryRaw`SELECT id FROM public."MediaBufferQuota" WHERE id = 'global' FOR UPDATE`;
+        return tx.$queryRaw`SELECT * FROM public.reserve_media_buffer(${ws}::text,'competing-job',1::integer)`;
       });
       await expect(second).rejects.toThrow(/lock timeout/i);
     } finally {
