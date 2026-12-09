@@ -179,12 +179,23 @@ app.post('/api/auth/signup', { config: { rateLimit: { max: 10, timeWindow: '1 mi
   if (existingWs) return reply.code(409).send({ error: 'WORKSPACE_SLUG_TAKEN' });
 
   const passwordHash = await hashPassword(input.password);
-  const { user, workspace } = await prisma.$transaction(async (tx) => {
+  const registration = await prisma.$transaction(async (tx) => {
     const u = await tx.user.create({ data: { email: input.email, passwordHash, name: input.name } });
     const w = await tx.workspace.create({ data: { name: input.workspaceName, slug: input.workspaceSlug } });
     await tx.membership.create({ data: { userId: u.id, workspaceId: w.id, role: 'OWNER' } });
     return { user: u, workspace: w };
+  }).catch((err: unknown) => {
+    if (typeof err === 'object' && err !== null && 'code' in err && err.code === 'P2002') return null;
+    throw err;
   });
+  if (!registration) {
+    const conflictingUser = await prisma.user.findUnique({ where: { email: input.email } });
+    if (conflictingUser) return reply.code(409).send({ error: 'EMAIL_ALREADY_REGISTERED' });
+    const conflictingWorkspace = await prisma.workspace.findUnique({ where: { slug: input.workspaceSlug } });
+    if (conflictingWorkspace) return reply.code(409).send({ error: 'WORKSPACE_SLUG_TAKEN' });
+    return reply.code(409).send({ error: 'REGISTRATION_CONFLICT' });
+  }
+  const { user, workspace } = registration;
   const { jwt, expiresAt } = await createSession(user.id);
   reply.header('set-cookie', sessionCookieHeader(jwt, expiresAt));
   reply.code(201).send({ user: { id: user.id, email: user.email, name: user.name }, workspace: { id: workspace.id, name: workspace.name, slug: workspace.slug } });
