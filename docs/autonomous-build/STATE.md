@@ -1,3 +1,7 @@
+## 2026-12-09 — Dashboard wiring (INCOMPLETE / STAGING BLOCKED)
+
+Feature branch `feature/dashboard-fullstack-wiring` basiert auf `cc54fbf`; AI-Status-Fix als `5926d27` übernommen. Cockpit zeigt lesende AI-, Engine- und Security-Statusdaten; degradierte Budgets sind unbekannt. Anmeldung/Registrierung haben Feldlabels, Login hat Doppelklickschutz. 28 gezielte Tests bestanden; Vollsuite nicht bestanden (fehlende Session-Konfiguration und DB unter den belegten Ursachen); Audit zeigt 11 Advisories. Statische Vorschau ohne Backend. Vollständige Integration, Workspace-Wechsel, Staging-Abnahme und 1:1-Abgleich bleiben offen. Kein Merge/Deployment/STOP-Mutation. Siehe `DASHBOARD_ACCEPTANCE_REPORT.md` und `DASHBOARD_REMAINING_BLOCKERS.md`.
+
 ## 2026-12-08 — PR #115 P0 regression repair (DRAFT / CI_PENDING)
 
 Restored all 17 legacy navigation targets and radar-count in the grouped shell; reused app.js authentication, API and routing instead of duplicate dashboard runtime. Added read-only cockpit status, exception summary, assistant toggle, responsive CSS and regression tests. No backend changes, no STOP mutation, no P1–P3, no merge or deployment authorized. Prior CI 546/550 is historical for e08b5a0 only. Current full CI, browser acceptance, design screenshots, MECE/RLS and two isolated qa:full runs remain unverified. Local uncommitted reports not available. Final P0 acceptance BLOCKED pending evidence.

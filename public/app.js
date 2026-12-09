@@ -136,7 +136,7 @@ function initials(text) {
 
 function updateProfile() {
   const user = state.user;
-  const workspace = state.workspaces[0];
+  const workspace = state.workspaces.find(w => w.id === state.workspaceId);
   const name = user ? (user.name || user.email || "Workspace user") : "Not signed in";
   const detail = user
     ? (workspace ? workspace.name + (workspace.role ? " · " + workspace.role : "") : (state.workspaceId ? "Workspace " + state.workspaceId : "No workspace selected"))
@@ -178,7 +178,7 @@ async function loadMe() {
     updateProfile();
     return true;
   } catch (e) {
-    if (e && e.status !== 401) { state.user = null; state.workspaces = []; }
+    if (e && e.status !== 401) { state.user = null; state.workspaces = []; state.authMessage = "Anmeldung nicht verfügbar. Die Verbindung zum Backend konnte nicht hergestellt werden."; }
     updateProfile();
     return false;
   }
@@ -201,11 +201,11 @@ async function loadControlStatus() {
 }
 
 function authScreen() {
-  return '<div class="page auth-wrap"><section class="panel"><h2>Sign in</h2><form id="login-form" class="field-grid"><div class="field full"><label>Email</label><input name="email" type="email" required></div><div class="field full"><label>Password</label><input name="password" type="password" required></div><div class="field full"><button class="btn primary" type="submit">Login</button></div></form><p class="sub"><a href="#" id="show-forgot">Passwort vergessen?</a></p><p class="sub">No account? <a href="#" id="show-signup">Sign up</a></p><div id="auth-msg" class="sub" role="status">'+esc(state.authMessage)+'</div></section></div>';
+  return '<div class="page auth-wrap"><section class="panel"><h2>Sign in</h2><form id="login-form" class="field-grid"><div class="field full"><label for="login-email">Email</label><input id="login-email" name="email" type="email" autocomplete="email" required></div><div class="field full"><label for="login-password">Password</label><input id="login-password" name="password" type="password" autocomplete="current-password" required></div><div class="field full"><button class="btn primary" type="submit">Login</button></div></form><p class="sub"><a href="#" id="show-forgot">Passwort vergessen?</a></p><p class="sub">No account? <a href="#" id="show-signup">Sign up</a></p><div id="auth-msg" class="sub" role="status">'+esc(state.authMessage)+'</div></section></div>';
 }
 
 function signupScreen() {
-  return '<div class="page auth-wrap"><section class="panel"><h2>Sign up</h2><form id="signup-form" class="field-grid"><div class="field full"><label>Email</label><input name="email" type="email" required></div><div class="field full"><label>Password (min 10)</label><input name="password" type="password" required minlength="10"></div><div class="field full"><label>Name</label><input name="name"></div><div class="field full"><label>Workspace name</label><input name="workspaceName" required></div><div class="field full"><label>Workspace slug</label><input name="workspaceSlug" required></div><div class="field full"><button class="btn primary" type="submit">Create account</button></div></form><p class="sub">Already have an account? <a href="#" id="show-login">Login</a></p><div id="auth-msg" class="sub" role="status">'+esc(state.authMessage)+'</div></section></div>';
+  return '<div class="page auth-wrap"><section class="panel"><h2>Sign up</h2><form id="signup-form" class="field-grid"><div class="field full"><label for="signup-email">Email</label><input id="signup-email" name="email" type="email" autocomplete="email" required></div><div class="field full"><label for="signup-password">Password (min 10)</label><input id="signup-password" name="password" type="password" autocomplete="new-password" required minlength="10"></div><div class="field full"><label for="signup-name">Name</label><input id="signup-name" name="name" autocomplete="name"></div><div class="field full"><label for="signup-workspace-name">Workspace name</label><input id="signup-workspace-name" name="workspaceName" required></div><div class="field full"><label for="signup-workspace-slug">Workspace slug</label><input id="signup-workspace-slug" name="workspaceSlug" required></div><div class="field full"><button class="btn primary" type="submit">Create account</button></div></form><p class="sub">Already have an account? <a href="#" id="show-login">Login</a></p><div id="auth-msg" class="sub" role="status">'+esc(state.authMessage)+'</div></section></div>';
 }
 
 let authMode = "login";
@@ -252,12 +252,17 @@ async function afterAuth() {
 
 async function handleLogin(e) {
   e.preventDefault();
-  const d = Object.fromEntries(new FormData(e.target));
+  const form = e.target;
+  const submit = form.querySelector('button[type="submit"]');
+  if (submit?.disabled) return;
+  if (submit) submit.disabled = true;
+  const d = Object.fromEntries(new FormData(form));
   state.authMessage = "";
   try {
     await api("/api/auth/login", { method:"POST", body: JSON.stringify(d) });
     await afterAuth();
   } catch (err) { const m=$("#auth-msg"); if (m) m.textContent = errorText(err); }
+  finally { if (submit) submit.disabled = false; }
 }
 
 async function handleSignup(e) {
@@ -375,14 +380,15 @@ async function loadView(view) {
   } finally {
     if (state.user && workspace === state.workspaceId) {
       const read = path => api(path).catch(() => null);
-      const [stop, status, summary, incidents, operations, revenue, agents, agentTasks] = await Promise.all([
+      const overviewRead = path => view === "overview" ? read(path) : Promise.resolve(null);
+      const [stop, status, summary, incidents, operations, revenue, agents, agentTasks, ai, engine, security] = await Promise.all([
         read("/api/security/kill-switch"), read("/api/system/status"),
         read("/api/orchestrator/summary"), read("/api/system/incidents"),
-        read("/api/system/operations"), view === "overview" ? read("/api/affiliate/revenue") : Promise.resolve(null),
-        view === "overview" ? read("/api/agents") : Promise.resolve(null),
-        view === "overview" ? read("/api/agent-tasks") : Promise.resolve(null)
+        read("/api/system/operations"), overviewRead("/api/affiliate/revenue"),
+        overviewRead("/api/agents"), overviewRead("/api/agent-tasks"),
+        overviewRead("/api/ai/status"), overviewRead("/api/engine/status"), overviewRead("/api/security/events")
       ]);
-      if (state.user && workspace === state.workspaceId) state.data.ownerSnapshot = { workspaceId: workspace, stop, status, summary, incidents, operations, revenue, agents, agentTasks };
+      if (state.user && workspace === state.workspaceId && view === state.view) state.data.ownerSnapshot = { workspaceId: workspace, stop, status, summary, incidents, operations, revenue, agents, agentTasks, ai, engine, security };
     }
     state.loading = false;
     render();
@@ -1484,6 +1490,8 @@ async function sendChatMessage(provider, message) {
 const views = {setup:setupCenter,overview,radar,creators,campaigns,scripts,clipping,youtube,phaseg,content,calendar,analytics,agents,integrations,"api-integrations":apiIntegrationCenter,"ai-chat":aiChat,"agent-browser":agentBrowser};
 
 function renderAuth() {
+  const badge = $("#live-badge");
+  if (badge) { badge.textContent = "● NICHT ANGEMELDET"; badge.style.color = ""; }
   ownerCockpit.shell(state.user, state.workspaces.find(w => w.id === state.workspaceId), state.loading ? null : state.data.ownerSnapshot);
   const auth = $("#auth-container");
   const markup = authMode === "login" ? authScreen() : authMode === "signup" ? signupScreen() : recoveryScreen();

@@ -237,6 +237,34 @@ globalThis.__hooks = {
 }
 
 describe('frontend controls regression', () => {
+  it('loads real cockpit status and treats degraded AI budget as unknown', async () => {
+    const h = createHarness({
+      '/api/ai/status': { body: { provider: 'local', configured: true, mode: 'auto', error: 'AI_STATUS_DEGRADED', budget: { remaining: 100 } } },
+      '/api/engine/status': { body: { engine: { enabled: true, running: false } } },
+      '/api/security/events': { body: { events: [{ type: '<unsafe>', result: 'success', createdAt: '2026-12-09' }] } },
+    });
+    h.hooks.state.user = { id: 'user-1' };
+    h.hooks.state.workspaceId = 'ws-1';
+    await h.hooks.loadView('overview');
+    const html = h.elements.get('page')!.innerHTML;
+    expect(html).toContain('STATUS BEEINTRÄCHTIGT');
+    expect(html).toContain('KI-Budget verbleibend (Anfragen / UTC-Tag): — · UNBEKANNT');
+    expect(html).toContain('NICHT GESTARTET');
+    expect(html).toContain('&lt;unsafe&gt;');
+    expect(html).not.toContain('<unsafe>');
+    for (const url of ['/api/ai/status', '/api/engine/status', '/api/security/events']) {
+      expect(h.calls.find(call => call.url === url)?.opts.headers['X-Workspace-Id']).toBe('ws-1');
+    }
+  });
+
+  it('distinguishes an exhausted AI budget from a configured provider', async () => {
+    const h = createHarness({ '/api/ai/status': { body: { provider: 'local', configured: true, mode: 'auto', budget: { remaining: 0 } } } });
+    h.hooks.state.user = { id: 'user-1' };
+    h.hooks.state.workspaceId = 'ws-1';
+    await h.hooks.loadView('overview');
+    expect(h.elements.get('page')!.innerHTML).toContain('BUDGET ERSCHÖPFT / DEAKTIVIERT');
+  });
+
   it('keeps chat requests scoped to their provider and renders replies as text', async () => {
     const providers = [
       { key: 'openai_chat', name: 'ChatGPT / OpenAI', model: 'gpt-test', configured: true, enabled: true },
