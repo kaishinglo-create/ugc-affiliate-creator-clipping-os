@@ -13,16 +13,13 @@ globalThis.ownerCockpit = (() => {
     const control_container = document.querySelector('.owner-stop-control');
     const btn_deactivate = document.getElementById('stop-deactivate');
     const btn_activate = document.getElementById('stop-activate');
-    const btn_clear = document.getElementById('stop-clear');
 
-    if (control_container && btn_deactivate && btn_activate && btn_clear) {
+    if (control_container && btn_deactivate && btn_activate) {
       const is_active = data?.stop?.active === true;
       const is_inactive = data?.stop?.active === false;
-      const is_unknown = data?.stop?.active === undefined || data?.stop?.active === null;
 
       btn_deactivate.style.display = is_active ? 'inline-block' : 'none';
-      btn_activate.style.display = (is_inactive || is_unknown) ? 'inline-block' : 'none';
-      btn_clear.style.display = is_active ? 'inline-block' : 'none';
+      btn_activate.style.display = is_inactive ? 'inline-block' : 'none';
       control_container.hidden = false;
     }
   }
