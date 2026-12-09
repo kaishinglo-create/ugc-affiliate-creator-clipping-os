@@ -1,3 +1,7 @@
+## Media buffer atomic reservations — draft PR (not deployed)
+
+Implemented Prisma workspace-owned `MediaReservation` ledger and PostgreSQL migration with singleton 800 MB capacity, 40 MB/object, row lock, idempotency, RLS read isolation, guarded internal TS reservation function and isolated mocked tests. The database function is SECURITY DEFINER and intentionally has its PUBLIC EXECUTE revoked; production application role-specific grants and security review are mandatory before enablement. No upload, release, storage provisioning, automatic deletion or active quota counter reconciliation is implemented. No live migration executed. Automated CI and database concurrency/tenant-isolation tests still required. Vercel Git deployments remain disabled.
+
 ## PR #137 — no automatic Vercel deployments
 
 The owner keeps the previously pinned Vercel frontend deployment as a static existing release, but PR #137 and subsequent Git commits must not automatically deploy to Vercel. `vercel.json` now sets `git.deploymentEnabled=false`; CI and Render/Neon workflows remain unchanged. Vercel's historical rate-limit commit status cannot be erased retroactively and should not be mistaken for a failing code test. No production rollout, domain change, or new paid resource was performed by this PR.
