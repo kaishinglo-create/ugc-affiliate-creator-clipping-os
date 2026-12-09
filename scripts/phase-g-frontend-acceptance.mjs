@@ -22,7 +22,7 @@ const email = `phaseg-ui-${suffix}@example.test`;
 const password = `PhaseG-${suffix}-pw`;
 const slug = `phaseg-ui-${suffix}`;
 const tabs = [
-  ['overview', 'Overview'], ['radar', 'Product Radar'], ['creators', 'Creators'],
+  ['overview', 'Kommandozentrale'], ['radar', 'Product Radar'], ['creators', 'Creators'],
   ['campaigns', 'Campaigns'], ['scripts', 'Script Studio'], ['clipping', 'Clipping Studio'],
   ['youtube', 'YouTube Intelligence'], ['phaseg', 'Phase G Studio'], ['content', 'Content Factory'],
   ['calendar', 'Publishing Calendar'], ['analytics', 'Analytics & Revenue'], ['agents', 'Agent Control'],
@@ -126,7 +126,8 @@ try {
     await openView('campaigns');
     ok(await page.locator('[data-testid="h5-campaign-affiliate-links"]').count() === 1, 'campaign links panel missing');
     ok(await page.locator('[data-testid="h5-campaign-revenue-link"]').count() === 1, 'revenue cross-link missing');
-    ok(await page.locator('button.nav[data-view]').count() === 17, 'unexpected navigation inventory');
+    const navViews = await page.locator('button.nav[data-view]').evaluateAll(nodes => nodes.map(node => node.dataset.view).sort());
+    ok(JSON.stringify(navViews) === JSON.stringify(["agent-browser","agents","ai-chat","analytics","api-integrations","assets","audit","business","calendar","campaigns","clipping","content","creators","decisions","help","integrations","jobs","kdp","knowledge","overview","phaseg","radar","risks","scripts","setup","strategy","system","youtube"]), 'unexpected navigation inventory: ' + navViews.join(', '));
   });
   await check('23 no browser page errors during full tab tour', async () => {
     ok(consoleErrors.length === 0, `${consoleErrors.length} error(s): ${consoleErrors[0] || ''}`);
