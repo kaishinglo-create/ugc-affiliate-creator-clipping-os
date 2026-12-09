@@ -1540,7 +1540,7 @@ async function wireEvents() {
         try {
           const result = await api("/api/security/kill-switch/activate", { method: "POST", body: JSON.stringify({ reason: "owner_activation" }) });
           if (state.user && state.workspaceId) {
-            const [stop] = await api("/api/security/kill-switch");
+            const stop = await api("/api/security/kill-switch");
             // Store complete validated STOP object; dashboard reads data.stop.active
             state.data.ownerSnapshot = { workspaceId: state.workspaceId, stop, status: state.data.ownerSnapshot.status, summary: state.data.ownerSnapshot.summary, incidents: state.data.ownerSnapshot.incidents, operations: state.data.ownerSnapshot.operations };
           }
@@ -1555,7 +1555,7 @@ async function wireEvents() {
         try {
           const result = await api("/api/security/kill-switch/deactivate", { method: "POST", body: JSON.stringify({ reason: "owner_deactivation" }) });
           if (state.user && state.workspaceId) {
-            const [stop] = await api("/api/security/kill-switch");
+            const stop = await api("/api/security/kill-switch");
             // Store complete validated STOP object; dashboard reads data.stop.active
             state.data.ownerSnapshot = { workspaceId: state.workspaceId, stop, status: state.data.ownerSnapshot.status, summary: state.data.ownerSnapshot.summary, incidents: state.data.ownerSnapshot.incidents, operations: state.data.ownerSnapshot.operations };
           }
