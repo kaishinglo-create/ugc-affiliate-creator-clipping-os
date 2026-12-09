@@ -18,9 +18,9 @@ globalThis.ownerCockpit = (() => {
       const is_active = data?.stop?.active === true;
       const is_inactive = data?.stop?.active === false;
 
-      btn_deactivate.style.display = is_active ? 'inline-block' : 'none';
-      btn_activate.style.display = is_inactive ? 'inline-block' : 'none';
-      control_container.hidden = false;
+      btn_deactivate.hidden = !is_active;
+      btn_activate.hidden = !is_inactive;
+      control_container.hidden = !(is_active || is_inactive);
     }
   }
   function bind() {
