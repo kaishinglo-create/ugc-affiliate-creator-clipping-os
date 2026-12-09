@@ -267,6 +267,7 @@ enum JobStatus {
 }
 
 enum JobType {
+  CLIPFORGE_RENDER
   WORKFLOW_RUN
   AGENT_TASK
   CONTENT_DISCOVERY
