@@ -129,13 +129,17 @@ function createHarness(responses: Responses = {}) {
   for (const id of ['page', 'auth-container', 'radar-count', 'profile-name', 'profile-detail', 'profile-avatar', 'control-link', 'live-badge', 'crumb', 'sidebar', 'toast', 'modal', 'modal-body', 'menu', 'help', 'close']) {
     ensure(id, id === 'toast' ? 'DIV' : 'DIV', id === 'radar-count' ? { hidden: '' } : {});
   }
-  const navs = ['overview', 'radar', 'creators', 'campaigns', 'scripts', 'clipping', 'youtube', 'content', 'calendar', 'analytics', 'integrations', 'api-integrations', 'agent-browser'].map((view) => new StubElement('', 'BUTTON', { class: 'nav', 'data-view': view }));
+  const navs = Array.from(indexSource.matchAll(/<button\b([^>]*\bclass="[^"]*\bnav\b[^"]*"[^>]*)>/g))
+    .map((match) => parseAttrs(match[1]))
+    .filter((attrs) => Boolean(attrs['data-view']))
+    .map((attrs) => new StubElement('', 'BUTTON', attrs));
   const profile = new StubElement('', 'DIV', { class: 'profile' });
 
   htmlRegistry(indexSource);
   const documentStub: any = {
     getElementById(id: string): any { return elements.get(id) || null; },
     body: {
+      dataset: {} as Record<string, string>,
       get innerHTML() { return ''; },
       set innerHTML(_value: string) { throw new Error('document.body.innerHTML must not be replaced'); },
     },
@@ -193,13 +197,15 @@ function createHarness(responses: Responses = {}) {
 
   const context = createContext({
     document: documentStub,
-    window: { location: { reload: () => { reloads += 1; } } },
+    window: { location: { reload: () => { reloads += 1; } }, innerWidth: 1440 },
     localStorage,
+    sessionStorage: localStorage,
     fetch: fetchMock,
     FormData: FormDataStub,
     FileReader: FileReaderStub,
     URL,
     Blob,
+    Intl,
     setTimeout: () => 0,
     clearTimeout: () => {},
     console,
@@ -328,7 +334,9 @@ describe('frontend controls regression', () => {
     expect(indexSource).toContain('id="radar-count"');
     expect(indexSource).toContain('id="auth-container"');
     expect(indexSource).not.toContain('Local workspace');
-    expect(indexSource).toContain('id="control-link"');
+    // The cockpit moved control access to a routed button while preserving the API status hook.
+    expect(indexSource).toContain('data-view="system"');
+    expect(appSource).toContain('function updateControlLink()');
   });
 
   it('has one analytics branch, one saveEntry and honest auth/profile markup', () => {
@@ -352,7 +360,8 @@ describe('frontend controls regression', () => {
   });
 
   it('does not imply live rights or a live data feed from UI badges/actions', () => {
-    expect(indexSource).toContain('● WORKSPACE DATA');
+    expect(indexSource).toContain('id="live-badge"');
+    expect(dashboardSource).toContain('WORKSPACE LIVE');
     expect(appSource).toContain("'● WORKSPACE DATA'");
     expect(appSource).toContain('operator assertion, not as proof of verified rights');
     expect(appSource).toContain('Auto clip ranking sends no highlights and returns an empty ranking');
