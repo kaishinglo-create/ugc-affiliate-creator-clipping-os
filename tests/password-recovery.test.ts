@@ -66,7 +66,7 @@ describe('password recovery — isolated fail-closed flow', () => {
     expect(sent[0].to).toEqual([email]);
     const resetLink = sent[0].text.match(/https:\/\/\S+/)?.[0];
     expect(resetLink).toBeDefined();
-    const token = new URL(resetLink!).searchParams.get('token')!;
+    const token = new URLSearchParams(new URL(resetLink!).hash.slice(1)).get('resetToken')!;
     expect(token).toMatch(/^[a-f0-9]{64}$/);
     const record = await prisma.passwordResetToken.findUnique({
       where: { tokenHash: createHash('sha256').update(token).digest('hex') },
