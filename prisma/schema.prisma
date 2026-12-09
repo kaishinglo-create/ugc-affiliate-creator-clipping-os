@@ -21,7 +21,8 @@ model User {
 
 model PasswordResetToken {
   id            String     @id @default(cuid())
-  userId        String     @default("")
+  userId        String
+  user          User       @relation(fields: [userId], references: [id], onDelete: Cascade)
   tokenHash     String     @unique
   createdAt     DateTime   @default(now())
   expiresAt     DateTime
