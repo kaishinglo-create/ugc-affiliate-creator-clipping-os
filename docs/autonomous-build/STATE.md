@@ -1,3 +1,7 @@
+## Hybrid media archive — CI pending
+
+PR #136 merged. Owner permits optional USB archive; compute stays cloud-only. Added design and pure buffer capacity preflight with eight test cases. No storage provisioning, atomic reservations, device sync or deletion implemented. No live changes.
+
 ## 2026-12-09 — ClipForge inert draft creation (DRAFT / CI_PENDING)
 
 PR #136 previous head 2d68652 CI passed. Added internal workspace-scoped asset lookup and deterministic idempotent job upsert in WAITING_FOR_APPROVAL, STOP and kill switch checks. Four mocked tests added. No HTTP route, approval creation, dispatch, trusted cost/rights verification or live migration. New head CI pending.
