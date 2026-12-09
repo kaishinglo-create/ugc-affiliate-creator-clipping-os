@@ -60,7 +60,7 @@ test('API Integration Center renders real provider data without secrets', async 
     await expect(page.locator('#login')).toBeHidden();
     // boot() finishes with an async loadView('overview') that can replace the
     // DOM after a nav click. Wait until that initial load has settled.
-    await expect(page.locator('#crumb')).toHaveText('Overview');
+    await expect(page.locator('#crumb')).toHaveText('Kommandozentrale');
     await page.waitForLoadState('networkidle');
 
     const nav = page.locator('button.nav[data-view="api-integrations"]');
