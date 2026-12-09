@@ -33,7 +33,7 @@ export async function reserveMediaBuffer(
     assertStopClear('media.reserve');
     const rows = await tx.$queryRaw<MediaBufferReservation[]>`
       SELECT "reservationId", "reservedBytes"
-      FROM reserve_media_buffer(${workspaceId}, ${idempotencyKey}, ${bytes})
+      FROM public.reserve_media_buffer(${workspaceId}::text, ${idempotencyKey}::text, ${bytes}::integer)
     `;
     if (rows.length !== 1 || typeof rows[0]?.reservationId !== 'string' ||
         rows[0]?.reservedBytes !== bytes) throw new Error('MEDIA_QUOTA_UNKNOWN');
