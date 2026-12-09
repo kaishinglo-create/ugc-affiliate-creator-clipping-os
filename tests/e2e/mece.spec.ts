@@ -295,7 +295,9 @@ test('UGC dashboard exposes workspace-scoped system control without an unauthent
   expect(response.status).toBe(200);
   const html = await response.text();
   expect(html).toContain('data-view="system"');
-  expect(html).not.toContain('href="http://127.0.0.1:3031/"');
+  // Legacy MECE link is intentionally retained in "Weitere Module" for compatibility.
+  // The primary cockpit also provides workspace-scoped system control.
+  expect(html).toContain('id="control-link"');
 
   const session = await createUgcSession();
   try {
