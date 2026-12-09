@@ -1,3 +1,7 @@
+## 2026-12-09 — ClipForge health adapter (DRAFT / CI_PENDING)
+
+Render free service v0.12.0 externally verified: health OK, root and project API 403. Added disabled-by-default health-only adapter and unit tests. No production API, credentials, publishing, STOP changes or deployment of UGC OS. Tests not yet executed. Authenticated gateway, workspace isolation and render acceptance remain open.
+
 ## 2026-12-08 — PR #115 P0 regression repair (DRAFT / CI_PENDING)
 
 Restored all 17 legacy navigation targets and radar-count in the grouped shell; reused app.js authentication, API and routing instead of duplicate dashboard runtime. Added read-only cockpit status, exception summary, assistant toggle, responsive CSS and regression tests. No backend changes, no STOP mutation, no P1–P3, no merge or deployment authorized. Prior CI 546/550 is historical for e08b5a0 only. Current full CI, browser acceptance, design screenshots, MECE/RLS and two isolated qa:full runs remain unverified. Local uncommitted reports not available. Final P0 acceptance BLOCKED pending evidence.
