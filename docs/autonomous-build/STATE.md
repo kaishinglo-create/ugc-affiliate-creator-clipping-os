@@ -1,3 +1,7 @@
+## 2026-12-09 — ClipForge production policy prerequisite (DRAFT / CI_PENDING)
+
+PR #133 merged; historical CI 578/578. New policy checks trusted workspace, approval, zero estimated cost, verified free entitlement, no paid fallback, asset rights and STOP. Pure policy only, not wired to database or external gateway. No production authorization, secrets, deployment or STOP changes. New tests pending CI.
+
 ## 2026-12-09 — ClipForge health adapter (DRAFT / CI_PENDING)
 
 Render free service v0.12.0 externally verified: health OK, root and project API 403. Added disabled-by-default health-only adapter and unit tests. No production API, credentials, publishing, STOP changes or deployment of UGC OS. Tests not yet executed. Authenticated gateway, workspace isolation and render acceptance remain open.
