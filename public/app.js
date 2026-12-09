@@ -1683,7 +1683,8 @@ async function wireEvents() {
     const controlLink = target && target.closest ? target.closest("#control-link") : null;
     if (controlLink && controlLink.dataset.controlLink !== "verified") { e.preventDefault(); return; }
     const v = target && target.closest ? target.closest("[data-view]") : null;
-    if (v) { e.preventDefault(); await loadView(v.dataset.view); return; }
+    // body[data-view] is a CSS state marker, not a navigation control.
+    if (v && v !== document.body) { e.preventDefault(); await loadView(v.dataset.view); return; }
     const a = target && target.closest ? target.closest("[data-action]") : null;
     if (!a) return;
     const name = a.dataset.action;
