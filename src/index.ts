@@ -19,7 +19,7 @@ import { REPORT_AGENTS, type ReportAgentKey } from './agent-registry.js';
 import { readAffiliateMonitoring, readFinancialReport } from './report-agents.js';
 import { chatInput, ChatProviderError, sendProviderChat } from './chat-providers.js';
 import { executeManualAgentTask, manualAgentAction } from './manual-agent-tasks.js';
-import { hashPassword, verifyPassword, createSession, verifySession, sessionCookieHeader, readSessionCookie, revokeSession } from '../lib/auth.js';
+import { hashPassword, verifyPassword, createSession, verifySession, sessionCookieHeader, readSessionCookie, revokeSession, generateResetToken, verifyResetToken, updatePassword } from '../lib/auth.js';
 import {
   appendUtm,
   isAffiliatePayoutAction,
@@ -210,6 +210,55 @@ app.post('/api/auth/logout', async (req, reply) => {
   const session = await verifySession(cookie);
   if (session) await revokeSession(session.sessionId);
   reply.header('set-cookie', 'ugc_session=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0');
+  return { ok: true };
+});
+
+app.post('/api/auth/forgot', { config: { rateLimit: { max: 3, timeWindow: '1 minute' } } }, async (req, reply) => {
+  const { email } = req.body as { email: string };
+
+  // Account enumeration protection: always respond the same way
+  // whether the email exists or not, to prevent mailbox enumeration
+  const user = await prisma.user.findUnique({ where: { email } });
+
+  // Generate reset token (fails closed if not configured)
+  try {
+    const rawToken = await generateResetToken(user?.id);
+
+    // Send reset link via email (fail closed if SMTP not configured)
+    if (!process.env.SMTP_HOST) {
+      return reply.code(503).send({ error: 'EMAIL_NOT_CONFIGURED' });
+    }
+
+    const resetUrl = `${process.env.PUBLIC_URL || 'http://localhost:5173'}/reset-password?token=${rawToken}`;
+
+    // In a full implementation, send via SMTP here
+    // await sendEmail(email, 'Password Reset', resetUrl);
+
+    // Always respond the same way to prevent enumeration
+    return { ok: true };
+  } catch (error) {
+    if (error.message === 'PASSWORD_RESET_NOT_CONFIGURED') {
+      return reply.code(503).send({ error: 'PASSWORD_RESET_NOT_CONFIGURED' });
+    }
+    return reply.code(500).send({ error: 'INTERNAL_ERROR' });
+  }
+});
+
+app.post('/api/auth/reset', { config: { rateLimit: { max: 5, timeWindow: '1 minute' } } }, async (req, reply) => {
+  const { token, password } = req.body as { token: string; password: string };
+
+  // Verify token and consume it atomically
+  const userId = await verifyResetToken(token);
+  if (!userId) return reply.code(400).send({ error: 'INVALID_OR_EXPIRED_TOKEN' });
+
+  // Validate password length (minimum 10 characters)
+  if (password.length < 10) {
+    return reply.code(400).send({ error: 'PASSWORD_TOO_SHORT' });
+  }
+
+  // Update password
+  await updatePassword(userId, password);
+
   return { ok: true };
 });
 
@@ -1261,7 +1310,7 @@ app.get('/api/orchestrator/summary', async (req, reply) => {
 
 // Security
 app.get('/api/security/kill-switch', async (req, reply) => {
-  const ctx = await requireAuthWorkspace(req, reply);
+  const ctx = await requireOperatorRole(req, reply);
   if (!ctx) return;
   const { isKillSwitchActive } = await import('../lib/security.js');
   const active = await withWorkspaceTransaction(ctx.workspaceId, (tx: any) => isKillSwitchActive(ctx.workspaceId, tx));
@@ -1269,7 +1318,7 @@ app.get('/api/security/kill-switch', async (req, reply) => {
 });
 
 app.post('/api/security/kill-switch/activate', async (req, reply) => {
-  const ctx = await requireAuthWorkspace(req, reply);
+  const ctx = await requireOperatorRole(req, reply);
   if (!ctx) return;
   const body = (req.body ?? {}) as any;
   const reason = String(body.reason ?? 'manual').slice(0, 500);
@@ -1280,7 +1329,7 @@ app.post('/api/security/kill-switch/activate', async (req, reply) => {
 });
 
 app.post('/api/security/kill-switch/deactivate', async (req, reply) => {
-  const ctx = await requireAuthWorkspace(req, reply);
+  const ctx = await requireOperatorRole(req, reply);
   if (!ctx) return;
   const { deactivateKillSwitch, logSecurityEvent } = await import('../lib/security.js');
   await withWorkspaceTransaction(ctx.workspaceId, (tx: any) => deactivateKillSwitch(ctx.workspaceId, tx));
