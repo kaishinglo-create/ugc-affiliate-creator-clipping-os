@@ -144,6 +144,7 @@ function transitionAllowed(from: string, to: string): boolean {
 }
 
 export async function createJob(input: CreateJobInput, transaction?: any): Promise<any> {
+  if (String(input.type) === 'CLIPFORGE_RENDER') throw new Error('CLIPFORGE_DISPATCH_DISABLED');
   const create = async (tx: any) => {
     if (input.idempotencyKey) {
       const existing = await tx.job.findUnique({
@@ -281,6 +282,7 @@ export async function claimDueJobs(workspaceId: string, workerId: string, opts: 
         FROM "Job" AS k
         WHERE k."workspaceId" = ${workspaceId}
           AND (${typeFilter} = '' OR k."type"::text = ANY (string_to_array(${typeFilter}, ',')))
+          AND k."type"::text <> 'CLIPFORGE_RENDER'
           AND k."status"::text IN ('QUEUED', 'RETRY_WAIT')
           AND k."runAt" <= ${now}
           AND (k."leaseExpiresAt" IS NULL OR k."leaseExpiresAt" < ${now})
