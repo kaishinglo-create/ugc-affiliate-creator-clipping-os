@@ -293,6 +293,7 @@ async function loadView(view) {
   }
   state.view = view;
   const workspace = state.workspaceId;
+  const requestView = view;
   state.loading = true;
   state.error = null;
   render();
@@ -423,8 +424,9 @@ async function loadView(view) {
         view === "overview" ? read("/api/agents") : Promise.resolve(null),
         view === "overview" ? read("/api/agent-tasks") : Promise.resolve(null)
       ]);
-      if (state.user && workspace === state.workspaceId) state.data.ownerSnapshot = { workspaceId: workspace, stop, status, summary, incidents, operations, revenue, agents, agentTasks };
+      if (state.user && workspace === state.workspaceId && state.view === requestView) state.data.ownerSnapshot = { workspaceId: workspace, stop, status, summary, incidents, operations, revenue, agents, agentTasks };
     }
+    if (state.view !== requestView || workspace !== state.workspaceId || !state.user) return;
     state.loading = false;
     render();
   }
