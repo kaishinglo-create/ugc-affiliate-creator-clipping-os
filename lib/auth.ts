@@ -77,3 +77,42 @@ export function readSessionCookie(req: any) {
 export async function resolveMembership(userId: string, workspaceId: string) {
   return prisma.membership.findUnique({ where: { userId_workspaceId: { userId, workspaceId } } });
 }
+
+
+/** Reset tokens are enabled explicitly, never by default. */
+export async function generateResetToken(userId: string): Promise<string> {
+  if (process.env.RESET_PASSWORD_ENABLED !== 'true') throw new Error('PASSWORD_RESET_NOT_CONFIGURED');
+  const rawToken = randomBytes(32).toString('hex');
+  await prisma.passwordResetToken.create({
+    data: {
+      userId,
+      tokenHash: hashToken(rawToken),
+      expiresAt: new Date(Date.now() + 30 * 60 * 1000),
+      used: false,
+    },
+  });
+  return rawToken;
+}
+
+/** Consume a single-use token and replace the password atomically.
+ * The conditional update rejects concurrent token consumption. All existing
+ * sessions and outstanding reset tokens are invalidated with the password change.
+ */
+export async function resetPasswordWithToken(token: string, password: string): Promise<boolean> {
+  if (process.env.RESET_PASSWORD_ENABLED !== 'true') throw new Error('PASSWORD_RESET_NOT_CONFIGURED');
+  if (!/^[a-f0-9]{64}$/.test(token) || password.length < 10 || password.length > 200) return false;
+  const passwordHash = await hashPassword(password);
+  return prisma.$transaction(async (tx) => {
+    const record = await tx.passwordResetToken.findUnique({ where: { tokenHash: hashToken(token) } });
+    if (!record || record.used || record.expiresAt.getTime() <= Date.now()) return false;
+    const consumed = await tx.passwordResetToken.updateMany({
+      where: { id: record.id, used: false, expiresAt: { gt: new Date() } },
+      data: { used: true },
+    });
+    if (consumed.count !== 1) return false;
+    await tx.user.update({ where: { id: record.userId }, data: { passwordHash } });
+    await tx.session.deleteMany({ where: { userId: record.userId } });
+    await tx.passwordResetToken.updateMany({ where: { userId: record.userId, used: false }, data: { used: true } });
+    return true;
+  });
+}
