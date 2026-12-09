@@ -198,7 +198,7 @@ globalThis.ownerCockpit = (() => {
       '<div class="panel-actions"><button class="btn" data-view="strategy">Ziele öffnen</button></div></section>';
 
     return '<section class="owner-command">' +
-      '<div class="heading owner-command-heading"><div class="sub">Heute im Überblick · verifizierte Workspace-Daten</div><button class="btn ghost" data-action="refresh" aria-label="Aktualisieren">↻ Aktualisieren</button></div>' +
+      '<div class="heading owner-command-heading"><h1 class="sr-only">Kommandozentrale</h1><div class="sub">Heute im Überblick · verifizierte Workspace-Daten</div><button class="btn ghost" data-action="refresh" aria-label="Aktualisieren">↻ Aktualisieren</button></div>' +
       kpis +
       '<div class="owner-command-row"><section class="panel"><h2><span class="panel-icon" aria-hidden="true">⌁</span> Geschäftsentwicklung</h2><div class="sub">Erfasste Affiliate-Provisionen (gesamt, nicht MTD): '+esc(revenue.text)+' · '+esc(revenue.note)+'</div>'+chart+'<div class="panel-actions"><button class="btn" data-view="analytics">Analysen öffnen</button></div></section>'+exceptionHtml+'</div>' +
       '<div class="owner-command-row row-decisions">'+decisions+businesses+'</div>' +
