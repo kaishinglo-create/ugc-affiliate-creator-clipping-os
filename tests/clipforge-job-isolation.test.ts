@@ -21,14 +21,14 @@ describe('ClipForge reserved job isolation', () => {
     expect(res.statusCode).toBeLessThan(300);
     const ws = res.json().workspace.id;
     try {
-      const reserved = await withWorkspaceTransaction(ws, tx => tx.job.create({ data: {
+      const reserved = await withWorkspaceTransaction<{ id: string }>(ws, tx => tx.job.create({ data: {
         workspaceId: ws, type: 'CLIPFORGE_RENDER', category: 'clipforge', payload: {}, priority: 100,
       } }));
       const normal = await createJob({ workspaceId: ws, type: 'WORKFLOW_RUN', payload: {} });
       const claimed = await claimDueJobs(ws, 'generic', { limit: 10 });
       expect(claimed.map(j => j.id)).toEqual([normal.id]);
       expect(await claimDueJobs(ws, 'explicit', { types: ['CLIPFORGE_RENDER' as JobTypeValue] })).toEqual([]);
-      const unchanged = await withWorkspaceTransaction(ws, tx => tx.job.findFirst({ where: { id: reserved.id, workspaceId: ws } }));
+      const unchanged = await withWorkspaceTransaction<{ status: string; attempts: number } | null>(ws, tx => tx.job.findFirst({ where: { id: reserved.id, workspaceId: ws } }));
       expect(unchanged?.status).toBe('QUEUED');
       expect(unchanged?.attempts).toBe(0);
     } finally {
