@@ -1,3 +1,7 @@
+## Media quota lock verification — CI pending
+
+PR #138 merged with passing CI. Added independent PostgreSQL transactions to verify contention on the singleton quota row and rollback cleanup. This is a lock-level test, not yet an end-to-end concurrent reservation RPC test under a distinct runtime role. No live migration, provider reconciliation or deployment.
+
 ## Media buffer atomic reservations — draft PR (not deployed)
 
 Implemented Prisma workspace-owned `MediaReservation` ledger and PostgreSQL migration with singleton 800 MB capacity, 40 MB/object, row lock, idempotency, RLS read isolation, guarded internal TS reservation function and isolated mocked tests. The database function is SECURITY DEFINER and intentionally has its PUBLIC EXECUTE revoked; production application role-specific grants and security review are mandatory before enablement. No upload, release, storage provisioning, automatic deletion or active quota counter reconciliation is implemented. No live migration executed. Automated CI and database concurrency/tenant-isolation tests still required. Vercel Git deployments remain disabled.
