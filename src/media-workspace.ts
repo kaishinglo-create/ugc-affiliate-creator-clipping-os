@@ -1,5 +1,5 @@
 /** Workspace-scoped media scratch paths and client-safe error/projection helpers. */
-import { existsSync, realpathSync } from 'node:fs';
+import { existsSync, lstatSync, realpathSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { isAbsolute, join, resolve, sep } from 'node:path';
 import { redactText } from '../lib/redaction.js';
@@ -51,6 +51,17 @@ export function assertWorkspaceMediaPath(workspaceId: string, raw: unknown): str
     }
   } else {
     throw Object.assign(new Error('INVALID_MEDIA_NAME'), { statusCode: 400 });
+  }
+  // The workspace root and shared media directory must not themselves be
+  // symlinks. The configured scratch base may legitimately be a symlink.
+  for (const directory of [resolve(root, '..'), root]) {
+    try {
+      if (!lstatSync(directory).isDirectory()) {
+        throw Object.assign(new Error('INVALID_MEDIA_NAME'), { statusCode: 400 });
+      }
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
+    }
   }
   // An existing target is resolved with realpath for both basenames and
   // absolute inputs: a symlink inside the root must not read outside it.
