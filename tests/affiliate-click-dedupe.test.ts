@@ -83,6 +83,21 @@ describe('affiliate click dedupe', () => {
     expect((other as any).workspaceId).toBe(b.workspaceId);
   });
 
+  it('returns 409 when key points to record without externalEventId and externalEventId points to another record', async () => {
+    const a = await signup();
+    const headers = { cookie: a.cookie, 'x-workspace-id': a.workspaceId };
+
+    const r1 = await app.inject({ method: 'POST', url: '/api/analytics/clicks', headers, payload: { contentId: 'c1', offerId: 'o1', idempotencyKey: 'k-noext' } });
+    expect(r1.statusCode).toBe(201);
+    expect(r1.json().click.externalEventId).toBeNull();
+    const r2 = await app.inject({ method: 'POST', url: '/api/analytics/clicks', headers, payload: { contentId: 'c1', offerId: 'o1', idempotencyKey: 'k-withext', externalEventId: 'evt-owned' } });
+    expect(r2.statusCode).toBe(201);
+
+    // combined request: key resolves to first record, externalEventId resolves to second => 409
+    const conflict = await app.inject({ method: 'POST', url: '/api/analytics/clicks', headers, payload: { contentId: 'c1', offerId: 'o1', idempotencyKey: 'k-noext', externalEventId: 'evt-owned' } });
+    expect(conflict.statusCode).toBe(409);
+  });
+
   it('returns 409 when idempotencyKey and externalEventId resolve to different existing records', async () => {
     const a = await signup();
     const headers = { cookie: a.cookie, 'x-workspace-id': a.workspaceId };

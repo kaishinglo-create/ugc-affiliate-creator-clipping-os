@@ -594,19 +594,19 @@ app.post('/api/analytics/clicks', async (req, reply) => {
     return false;
   };
 
-  if (data.idempotencyKey) {
-    const existing = await withWorkspaceTransaction(ctx.workspaceId, (tx: any) => tx.affiliateClick.findUnique({ where: { workspaceId_idempotencyKey: { workspaceId: ctx.workspaceId, idempotencyKey: String(data.idempotencyKey) } } }));
-    if (existing) {
-      if (conflictsClick(existing)) return reply.code(409).send({ error: 'CONFLICTING_CLICK_PAYLOAD', code: 'CONFLICTING_CLICK_PAYLOAD' });
-      reply.code(200).send({ click: existing, duplicate: true }); return;
-    }
+  const byKey: any = data.idempotencyKey
+    ? await withWorkspaceTransaction(ctx.workspaceId, (tx: any) => tx.affiliateClick.findUnique({ where: { workspaceId_idempotencyKey: { workspaceId: ctx.workspaceId, idempotencyKey: String(data.idempotencyKey) } } }))
+    : null;
+  const byExt: any = data.externalEventId
+    ? await withWorkspaceTransaction(ctx.workspaceId, (tx: any) => tx.affiliateClick.findFirst({ where: { workspaceId: ctx.workspaceId, externalEventId: String(data.externalEventId) } }))
+    : null;
+  if (byKey && byExt && String(byKey.id) !== String(byExt.id)) {
+    return reply.code(409).send({ error: 'CONFLICTING_CLICK_PAYLOAD', code: 'CONFLICTING_CLICK_PAYLOAD' });
   }
-  if (data.externalEventId) {
-    const existing = await withWorkspaceTransaction(ctx.workspaceId, (tx: any) => tx.affiliateClick.findFirst({ where: { workspaceId: ctx.workspaceId, externalEventId: String(data.externalEventId) } }));
-    if (existing) {
-      if (conflictsClick(existing)) return reply.code(409).send({ error: 'CONFLICTING_CLICK_PAYLOAD', code: 'CONFLICTING_CLICK_PAYLOAD' });
-      reply.code(200).send({ click: existing, duplicate: true }); return;
-    }
+  const existing = byKey ?? byExt;
+  if (existing) {
+    if (conflictsClick(existing)) return reply.code(409).send({ error: 'CONFLICTING_CLICK_PAYLOAD', code: 'CONFLICTING_CLICK_PAYLOAD' });
+    reply.code(200).send({ click: existing, duplicate: true }); return;
   }
   try {
     const click = await withWorkspaceTransaction(ctx.workspaceId, (tx: any) => tx.affiliateClick.create({ data }));
