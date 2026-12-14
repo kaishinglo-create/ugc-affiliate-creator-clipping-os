@@ -614,16 +614,19 @@ app.post('/api/analytics/clicks', async (req, reply) => {
     return;
   } catch (error: any) {
     if (error?.code === 'P2002' && (data.idempotencyKey || data.externalEventId)) {
-      const existing = await withWorkspaceTransaction(ctx.workspaceId, async (tx: any) => {
-        if (data.idempotencyKey) {
-          const byKey = await tx.affiliateClick.findUnique({ where: { workspaceId_idempotencyKey: { workspaceId: ctx.workspaceId, idempotencyKey: String(data.idempotencyKey) } } });
-          if (byKey) return byKey;
-        }
-        if (data.externalEventId) {
-          return tx.affiliateClick.findFirst({ where: { workspaceId: ctx.workspaceId, externalEventId: String(data.externalEventId) } });
-        }
-        return null;
+      const { byKey, byExt } = await withWorkspaceTransaction(ctx.workspaceId, async (tx: any) => {
+        const byKey = data.idempotencyKey
+          ? await tx.affiliateClick.findUnique({ where: { workspaceId_idempotencyKey: { workspaceId: ctx.workspaceId, idempotencyKey: String(data.idempotencyKey) } } })
+          : null;
+        const byExt = data.externalEventId
+          ? await tx.affiliateClick.findFirst({ where: { workspaceId: ctx.workspaceId, externalEventId: String(data.externalEventId) } })
+          : null;
+        return { byKey, byExt };
       });
+      if (byKey && byExt && String(byKey.id) !== String(byExt.id)) {
+        return reply.code(409).send({ error: 'CONFLICTING_CLICK_PAYLOAD', code: 'CONFLICTING_CLICK_PAYLOAD' });
+      }
+      const existing = byKey ?? byExt;
       if (existing) {
         if (conflictsClick(existing)) return reply.code(409).send({ error: 'CONFLICTING_CLICK_PAYLOAD', code: 'CONFLICTING_CLICK_PAYLOAD' });
         reply.code(200).send({ click: existing, duplicate: true }); return;

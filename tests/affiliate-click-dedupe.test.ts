@@ -83,6 +83,36 @@ describe('affiliate click dedupe', () => {
     expect((other as any).workspaceId).toBe(b.workspaceId);
   });
 
+  it('returns 409 when idempotencyKey and externalEventId resolve to different existing records', async () => {
+    const a = await signup();
+    const headers = { cookie: a.cookie, 'x-workspace-id': a.workspaceId };
+
+    const r1 = await app.inject({ method: 'POST', url: '/api/analytics/clicks', headers, payload: { contentId: 'c1', offerId: 'o1', idempotencyKey: 'k-a', externalEventId: 'evt-a' } });
+    expect(r1.statusCode).toBe(201);
+    const r2 = await app.inject({ method: 'POST', url: '/api/analytics/clicks', headers, payload: { contentId: 'c1', offerId: 'o1', idempotencyKey: 'k-b', externalEventId: 'evt-b' } });
+    expect(r2.statusCode).toBe(201);
+
+    // key from A + externalEventId from B => different existing records
+    const conflict = await app.inject({ method: 'POST', url: '/api/analytics/clicks', headers, payload: { contentId: 'c1', offerId: 'o1', idempotencyKey: 'k-a', externalEventId: 'evt-b' } });
+    expect(conflict.statusCode).toBe(409);
+  });
+
+  it('handles concurrent requests with same externalEventId and different idempotencyKeys', async () => {
+    const a = await signup();
+    const headers = { cookie: a.cookie, 'x-workspace-id': a.workspaceId };
+    const ext = `race-ext-${randomUUID()}`;
+
+    const [r1, r2] = await Promise.all([
+      app.inject({ method: 'POST', url: '/api/analytics/clicks', headers, payload: { contentId: 'c1', offerId: 'o1', idempotencyKey: 'k-race-1', externalEventId: ext } }),
+      app.inject({ method: 'POST', url: '/api/analytics/clicks', headers, payload: { contentId: 'c1', offerId: 'o1', idempotencyKey: 'k-race-2', externalEventId: ext } }),
+    ]);
+    const codes = [r1.statusCode, r2.statusCode].sort();
+    expect(codes).toEqual([200, 201]);
+    expect(r1.json().click?.id).toBe(r2.json().click?.id);
+    const rows = await withWorkspaceTransaction(a.workspaceId, (tx) => tx.affiliateClick.findMany({ where: { workspaceId: a.workspaceId, externalEventId: ext } }));
+    expect(rows).toHaveLength(1);
+  });
+
   it('handles concurrent same-event requests (real PG race)', async () => {
     const a = await signup();
     const headers = { cookie: a.cookie, 'x-workspace-id': a.workspaceId };
