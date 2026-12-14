@@ -168,7 +168,7 @@ async function main() {
     await adminTemp.connect();
     await adminTemp.query(`GRANT USAGE ON SCHEMA public TO "${APP_USER}"`);
     await adminTemp.query(`GRANT SELECT, INSERT ON TABLE "Workspace" TO "${APP_USER}"`);
-    await adminTemp.end();
+    await adminTemp.query(`GRANT SELECT, INSERT ON TABLE "KillSwitch" TO "${APP_USER}"`);
 
     // negative constraint test (must fail because of constraint, not privilege)
     let constraintRejected = false;
@@ -198,14 +198,17 @@ async function main() {
     }
     console.log(JSON.stringify({ status: 'OK', check: 'unique_constraints', standaloneUniques, uniqueIndexes }));
 
-    // RLS actual enforcement under non-superuser (not just count)
-    // Use a workspace-scoped table that exists post-migrations.
+    // RLS actual enforcement under non-superuser on a workspace-scoped, RLS-enabled table.
+    const rlsTable = 'KillSwitch';
+    await adminTemp.query(`INSERT INTO "KillSwitch" (id, "workspaceId", active, reason, "createdAt", "updatedAt") VALUES ('ks_rls_test', 'ws_upgrade_test', false, 'rls-test', NOW(), NOW()) ON CONFLICT ("workspaceId") DO NOTHING`);
+    await adminTemp.end();
+
     await app.query(`select set_config('app.current_workspace_id', 'ws_upgrade_test', true)`);
-    const wsVisible = (await app.query(`SELECT count(*)::int as n FROM "Workspace" WHERE id='ws_upgrade_test'`)).rows[0].n;
+    const wsVisible = (await app.query(`SELECT count(*)::int as n FROM "KillSwitch" WHERE "workspaceId"='ws_upgrade_test'`)).rows[0].n;
     await app.query(`select set_config('app.current_workspace_id', 'ws_other', true)`);
-    const wsHidden = (await app.query(`SELECT count(*)::int as n FROM "Workspace" WHERE id='ws_upgrade_test'`)).rows[0].n;
-    if (!(wsVisible >= 1 && wsHidden === 0)) throw new Error(`RLS_ENFORCEMENT_FAILED visible=${wsVisible} hidden=${wsHidden}`);
-    console.log(JSON.stringify({ status: 'OK', check: 'rls_enforced_non_superuser', wsVisible, wsHidden }));
+    const wsHidden = (await app.query(`SELECT count(*)::int as n FROM "KillSwitch" WHERE "workspaceId"='ws_upgrade_test'`)).rows[0].n;
+    if (!(wsVisible >= 1 && wsHidden === 0)) throw new Error(`RLS_ENFORCEMENT_FAILED table=${rlsTable} visible=${wsVisible} hidden=${wsHidden}`);
+    console.log(JSON.stringify({ status: 'OK', check: 'rls_enforced_non_superuser', table: rlsTable, wsVisible, wsHidden }));
     await app.end();
 
     // backup/restore roundtrip
@@ -227,7 +230,7 @@ async function main() {
     }
     // Minimal privileges in restored temp DB for RLS verification only.
     await r.query(`GRANT USAGE ON SCHEMA public TO "${APP_USER}"`);
-    await r.query(`GRANT SELECT ON TABLE "Workspace" TO "${APP_USER}"`);
+    await r.query(`GRANT SELECT ON TABLE "KillSwitch" TO "${APP_USER}"`);
     await r.end();
 
     // Verify RLS enforcement on restored DB as non-superuser login role.
@@ -237,9 +240,9 @@ async function main() {
     const restoredRole = (await rApp.query(`SELECT rolsuper, rolbypassrls FROM pg_roles WHERE rolname=current_user`)).rows[0];
     if (restoredRole.rolsuper || restoredRole.rolbypassrls) throw new Error('RESTORE_APP_ROLE_NOT_SAFE');
     await rApp.query(`select set_config('app.current_workspace_id', 'ws_upgrade_test', true)`);
-    const restoredVisible = (await rApp.query(`SELECT count(*)::int as n FROM "Workspace" WHERE id='ws_upgrade_test'`)).rows[0].n;
+    const restoredVisible = (await rApp.query(`SELECT count(*)::int as n FROM "KillSwitch" WHERE "workspaceId"='ws_upgrade_test'`)).rows[0].n;
     await rApp.query(`select set_config('app.current_workspace_id', 'ws_other', true)`);
-    const restoredHidden = (await rApp.query(`SELECT count(*)::int as n FROM "Workspace" WHERE id='ws_upgrade_test'`)).rows[0].n;
+    const restoredHidden = (await rApp.query(`SELECT count(*)::int as n FROM "KillSwitch" WHERE "workspaceId"='ws_upgrade_test'`)).rows[0].n;
     await rApp.end();
     if (!(restoredVisible >= 1 && restoredHidden === 0)) {
       throw new Error(`RESTORE_RLS_ENFORCEMENT_FAILED visible=${restoredVisible} hidden=${restoredHidden}`);
