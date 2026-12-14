@@ -203,9 +203,9 @@ async function main() {
     await adminTemp.query(`INSERT INTO "KillSwitch" (id, "workspaceId", active, reason, "createdAt", "updatedAt") VALUES ('ks_rls_test', 'ws_upgrade_test', false, 'rls-test', NOW(), NOW()) ON CONFLICT ("workspaceId") DO NOTHING`);
     await adminTemp.end();
 
-    await app.query(`select set_config('app.current_workspace_id', 'ws_upgrade_test', true)`);
+    await app.query(`select set_config('app.current_workspace_id', 'ws_upgrade_test', false)`);
     const wsVisible = (await app.query(`SELECT count(*)::int as n FROM "KillSwitch" WHERE "workspaceId"='ws_upgrade_test'`)).rows[0].n;
-    await app.query(`select set_config('app.current_workspace_id', 'ws_other', true)`);
+    await app.query(`select set_config('app.current_workspace_id', 'ws_other', false)`);
     const wsHidden = (await app.query(`SELECT count(*)::int as n FROM "KillSwitch" WHERE "workspaceId"='ws_upgrade_test'`)).rows[0].n;
     if (!(wsVisible >= 1 && wsHidden === 0)) throw new Error(`RLS_ENFORCEMENT_FAILED table=${rlsTable} visible=${wsVisible} hidden=${wsHidden}`);
     console.log(JSON.stringify({ status: 'OK', check: 'rls_enforced_non_superuser', table: rlsTable, wsVisible, wsHidden }));
@@ -239,9 +239,9 @@ async function main() {
     await rApp.connect();
     const restoredRole = (await rApp.query(`SELECT rolsuper, rolbypassrls FROM pg_roles WHERE rolname=current_user`)).rows[0];
     if (restoredRole.rolsuper || restoredRole.rolbypassrls) throw new Error('RESTORE_APP_ROLE_NOT_SAFE');
-    await rApp.query(`select set_config('app.current_workspace_id', 'ws_upgrade_test', true)`);
+    await rApp.query(`select set_config('app.current_workspace_id', 'ws_upgrade_test', false)`);
     const restoredVisible = (await rApp.query(`SELECT count(*)::int as n FROM "KillSwitch" WHERE "workspaceId"='ws_upgrade_test'`)).rows[0].n;
-    await rApp.query(`select set_config('app.current_workspace_id', 'ws_other', true)`);
+    await rApp.query(`select set_config('app.current_workspace_id', 'ws_other', false)`);
     const restoredHidden = (await rApp.query(`SELECT count(*)::int as n FROM "KillSwitch" WHERE "workspaceId"='ws_upgrade_test'`)).rows[0].n;
     await rApp.end();
     if (!(restoredVisible >= 1 && restoredHidden === 0)) {
