@@ -50,9 +50,25 @@ describe('job lease/ownership fencing (real PostgreSQL)', () => {
     const [claimed] = await claimDueJobs(workspaceId, 'worker-a', { leaseTtlMs: 1 });
     await new Promise((r) => setTimeout(r, 10));
     const hb = await heartbeatJob(job.id, claimed.leaseId, 'worker-a', { workspaceId, extendMs: 60_000, now: new Date(Date.now() + 1000) });
-    // expired lease => no renewal/complete; should remain RUNNING with old lease or be reclaimed later
+    // expired lease => no renewal/complete; should remain RUNNING with old lease and unchanged expiry
     expect(hb.status).toBe('RUNNING');
     expect(hb.leaseId).toBe(claimed.leaseId);
+    expect(new Date(hb.leaseExpiresAt).getTime()).toBe(new Date(claimed.leaseExpiresAt).getTime());
+  });
+
+  it('rejects complete/fail when lease id is missing for a leased running job', async () => {
+    const workspaceId = await workspace();
+    const job = await createJob({ workspaceId, type: 'WORKFLOW_RUN', payload: { a: 1 } } as any);
+    const [claimed] = await claimDueJobs(workspaceId, 'worker-a', { leaseTtlMs: 60_000 });
+    expect(claimed.id).toBe(job.id);
+
+    const noLeaseComplete = await completeJob(job.id, { workspaceId, workerId: 'worker-a' } as any);
+    expect(noLeaseComplete.status).toBe('RUNNING');
+    expect(noLeaseComplete.leaseOwner).toBe('worker-a');
+
+    const noLeaseFail = await failJob(job.id, { error: 'x', retryable: false }, { workspaceId, workerId: 'worker-a' } as any);
+    expect(noLeaseFail.status).toBe('RUNNING');
+    expect(noLeaseFail.leaseOwner).toBe('worker-a');
   });
 
   it('isolates jobs by workspace', async () => {
@@ -61,10 +77,15 @@ describe('job lease/ownership fencing (real PostgreSQL)', () => {
     const jobA = await createJob({ workspaceId: wsA, type: 'WORKFLOW_RUN', payload: { a: 1 }, idempotencyKey: 'k' } as any);
     const jobB = await createJob({ workspaceId: wsB, type: 'WORKFLOW_RUN', payload: { b: 1 }, idempotencyKey: 'k' } as any);
     expect(jobA.id).not.toBe(jobB.id);
-    const aJobs = await withWorkspaceTransaction(wsA, (tx) => tx.job.findMany({ where: { workspaceId: wsA } }));
-    const bJobs = await withWorkspaceTransaction(wsB, (tx) => tx.job.findMany({ where: { workspaceId: wsB } }));
+    const aJobs = await withWorkspaceTransaction<Array<{ id: string }>>(wsA, (tx) =>
+      tx.job.findMany({ where: { workspaceId: wsA }, select: { id: true } }),
+    );
+    const bJobs = await withWorkspaceTransaction<Array<{ id: string }>>(wsB, (tx) =>
+      tx.job.findMany({ where: { workspaceId: wsB }, select: { id: true } }),
+    );
     expect(aJobs).toHaveLength(1);
     expect(bJobs).toHaveLength(1);
-    expect(aJobs[0].id).toBe(jobA.id);
+    expect(aJobs[0]?.id).toBe(jobA.id);
+    expect(bJobs[0]?.id).toBe(jobB.id);
   });
 });

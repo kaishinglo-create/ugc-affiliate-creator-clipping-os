@@ -62,17 +62,17 @@ describe('createJob idempotency race', () => {
       .rejects.toMatchObject({ code: 'P2002' });
   });
 
-  it('rethrows original P2002 when savepoint was not created (no unsafe recovery query)', async () => {
+  it('fails controlled before create when savepoint cannot be created for idempotent write', async () => {
     const tx: any = {
       $executeRawUnsafe: vi.fn().mockRejectedValue(new Error('SAVEPOINT not supported')),
       job: {
-        findUnique: vi.fn().mockResolvedValueOnce(null).mockResolvedValueOnce({ id: 'should-not-be-read' }),
-        create: vi.fn().mockRejectedValue(Object.assign(new Error('Unique constraint'), { code: 'P2002', meta: { target: ['workspaceId', 'idempotencyKey'] } })),
+        findUnique: vi.fn().mockResolvedValueOnce(null),
+        create: vi.fn(),
       },
     };
     await expect(createJob({ workspaceId: 'ws1', type: 'WORKFLOW_RUN', payload: { a: 1 }, idempotencyKey: 'k4' } as any, tx))
-      .rejects.toMatchObject({ code: 'P2002' });
-    // pre-check + no recovery read after failed savepoint
+      .rejects.toMatchObject({ message: 'JOB_IDEMPOTENCY_SAVEPOINT_UNAVAILABLE' });
+    expect(tx.job.create).not.toHaveBeenCalled();
     expect(tx.job.findUnique).toHaveBeenCalledTimes(1);
   });
 });

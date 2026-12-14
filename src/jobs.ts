@@ -174,9 +174,12 @@ export async function createJob(input: CreateJobInput, transaction?: any): Promi
       try {
         await tx.$executeRawUnsafe(`SAVEPOINT ${savepoint}`);
         savepointCreated = true;
-      } catch {
-        // Savepoint unavailable: continue without race-recovery; a real P2002
-        // will be rethrown below (no unsafe recovery query on aborted tx).
+      } catch (savepointErr) {
+        // Without a savepoint we cannot recover from a P2002 without risking an
+        // aborted-transaction follow-up query. Fail controlled before create.
+        const err = new Error('JOB_IDEMPOTENCY_SAVEPOINT_UNAVAILABLE');
+        (err as any).cause = savepointErr;
+        throw err;
       }
     }
     try {
@@ -430,7 +433,11 @@ export async function completeJob(jobId: string, opts: JobActionOptions, transac
   if (job.status === 'WAITING_FOR_APPROVAL') return job;
   if (job.status !== 'RUNNING') return job;
 
-  if (opts.leaseId && !leaseMatches(job, opts.leaseId, opts.workerId)) return job;
+  if (job.leaseId) {
+    if (!opts.leaseId || !leaseMatches(job, opts.leaseId, opts.workerId)) return job;
+  } else if (opts.leaseId && !leaseMatches(job, opts.leaseId, opts.workerId)) {
+    return job;
+  }
 
   if (!transitionAllowed(job.status, 'SUCCEEDED')) return job;
 
@@ -476,7 +483,11 @@ export async function failJob(jobId: string, input: FailJobInput | string = {}, 
 
   const leaseId = mergedOpts.leaseId ?? normalizedInput.leaseId ?? normalizedInput.claimId ?? null;
   const workerId = mergedOpts.workerId ?? normalizedInput.workerId ?? normalizedInput.leaseOwner ?? null;
-  if (leaseId && !leaseMatches(job, leaseId, workerId)) return job;
+  if (job.leaseId) {
+    if (!leaseId || !leaseMatches(job, leaseId, workerId)) return job;
+  } else if (leaseId && !leaseMatches(job, leaseId, workerId)) {
+    return job;
+  }
 
   const attempts = job.attempts;
   const maxAttempts = normalizedInput.maxAttempts ?? (mergedOpts as any).maxAttempts ?? job.maxAttempts;
