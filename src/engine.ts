@@ -150,7 +150,7 @@ async function executeWorkflowJob(workspaceId: string, job: any, workerId: strin
   const leaseId = job.leaseId ? String(job.leaseId) : null;
 
   if (!runId) {
-    await failJob(job.id, { error: 'JOB_PAYLOAD_MISSING_RUN_ID', retryable: false }, { workspaceId, workerId });
+    await failJob(job.id, { error: 'JOB_PAYLOAD_MISSING_RUN_ID', retryable: false }, { workspaceId, workerId, leaseId: leaseId ?? undefined });
     return { outcome: 'failed', error: 'JOB_PAYLOAD_MISSING_RUN_ID' };
   }
 
@@ -158,7 +158,7 @@ async function executeWorkflowJob(workspaceId: string, job: any, workerId: strin
   // row is reconciled so the queue stops carrying stale work.
   const statusBefore = await readRunStatus(workspaceId, runId);
   if (statusBefore === null || statusBefore === undefined) {
-    await failJob(job.id, { error: 'WORKFLOW_RUN_NOT_FOUND', retryable: false }, { workspaceId, workerId });
+    await failJob(job.id, { error: 'WORKFLOW_RUN_NOT_FOUND', retryable: false }, { workspaceId, workerId, leaseId: leaseId ?? undefined });
     return { outcome: 'failed', error: 'WORKFLOW_RUN_NOT_FOUND' };
   }
   if (statusBefore === 'succeeded' || statusBefore === 'failed' || statusBefore === 'cancelled') {
@@ -181,7 +181,7 @@ async function executeWorkflowJob(workspaceId: string, job: any, workerId: strin
     return { outcome, error: executed?.error ? String(executed.error) : undefined };
   } catch (error) {
     const message = sanitizeError(error);
-    await failJob(job.id, { error: message, retryable: true }, { workspaceId, workerId });
+    await failJob(job.id, { error: message, retryable: true }, { workspaceId, workerId, leaseId: leaseId ?? undefined });
     return { outcome: 'retry', error: message };
   } finally {
     clearInterval(keepalive);
@@ -217,7 +217,7 @@ async function executeClaimedJob(workspaceId: string, job: any, workerId: string
   } catch (unexpected) {
     error = sanitizeError(unexpected);
     outcome = 'retry';
-    await failJob(job.id, { error, retryable: true }, { workspaceId, workerId, leaseId: job.leaseId }).catch(() => undefined);
+    await failJob(job.id, { error, retryable: true }, { workspaceId, workerId, leaseId: job.leaseId ?? undefined }).catch(() => undefined);
   }
 
   try {

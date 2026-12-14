@@ -76,7 +76,7 @@ describe('createJob idempotency under real PostgreSQL concurrency', () => {
     expect(a.countAfter).toBe(1);
     expect(b.countAfter).toBe(1);
 
-    const jobs = await withWorkspaceTransaction(workspaceId, (tx) =>
+    const jobs: any[] = await withWorkspaceTransaction(workspaceId, (tx) =>
       tx.job.findMany({ where: { workspaceId } }),
     );
     expect(jobs).toHaveLength(1);
