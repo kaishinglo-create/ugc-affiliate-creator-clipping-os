@@ -26,6 +26,7 @@ import {
   normalizeUtm,
   resolvePayoutTransition,
   summarizeAffiliateRevenue,
+  reconcileAffiliatePayouts,
   summarizeAttribution,
   summarizePayouts,
 } from './affiliate.js';
@@ -896,6 +897,17 @@ app.get('/api/affiliate/payouts', async (req, reply) => {
     return { ...conversion, attribution: affiliateAttribution(click, conversion) };
   });
   return { payouts, totals: summarizePayouts(conversions), limit, offset, dataAvailable: conversions.length > 0 };
+});
+
+app.get('/api/affiliate/payouts/reconciliation', async (req, reply) => {
+  const ctx = await requireAuthWorkspace(req, reply);
+  if (!ctx) return;
+  const [clicks, conversions]: [any[], any[]] = await withWorkspaceTransaction(ctx.workspaceId, (tx: any) => Promise.all([
+    tx.affiliateClick.findMany({ where: { workspaceId: ctx.workspaceId } }),
+    tx.affiliateConversion.findMany({ where: { workspaceId: ctx.workspaceId }, orderBy: { convertedAt: 'desc' } }),
+  ]));
+  const reconciliation = reconcileAffiliatePayouts({ clicks, conversions });
+  return { reconciliation };
 });
 
 app.get('/api/affiliate/conversions/:id/evidence', async (req, reply) => {
