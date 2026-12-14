@@ -78,6 +78,7 @@ describe('remotion contract hardening regressions', () => {
 
   async function makeRunningJob(input: any) {
     const payload = remotionRenderPayload.parse(input);
+    const idempotencyKey = `hard-${randomUUID()}`;
     const created = await withWorkspaceTransaction(workspaceId, async (tx: any) => tx.job.create({
       data: {
         workspaceId,
@@ -85,24 +86,25 @@ describe('remotion contract hardening regressions', () => {
         status: 'QUEUED',
         category: 'MEDIA',
         payload: { stage: 'queued', progress: 0, input: payload },
-        idempotencyKey: `hard-${randomUUID()}`,
+        idempotencyKey,
         attempts: 0,
         maxAttempts: 2,
-        runAt: new Date(),
+        runAt: new Date(Date.now() - 1000),
         timeoutAt: new Date(Date.now() + payload.timeoutMs),
       },
     }));
     cleanupIds.push(created.id);
-    const claimed = await claimDueJobs(workspaceId, 'rem-hard-worker', { now: new Date(), limit: 20, leaseTtlMs: 60_000, types: ['REMOTION_RENDER'] });
+    const workerId = `rem-hard-${created.id.slice(-6)}`;
+    const claimed = await claimDueJobs(workspaceId, workerId, { now: new Date(), limit: 50, leaseTtlMs: 60_000, types: ['REMOTION_RENDER'] });
     const found = claimed.find((j: any) => j.id === created.id);
-    if (!found) throw new Error('job not claimed');
-    return found;
+    if (!found) throw new Error(`job not claimed: ${created.id}`);
+    return { ...found, _workerId: workerId };
   }
 
   it('fails when render process exits without output (no fake success)', async () => {
     nextSpawnPlan = () => ({ exitCode: 0, delayMs: 10, createOutput: false });
     const job = await makeRunningJob({ compositionId: 'CtaVideo', outputName: `noout-${randomUUID().slice(0, 8)}`, profile: 'PREVIEW', inputProps: {} });
-    const res = await executeRemotionRenderJob(workspaceId, { id: job.id, leaseId: job.leaseId!, payload: job.payload }, 'rem-hard-worker', 60_000);
+    const res = await executeRemotionRenderJob(workspaceId, { id: job.id, leaseId: job.leaseId!, payload: job.payload }, job._workerId, 60_000);
     expect(res.outcome).toBe('failed');
     expect(String(res.error)).toContain('REMOTION_RENDER_NO_OUTPUT');
   });
@@ -110,7 +112,7 @@ describe('remotion contract hardening regressions', () => {
   it('marks failed on nonzero exit and does not auto-release', async () => {
     nextSpawnPlan = () => ({ exitCode: 2, delayMs: 10, createOutput: false });
     const job = await makeRunningJob({ compositionId: 'CtaVideo', outputName: `badexit-${randomUUID().slice(0, 8)}`, profile: 'PREVIEW', inputProps: {} });
-    const res = await executeRemotionRenderJob(workspaceId, { id: job.id, leaseId: job.leaseId!, payload: job.payload }, 'rem-hard-worker', 60_000);
+    const res = await executeRemotionRenderJob(workspaceId, { id: job.id, leaseId: job.leaseId!, payload: job.payload }, job._workerId, 60_000);
     expect(res.outcome).toBe('failed');
     const stored: any = await withWorkspaceTransaction(workspaceId, (tx: any) => tx.job.findUnique({ where: { id: job.id, workspaceId } }));
     expect(stored.status).not.toBe('SUCCEEDED');
@@ -123,7 +125,7 @@ describe('remotion contract hardening regressions', () => {
     const stopFile = `/tmp/opencode/ugc-stop-active-${randomUUID()}`;
     fs.writeFileSync(stopFile, 'STOP');
     process.env.UGC_STOP_FILE = stopFile;
-    const res = await executeRemotionRenderJob(workspaceId, { id: job.id, leaseId: job.leaseId!, payload: job.payload }, 'rem-hard-worker', 60_000);
+    const res = await executeRemotionRenderJob(workspaceId, { id: job.id, leaseId: job.leaseId!, payload: job.payload }, job._workerId, 60_000);
     expect(['skipped', 'failed']).toContain(res.outcome);
     expect(spawnCalls.length).toBe(0);
     fs.rmSync(stopFile, { force: true });
@@ -133,7 +135,7 @@ describe('remotion contract hardening regressions', () => {
     nextSpawnPlan = () => ({ exitCode: 0, delayMs: 10, createOutput: true });
     const job = await makeRunningJob({ compositionId: 'CtaVideo', outputName: `lease-${randomUUID().slice(0, 8)}`, profile: 'PREVIEW', inputProps: {} });
     await withWorkspaceTransaction(workspaceId, (tx: any) => tx.job.update({ where: { id: job.id, workspaceId }, data: { leaseId: 'stolen-lease' } }));
-    const res = await executeRemotionRenderJob(workspaceId, { id: job.id, leaseId: job.leaseId!, payload: job.payload }, 'rem-hard-worker', 60_000);
+    const res = await executeRemotionRenderJob(workspaceId, { id: job.id, leaseId: job.leaseId!, payload: job.payload }, job._workerId, 60_000);
     expect(['failed', 'skipped']).toContain(res.outcome);
     const stored: any = await withWorkspaceTransaction(workspaceId, (tx: any) => tx.job.findUnique({ where: { id: job.id, workspaceId } }));
     expect(stored.status).not.toBe('SUCCEEDED');
@@ -143,7 +145,7 @@ describe('remotion contract hardening regressions', () => {
     nextSpawnPlan = () => ({ exitCode: 0, delayMs: 10, createOutput: true });
     const name = `same-${randomUUID().slice(0, 8)}`;
     const job = await makeRunningJob({ compositionId: 'CtaVideo', outputName: name, profile: 'PREVIEW', inputProps: {} });
-    await executeRemotionRenderJob(workspaceId, { id: job.id, leaseId: job.leaseId!, payload: job.payload }, 'rem-hard-worker', 60_000);
+    await executeRemotionRenderJob(workspaceId, { id: job.id, leaseId: job.leaseId!, payload: job.payload }, job._workerId, 60_000);
     const renderArgs = spawnCalls.find((a) => a.includes('render'));
     expect(renderArgs).toBeTruthy();
     const outArg = renderArgs!.find((a) => typeof a === 'string' && a.includes('tmp-remotion-'));
@@ -154,7 +156,7 @@ describe('remotion contract hardening regressions', () => {
   it('stores evidence and remains NOT_RELEASED on success', async () => {
     nextSpawnPlan = () => ({ exitCode: 0, delayMs: 10, createOutput: true });
     const job = await makeRunningJob({ compositionId: 'CtaVideo', outputName: `ok-${randomUUID().slice(0, 8)}`, profile: 'PREVIEW', inputProps: {} });
-    const res = await executeRemotionRenderJob(workspaceId, { id: job.id, leaseId: job.leaseId!, payload: job.payload }, 'rem-hard-worker', 60_000);
+    const res = await executeRemotionRenderJob(workspaceId, { id: job.id, leaseId: job.leaseId!, payload: job.payload }, job._workerId, 60_000);
     expect(res.outcome).toBe('succeeded');
     const stored: any = await withWorkspaceTransaction(workspaceId, (tx: any) => tx.job.findUnique({ where: { id: job.id, workspaceId } }));
     expect(stored.status).toBe('SUCCEEDED');
@@ -167,13 +169,13 @@ describe('remotion contract hardening regressions', () => {
     nextSpawnPlan = () => ({ exitCode: 0, delayMs: 10, createOutput: true });
     const sameName = `dup-${randomUUID().slice(0, 8)}`;
     const jobA = await makeRunningJob({ compositionId: 'CtaVideo', outputName: sameName, profile: 'PREVIEW', inputProps: { a: 1 } });
-    const resA = await executeRemotionRenderJob(workspaceId, { id: jobA.id, leaseId: jobA.leaseId!, payload: jobA.payload }, 'rem-hard-worker', 60_000);
+    const resA = await executeRemotionRenderJob(workspaceId, { id: jobA.id, leaseId: jobA.leaseId!, payload: jobA.payload }, jobA._workerId, 60_000);
     expect(resA.outcome).toBe('succeeded');
 
     nextSpawnPlan = () => ({ exitCode: 0, delayMs: 10, createOutput: true });
     const jobB = await makeRunningJob({ compositionId: 'CtaVideo', outputName: sameName, profile: 'PREVIEW', inputProps: { b: 2 } });
     expect(jobB.id).not.toBe(jobA.id);
-    const resB = await executeRemotionRenderJob(workspaceId, { id: jobB.id, leaseId: jobB.leaseId!, payload: jobB.payload }, 'rem-hard-worker', 60_000);
+    const resB = await executeRemotionRenderJob(workspaceId, { id: jobB.id, leaseId: jobB.leaseId!, payload: jobB.payload }, jobB._workerId, 60_000);
     expect(resB.error).toBeUndefined();
     expect(resB.outcome).toBe('succeeded');
 
