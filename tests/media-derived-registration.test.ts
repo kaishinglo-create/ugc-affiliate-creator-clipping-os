@@ -168,6 +168,7 @@ describe('registerDerivedMedia', () => {
       // Asset A
       await writeFile(clipPath, 'asset-A-content');
       const checksumA = `sha256:${createHash('sha256').update('asset-A-content').digest('hex')}`;
+      const shaA = createHash('sha256').update('asset-A-content').digest('hex');
       await withWorkspaceTransaction(ws, (tx) => tx.qualityReport.create({
         data: { workspaceId: ws, clipPath: 'clip-1.mp4', checksum: checksumA, passed: true, checksJson: [] as any },
       }));
@@ -178,13 +179,30 @@ describe('registerDerivedMedia', () => {
       // Replace with Asset B (same name)
       await writeFile(clipPath, 'asset-B-content-different');
       const checksumB = `sha256:${createHash('sha256').update('asset-B-content-different').digest('hex')}`;
+      const shaB = createHash('sha256').update('asset-B-content-different').digest('hex');
+      await withWorkspaceTransaction(ws, (tx) => tx.mediaSource.create({ data: {
+        workspaceId: ws, kind: 'DERIVED', name: 'clip-1.mp4', mimeType: 'video/mp4', sizeBytes: Buffer.byteLength('asset-B-content-different'),
+        sha256: shaB, storagePath: clipPath, rightsStatus: 'AUTHORIZED',
+        rightsManifest: { version: 1, contentSha256: shaB, rightsStatus: 'AUTHORIZED', origin: 'upload', licenseNote: 'test', sourceUrl: null, inheritedFrom: null, updatedAt: new Date().toISOString() },
+        status: 'READY',
+      } }));
       await withWorkspaceTransaction(ws, (tx) => tx.qualityReport.create({
         data: { workspaceId: ws, clipPath: 'clip-1.mp4', checksum: checksumB, passed: true, checksJson: [] as any },
       }));
 
-      // Old approval for A must still be rejected.
+      // Old approval for A must still be rejected (stale approval checksum).
       await expect(assertClipReleased({ workspaceId: ws, approvalId: approvalA.id, outputName: 'clip-1.mp4' }))
         .rejects.toMatchObject({ message: 'APPROVAL_CONTENT_MISMATCH' });
+
+      // Rights invalid/missing manifest => blocked (separate regression from stale checksum)
+      await withWorkspaceTransaction(ws, (tx) => tx.mediaSource.updateMany({ where: { workspaceId: ws, name: 'clip-1.mp4' }, data: { rightsManifest: null as any } }));
+      const approvalB2: any = await withWorkspaceTransaction(ws, (tx) => tx.approval.create({
+        data: { workspaceId: ws, entityType: 'media_clip', entityId: 'clip-1.mp4', status: 'approved', contentChecksum: checksumB },
+      }));
+      await expect(assertClipReleased({ workspaceId: ws, approvalId: approvalB2.id, outputName: 'clip-1.mp4' }))
+        .rejects.toMatchObject({ message: 'RIGHTS_MANIFEST_MISSING' });
+      // restore valid rights for next assertions
+      await withWorkspaceTransaction(ws, (tx) => tx.mediaSource.updateMany({ where: { workspaceId: ws, name: 'clip-1.mp4' }, data: { rightsManifest: { version: 1, contentSha256: shaB, rightsStatus: 'AUTHORIZED', origin: 'upload', licenseNote: 'test', sourceUrl: null, inheritedFrom: null, updatedAt: new Date().toISOString() } as any } }));
 
       // New valid approval for B must work.
       const approvalB: any = await withWorkspaceTransaction(ws, (tx) => tx.approval.create({
