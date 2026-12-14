@@ -6,7 +6,6 @@ import { EventEmitter } from 'node:events';
 import { describe, it, expect, beforeAll, afterAll, vi, beforeEach } from 'vitest';
 import { buildServer } from '../src/index.js';
 import { prisma, withWorkspaceTransaction } from '../lib/db.js';
-import { claimDueJobs } from '../src/jobs.js';
 
 type FakeChild = EventEmitter & { stdout: EventEmitter; stderr: EventEmitter; kill: (signal?: string) => boolean; pid?: number };
 
@@ -79,26 +78,29 @@ describe('remotion contract hardening regressions', () => {
   async function makeRunningJob(input: any) {
     const payload = remotionRenderPayload.parse(input);
     const idempotencyKey = `hard-${randomUUID()}`;
+    const workerId = `rem-hard-${randomUUID().slice(0, 8)}`;
+    const leaseId = randomUUID();
     const created = await withWorkspaceTransaction(workspaceId, async (tx: any) => tx.job.create({
       data: {
         workspaceId,
         type: 'REMOTION_RENDER',
-        status: 'QUEUED',
+        status: 'RUNNING',
         category: 'MEDIA',
-        payload: { stage: 'queued', progress: 0, input: payload },
+        payload: { stage: 'running', progress: 0, input: payload },
         idempotencyKey,
-        attempts: 0,
+        attempts: 1,
         maxAttempts: 2,
         runAt: new Date(Date.now() - 1000),
         timeoutAt: new Date(Date.now() + payload.timeoutMs),
+        leaseId,
+        leaseOwner: workerId,
+        leaseExpiresAt: new Date(Date.now() + 60_000),
+        heartbeatAt: new Date(),
+        startedAt: new Date(),
       },
     }));
     cleanupIds.push(created.id);
-    const workerId = `rem-hard-${created.id.slice(-6)}`;
-    const claimed = await claimDueJobs(workspaceId, workerId, { now: new Date(), limit: 50, leaseTtlMs: 60_000, types: ['REMOTION_RENDER'] });
-    const found = claimed.find((j: any) => j.id === created.id);
-    if (!found) throw new Error(`job not claimed: ${created.id}`);
-    return { ...found, _workerId: workerId };
+    return { ...created, _workerId: workerId, leaseId, leaseOwner: workerId };
   }
 
   it('fails when render process exits without output (no fake success)', async () => {
