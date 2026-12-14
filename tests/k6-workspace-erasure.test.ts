@@ -171,15 +171,15 @@ describe('K.6 owner-only workspace erasure', () => {
     expect(await prisma.workspace.findUnique({ where: { id: other.workspaceId } })).not.toBeNull();
     expect(await withWorkspaceTransaction(other.workspaceId, (tx: any) => tx.item.count({ where: { workspaceId: other.workspaceId } }))).toBe(1);
 
-    const receipts: any[] = await withSystemAuditTransaction((tx: any) => tx.auditEvent.findMany({
+    const receipts = await withSystemAuditTransaction<Array<{ data: unknown }>>((tx: any) => tx.auditEvent.findMany({
       where: { workspaceId: null, type: 'workspace_erasure_completed' },
       orderBy: { createdAt: 'desc' }, take: 10,
     }));
     const receipt = receipts.find((row) => (row.data as any)?.erasedWorkspaceId === owner.workspaceId);
     expect(receipt).toBeDefined();
-    expect(receipt.data).toMatchObject({ erasedWorkspaceId: owner.workspaceId, legalComplianceClaimed: false });
-    expect(JSON.stringify(receipt.data)).not.toContain('ugc-media');
-    expect(JSON.stringify(receipt.data)).not.toContain('/tmp');
+    expect((receipt as { data: unknown }).data).toMatchObject({ erasedWorkspaceId: owner.workspaceId, legalComplianceClaimed: false });
+    expect(JSON.stringify((receipt as { data: unknown }).data)).not.toContain('ugc-media');
+    expect(JSON.stringify((receipt as { data: unknown }).data)).not.toContain('/tmp');
 
     const afterErase = await app.inject({
       method: 'GET', url: '/api/items', headers: owner.headers,
