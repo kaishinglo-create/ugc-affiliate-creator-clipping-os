@@ -5,7 +5,7 @@ import { rm } from 'node:fs/promises';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { buildServer } from '../src/index.js';
 import { prisma, withWorkspaceTransaction } from '../lib/db.js';
-import { withSystemAuditTransaction } from '../lib/audit.js';
+import { readSystemAuditEvents } from '../lib/audit.js';
 import { registerUpload } from '../src/media-ingest.js';
 import { workspaceMediaRoot } from '../src/media-workspace.js';
 import { eraseWorkspace } from '../src/workspace-erasure.js';
@@ -171,11 +171,8 @@ describe('K.6 owner-only workspace erasure', () => {
     expect(await prisma.workspace.findUnique({ where: { id: other.workspaceId } })).not.toBeNull();
     expect(await withWorkspaceTransaction(other.workspaceId, (tx: any) => tx.item.count({ where: { workspaceId: other.workspaceId } }))).toBe(1);
 
-    const receipts = await withSystemAuditTransaction<Array<{ data: unknown }>>((tx: any) => tx.auditEvent.findMany({
-      where: { workspaceId: null, type: 'workspace_erasure_completed' },
-      orderBy: { createdAt: 'desc' }, take: 10,
-    }));
-    const receipt = receipts.find((row) => (row.data as any)?.erasedWorkspaceId === owner.workspaceId);
+    const receipts = await readSystemAuditEvents() as Array<{ data: unknown; type?: string }>;
+    const receipt = receipts.find((row: any) => row?.type === 'workspace_erasure_completed' && (row.data as any)?.erasedWorkspaceId === owner.workspaceId);
     expect(receipt).toBeDefined();
     expect((receipt as { data: unknown }).data).toMatchObject({ erasedWorkspaceId: owner.workspaceId, legalComplianceClaimed: false });
     expect(JSON.stringify((receipt as { data: unknown }).data)).not.toContain('ugc-media');
