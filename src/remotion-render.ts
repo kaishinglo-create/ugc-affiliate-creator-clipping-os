@@ -343,8 +343,7 @@ export async function runRemotionRender(
     await rm(tmpAbs, { force: true }).catch(() => undefined);
     return { ok: false, error: 'WORKSPACE_PATH_INVALID' };
   }
-  const finalAbs = workspaceMediaPath(workspaceId, plan.outputFile);
-  const finalRealParent = await fs.promises.realpath(path.dirname(finalAbs)).catch(() => null);
+  const finalRealParent = await fs.promises.realpath(path.dirname(outAbs)).catch(() => null);
   if (!finalRealParent || finalRealParent !== workspaceRoot) {
     await rm(tmpAbs, { force: true }).catch(() => undefined);
     return { ok: false, error: 'WORKSPACE_PATH_ESCAPE' };
@@ -352,16 +351,16 @@ export async function runRemotionRender(
 
   // Atomic no-clobber finalization: unique immutable final path; never overwrite existing asset.
   try {
-    await fs.promises.link(tmpAbs, finalAbs);
+    await fs.promises.link(tmpAbs, outAbs);
   } catch (e: any) {
     await rm(tmpAbs, { force: true }).catch(() => undefined);
     if (e?.code === 'EEXIST') return { ok: false, error: `REMOTION_RENDER_OUTPUT_EXISTS:${finalFile}` };
     throw e;
   }
   await rm(tmpAbs, { force: true }).catch(() => undefined);
-  const finalSt = await stat(finalAbs);
-  const sha256 = await sha256File(finalAbs);
-  const durationSeconds = await ffprobeDurationSeconds(finalAbs);
+  const finalSt = await stat(outAbs);
+  const sha256 = await sha256File(outAbs);
+  const durationSeconds = await ffprobeDurationSeconds(outAbs);
 
   // Register as derived media only when an authorized source is provided.
   // Without source rights, artifact remains non-releasable render output.
@@ -373,7 +372,7 @@ export async function runRemotionRender(
 
   return {
     ok: true,
-    outputPath: finalAbs,
+    outputPath: outAbs,
     bytes: finalSt.size,
     sha256,
     durationSeconds: durationSeconds ?? undefined,
