@@ -182,14 +182,20 @@ export async function createJob(input: CreateJobInput, transaction?: any): Promi
         },
       });
     } catch (e: any) {
-      if (!transaction && input.idempotencyKey && (e?.code === 'P2002' || String(e?.message ?? '').includes('Unique constraint'))) {
-        const existing = await withWorkspaceTransaction(input.workspaceId, (tx2) =>
-          tx2.job.findUnique({
-            where: {
-              workspaceId_idempotencyKey: { workspaceId: input.workspaceId, idempotencyKey: input.idempotencyKey },
-            },
-          })
-        );
+      if (input.idempotencyKey && (e?.code === 'P2002' || String(e?.message ?? '').includes('Unique constraint'))) {
+        const existing = transaction
+          ? await tx.job.findUnique({
+              where: {
+                workspaceId_idempotencyKey: { workspaceId: input.workspaceId, idempotencyKey: input.idempotencyKey },
+              },
+            })
+          : await withWorkspaceTransaction(input.workspaceId, (tx2) =>
+              tx2.job.findUnique({
+                where: {
+                  workspaceId_idempotencyKey: { workspaceId: input.workspaceId, idempotencyKey: input.idempotencyKey },
+                },
+              })
+            );
         if (existing) return existing;
       }
       throw e;
