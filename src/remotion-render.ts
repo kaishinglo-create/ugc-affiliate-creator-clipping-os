@@ -272,8 +272,9 @@ export async function runRemotionRender(
   assertRequiredProps(payload);
   const root = projectRoot(payload);
   const plan = buildRemotionRenderPlan(payload);
-  const uniqueSuffix = opts.jobId.replace(/[^A-Za-z0-9_-]/g, '') || 'render';
-  const finalFile = `${payload.outputName.slice(0, 40)}-${uniqueSuffix}.mp4`;
+  const safeJobId = opts.jobId.replace(/[^A-Za-z0-9_-]/g, '') || 'render';
+  const safeLease = opts.leaseId.replace(/[^A-Za-z0-9_-]/g, '').slice(-8) || 'lease';
+  const finalFile = `${payload.outputName.slice(0, 32)}-${safeJobId}-${safeLease}.mp4`;
   const outAbs = workspaceMediaPath(workspaceId, finalFile);
   const tmpAbs = workspaceMediaPath(workspaceId, `tmp-remotion-${opts.jobId}-${opts.leaseId}.mp4`);
   const mediaRoot = path.dirname(outAbs);
