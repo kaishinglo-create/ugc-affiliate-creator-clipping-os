@@ -112,7 +112,7 @@ describe('remotion contract hardening regressions', () => {
     const job = await makeRunningJob({ compositionId: 'CtaVideo', outputName: `badexit-${randomUUID().slice(0, 8)}`, profile: 'PREVIEW', inputProps: {} });
     const res = await executeRemotionRenderJob(workspaceId, { id: job.id, leaseId: job.leaseId!, payload: job.payload }, 'rem-hard-worker', 60_000);
     expect(res.outcome).toBe('failed');
-    const stored = await withWorkspaceTransaction(workspaceId, (tx: any) => tx.job.findUnique({ where: { id: job.id, workspaceId } }));
+    const stored: any = await withWorkspaceTransaction(workspaceId, (tx: any) => tx.job.findUnique({ where: { id: job.id, workspaceId } }));
     expect(stored.status).not.toBe('SUCCEEDED');
     expect(JSON.stringify(stored.payload)).not.toMatch(/"releaseStatus":"RELEASED"/);
   });
@@ -135,7 +135,7 @@ describe('remotion contract hardening regressions', () => {
     await withWorkspaceTransaction(workspaceId, (tx: any) => tx.job.update({ where: { id: job.id, workspaceId }, data: { leaseId: 'stolen-lease' } }));
     const res = await executeRemotionRenderJob(workspaceId, { id: job.id, leaseId: job.leaseId!, payload: job.payload }, 'rem-hard-worker', 60_000);
     expect(['failed', 'skipped']).toContain(res.outcome);
-    const stored = await withWorkspaceTransaction(workspaceId, (tx: any) => tx.job.findUnique({ where: { id: job.id, workspaceId } }));
+    const stored: any = await withWorkspaceTransaction(workspaceId, (tx: any) => tx.job.findUnique({ where: { id: job.id, workspaceId } }));
     expect(stored.status).not.toBe('SUCCEEDED');
   });
 
@@ -156,7 +156,7 @@ describe('remotion contract hardening regressions', () => {
     const job = await makeRunningJob({ compositionId: 'CtaVideo', outputName: `ok-${randomUUID().slice(0, 8)}`, profile: 'PREVIEW', inputProps: {} });
     const res = await executeRemotionRenderJob(workspaceId, { id: job.id, leaseId: job.leaseId!, payload: job.payload }, 'rem-hard-worker', 60_000);
     expect(res.outcome).toBe('succeeded');
-    const stored = await withWorkspaceTransaction(workspaceId, (tx: any) => tx.job.findUnique({ where: { id: job.id, workspaceId } }));
+    const stored: any = await withWorkspaceTransaction(workspaceId, (tx: any) => tx.job.findUnique({ where: { id: job.id, workspaceId } }));
     expect(stored.status).toBe('SUCCEEDED');
     expect(stored.payload?.result?.releaseStatus).toBe('NOT_RELEASED');
     expect(String(stored.payload?.result?.sha256)).toMatch(/^[a-f0-9]{64}$/);
