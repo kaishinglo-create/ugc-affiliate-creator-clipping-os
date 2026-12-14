@@ -30,12 +30,12 @@ export async function requestClipRelease(input: {
   const clipName = String(input.clipName ?? '');
   // Replace the caller-supplied rights assertion with the stored source fact.
   const { assertMediaRights } = await import('./media-ingest.js');
-  await assertMediaRights(input.workspaceId, clipName);
+  const verifiedSource = await assertMediaRights(input.workspaceId, clipName);
   const clipPath = workspaceMediaPath(input.workspaceId, clipName);
   const evaluation = await evaluateClip({
     workspaceId: input.workspaceId,
     clipPath,
-    rightsStatus: input.rightsStatus,
+    rightsStatus: verifiedSource.rightsStatus,
     jobId: input.jobId,
     minWidth: input.minWidth,
     minHeight: input.minHeight,
@@ -88,11 +88,16 @@ export async function assertClipReleased(input: {
     : null;
   if (!boundChecksum) throw releaseError('APPROVAL_EVIDENCE_BINDING_MISSING', 409);
 
+  // Re-verify rights/manifest/chain and actual content at release time.
+  const { assertMediaRights } = await import('./media-ingest.js');
+  const verifiedSource = await assertMediaRights(input.workspaceId, approval.entityId);
+
   const { assertWorkspaceMediaPath } = await import('./media-workspace.js');
   const clipPath = assertWorkspaceMediaPath(input.workspaceId, approval.entityId);
   const checksum = await clipChecksum(clipPath);
   if (!checksum) throw releaseError('CLIP_EVIDENCE_MISSING', 409);
   if (checksum !== boundChecksum) throw releaseError('APPROVAL_CONTENT_MISMATCH', 409);
+  if (checksum !== `sha256:${verifiedSource.sha256}`) throw releaseError('APPROVAL_CONTENT_MISMATCH', 409);
 
   const report: any = await withWorkspaceTransaction(input.workspaceId, (tx: any) => tx.qualityReport.findFirst({
     where: {

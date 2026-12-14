@@ -64,7 +64,7 @@ describe('Phase G autonomous agent pipeline', () => {
     vi.stubEnv('FFMPEG_BIN', ffmpeg);
     vi.stubEnv('FFPROBE_BIN', ffprobe);
     await withWorkspaceTransaction(workspaceId, (tx: any) => tx.mediaSource.create({
-      data: { workspaceId, kind: 'UPLOAD', name: 'source.mp4', mimeType: 'video/mp4', sizeBytes: 24, sha256: 'a'.repeat(64), storagePath: 'source.mp4', rightsStatus: 'AUTHORIZED', rightsManifest: { version: 1, contentSha256: 'a'.repeat(64), rightsStatus: 'AUTHORIZED', origin: 'upload', licenseNote: null, sourceUrl: null, inheritedFrom: null, updatedAt: new Date().toISOString() } },
+      data: { workspaceId, kind: 'UPLOAD', name: 'source.mp4', mimeType: 'video/mp4', sizeBytes: 24, sha256: '657fe44f95ebdd73ad55b79cc5975676d53490e9359d06f76d6bce158646a472', storagePath: 'source.mp4', rightsStatus: 'AUTHORIZED', rightsManifest: { version: 1, contentSha256: '657fe44f95ebdd73ad55b79cc5975676d53490e9359d06f76d6bce158646a472', rightsStatus: 'AUTHORIZED', origin: 'upload', licenseNote: null, sourceUrl: null, inheritedFrom: null, updatedAt: new Date().toISOString() } },
     }));
 
     const queued = await app.inject({
