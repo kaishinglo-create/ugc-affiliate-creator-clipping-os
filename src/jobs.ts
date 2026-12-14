@@ -163,6 +163,20 @@ export async function createJob(input: CreateJobInput, transaction?: any): Promi
         ? new Date(now.getTime() + Math.max(1, Number(input.timeoutMs)))
         : null;
 
+    // Workspace isolation: never allow cross-workspace references.
+    if (input.parentJobId) {
+      const parent = await tx.job.findFirst({ where: { id: input.parentJobId, workspaceId: input.workspaceId }, select: { id: true } });
+      if (!parent) throw new Error('JOB_PARENT_NOT_FOUND');
+    }
+    if (input.workflowRunId) {
+      const run = await tx.workflowRun.findFirst({ where: { id: input.workflowRunId, workspaceId: input.workspaceId }, select: { id: true } });
+      if (!run) throw new Error('WORKFLOW_RUN_NOT_FOUND');
+    }
+    if (input.agentTaskId) {
+      const task = await tx.agentTask.findFirst({ where: { id: input.agentTaskId, workspaceId: input.workspaceId }, select: { id: true } });
+      if (!task) throw new Error('AGENT_TASK_NOT_FOUND');
+    }
+
     // Idempotency race: two concurrent tx may both miss the pre-check and
     // collide on the unique (workspaceId,idempotencyKey). A plain catch is not
     // enough in PostgreSQL because the constraint error aborts the transaction.
