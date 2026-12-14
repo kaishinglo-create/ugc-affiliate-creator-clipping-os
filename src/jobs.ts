@@ -163,8 +163,17 @@ export async function createJob(input: CreateJobInput, transaction?: any): Promi
         ? new Date(now.getTime() + Math.max(1, Number(input.timeoutMs)))
         : null;
 
+    // Idempotency race: two concurrent tx may both miss the pre-check and
+    // collide on the unique (workspaceId,idempotencyKey). A plain catch is not
+    // enough in PostgreSQL because the constraint error aborts the transaction.
+    // Use a savepoint so we can recover by reading the existing row without
+    // poisoning the caller's outer transaction. No blind write retry.
+    const savepoint = input.idempotencyKey ? `job_idem_${randomUUID().replace(/-/g, '')}` : null;
+    if (savepoint) {
+      try { await tx.$executeRawUnsafe(`SAVEPOINT ${savepoint}`); } catch { /* no savepoint support => fall through */ }
+    }
     try {
-      return await tx.job.create({
+      const created = await tx.job.create({
         data: {
           workspaceId: input.workspaceId,
           type: input.type,
@@ -181,21 +190,16 @@ export async function createJob(input: CreateJobInput, transaction?: any): Promi
           timeoutAt,
         },
       });
+      if (savepoint) { try { await tx.$executeRawUnsafe(`RELEASE SAVEPOINT ${savepoint}`); } catch { /* ignore */ } }
+      return created;
     } catch (e: any) {
+      if (savepoint) { try { await tx.$executeRawUnsafe(`ROLLBACK TO SAVEPOINT ${savepoint}`); await tx.$executeRawUnsafe(`RELEASE SAVEPOINT ${savepoint}`); } catch { /* ignore */ } }
       if (input.idempotencyKey && (e?.code === 'P2002' || String(e?.message ?? '').includes('Unique constraint'))) {
-        const existing = transaction
-          ? await tx.job.findUnique({
-              where: {
-                workspaceId_idempotencyKey: { workspaceId: input.workspaceId, idempotencyKey: input.idempotencyKey },
-              },
-            })
-          : await withWorkspaceTransaction(input.workspaceId, (tx2) =>
-              tx2.job.findUnique({
-                where: {
-                  workspaceId_idempotencyKey: { workspaceId: input.workspaceId, idempotencyKey: input.idempotencyKey },
-                },
-              })
-            );
+        const existing = await tx.job.findUnique({
+          where: {
+            workspaceId_idempotencyKey: { workspaceId: input.workspaceId, idempotencyKey: input.idempotencyKey },
+          },
+        });
         if (existing) return existing;
       }
       throw e;
