@@ -585,9 +585,25 @@ app.post('/api/analytics/clicks', async (req, reply) => {
     const existing = await withWorkspaceTransaction(ctx.workspaceId, (tx: any) => tx.affiliateClick.findUnique({ where: { workspaceId_idempotencyKey: { workspaceId: ctx.workspaceId, idempotencyKey: String(data.idempotencyKey) } } }));
     if (existing) { reply.code(200).send({ click: existing, duplicate: true }); return; }
   }
-  const click = await withWorkspaceTransaction(ctx.workspaceId, (tx: any) => tx.affiliateClick.create({ data }));
-  reply.code(201).send({ click, duplicate: false });
-  return;
+  if (data.externalEventId) {
+    const existing = await withWorkspaceTransaction(ctx.workspaceId, (tx: any) => tx.affiliateClick.findFirst({ where: { workspaceId: ctx.workspaceId, externalEventId: String(data.externalEventId) } }));
+    if (existing) { reply.code(200).send({ click: existing, duplicate: true }); return; }
+  }
+  try {
+    const click = await withWorkspaceTransaction(ctx.workspaceId, (tx: any) => tx.affiliateClick.create({ data }));
+    reply.code(201).send({ click, duplicate: false });
+    return;
+  } catch (error: any) {
+    if (error?.code === 'P2002' && (data.idempotencyKey || data.externalEventId)) {
+      const existing = await withWorkspaceTransaction(ctx.workspaceId, (tx: any) =>
+        data.idempotencyKey
+          ? tx.affiliateClick.findUnique({ where: { workspaceId_idempotencyKey: { workspaceId: ctx.workspaceId, idempotencyKey: String(data.idempotencyKey) } } })
+          : tx.affiliateClick.findFirst({ where: { workspaceId: ctx.workspaceId, externalEventId: String(data.externalEventId) } })
+      );
+      if (existing) { reply.code(200).send({ click: existing, duplicate: true }); return; }
+    }
+    throw error;
+  }
 });
 
 // Affiliate attribution and payouts. Attribution is always derived from
