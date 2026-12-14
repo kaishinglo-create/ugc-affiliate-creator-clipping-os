@@ -26,6 +26,7 @@ import {
   normalizeUtm,
   resolvePayoutTransition,
   summarizeAffiliateRevenue,
+  reconcileAffiliatePayouts,
   summarizeAttribution,
   summarizePayouts,
 } from './affiliate.js';
@@ -841,35 +842,58 @@ app.post('/api/affiliate/attribution/evaluate', async (req, reply) => {
   }
 
   const created: any[] = await withWorkspaceTransaction(ctx.workspaceId, async (tx: any) => {
+    // Workspace row lock serializes competing evaluations for this workspace.
     await tx.$queryRaw`SELECT id FROM "Workspace" WHERE id = ${ctx.workspaceId} FOR UPDATE`;
     const out: any[] = [];
     for (const c of candidates) {
-      // Stable identity: dedupe by evidence.key, not by mutable title/count.
-      const open = await tx.improvementTask.findMany({
-        where: { workspaceId: ctx.workspaceId, status: { in: ['proposed', 'prioritized', 'in_sandbox', 'awaiting_human', 'accepted_for_handoff', 'review_rejected'] } },
+      // Stable identity: direct DB filter by evidence.key (no arbitrary limit before identity check).
+      const existing = await tx.improvementTask.findFirst({
+        where: {
+          workspaceId: ctx.workspaceId,
+          status: { in: ['proposed', 'prioritized', 'in_sandbox', 'awaiting_human', 'accepted_for_handoff', 'review_rejected'] },
+          evidence: { path: ['key'], equals: c.key } as any,
+        },
         orderBy: { createdAt: 'desc' },
-        take: 500,
       });
-      const existing = open.find((t: any) => String((t.evidence as any)?.key ?? '') === c.key);
-      if (existing) { out.push({ ...existing, created: false }); continue; }
+      if (existing) {
+        const prev = (existing.evidence as any) ?? {};
+        const changed = Number(prev?.value ?? NaN) !== Number(c.evidence?.value ?? NaN)
+          || Number(existing.priorityScore ?? 0) !== Number(c.priorityScore ?? 0);
+        const task = changed
+          ? await tx.improvementTask.update({
+              where: { id: existing.id },
+              data: {
+                evidence: { ...prev, ...c.evidence, lastEvaluatedAt: new Date().toISOString() } as any,
+                priorityScore: c.priorityScore,
+              },
+            })
+          : existing;
+        out.push({ ...task, created: false, updated: changed });
+        continue;
+      }
       const task = await tx.improvementTask.create({
         data: {
           workspaceId: ctx.workspaceId,
           title: c.title,
-          evidence: c.evidence as any,
+          evidence: { ...c.evidence, lastEvaluatedAt: new Date().toISOString() } as any,
           priorityScore: c.priorityScore,
           risk: c.risk,
           effort: c.effort,
           status: 'proposed',
         },
       });
-      out.push({ ...task, created: true });
+      out.push({ ...task, created: true, updated: false });
     }
-    if (out.some((t: any) => t.created)) {
+    if (out.some((t: any) => t.created || t.updated)) {
       await writeAuditEvent({
         tx, workspaceId: ctx.workspaceId, userId: ctx.userId, runId: null,
         type: 'affiliate_attribution_evaluated', actor: ctx.userId,
-        data: { created: out.filter((t: any) => t.created).length, candidates: candidates.length, summary },
+        data: {
+          created: out.filter((t: any) => t.created).length,
+          updated: out.filter((t: any) => t.updated).length,
+          candidates: candidates.length,
+          summary,
+        },
       });
     }
     return out;
@@ -896,6 +920,17 @@ app.get('/api/affiliate/payouts', async (req, reply) => {
     return { ...conversion, attribution: affiliateAttribution(click, conversion) };
   });
   return { payouts, totals: summarizePayouts(conversions), limit, offset, dataAvailable: conversions.length > 0 };
+});
+
+app.get('/api/affiliate/payouts/reconciliation', async (req, reply) => {
+  const ctx = await requireAuthWorkspace(req, reply);
+  if (!ctx) return;
+  const [clicks, conversions]: [any[], any[]] = await withWorkspaceTransaction(ctx.workspaceId, (tx: any) => Promise.all([
+    tx.affiliateClick.findMany({ where: { workspaceId: ctx.workspaceId } }),
+    tx.affiliateConversion.findMany({ where: { workspaceId: ctx.workspaceId }, orderBy: { convertedAt: 'desc' } }),
+  ]));
+  const reconciliation = reconcileAffiliatePayouts({ clicks, conversions });
+  return { reconciliation };
 });
 
 app.get('/api/affiliate/conversions/:id/evidence', async (req, reply) => {
