@@ -301,9 +301,13 @@ async function verifyActualContentIntegrity(workspaceId: string, source: any): P
 
 async function verifyDerivedRightsChain(workspaceId: string, source: any, depth = 0): Promise<void> {
   const manifest = source?.rightsManifest as RightsManifest | undefined;
-  if (!manifest || manifest.origin !== 'derived') return;
+  const inh = manifest?.inheritedFrom;
+  if (!inh) {
+    // No provenance link: only allowed when manifest is not claiming derived origin.
+    if (manifest?.origin === 'derived') throw rightsError('RIGHTS_MANIFEST_INVALID', 400);
+    return;
+  }
   if (depth > 5) throw rightsError('RIGHTS_CHAIN_TOO_DEEP', 403);
-  const inh = manifest.inheritedFrom;
   if (!inh?.mediaSourceId || !inh?.name || !inh?.contentSha256) throw rightsError('RIGHTS_MANIFEST_INVALID', 400);
   const parent: any = await withWorkspaceTransaction(workspaceId, (tx: any) =>
     tx.mediaSource.findFirst({ where: { id: String(inh.mediaSourceId), workspaceId }, select: { id: true, name: true, rightsStatus: true, sha256: true, rightsManifest: true, storagePath: true, kind: true } }));

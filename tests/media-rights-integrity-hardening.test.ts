@@ -87,6 +87,29 @@ describe('N.10 rights integrity hardening', () => {
     } finally { if (prev === undefined) delete process.env.UGC_MEDIA_TMP_DIR; else process.env.UGC_MEDIA_TMP_DIR = prev; }
   });
 
+  it('manual re-authorization does not bypass derived provenance after parent revocation', async () => {
+    const ws = await workspace('manual-bypass');
+    const root = await mkdtemp(join(tmpdir(), 'ugc-rights-')); tempDirs.push(root);
+    const prev = process.env.UGC_MEDIA_TMP_DIR; process.env.UGC_MEDIA_TMP_DIR = root;
+    try {
+      const src: any = await registerUpload({ workspaceId: ws, name: 'src.mp4', mimeType: 'video/mp4', data: Buffer.from('video-bytes'), rights: 'AUTHORIZED', licenseNote: 'owned' });
+      const wsRoot = join(root, 'ugc-media', ws); await mkdir(wsRoot, { recursive: true });
+      await writeFile(join(wsRoot, 'clip.mp4'), 'clip-A');
+      const clip: any = await registerDerivedMedia(ws, 'clip.mp4', 'src.mp4');
+
+      // Manual rights update keeps provenance but changes origin.
+      const { updateMediaRights } = await import('../src/media-ingest.js');
+      await updateMediaRights(ws, clip.id, 'AUTHORIZED', 'manual override');
+      const manual: any = await withWorkspaceTransaction(ws, (tx) => tx.mediaSource.findFirst({ where: { id: clip.id } }));
+      expect(manual.rightsManifest?.origin).toBe('manual');
+      expect(manual.rightsManifest?.inheritedFrom?.mediaSourceId).toBe(src.id);
+
+      // Revoke parent => derived must still be blocked despite manual authorization.
+      await withWorkspaceTransaction(ws, (tx) => tx.mediaSource.update({ where: { id: src.id }, data: { rightsStatus: 'RESTRICTED', rightsManifest: { ...(src.rightsManifest as any), rightsStatus: 'RESTRICTED' } } }));
+      await expect(assertMediaRights(ws, 'clip.mp4')).rejects.toMatchObject({ message: 'RIGHTS_PARENT_REVOKED' });
+    } finally { if (prev === undefined) delete process.env.UGC_MEDIA_TMP_DIR; else process.env.UGC_MEDIA_TMP_DIR = prev; }
+  });
+
   it('blocks release when rights invalid but allows fully valid path', async () => {
     const ws = await workspace('release');
     const root = await mkdtemp(join(tmpdir(), 'ugc-rights-')); tempDirs.push(root);
@@ -112,6 +135,7 @@ describe('N.10 rights integrity hardening', () => {
       // rights revoked but quality+approval still present => blocked
       await withWorkspaceTransaction(ws, (tx) => tx.mediaSource.updateMany({ where: { workspaceId: ws, name: 'src.mp4' }, data: { rightsStatus: 'RESTRICTED', rightsManifest: { ...(source.rightsManifest as any), rightsStatus: 'RESTRICTED' } } }));
       await expect(assertMediaRights(ws, 'clip.mp4')).rejects.toMatchObject({ message: 'RIGHTS_PARENT_REVOKED' });
+      await expect(assertClipReleased({ workspaceId: ws, approvalId: approval.id, outputName: 'clip.mp4' })).rejects.toMatchObject({ message: 'RIGHTS_PARENT_REVOKED' });
     } finally { if (prev === undefined) delete process.env.UGC_MEDIA_TMP_DIR; else process.env.UGC_MEDIA_TMP_DIR = prev; }
   });
 });
