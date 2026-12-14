@@ -134,9 +134,14 @@ app.register(rateLimit, { max: 100, timeWindow: '1 minute' });
 // Media uploads accept a raw binary body; register before any route is compiled.
 app.addContentTypeParser('application/octet-stream', { parseAs: 'buffer' }, (_req: any, payload: Buffer, done: any) => done(null, payload));
 
+const SAFE_5XX_ERROR_CODES = new Set(['SESSION_STORE_UNAVAILABLE']);
+
 app.setErrorHandler(async (err, req, reply) => {
   const status = (err as any).statusCode ?? 500;
-  const message = status >= 500 ? 'INTERNAL_ERROR' : redactText((err as Error).message);
+  const rawMessage = redactText((err as Error)?.message ?? '');
+  const message = status >= 500
+    ? (SAFE_5XX_ERROR_CODES.has(rawMessage) ? rawMessage : 'INTERNAL_ERROR')
+    : rawMessage;
   req.log.error({ err: redactError(err), statusCode: status }, 'request failed');
   const errMessage = redactText((err as Error)?.message ?? '');
   if (status < 500 && (errMessage.includes('SESSION_JWT_SECRET') || errMessage.includes('DATABASE_URL'))) {
