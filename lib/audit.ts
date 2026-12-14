@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { prisma, withWorkspaceTransaction } from './db.js';
 import { redactData } from './redaction.js';
 
@@ -13,15 +14,29 @@ export type AuditEventInput = {
   system?: boolean;
 };
 
-export const SYSTEM_AUDIT_WORKSPACE_CONTEXT = '__system_audit__';
 const WORKSPACE_ID_RE = /^[A-Za-z0-9_-]{1,64}$/;
 
-export async function withSystemAuditTransaction<T>(work: (tx: any) => Promise<T>): Promise<T> {
-  return prisma.$transaction(async (tx) => {
-    await tx.$executeRawUnsafe(`select set_config('app.current_workspace_id', $1, true)`, SYSTEM_AUDIT_WORKSPACE_CONTEXT);
-    await tx.$executeRawUnsafe(`select enable_system_audit_context()`);
-    return work(tx);
-  });
+export async function writeSystemAuditEvent(input: Omit<AuditEventInput, 'workspaceId' | 'system' | 'tx'> & { workspaceId?: null; system: true; tx?: never }) {
+  const id = randomUUID();
+  const data = input.data === undefined ? null : redactData(input.data);
+  await prisma.$executeRawUnsafe(
+    `SELECT write_system_audit_event($1,$2,$3,$4,$5,$6::jsonb)`,
+    id,
+    input.type,
+    input.actor ?? null,
+    input.userId ?? null,
+    input.runId ?? null,
+    data === null ? null : JSON.stringify(data),
+  );
+  return { id, workspaceId: null, userId: input.userId ?? null, runId: input.runId ?? null, type: input.type, actor: input.actor ?? null, data };
+}
+
+export async function readSystemAuditEvents(id?: string) {
+  const rows = await prisma.$queryRawUnsafe(
+    `SELECT * FROM read_system_audit_events($1)`,
+    id ?? null,
+  );
+  return rows as any[];
 }
 
 export async function writeAuditEvent(input: AuditEventInput) {
@@ -49,15 +64,14 @@ export async function writeAuditEvent(input: AuditEventInput) {
     data: input.data === undefined ? null : (redactData(input.data) as any),
   };
 
+  if (explicitSystem) {
+    if (input.tx) throw new Error('SYSTEM_AUDIT_TX_NOT_SUPPORTED');
+    return writeSystemAuditEvent({ ...input, workspaceId: null, system: true } as any);
+  }
+
   if (input.tx) {
     return input.tx.auditEvent.create({ data });
   }
 
-  if (workspaceId) {
-    return withWorkspaceTransaction(workspaceId, async (tx) => tx.auditEvent.create({ data }));
-  }
-
-  // Explicit system/global audit event (no workspace scope). Uses explicit system context,
-  // never a superuser/bypass path. Session variable alone is insufficient (DB function gate).
-  return withSystemAuditTransaction(async (tx) => tx.auditEvent.create({ data }));
+  return withWorkspaceTransaction(workspaceId!, async (tx) => tx.auditEvent.create({ data }));
 }

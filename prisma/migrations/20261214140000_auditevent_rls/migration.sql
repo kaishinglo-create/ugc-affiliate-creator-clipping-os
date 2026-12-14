@@ -1,42 +1,46 @@
--- Package 02: enforce workspace RLS on AuditEvent (was missing RLS/policies).
+-- Package 02: enforce workspace RLS on AuditEvent.
 -- Security:
 -- - workspace rows require matching workspace context for SELECT/INSERT/UPDATE/DELETE.
--- - NULL-workspace (system) rows readable/insertable ONLY with explicit system-audit context
---   (workspace_id = '__system_audit__' AND app.system_audit = '1' set by SECURITY DEFINER fn).
--- - session variable alone (workspace_id) is insufficient for system audit.
--- - system audit rows are append-only (no update/delete policy).
+-- - NULL-workspace (system) rows have NO RLS policy => normal role cannot read/write them.
+-- - System audit writes/reads go only through SECURITY DEFINER functions (role-gated, not PUBLIC).
+-- - No GUC-based system-audit activation.
 DO $$
 BEGIN
   IF NOT EXISTS (
-    SELECT 1 FROM information_schema.tables
-    WHERE table_schema='public' AND table_name='AuditEvent'
-  ) THEN
-    RAISE EXCEPTION 'AuditEvent table missing; refusing to skip RLS migration silently';
-  END IF;
+    SELECT 1 FROM information_schema.tables WHERE table_schema='public' AND table_name='AuditEvent'
+  ) THEN RAISE EXCEPTION 'AuditEvent table missing; refusing to skip RLS migration silently'; END IF;
   IF NOT EXISTS (
-    SELECT 1 FROM information_schema.columns
-    WHERE table_schema='public' AND table_name='AuditEvent' AND column_name='workspaceId'
-  ) THEN
-    RAISE EXCEPTION 'AuditEvent.workspaceId missing; refusing to skip RLS migration silently';
-  END IF;
+    SELECT 1 FROM information_schema.columns WHERE table_schema='public' AND table_name='AuditEvent' AND column_name='workspaceId'
+  ) THEN RAISE EXCEPTION 'AuditEvent.workspaceId missing; refusing to skip RLS migration silently'; END IF;
 
   EXECUTE $fn$
-    CREATE OR REPLACE FUNCTION enable_system_audit_context()
-    RETURNS void
-    LANGUAGE plpgsql
-    SECURITY DEFINER
+    CREATE OR REPLACE FUNCTION write_system_audit_event(
+      p_id text, p_type text, p_actor text, p_user_id text, p_run_id text, p_data jsonb
+    ) RETURNS void
+    LANGUAGE plpgsql SECURITY DEFINER SET search_path = public
     AS $body$
     BEGIN
-      IF current_setting('app.current_workspace_id', true) IS DISTINCT FROM '__system_audit__' THEN
-        RAISE EXCEPTION 'SYSTEM_AUDIT_CONTEXT_NOT_AUTHORIZED';
-      END IF;
-      PERFORM set_config('app.system_audit', '1', true);
+      INSERT INTO "AuditEvent" ("id","workspaceId","userId","runId","type","actor","data","createdAt")
+      VALUES (p_id, NULL, p_user_id, p_run_id, p_type, p_actor, p_data, now());
     END;
     $body$;
   $fn$;
 
-  EXECUTE 'REVOKE ALL ON FUNCTION enable_system_audit_context() FROM PUBLIC';
-  EXECUTE 'GRANT EXECUTE ON FUNCTION enable_system_audit_context() TO PUBLIC';
+  EXECUTE $fn$
+    CREATE OR REPLACE FUNCTION read_system_audit_events(p_id text DEFAULT NULL)
+    RETURNS SETOF "AuditEvent"
+    LANGUAGE sql SECURITY DEFINER SET search_path = public
+    AS $body$
+      SELECT * FROM "AuditEvent" WHERE "workspaceId" IS NULL AND (p_id IS NULL OR id = p_id) ORDER BY "createdAt" DESC;
+    $body$;
+  $fn$;
+
+  EXECUTE 'REVOKE ALL ON FUNCTION write_system_audit_event(text,text,text,text,text,jsonb) FROM PUBLIC';
+  EXECUTE 'REVOKE ALL ON FUNCTION read_system_audit_events(text) FROM PUBLIC';
+  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'ugc_os_app') THEN
+    EXECUTE 'GRANT EXECUTE ON FUNCTION write_system_audit_event(text,text,text,text,text,jsonb) TO "ugc_os_app"';
+    EXECUTE 'GRANT EXECUTE ON FUNCTION read_system_audit_events(text) TO "ugc_os_app"';
+  END IF;
 
   EXECUTE 'ALTER TABLE "AuditEvent" ENABLE ROW LEVEL SECURITY';
   EXECUTE 'ALTER TABLE "AuditEvent" FORCE ROW LEVEL SECURITY';
@@ -46,36 +50,22 @@ BEGIN
   EXECUTE 'DROP POLICY IF EXISTS "AuditEvent_update" ON "AuditEvent"';
   EXECUTE 'DROP POLICY IF EXISTS "AuditEvent_delete_workspace" ON "AuditEvent"';
 
+  -- Workspace-scoped rows only. No policy for NULL-workspace rows => denied by RLS.
   EXECUTE $policy$
     CREATE POLICY "AuditEvent_select" ON "AuditEvent"
-    FOR SELECT
-    USING (
-      ("workspaceId" IS NOT NULL AND "workspaceId" = current_workspace_id())
-      OR ("workspaceId" IS NULL AND current_workspace_id() = '__system_audit__' AND current_setting('app.system_audit', true) = '1')
-    )
+    FOR SELECT USING ("workspaceId" IS NOT NULL AND "workspaceId" = current_workspace_id())
   $policy$;
-
   EXECUTE $policy$
     CREATE POLICY "AuditEvent_insert" ON "AuditEvent"
-    FOR INSERT
-    WITH CHECK (
-      ("workspaceId" IS NOT NULL AND "workspaceId" = current_workspace_id())
-      OR ("workspaceId" IS NULL AND current_workspace_id() = '__system_audit__' AND current_setting('app.system_audit', true) = '1')
-    )
+    FOR INSERT WITH CHECK ("workspaceId" IS NOT NULL AND "workspaceId" = current_workspace_id())
   $policy$;
-
-  -- Workspace-scoped updates only (e.g. AI reservation completion). No system-row updates.
   EXECUTE $policy$
     CREATE POLICY "AuditEvent_update" ON "AuditEvent"
-    FOR UPDATE
-    USING ("workspaceId" IS NOT NULL AND "workspaceId" = current_workspace_id())
-    WITH CHECK ("workspaceId" IS NOT NULL AND "workspaceId" = current_workspace_id())
+    FOR UPDATE USING ("workspaceId" IS NOT NULL AND "workspaceId" = current_workspace_id())
+             WITH CHECK ("workspaceId" IS NOT NULL AND "workspaceId" = current_workspace_id())
   $policy$;
-
-  -- Workspace erasure needs delete of own workspace rows only. No system-audit delete.
   EXECUTE $policy$
     CREATE POLICY "AuditEvent_delete_workspace" ON "AuditEvent"
-    FOR DELETE
-    USING ("workspaceId" IS NOT NULL AND "workspaceId" = current_workspace_id())
+    FOR DELETE USING ("workspaceId" IS NOT NULL AND "workspaceId" = current_workspace_id())
   $policy$;
 END $$;
