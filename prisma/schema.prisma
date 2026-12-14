@@ -1081,6 +1081,8 @@ model MediaSource {
   rightsStatus String   @default("UNKNOWN")
   licenseNote  String?
   ffprobeJson  Json?
+  /// SHA-bound rights manifest (origin/license/inheritance) for the current content sha256.
+  rightsManifest Json?
   status       String   @default("READY")
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt

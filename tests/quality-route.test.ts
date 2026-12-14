@@ -41,10 +41,11 @@ beforeAll(async () => {
   await chmod(ffprobe, 0o755);
   vi.stubEnv('FFPROBE_BIN', ffprobe);
 
+  const manifestSha = '3'.repeat(64);
   await withWorkspaceTransaction(workspaceId, (tx: any) => tx.mediaSource.create({
     data: {
       workspaceId, kind: 'UPLOAD', name: 'clip-ok.mp4', mimeType: 'video/mp4', sizeBytes: 15,
-      sha256: `sha-${suffix}`, storagePath: 'clip-ok.mp4', rightsStatus: 'AUTHORIZED', status: 'READY',
+      sha256: manifestSha, storagePath: 'clip-ok.mp4', rightsStatus: 'AUTHORIZED', rightsManifest: { version: 1, contentSha256: manifestSha, rightsStatus: 'AUTHORIZED', origin: 'upload', licenseNote: null, sourceUrl: null, inheritedFrom: null, updatedAt: new Date().toISOString() }, status: 'READY',
     },
   }));
 });
