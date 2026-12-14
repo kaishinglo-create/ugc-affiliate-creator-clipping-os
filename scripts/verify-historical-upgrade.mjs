@@ -157,10 +157,10 @@ async function main() {
     if (uniques < pks) throw new Error(`CONSTRAINT_CHECK_FAILED uniqueOrPk=${uniques} primaryKeys=${pks}`);
 
     // Verify role attributes (must not be superuser/bypassrls)
-    const role = (await admin.query(`SELECT rolname, rolsuper, rolbypassrls FROM pg_roles WHERE rolname = $1`, [APP_USER])).rows[0];
-    if (!role) throw new Error('APP_ROLE_MISSING');
-    if (role.rolsuper || role.rolbypassrls) throw new Error(`APP_ROLE_UNSAFE super=${role.rolsuper} bypassrls=${role.rolbypassrls}`);
-    console.log(JSON.stringify({ status: 'OK', check: 'app_role_attributes', rolsuper: role.rolsuper, rolbypassrls: role.rolbypassrls }));
+    const appRole = (await admin.query(`SELECT rolname, rolsuper, rolbypassrls FROM pg_roles WHERE rolname = $1`, [APP_USER])).rows[0];
+    if (!appRole) throw new Error('APP_ROLE_MISSING');
+    if (appRole.rolsuper || appRole.rolbypassrls) throw new Error(`APP_ROLE_UNSAFE super=${appRole.rolsuper} bypassrls=${appRole.rolbypassrls}`);
+    console.log(JSON.stringify({ status: 'OK', check: 'app_role_attributes', rolsuper: appRole.rolsuper, rolbypassrls: appRole.rolbypassrls }));
 
     // Minimal privileges for the isolated temp DB only (no GRANT ALL, no bypass).
     // Needed so the non-superuser role can exercise RLS/constraint checks.
