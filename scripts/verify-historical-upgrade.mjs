@@ -94,8 +94,8 @@ async function main() {
       // synthetic data BEFORE remaining migrations (historical upgrade proof)
       const c = new Client({ connectionString: ADMIN_URL.replace(/\/[^/]+$/, `/${dbName}`) });
       await c.connect();
-      await c.query(`INSERT INTO "Workspace" (id, name, slug) VALUES ('ws_upgrade_test','Upgrade Test','ws-upgrade-test') ON CONFLICT DO NOTHING`);
-      const before = (await c.query(`SELECT id, name, slug FROM "Workspace" WHERE id='ws_upgrade_test'`)).rows[0];
+      await c.query(`INSERT INTO "Workspace" (id, name, slug, "createdAt", "updatedAt") VALUES ('ws_upgrade_test','Upgrade Test','ws-upgrade-test', NOW(), NOW()) ON CONFLICT DO NOTHING`);
+      const before = (await c.query(`SELECT id, name, slug, "updatedAt" FROM "Workspace" WHERE id='ws_upgrade_test'`)).rows[0];
       synthetic = { workspaceId: before.id, name: before.name, slug: before.slug };
       await c.end();
       console.log(JSON.stringify({ status: 'OK', check: 'synthetic_data_inserted_before_remaining', remaining: remaining.length, synthetic }));
@@ -138,7 +138,7 @@ async function main() {
     sh(`psql "${ADMIN_URL.replace(/\/[^/]+$/, `/${restoreDb}`)}" -v ON_ERROR_STOP=1 -f /tmp/${dbName}.sql`);
     const r = new Client({ connectionString: ADMIN_URL.replace(/\/[^/]+$/, `/${restoreDb}`) });
     await r.connect();
-    const tables = (await r.query(`SELECT count(*)::int as n FROM information_schema.tables WHERE table_schema='public' AND table_type='BASE TABLE'`)).rows[0].n;
+    const restoredTables = (await r.query(`SELECT count(*)::int as n FROM information_schema.tables WHERE table_schema='public' AND table_type='BASE TABLE'`)).rows[0].n;
     const restoredSynthetic = (await r.query(`SELECT id, name, slug FROM "Workspace" WHERE id='ws_upgrade_test'`)).rows[0] ?? null;
     await r.end();
     if (synthetic && (!restoredSynthetic || restoredSynthetic.id !== synthetic.workspaceId)) {
