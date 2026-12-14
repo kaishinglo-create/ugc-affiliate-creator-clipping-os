@@ -34,14 +34,14 @@ async function workspace(): Promise<string> {
   await writeFile(ffprobe, FFPROBE_DOUBLE, { mode: 0o755 });
   vi.stubEnv('FFPROBE_BIN', ffprobe);
   await withWorkspaceTransaction(id, (tx: any) => tx.mediaSource.create({
-    data: { workspaceId: id, kind: 'UPLOAD', name: 'clip.mp4', mimeType: 'video/mp4', sizeBytes: 20, sha256: 'test', storagePath: 'clip.mp4', rightsStatus: 'AUTHORIZED' },
+    data: { workspaceId: id, kind: 'UPLOAD', name: 'clip.mp4', mimeType: 'video/mp4', sizeBytes: 20, sha256: '2'.repeat(64), storagePath: 'clip.mp4', rightsStatus: 'AUTHORIZED', rightsManifest: { version: 1, contentSha256: '2'.repeat(64), rightsStatus: 'AUTHORIZED', origin: 'upload', licenseNote: null, sourceUrl: null, inheritedFrom: null, updatedAt: new Date().toISOString() } },
   }));
   return id;
 }
 
 async function authorizeApiSource(id: string) {
   await withWorkspaceTransaction(id, (tx: any) => tx.mediaSource.create({
-    data: { workspaceId: id, kind: 'UPLOAD', name: 'clip.mp4', mimeType: 'video/mp4', sizeBytes: 20, sha256: 'test', storagePath: 'clip.mp4', rightsStatus: 'AUTHORIZED' },
+    data: { workspaceId: id, kind: 'UPLOAD', name: 'clip.mp4', mimeType: 'video/mp4', sizeBytes: 20, sha256: '2'.repeat(64), storagePath: 'clip.mp4', rightsStatus: 'AUTHORIZED', rightsManifest: { version: 1, contentSha256: '2'.repeat(64), rightsStatus: 'AUTHORIZED', origin: 'upload', licenseNote: null, sourceUrl: null, inheritedFrom: null, updatedAt: new Date().toISOString() } },
   }));
 }
 

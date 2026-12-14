@@ -14,6 +14,68 @@ import { assertWorkspaceMediaPath, mediaUploadLimitBytes, workspaceMediaPath, wo
 const ALLOWED_MIME = new Set(['video/mp4', 'video/webm', 'video/quicktime', 'audio/wav', 'audio/mpeg', 'audio/ogg']);
 const ALLOWED_RIGHTS = new Set(['AUTHORIZED', 'RESTRICTED', 'UNKNOWN']);
 
+type RightsOrigin = 'upload' | 'url' | 'derived' | 'manual';
+
+export interface RightsManifest {
+  version: 1;
+  contentSha256: string;
+  rightsStatus: string;
+  origin: RightsOrigin;
+  licenseNote: string | null;
+  sourceUrl: string | null;
+  inheritedFrom: { mediaSourceId: string; name: string; contentSha256: string } | null;
+  updatedAt: string;
+}
+
+function rightsError(message: string, statusCode = 403): Error {
+  return Object.assign(new Error(message), { statusCode, code: message });
+}
+
+export function buildRightsManifest(input: {
+  contentSha256: string;
+  rightsStatus: string;
+  origin: RightsOrigin;
+  licenseNote?: unknown;
+  sourceUrl?: unknown;
+  inheritedFrom?: { mediaSourceId: string; name: string; contentSha256: string } | null;
+}): RightsManifest {
+  const rights = rightsStatus(input.rightsStatus);
+  const manifest: RightsManifest = {
+    version: 1,
+    contentSha256: String(input.contentSha256 ?? ''),
+    rightsStatus: rights,
+    origin: input.origin,
+    licenseNote: input.licenseNote ? String(input.licenseNote).slice(0, 2_000) : null,
+    sourceUrl: input.sourceUrl ? String(input.sourceUrl).slice(0, 2_000) : null,
+    inheritedFrom: input.inheritedFrom ?? null,
+    updatedAt: new Date().toISOString(),
+  };
+  if (!/^[a-f0-9]{64}$/.test(manifest.contentSha256)) throw rightsError('RIGHTS_MANIFEST_INVALID', 400);
+  if (!['upload', 'url', 'derived', 'manual'].includes(manifest.origin)) throw rightsError('RIGHTS_MANIFEST_INVALID', 400);
+  if (manifest.origin === 'derived') {
+    if (!manifest.inheritedFrom?.mediaSourceId || !manifest.inheritedFrom?.name || !/^[a-f0-9]{64}$/.test(manifest.inheritedFrom.contentSha256)) {
+      throw rightsError('RIGHTS_MANIFEST_INVALID', 400);
+    }
+  }
+  return manifest;
+}
+
+function validateRightsManifest(source: any): RightsManifest {
+  const manifest = source?.rightsManifest as RightsManifest | null | undefined;
+  if (!manifest || typeof manifest !== 'object') throw rightsError('RIGHTS_MANIFEST_MISSING');
+  if (manifest.version !== 1) throw rightsError('RIGHTS_MANIFEST_INVALID');
+  if (manifest.contentSha256 !== source.sha256) throw rightsError('RIGHTS_MANIFEST_SHA_MISMATCH');
+  if (manifest.rightsStatus !== source.rightsStatus) throw rightsError('RIGHTS_MANIFEST_STATUS_MISMATCH');
+  if (!['upload', 'url', 'derived', 'manual'].includes(String(manifest.origin))) throw rightsError('RIGHTS_MANIFEST_INVALID');
+  if (manifest.origin === 'derived') {
+    const inh = manifest.inheritedFrom;
+    if (!inh?.mediaSourceId || !inh?.name || !/^[a-f0-9]{64}$/.test(String(inh.contentSha256 ?? ''))) {
+      throw rightsError('RIGHTS_MANIFEST_INVALID');
+    }
+  }
+  return manifest;
+}
+
 function normalizeName(name: unknown): string {
   const value = String(name ?? '').trim();
   if (!/^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/.test(value) || value.includes('..')) {
@@ -79,6 +141,7 @@ export async function registerUpload(input: {
     throw error;
   });
 
+  const rightsManifest = buildRightsManifest({ contentSha256: sha256, rightsStatus: status, origin: 'upload', licenseNote: input.licenseNote });
   try {
     return await withWorkspaceTransaction(input.workspaceId, (tx: any) => tx.mediaSource.create({
     data: {
@@ -91,6 +154,7 @@ export async function registerUpload(input: {
       storagePath: path,
       rightsStatus: status,
       licenseNote: input.licenseNote ? String(input.licenseNote).slice(0, 2_000) : null,
+      rightsManifest,
       status: 'READY',
     },
     }));
@@ -116,6 +180,7 @@ export async function registerUrlSource(input: {
   const duplicate = await withWorkspaceTransaction(input.workspaceId, (tx: any) =>
     tx.mediaSource.findFirst({ where: { workspaceId: input.workspaceId, sha256 } }));
   if (duplicate) return duplicate;
+  const rightsManifest = buildRightsManifest({ contentSha256: sha256, rightsStatus: status, origin: 'url', licenseNote: input.licenseNote, sourceUrl });
   return withWorkspaceTransaction(input.workspaceId, (tx: any) => tx.mediaSource.create({
     data: {
       workspaceId: input.workspaceId,
@@ -128,6 +193,7 @@ export async function registerUrlSource(input: {
       sourceUrl,
       rightsStatus: status,
       licenseNote: input.licenseNote ? String(input.licenseNote).slice(0, 2_000) : null,
+      rightsManifest,
       status: 'PENDING',
     },
   }));
@@ -141,8 +207,14 @@ export async function mediaRightsStatus(workspaceId: string, rawName: unknown): 
   const name = String(rawName ?? '').split(/[\\/]/).pop() ?? '';
   if (!/^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/.test(name)) return 'UNKNOWN';
   const row: any = await withWorkspaceTransaction(workspaceId, (tx: any) =>
-    tx.mediaSource.findFirst({ where: { workspaceId, name }, select: { rightsStatus: true } }));
-  return row ? String(row.rightsStatus) : 'UNKNOWN';
+    tx.mediaSource.findFirst({ where: { workspaceId, name }, select: { rightsStatus: true, sha256: true, rightsManifest: true } }));
+  if (!row) return 'UNKNOWN';
+  try {
+    validateRightsManifest(row);
+  } catch {
+    return 'UNKNOWN';
+  }
+  return String(row.rightsStatus);
 }
 
 /**
@@ -172,13 +244,22 @@ export async function registerDerivedMedia(
     stream.on('error', reject);
     stream.on('end', () => resolve(h.digest('hex')));
   });
+  const rightsManifest = buildRightsManifest({
+    contentSha256: sha256,
+    rightsStatus: source.rightsStatus,
+    origin: 'derived',
+    licenseNote: `derived from authorized source ${source.name}`,
+    inheritedFrom: { mediaSourceId: source.id, name: source.name, contentSha256: source.sha256 },
+  });
   return withWorkspaceTransaction(workspaceId, async (tx: any) => {
     const existing: any = await tx.mediaSource.findFirst({ where: { workspaceId, name } });
     const data = {
       workspaceId, name, kind: 'DERIVED', mimeType: 'video/mp4', sizeBytes: st.size,
       sha256, storagePath,
       sourceUrl: null, rightsStatus: source.rightsStatus,
-      licenseNote: `derived from authorized source ${source.name}`.slice(0, 2_000), status: 'READY',
+      licenseNote: `derived from authorized source ${source.name}`.slice(0, 2_000),
+      rightsManifest,
+      status: 'READY',
     };
     if (existing) {
       if (existing.sha256 !== sha256) {
@@ -194,16 +275,18 @@ export async function registerDerivedMedia(
   });
 }
 
-export async function assertMediaRights(workspaceId: string, rawName: unknown): Promise<{ id: string; name: string; rightsStatus: string }> {
+export async function assertMediaRights(workspaceId: string, rawName: unknown): Promise<{ id: string; name: string; rightsStatus: string; sha256: string }> {
   const name = String(rawName ?? '').split(/[\\/]/).pop() ?? '';
   if (!/^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/.test(name)) {
     throw Object.assign(new Error('RIGHTS_NOT_VERIFIED'), { statusCode: 400 });
   }
   const source: any = await withWorkspaceTransaction(workspaceId, (tx: any) =>
-    tx.mediaSource.findFirst({ where: { workspaceId, name }, select: { id: true, name: true, rightsStatus: true } }));
+    tx.mediaSource.findFirst({ where: { workspaceId, name }, select: { id: true, name: true, rightsStatus: true, sha256: true, rightsManifest: true } }));
   if (!source || source.rightsStatus !== 'AUTHORIZED') {
     throw Object.assign(new Error('RIGHTS_NOT_VERIFIED'), { statusCode: 403 });
   }
+  // SHA-bound manifest is mandatory for rights evidence.
+  validateRightsManifest(source);
   return source;
 }
 
@@ -212,7 +295,7 @@ export async function listMediaSources(workspaceId: string, take = 100): Promise
     where: { workspaceId }, orderBy: { createdAt: 'desc' }, take: Math.min(500, Math.max(1, take)),
     select: {
       id: true, kind: true, name: true, mimeType: true, sizeBytes: true, sha256: true,
-      sourceUrl: true, rightsStatus: true, licenseNote: true, status: true,
+      sourceUrl: true, rightsStatus: true, licenseNote: true, rightsManifest: true, status: true,
       createdAt: true, updatedAt: true,
     },
   }));
@@ -220,10 +303,24 @@ export async function listMediaSources(workspaceId: string, take = 100): Promise
 
 export async function updateMediaRights(workspaceId: string, id: string, rights: unknown, licenseNote?: unknown): Promise<any | null> {
   const status = rightsStatus(rights);
-  return withWorkspaceTransaction<any>(workspaceId, (tx: any) => tx.mediaSource.updateMany({
-    where: { id, workspaceId },
-    data: { rightsStatus: status, ...(licenseNote !== undefined ? { licenseNote: String(licenseNote).slice(0, 2_000) } : {}) },
-  }).then((result: any) => result?.count === 1));
+  return withWorkspaceTransaction<any>(workspaceId, async (tx: any) => {
+    const existing: any = await tx.mediaSource.findFirst({ where: { id, workspaceId } });
+    if (!existing) return false;
+    const note = licenseNote !== undefined ? String(licenseNote).slice(0, 2_000) : (existing.licenseNote ?? null);
+    const rightsManifest = buildRightsManifest({
+      contentSha256: existing.sha256,
+      rightsStatus: status,
+      origin: 'manual',
+      licenseNote: note,
+      sourceUrl: existing.sourceUrl ?? null,
+      inheritedFrom: null,
+    });
+    const result = await tx.mediaSource.updateMany({
+      where: { id, workspaceId, sha256: existing.sha256 },
+      data: { rightsStatus: status, licenseNote: note, rightsManifest },
+    });
+    return result?.count === 1;
+  });
 }
 
 export async function probeMediaSource(workspaceId: string, id: string): Promise<any | null> {
