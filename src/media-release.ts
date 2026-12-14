@@ -43,6 +43,12 @@ export async function requestClipRelease(input: {
   if (!evaluation.passed || !evaluation.reportId) {
     return { ...evaluation, approval: null };
   }
+  const contentChecksum = typeof evaluation.checksum === 'string' && evaluation.checksum.startsWith('sha256:')
+    ? evaluation.checksum
+    : null;
+  if (!contentChecksum) {
+    throw releaseError('CLIP_EVIDENCE_MISSING', 409);
+  }
   const created: any = await withWorkspaceTransaction(input.workspaceId, (tx: any) => tx.approval.create({
     data: {
       workspaceId: input.workspaceId,
@@ -50,8 +56,9 @@ export async function requestClipRelease(input: {
       entityId: clipName,
       requestedBy: input.requestedBy ? String(input.requestedBy).slice(0, 200) : null,
       status: 'pending',
+      contentChecksum,
     },
-    select: { id: true, status: true, entityType: true, entityId: true },
+    select: { id: true, status: true, entityType: true, entityId: true, contentChecksum: true },
   }));
   return { ...evaluation, approval: created };
 }
@@ -68,23 +75,30 @@ export async function assertClipReleased(input: {
       workspaceId: input.workspaceId,
       entityType: CLIP_RELEASE_ENTITY,
     },
-    select: { id: true, status: true, entityId: true },
+    select: { id: true, status: true, entityId: true, contentChecksum: true },
   }));
   if (!approval) throw releaseError('APPROVAL_NOT_FOUND', 404);
   if (approval.entityId !== String(input.outputName ?? '')) throw releaseError('APPROVAL_OUTPUT_MISMATCH', 400);
   if (approval.status !== 'approved') throw releaseError('CLIP_NOT_APPROVED', 403);
 
-  // Bind release to current file evidence: stale approvals must not release a
-  // changed clip with the same name.
+  // Owner approval is bound to immutable content evidence (SHA256). Historical
+  // approvals without binding fail closed.
+  const boundChecksum = typeof approval.contentChecksum === 'string' && approval.contentChecksum.startsWith('sha256:')
+    ? approval.contentChecksum
+    : null;
+  if (!boundChecksum) throw releaseError('APPROVAL_EVIDENCE_BINDING_MISSING', 409);
+
   const { assertWorkspaceMediaPath } = await import('./media-workspace.js');
   const clipPath = assertWorkspaceMediaPath(input.workspaceId, approval.entityId);
   const checksum = await clipChecksum(clipPath);
   if (!checksum) throw releaseError('CLIP_EVIDENCE_MISSING', 409);
+  if (checksum !== boundChecksum) throw releaseError('APPROVAL_CONTENT_MISMATCH', 409);
+
   const report: any = await withWorkspaceTransaction(input.workspaceId, (tx: any) => tx.qualityReport.findFirst({
     where: {
       workspaceId: input.workspaceId,
       clipPath: basename(clipPath),
-      checksum,
+      checksum: boundChecksum,
       passed: true,
     },
     orderBy: { createdAt: 'desc' },

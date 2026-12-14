@@ -152,8 +152,8 @@ describe('registerDerivedMedia', () => {
     }
   });
 
-  it('rejects release when clip content changed (stale quality evidence)', async () => {
-    const ws = await workspace('clip-stale');
+  it('binds approval to immutable content checksum (old approval invalid after content replacement)', async () => {
+    const ws = await workspace('clip-bind');
     const root = await mkdtemp(join(tmpdir(), 'ugc-clip-'));
     tempDirs.push(root);
     const wsRoot = join(root, 'ugc-media', ws);
@@ -162,21 +162,40 @@ describe('registerDerivedMedia', () => {
     process.env.UGC_MEDIA_TMP_DIR = root;
     try {
       const clipPath = join(wsRoot, 'clip-1.mp4');
-      await writeFile(clipPath, 'clip-bytes-123');
-      const checksum = `sha256:${createHash('sha256').update('clip-bytes-123').digest('hex')}`;
-
-      const approval: any = await withWorkspaceTransaction(ws, (tx) => tx.approval.create({
-        data: { workspaceId: ws, entityType: 'media_clip', entityId: 'clip-1.mp4', status: 'approved' },
-      }));
+      // Asset A
+      await writeFile(clipPath, 'asset-A-content');
+      const checksumA = `sha256:${createHash('sha256').update('asset-A-content').digest('hex')}`;
       await withWorkspaceTransaction(ws, (tx) => tx.qualityReport.create({
-        data: { workspaceId: ws, clipPath: 'clip-1.mp4', checksum, passed: true, checksJson: [] as any },
+        data: { workspaceId: ws, clipPath: 'clip-1.mp4', checksum: checksumA, passed: true, checksJson: [] as any },
+      }));
+      const approvalA: any = await withWorkspaceTransaction(ws, (tx) => tx.approval.create({
+        data: { workspaceId: ws, entityType: 'media_clip', entityId: 'clip-1.mp4', status: 'approved', contentChecksum: checksumA },
       }));
 
-      await expect(assertClipReleased({ workspaceId: ws, approvalId: approval.id, outputName: 'clip-1.mp4' })).resolves.toMatchObject({ id: approval.id });
+      // Replace with Asset B (same name)
+      await writeFile(clipPath, 'asset-B-content-different');
+      const checksumB = `sha256:${createHash('sha256').update('asset-B-content-different').digest('hex')}`;
+      await withWorkspaceTransaction(ws, (tx) => tx.qualityReport.create({
+        data: { workspaceId: ws, clipPath: 'clip-1.mp4', checksum: checksumB, passed: true, checksJson: [] as any },
+      }));
 
-      // mutate content => checksum mismatch => stale evidence
-      await writeFile(clipPath, 'tampered-bytes');
-      await expect(assertClipReleased({ workspaceId: ws, approvalId: approval.id, outputName: 'clip-1.mp4' })).rejects.toMatchObject({ message: 'QUALITY_EVIDENCE_STALE' });
+      // Old approval for A must still be rejected.
+      await expect(assertClipReleased({ workspaceId: ws, approvalId: approvalA.id, outputName: 'clip-1.mp4' }))
+        .rejects.toMatchObject({ message: 'APPROVAL_CONTENT_MISMATCH' });
+
+      // New valid approval for B must work.
+      const approvalB: any = await withWorkspaceTransaction(ws, (tx) => tx.approval.create({
+        data: { workspaceId: ws, entityType: 'media_clip', entityId: 'clip-1.mp4', status: 'approved', contentChecksum: checksumB },
+      }));
+      await expect(assertClipReleased({ workspaceId: ws, approvalId: approvalB.id, outputName: 'clip-1.mp4' }))
+        .resolves.toMatchObject({ id: approvalB.id, status: 'approved', entityId: 'clip-1.mp4' });
+
+      // Historical approval without binding fails closed.
+      const legacy: any = await withWorkspaceTransaction(ws, (tx) => tx.approval.create({
+        data: { workspaceId: ws, entityType: 'media_clip', entityId: 'clip-1.mp4', status: 'approved', contentChecksum: null },
+      }));
+      await expect(assertClipReleased({ workspaceId: ws, approvalId: legacy.id, outputName: 'clip-1.mp4' }))
+        .rejects.toMatchObject({ message: 'APPROVAL_EVIDENCE_BINDING_MISSING' });
     } finally {
       if (prev === undefined) delete process.env.UGC_MEDIA_TMP_DIR;
       else process.env.UGC_MEDIA_TMP_DIR = prev;

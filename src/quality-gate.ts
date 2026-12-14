@@ -29,6 +29,7 @@ export interface QualityEvaluation {
   passed: boolean;
   checks: QualityCheck[];
   reportId?: string;
+  checksum?: string | null;
 }
 
 export async function evaluateClip(input: {
@@ -93,7 +94,7 @@ export async function evaluateClip(input: {
       checksJson: checks,
     },
   }));
-  return { passed, checks, reportId: report.id };
+  return { passed, checks, reportId: report.id, checksum: checksum ?? null };
 }
 
 export async function listQualityReports(workspaceId: string, take = 100): Promise<any[]> {
