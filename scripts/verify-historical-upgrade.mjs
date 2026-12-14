@@ -31,6 +31,9 @@ function sha256(file) {
   return createHash('sha256').update(fs.readFileSync(file)).digest('hex');
 }
 
+const PSQL_BIN = process.env.PSQL_BIN || 'psql';
+const PG_DUMP_BIN = process.env.PG_DUMP_BIN || 'pg_dump';
+
 function sh(cmd, env = {}) {
   return execSync(cmd, { stdio: 'pipe', encoding: 'utf8', env: { ...process.env, ...env } });
 }
@@ -83,7 +86,7 @@ async function main() {
     const applyList = (list) => {
       for (const m of list) {
         const file = path.join(ROOT, 'prisma/migrations', m, 'migration.sql');
-        sh(`psql "${ADMIN_URL.replace(/\/[^/]+$/, `/${dbName}`)}" -v ON_ERROR_STOP=1 -f "${file}"`);
+        sh(`${PSQL_BIN} "${ADMIN_URL.replace(/\/[^/]+$/, `/${dbName}`)}" -v ON_ERROR_STOP=1 -f "${file}"`);
       }
     };
     applyList(toApply);
@@ -126,25 +129,53 @@ async function main() {
     const rls = (await app.query(`SELECT relname, relrowsecurity FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='public' AND c.relkind='r' AND c.relrowsecurity=true`)).rows;
     console.log(JSON.stringify({ status: 'OK', check: 'rls_enabled_tables', count: rls.length }));
 
-    // constraints/FKs exist
+    // constraints/FKs exist (must not be zero/missing)
     const fks = (await app.query(`SELECT count(*)::int as n FROM information_schema.table_constraints WHERE constraint_type='FOREIGN KEY' AND table_schema='public'`)).rows[0].n;
     const uniques = (await app.query(`SELECT count(*)::int as n FROM information_schema.table_constraints WHERE constraint_type IN ('UNIQUE','PRIMARY KEY') AND table_schema='public'`)).rows[0].n;
-    console.log(JSON.stringify({ status: 'OK', check: 'constraints', foreignKeys: fks, uniqueOrPk: uniques }));
+    const pks = (await app.query(`SELECT count(*)::int as n FROM information_schema.table_constraints WHERE constraint_type='PRIMARY KEY' AND table_schema='public'`)).rows[0].n;
+    if (fks < 1) throw new Error(`CONSTRAINT_CHECK_FAILED foreignKeys=${fks}`);
+    if (pks < 1) throw new Error(`CONSTRAINT_CHECK_FAILED primaryKeys=${pks}`);
+    if (uniques < pks) throw new Error(`CONSTRAINT_CHECK_FAILED uniqueOrPk=${uniques} primaryKeys=${pks}`);
+
+    // negative constraint test (must fail)
+    let constraintRejected = false;
+    try {
+      await app.query(`INSERT INTO "Workspace" (id, name, slug, "createdAt", "updatedAt") VALUES ('ws_upgrade_test','Dup','ws-upgrade-test', NOW(), NOW())`);
+    } catch {
+      constraintRejected = true;
+    }
+    if (!constraintRejected) throw new Error('CONSTRAINT_NEGATIVE_TEST_FAILED');
+    console.log(JSON.stringify({ status: 'OK', check: 'constraints', foreignKeys: fks, primaryKeys: pks, uniqueOrPk: uniques, negativeConstraintRejected: constraintRejected }));
+
+    // RLS actual enforcement under non-superuser (not just count)
+    // Use a workspace-scoped table that exists post-migrations.
+    await app.query(`select set_config('app.current_workspace_id', 'ws_upgrade_test', true)`);
+    const wsVisible = (await app.query(`SELECT count(*)::int as n FROM "Workspace" WHERE id='ws_upgrade_test'`)).rows[0].n;
+    await app.query(`select set_config('app.current_workspace_id', 'ws_other', true)`);
+    const wsHidden = (await app.query(`SELECT count(*)::int as n FROM "Workspace" WHERE id='ws_upgrade_test'`)).rows[0].n;
+    if (!(wsVisible >= 1 && wsHidden === 0)) throw new Error(`RLS_ENFORCEMENT_FAILED visible=${wsVisible} hidden=${wsHidden}`);
+    console.log(JSON.stringify({ status: 'OK', check: 'rls_enforced_non_superuser', wsVisible, wsHidden }));
     await app.end();
 
     // backup/restore roundtrip
     await admin.query(`CREATE DATABASE ${restoreDb} OWNER ${APP_USER}`);
-    sh(`pg_dump "${ADMIN_URL.replace(/\/[^/]+$/, `/${dbName}`)}" --no-owner --no-privileges > /tmp/${dbName}.sql`);
-    sh(`psql "${ADMIN_URL.replace(/\/[^/]+$/, `/${restoreDb}`)}" -v ON_ERROR_STOP=1 -f /tmp/${dbName}.sql`);
+    sh(`${PG_DUMP_BIN} "${ADMIN_URL.replace(/\/[^/]+$/, `/${dbName}`)}" --no-owner --no-privileges > /tmp/${dbName}.sql`);
+    sh(`${PSQL_BIN} "${ADMIN_URL.replace(/\/[^/]+$/, `/${restoreDb}`)}" -v ON_ERROR_STOP=1 -f /tmp/${dbName}.sql`);
     const r = new Client({ connectionString: ADMIN_URL.replace(/\/[^/]+$/, `/${restoreDb}`) });
     await r.connect();
     const restoredTables = (await r.query(`SELECT count(*)::int as n FROM information_schema.tables WHERE table_schema='public' AND table_type='BASE TABLE'`)).rows[0].n;
     const restoredSynthetic = (await r.query(`SELECT id, name, slug FROM "Workspace" WHERE id='ws_upgrade_test'`)).rows[0] ?? null;
+    const restoredFks = (await r.query(`SELECT count(*)::int as n FROM information_schema.table_constraints WHERE constraint_type='FOREIGN KEY' AND table_schema='public'`)).rows[0].n;
+    const restoredPks = (await r.query(`SELECT count(*)::int as n FROM information_schema.table_constraints WHERE constraint_type='PRIMARY KEY' AND table_schema='public'`)).rows[0].n;
+    const restoredRls = (await r.query(`SELECT count(*)::int as n FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='public' AND c.relkind='r' AND c.relrowsecurity=true`)).rows[0].n;
     await r.end();
     if (synthetic && (!restoredSynthetic || restoredSynthetic.id !== synthetic.workspaceId)) {
       throw new Error('BACKUP_RESTORE_DATA_MISSING');
     }
-    console.log(JSON.stringify({ status: 'OK', check: 'backup_restore_roundtrip', restoredTables, restoredSyntheticPresent: Boolean(restoredSynthetic) }));
+    if (restoredFks < 1 || restoredPks < 1 || restoredRls < 1) {
+      throw new Error(`RESTORE_INTEGRITY_FAILED fks=${restoredFks} pks=${restoredPks} rls=${restoredRls}`);
+    }
+    console.log(JSON.stringify({ status: 'OK', check: 'backup_restore_roundtrip', restoredTables, restoredFks, restoredPks, restoredRls, restoredSyntheticPresent: Boolean(restoredSynthetic) }));
 
     if (!KEEP) {
       await admin.query(`DROP DATABASE IF EXISTS ${dbName}`);

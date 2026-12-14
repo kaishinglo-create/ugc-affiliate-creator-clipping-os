@@ -42,10 +42,25 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - name: Install PostgreSQL client
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client
+      - name: Install PostgreSQL 16 client (match service version)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq wget ca-certificates gnupg lsb-release
+          sudo install -d /usr/share/postgresql-common/pgdg
+          wget -qO- https://www.postgresql.org/media/keys/ACCC4CF8.asc | sudo gpg --dearmor -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.gpg
+          echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.gpg] http://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" | sudo tee /etc/apt/sources.list.d/pgdg.list
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq postgresql-client-16
+          echo "/usr/lib/postgresql/16/bin" >> "$GITHUB_PATH"
+      - name: Show PostgreSQL client/server versions
+        run: |
+          /usr/lib/postgresql/16/bin/psql --version
+          /usr/lib/postgresql/16/bin/pg_dump --version
       - name: Prepare app role (non-superuser)
         run: |
-          psql -h 127.0.0.1 -U postgres -d postgres -v ON_ERROR_STOP=1 -c "DO \$\$ BEGIN IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname='ugc_os_app') THEN CREATE ROLE ugc_os_app LOGIN PASSWORD 'ugc_os_app' NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE; END IF; END \$\$;"
+          /usr/lib/postgresql/16/bin/psql -h 127.0.0.1 -U postgres -d postgres -v ON_ERROR_STOP=1 -c "DO \$\$ BEGIN IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname='ugc_os_app') THEN CREATE ROLE ugc_os_app LOGIN PASSWORD 'ugc_os_app' NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE; END IF; END \$\$;"
       - name: Verify historical migration checksums + temp DB upgrade/restore
+        env:
+          PSQL_BIN: /usr/lib/postgresql/16/bin/psql
+          PG_DUMP_BIN: /usr/lib/postgresql/16/bin/pg_dump
         run: node scripts/verify-historical-upgrade.mjs
