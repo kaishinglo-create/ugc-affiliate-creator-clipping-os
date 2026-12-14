@@ -275,18 +275,66 @@ export async function registerDerivedMedia(
   });
 }
 
-export async function assertMediaRights(workspaceId: string, rawName: unknown): Promise<{ id: string; name: string; rightsStatus: string; sha256: string }> {
+async function sha256File(path: string): Promise<string> {
+  return await new Promise<string>((resolve, reject) => {
+    const h = createHash('sha256');
+    const stream = createReadStream(path);
+    stream.on('data', (chunk) => h.update(chunk));
+    stream.on('error', reject);
+    stream.on('end', () => resolve(h.digest('hex')));
+  });
+}
+
+async function verifyActualContentIntegrity(workspaceId: string, source: any): Promise<void> {
+  if (!source?.storagePath) {
+    // URL/PENDING sources without verified local content must not pass security gates.
+    throw rightsError('RIGHTS_CONTENT_NOT_VERIFIED', 403);
+  }
+  const storagePath = assertWorkspaceMediaPath(workspaceId, String(source.storagePath).split(/[\\/]/).pop() ?? source.name);
+  const st = await stat(storagePath).catch(() => null);
+  if (!st || !st.isFile()) throw rightsError('RIGHTS_CONTENT_MISSING', 403);
+  const actualSha = await sha256File(storagePath);
+  if (actualSha !== source.sha256 || actualSha !== source?.rightsManifest?.contentSha256) {
+    throw rightsError('RIGHTS_CONTENT_SHA_MISMATCH', 403);
+  }
+}
+
+async function verifyDerivedRightsChain(workspaceId: string, source: any, depth = 0): Promise<void> {
+  const manifest = source?.rightsManifest as RightsManifest | undefined;
+  const inh = manifest?.inheritedFrom;
+  if (!inh) {
+    // No provenance link: only allowed when manifest is not claiming derived origin.
+    if (manifest?.origin === 'derived') throw rightsError('RIGHTS_MANIFEST_INVALID', 400);
+    return;
+  }
+  if (depth > 5) throw rightsError('RIGHTS_CHAIN_TOO_DEEP', 403);
+  if (!inh?.mediaSourceId || !inh?.name || !inh?.contentSha256) throw rightsError('RIGHTS_MANIFEST_INVALID', 400);
+  const parent: any = await withWorkspaceTransaction(workspaceId, (tx: any) =>
+    tx.mediaSource.findFirst({ where: { id: String(inh.mediaSourceId), workspaceId }, select: { id: true, name: true, rightsStatus: true, sha256: true, rightsManifest: true, storagePath: true, kind: true } }));
+  if (!parent) throw rightsError('RIGHTS_PARENT_MISSING', 403);
+  if (parent.name !== inh.name) throw rightsError('RIGHTS_PARENT_MISMATCH', 403);
+  if (parent.sha256 !== inh.contentSha256) throw rightsError('RIGHTS_PARENT_VERSION_MISMATCH', 403);
+  if (parent.rightsStatus !== 'AUTHORIZED') throw rightsError('RIGHTS_PARENT_REVOKED', 403);
+  validateRightsManifest(parent);
+  // Parent must also have verifiable content (or be a valid derived chain root with content).
+  await verifyActualContentIntegrity(workspaceId, parent);
+  await verifyDerivedRightsChain(workspaceId, parent, depth + 1);
+}
+
+export async function assertMediaRights(workspaceId: string, rawName: unknown): Promise<{ id: string; name: string; rightsStatus: string; sha256: string; rightsManifest: any; storagePath?: string | null; kind?: string }> {
   const name = String(rawName ?? '').split(/[\\/]/).pop() ?? '';
   if (!/^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/.test(name)) {
     throw Object.assign(new Error('RIGHTS_NOT_VERIFIED'), { statusCode: 400 });
   }
   const source: any = await withWorkspaceTransaction(workspaceId, (tx: any) =>
-    tx.mediaSource.findFirst({ where: { workspaceId, name }, select: { id: true, name: true, rightsStatus: true, sha256: true, rightsManifest: true } }));
+    tx.mediaSource.findFirst({ where: { workspaceId, name }, select: { id: true, name: true, rightsStatus: true, sha256: true, rightsManifest: true, storagePath: true, kind: true } }));
   if (!source || source.rightsStatus !== 'AUTHORIZED') {
     throw Object.assign(new Error('RIGHTS_NOT_VERIFIED'), { statusCode: 403 });
   }
   // SHA-bound manifest is mandatory for rights evidence.
   validateRightsManifest(source);
+  await verifyActualContentIntegrity(workspaceId, source);
+  await verifyDerivedRightsChain(workspaceId, source);
   return source;
 }
 
@@ -307,13 +355,14 @@ export async function updateMediaRights(workspaceId: string, id: string, rights:
     const existing: any = await tx.mediaSource.findFirst({ where: { id, workspaceId } });
     if (!existing) return false;
     const note = licenseNote !== undefined ? String(licenseNote).slice(0, 2_000) : (existing.licenseNote ?? null);
+    const prevManifest = (existing.rightsManifest ?? null) as RightsManifest | null;
     const rightsManifest = buildRightsManifest({
       contentSha256: existing.sha256,
       rightsStatus: status,
       origin: 'manual',
       licenseNote: note,
       sourceUrl: existing.sourceUrl ?? null,
-      inheritedFrom: null,
+      inheritedFrom: prevManifest?.inheritedFrom ?? null,
     });
     const result = await tx.mediaSource.updateMany({
       where: { id, workspaceId, sha256: existing.sha256 },
