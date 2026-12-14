@@ -169,8 +169,15 @@ export async function createJob(input: CreateJobInput, transaction?: any): Promi
     // Use a savepoint so we can recover by reading the existing row without
     // poisoning the caller's outer transaction. No blind write retry.
     const savepoint = input.idempotencyKey ? `job_idem_${randomUUID().replace(/-/g, '')}` : null;
+    let savepointCreated = false;
     if (savepoint) {
-      try { await tx.$executeRawUnsafe(`SAVEPOINT ${savepoint}`); } catch { /* no savepoint support => fall through */ }
+      try {
+        await tx.$executeRawUnsafe(`SAVEPOINT ${savepoint}`);
+        savepointCreated = true;
+      } catch {
+        // Savepoint unavailable: continue without race-recovery; a real P2002
+        // will be rethrown below (no unsafe recovery query on aborted tx).
+      }
     }
     try {
       const created = await tx.job.create({
@@ -190,11 +197,30 @@ export async function createJob(input: CreateJobInput, transaction?: any): Promi
           timeoutAt,
         },
       });
-      if (savepoint) { try { await tx.$executeRawUnsafe(`RELEASE SAVEPOINT ${savepoint}`); } catch { /* ignore */ } }
+      if (savepointCreated && savepoint) {
+        await tx.$executeRawUnsafe(`RELEASE SAVEPOINT ${savepoint}`);
+      }
       return created;
     } catch (e: any) {
-      if (savepoint) { try { await tx.$executeRawUnsafe(`ROLLBACK TO SAVEPOINT ${savepoint}`); await tx.$executeRawUnsafe(`RELEASE SAVEPOINT ${savepoint}`); } catch { /* ignore */ } }
-      if (input.idempotencyKey && (e?.code === 'P2002' || String(e?.message ?? '').includes('Unique constraint'))) {
+      if (savepointCreated && savepoint) {
+        try {
+          await tx.$executeRawUnsafe(`ROLLBACK TO SAVEPOINT ${savepoint}`);
+          await tx.$executeRawUnsafe(`RELEASE SAVEPOINT ${savepoint}`);
+        } catch (savepointErr) {
+          // Do not run recovery queries on a possibly aborted transaction.
+          const err = new Error('JOB_IDEMPOTENCY_SAVEPOINT_RECOVERY_FAILED');
+          (err as any).cause = savepointErr;
+          (err as any).originalError = e;
+          throw err;
+        }
+      }
+      const isP2002 = e?.code === 'P2002' || String(e?.message ?? '').includes('Unique constraint');
+      const target = e?.meta?.target;
+      const targetFields = Array.isArray(target) ? target.map(String) : (typeof target === 'string' ? [target] : []);
+      const isIdempotencyConstraint = targetFields.length === 0
+        ? String(e?.message ?? '').includes('workspaceId_idempotencyKey')
+        : targetFields.includes('workspaceId') && targetFields.includes('idempotencyKey');
+      if (input.idempotencyKey && isP2002 && isIdempotencyConstraint && savepointCreated) {
         const existing = await tx.job.findUnique({
           where: {
             workspaceId_idempotencyKey: { workspaceId: input.workspaceId, idempotencyKey: input.idempotencyKey },

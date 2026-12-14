@@ -20,9 +20,10 @@ describe('createJob idempotency race', () => {
   it('returns existing job when create hits P2002 (no external transaction)', async () => {
     const existing = { id: 'job-1', workspaceId: 'ws1', idempotencyKey: 'k1' };
     const tx: any = {
+      $executeRawUnsafe: vi.fn().mockResolvedValue(0),
       job: {
         findUnique: vi.fn().mockResolvedValueOnce(null).mockResolvedValueOnce(existing),
-        create: vi.fn().mockRejectedValue(Object.assign(new Error('Unique constraint'), { code: 'P2002' })),
+        create: vi.fn().mockRejectedValue(Object.assign(new Error('Unique constraint'), { code: 'P2002', meta: { target: ['workspaceId', 'idempotencyKey'] } })),
       },
     };
     const { withWorkspaceTransaction } = await import('../lib/db.js');
@@ -36,14 +37,42 @@ describe('createJob idempotency race', () => {
   it('returns existing job when create hits P2002 inside external transaction', async () => {
     const existing = { id: 'job-2', workspaceId: 'ws1', idempotencyKey: 'k2' };
     const tx: any = {
+      $executeRawUnsafe: vi.fn().mockResolvedValue(0),
       job: {
         findUnique: vi.fn().mockResolvedValueOnce(null).mockResolvedValueOnce(existing),
-        create: vi.fn().mockRejectedValue(Object.assign(new Error('Unique constraint'), { code: 'P2002' })),
+        create: vi.fn().mockRejectedValue(Object.assign(new Error('Unique constraint'), { code: 'P2002', meta: { target: ['workspaceId', 'idempotencyKey'] } })),
       },
     };
 
     const result = await createJob({ workspaceId: 'ws1', type: 'WORKFLOW_RUN', payload: { a: 1 }, idempotencyKey: 'k2' } as any, tx);
     expect(result).toEqual(existing);
     expect(tx.job.create).toHaveBeenCalledTimes(1);
+    expect(tx.$executeRawUnsafe).toHaveBeenCalled();
+  });
+
+  it('does not swallow P2002 from a different unique constraint', async () => {
+    const tx: any = {
+      $executeRawUnsafe: vi.fn().mockResolvedValue(0),
+      job: {
+        findUnique: vi.fn().mockResolvedValueOnce(null),
+        create: vi.fn().mockRejectedValue(Object.assign(new Error('Unique constraint'), { code: 'P2002', meta: { target: ['someOtherField'] } })),
+      },
+    };
+    await expect(createJob({ workspaceId: 'ws1', type: 'WORKFLOW_RUN', payload: { a: 1 }, idempotencyKey: 'k3' } as any, tx))
+      .rejects.toMatchObject({ code: 'P2002' });
+  });
+
+  it('rethrows original P2002 when savepoint was not created (no unsafe recovery query)', async () => {
+    const tx: any = {
+      $executeRawUnsafe: vi.fn().mockRejectedValue(new Error('SAVEPOINT not supported')),
+      job: {
+        findUnique: vi.fn().mockResolvedValueOnce(null).mockResolvedValueOnce({ id: 'should-not-be-read' }),
+        create: vi.fn().mockRejectedValue(Object.assign(new Error('Unique constraint'), { code: 'P2002', meta: { target: ['workspaceId', 'idempotencyKey'] } })),
+      },
+    };
+    await expect(createJob({ workspaceId: 'ws1', type: 'WORKFLOW_RUN', payload: { a: 1 }, idempotencyKey: 'k4' } as any, tx))
+      .rejects.toMatchObject({ code: 'P2002' });
+    // pre-check + no recovery read after failed savepoint
+    expect(tx.job.findUnique).toHaveBeenCalledTimes(1);
   });
 });
