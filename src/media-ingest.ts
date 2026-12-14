@@ -3,7 +3,8 @@
  * checksums, rights metadata and safe storage paths.
  */
 import { createHash } from 'node:crypto';
-import { mkdir, writeFile, unlink } from 'node:fs/promises';
+import { createReadStream } from 'node:fs';
+import { mkdir, writeFile, unlink, stat } from 'node:fs/promises';
 import { isIP } from 'node:net';
 import { dirname } from 'node:path';
 import { withWorkspaceTransaction } from '../lib/db.js';
@@ -159,13 +160,25 @@ export async function registerDerivedMedia(
   if (!/^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/.test(name)) {
     throw Object.assign(new Error('INVALID_MEDIA_NAME'), { statusCode: 400 });
   }
+  const storagePath = workspaceMediaPath(workspaceId, name);
+  const st = await stat(storagePath).catch(() => null);
+  if (!st || !st.isFile()) {
+    throw Object.assign(new Error('MEDIA_NOT_FOUND'), { statusCode: 400, code: 'MEDIA_NOT_FOUND' });
+  }
+  const sha256 = await new Promise<string>((resolve, reject) => {
+    const h = createHash('sha256');
+    const stream = createReadStream(storagePath);
+    stream.on('data', (chunk) => h.update(chunk));
+    stream.on('error', reject);
+    stream.on('end', () => resolve(h.digest('hex')));
+  });
   return withWorkspaceTransaction(workspaceId, async (tx: any) => {
     const existing: any = await tx.mediaSource.findFirst({ where: { workspaceId, name } });
     const data = {
-      workspaceId, name, kind: 'DERIVED', mimeType: 'video/mp4', sizeBytes: 0,
-      sha256: `derived:${source.id}`, storagePath: name,
+      workspaceId, name, kind: 'DERIVED', mimeType: 'video/mp4', sizeBytes: st.size,
+      sha256, storagePath,
       sourceUrl: null, rightsStatus: source.rightsStatus,
-      licenseNote: `derived from authorized source ${source.name}`, status: 'READY',
+      licenseNote: `derived from authorized source ${source.name}`.slice(0, 2_000), status: 'READY',
     };
     if (existing) return tx.mediaSource.update({ where: { id: existing.id }, data });
     return tx.mediaSource.create({ data });
