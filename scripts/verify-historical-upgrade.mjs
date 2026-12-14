@@ -164,8 +164,11 @@ async function main() {
 
     // Minimal privileges for the isolated temp DB only (no GRANT ALL, no bypass).
     // Needed so the non-superuser role can exercise RLS/constraint checks.
-    await admin.query(`GRANT USAGE ON SCHEMA public TO "${APP_USER}"`);
-    await admin.query(`GRANT SELECT, INSERT ON TABLE "Workspace" TO "${APP_USER}"`);
+    const adminTemp = new Client({ connectionString: ADMIN_URL.replace(/\/[^/]+$/, `/${dbName}`) });
+    await adminTemp.connect();
+    await adminTemp.query(`GRANT USAGE ON SCHEMA public TO "${APP_USER}"`);
+    await adminTemp.query(`GRANT SELECT, INSERT ON TABLE "Workspace" TO "${APP_USER}"`);
+    await adminTemp.end();
 
     // negative constraint test (must fail because of constraint, not privilege)
     let constraintRejected = false;
@@ -181,12 +184,12 @@ async function main() {
     console.log(JSON.stringify({ status: 'OK', check: 'constraints', foreignKeys: fks, primaryKeys: pks, uniqueOrPk: uniques, negativeConstraintRejected: constraintRejected, negativeConstraintError: constraintError }));
 
     // standalone unique constraints/indexes (beyond PKs) must exist
-    const standaloneUniques = (await admin.query(`
+    const standaloneUniques = (await app.query(`
       SELECT count(*)::int as n
       FROM pg_constraint c JOIN pg_namespace n ON n.oid=c.connamespace
       WHERE n.nspname='public' AND c.contype='u'
     `)).rows[0].n;
-    const uniqueIndexes = (await admin.query(`
+    const uniqueIndexes = (await app.query(`
       SELECT count(*)::int as n
       FROM pg_indexes WHERE schemaname='public' AND indexdef ILIKE '%UNIQUE%'
     `)).rows[0].n;
