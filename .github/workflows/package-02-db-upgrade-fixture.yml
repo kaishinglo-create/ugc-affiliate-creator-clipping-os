@@ -11,7 +11,7 @@ on:
 jobs:
   historical-upgrade-fixture:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     services:
       postgres:
         image: postgres:16
@@ -27,10 +27,14 @@ jobs:
           --health-timeout 5s
           --health-retries 20
     env:
+      # Isolated CI-only Postgres (service container). Required for prisma generate during npm ci postinstall.
+      DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/postgres
       PG_ADMIN_URL: postgresql://postgres:postgres@127.0.0.1:5432/postgres
       PG_APP_USER: ugc_os_app
       PG_APP_PASS: ugc_os_app
       PGPASSWORD: postgres
+      # Historical upgrade proof: apply migrations up to cutoff, insert synthetic data, then apply remaining.
+      MIGRATION_CUTOFF: 20261204000000_studio_projects
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

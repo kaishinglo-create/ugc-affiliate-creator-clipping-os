@@ -87,15 +87,32 @@ async function main() {
       }
     };
     applyList(toApply);
-    console.log(JSON.stringify({ status: 'OK', check: 'migrations_applied', applied: toApply.length, cutoff: CUTOFF || null }));
+    console.log(JSON.stringify({ status: 'OK', check: 'migrations_applied', applied: toApply.length, cutoff: CUTOFF || null, historicalCutoffApplied: Boolean(CUTOFF) }));
+
+    let synthetic = null;
     if (remaining.length) {
-      // synthetic data before remaining migrations
+      // synthetic data BEFORE remaining migrations (historical upgrade proof)
       const c = new Client({ connectionString: ADMIN_URL.replace(/\/[^/]+$/, `/${dbName}`) });
       await c.connect();
       await c.query(`INSERT INTO "Workspace" (id, name, slug) VALUES ('ws_upgrade_test','Upgrade Test','ws-upgrade-test') ON CONFLICT DO NOTHING`);
+      const before = (await c.query(`SELECT id, name, slug FROM "Workspace" WHERE id='ws_upgrade_test'`)).rows[0];
+      synthetic = { workspaceId: before.id, name: before.name, slug: before.slug };
       await c.end();
+      console.log(JSON.stringify({ status: 'OK', check: 'synthetic_data_inserted_before_remaining', remaining: remaining.length, synthetic }));
+
       applyList(remaining);
       console.log(JSON.stringify({ status: 'OK', check: 'remaining_migrations_applied', remaining: remaining.length }));
+
+      const c2 = new Client({ connectionString: ADMIN_URL.replace(/\/[^/]+$/, `/${dbName}`) });
+      await c2.connect();
+      const after = (await c2.query(`SELECT id, name, slug FROM "Workspace" WHERE id='ws_upgrade_test'`)).rows[0];
+      if (!after || after.id !== synthetic.workspaceId || after.name !== synthetic.name || after.slug !== synthetic.slug) {
+        throw new Error('DATA_NOT_PRESERVED_AFTER_UPGRADE');
+      }
+      await c2.end();
+      console.log(JSON.stringify({ status: 'OK', check: 'data_preserved_after_upgrade', synthetic }));
+    } else {
+      console.log(JSON.stringify({ status: 'OK', check: 'no_remaining_migrations_after_cutoff', note: 'fresh-apply proof only; not a historical cutoff upgrade' }));
     }
 
     // basic integrity checks as app (non-superuser)
@@ -122,8 +139,12 @@ async function main() {
     const r = new Client({ connectionString: ADMIN_URL.replace(/\/[^/]+$/, `/${restoreDb}`) });
     await r.connect();
     const tables = (await r.query(`SELECT count(*)::int as n FROM information_schema.tables WHERE table_schema='public' AND table_type='BASE TABLE'`)).rows[0].n;
+    const restoredSynthetic = (await r.query(`SELECT id, name, slug FROM "Workspace" WHERE id='ws_upgrade_test'`)).rows[0] ?? null;
     await r.end();
-    console.log(JSON.stringify({ status: 'OK', check: 'backup_restore_roundtrip', restoredTables: tables }));
+    if (synthetic && (!restoredSynthetic || restoredSynthetic.id !== synthetic.workspaceId)) {
+      throw new Error('BACKUP_RESTORE_DATA_MISSING');
+    }
+    console.log(JSON.stringify({ status: 'OK', check: 'backup_restore_roundtrip', restoredTables, restoredSyntheticPresent: Boolean(restoredSynthetic) }));
 
     if (!KEEP) {
       await admin.query(`DROP DATABASE IF EXISTS ${dbName}`);
