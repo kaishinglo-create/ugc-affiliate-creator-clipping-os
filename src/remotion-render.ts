@@ -13,7 +13,7 @@ import { spawn, type ChildProcess } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { createReadStream } from 'node:fs';
 import fs from 'node:fs';
-import { mkdir, rename, rm, stat } from 'node:fs/promises';
+import { mkdir, rm, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { z } from 'zod';
 import { writeAuditEvent } from '../lib/audit.js';
@@ -272,7 +272,9 @@ export async function runRemotionRender(
   assertRequiredProps(payload);
   const root = projectRoot(payload);
   const plan = buildRemotionRenderPlan(payload);
-  const outAbs = workspaceMediaPath(workspaceId, plan.outputFile);
+  const uniqueSuffix = opts.jobId.replace(/[^A-Za-z0-9_-]/g, '') || 'render';
+  const finalFile = `${payload.outputName.slice(0, 40)}-${uniqueSuffix}.mp4`;
+  const outAbs = workspaceMediaPath(workspaceId, finalFile);
   const tmpAbs = workspaceMediaPath(workspaceId, `tmp-remotion-${opts.jobId}-${opts.leaseId}.mp4`);
   const mediaRoot = path.dirname(outAbs);
   await mkdir(mediaRoot, { recursive: true });
@@ -346,8 +348,15 @@ export async function runRemotionRender(
     return { ok: false, error: 'WORKSPACE_PATH_ESCAPE' };
   }
 
-  // Atomic move into final workspace path (job-specific temp name prevents collisions).
-  await rename(tmpAbs, finalAbs);
+  // Atomic no-clobber finalization: unique immutable final path; never overwrite existing asset.
+  try {
+    await fs.promises.link(tmpAbs, finalAbs);
+  } catch (e: any) {
+    await rm(tmpAbs, { force: true }).catch(() => undefined);
+    if (e?.code === 'EEXIST') return { ok: false, error: `REMOTION_RENDER_OUTPUT_EXISTS:${finalFile}` };
+    throw e;
+  }
+  await rm(tmpAbs, { force: true }).catch(() => undefined);
   const finalSt = await stat(finalAbs);
   const sha256 = await sha256File(finalAbs);
   const durationSeconds = await ffprobeDurationSeconds(finalAbs);
@@ -356,7 +365,7 @@ export async function runRemotionRender(
   // Without source rights, artifact remains non-releasable render output.
   let mediaSourceId: string | undefined;
   if (payload.sourceMediaName) {
-    const source = await registerDerivedMedia(workspaceId, plan.outputFile, payload.sourceMediaName);
+    const source = await registerDerivedMedia(workspaceId, finalFile, payload.sourceMediaName);
     mediaSourceId = source?.id;
   }
 

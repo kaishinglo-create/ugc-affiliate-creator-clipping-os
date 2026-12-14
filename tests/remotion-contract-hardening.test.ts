@@ -162,4 +162,31 @@ describe('remotion contract hardening regressions', () => {
     expect(String(stored.payload?.result?.sha256)).toMatch(/^[a-f0-9]{64}$/);
     expect(Number(stored.payload?.result?.bytes)).toBeGreaterThan(0);
   });
+
+  it('two jobs with identical outputName produce distinct immutable assets with valid evidence', async () => {
+    nextSpawnPlan = () => ({ exitCode: 0, delayMs: 10, createOutput: true });
+    const sameName = `dup-${randomUUID().slice(0, 8)}`;
+    const jobA = await makeRunningJob({ compositionId: 'CtaVideo', outputName: sameName, profile: 'PREVIEW', inputProps: { a: 1 } });
+    const resA = await executeRemotionRenderJob(workspaceId, { id: jobA.id, leaseId: jobA.leaseId!, payload: jobA.payload }, 'rem-hard-worker', 60_000);
+    expect(resA.outcome).toBe('succeeded');
+
+    nextSpawnPlan = () => ({ exitCode: 0, delayMs: 10, createOutput: true });
+    const jobB = await makeRunningJob({ compositionId: 'CtaVideo', outputName: sameName, profile: 'PREVIEW', inputProps: { b: 2 } });
+    expect(jobB.id).not.toBe(jobA.id);
+    const resB = await executeRemotionRenderJob(workspaceId, { id: jobB.id, leaseId: jobB.leaseId!, payload: jobB.payload }, 'rem-hard-worker', 60_000);
+    expect(resB.error).toBeUndefined();
+    expect(resB.outcome).toBe('succeeded');
+
+    const storedA: any = await withWorkspaceTransaction(workspaceId, (tx: any) => tx.job.findUnique({ where: { id: jobA.id, workspaceId } }));
+    const storedB: any = await withWorkspaceTransaction(workspaceId, (tx: any) => tx.job.findUnique({ where: { id: jobB.id, workspaceId } }));
+    const pathA = String(storedA.payload?.result?.outputPath || '');
+    const pathB = String(storedB.payload?.result?.outputPath || '');
+    expect(pathA).not.toBe(pathB);
+    expect(fs.existsSync(pathA)).toBe(true);
+    expect(fs.existsSync(pathB)).toBe(true);
+    expect(String(storedA.payload?.result?.sha256)).toMatch(/^[a-f0-9]{64}$/);
+    expect(String(storedB.payload?.result?.sha256)).toMatch(/^[a-f0-9]{64}$/);
+    expect(Number(storedA.payload?.result?.bytes)).toBeGreaterThan(0);
+    expect(Number(storedB.payload?.result?.bytes)).toBeGreaterThan(0);
+  });
 });
