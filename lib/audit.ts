@@ -11,9 +11,9 @@ export type AuditEventInput = {
   tx?: any;
 };
 
-const SYSTEM_AUDIT_WORKSPACE_CONTEXT = '__system_audit__';
+export const SYSTEM_AUDIT_WORKSPACE_CONTEXT = '__system_audit__';
 
-async function withSystemAuditTransaction<T>(work: (tx: any) => Promise<T>): Promise<T> {
+export async function withSystemAuditTransaction<T>(work: (tx: any) => Promise<T>): Promise<T> {
   return prisma.$transaction(async (tx) => {
     await tx.$executeRawUnsafe(`select set_config('app.current_workspace_id', $1, true)`, SYSTEM_AUDIT_WORKSPACE_CONTEXT);
     return work(tx);

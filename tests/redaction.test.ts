@@ -1,7 +1,7 @@
 import 'dotenv/config';
 import { afterAll, describe, expect, it } from 'vitest';
-import { writeAuditEvent } from '../lib/audit.js';
-import { prisma } from '../lib/db.js';
+import { writeAuditEvent, withSystemAuditTransaction } from '../lib/audit.js';
+import { prisma, withWorkspaceTransaction } from '../lib/db.js';
 import { redactData, redactError, redactText } from '../lib/redaction.js';
 
 afterAll(async () => {
@@ -65,7 +65,7 @@ describe('central error redaction', () => {
       },
     });
     try {
-      const row: any = await prisma.auditEvent.findUnique({ where: { id: event.id } });
+      const row: any = await withSystemAuditTransaction((tx: any) => tx.auditEvent.findUnique({ where: { id: event.id } }));
       expect(row).toBeTruthy();
       expect(row.data).toEqual({
         message: 'OPENCODE_SERVER_PASSWORD=[REDACTED]',
@@ -73,7 +73,7 @@ describe('central error redaction', () => {
         code: 'OK',
       });
     } finally {
-      await prisma.auditEvent.delete({ where: { id: event.id } });
+      await withSystemAuditTransaction((tx: any) => tx.auditEvent.delete({ where: { id: event.id } }));
     }
   });
 });

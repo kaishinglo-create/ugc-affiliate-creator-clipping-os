@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { afterAll, afterEach, describe, expect, it, vi } from 'vitest';
-import { prisma } from '../lib/db.js';
+import { prisma, withWorkspaceTransaction } from '../lib/db.js';
 import { agentMode, dailyRequestLimit } from '../src/ai/gateway.js';
 import { AIUpstreamError } from '../src/ai/errors.js';
 import { runAgentTask } from '../src/ai/agent-runtime.js';
@@ -237,9 +237,9 @@ describe('K.7 free-only operation', () => {
     const workspaceId = `k7-${randomUUID()}`;
     workspaceIds.push(workspaceId);
     await prisma.workspace.create({ data: { id: workspaceId, name: 'K7 budget', slug: workspaceId } });
-    await prisma.auditEvent.create({
+    await withWorkspaceTransaction(workspaceId, (tx: any) => tx.auditEvent.create({
       data: { workspaceId, type: 'ai_request', data: { outcome: 'reserved' } },
-    });
+    }));
     vi.stubEnv('AGENT_AI_MODE', 'auto');
     vi.stubEnv('AI_MAX_DAILY_REQUESTS_PER_WORKSPACE', '1');
     const chat = vi.fn();
