@@ -20,6 +20,7 @@ BEGIN
     LANGUAGE plpgsql SECURITY DEFINER SET search_path = public
     AS $body$
     BEGIN
+      PERFORM set_config('row_security', 'off', true);
       INSERT INTO "AuditEvent" ("id","workspaceId","userId","runId","type","actor","data","createdAt")
       VALUES (p_id, NULL, p_user_id, p_run_id, p_type, p_actor, p_data, now());
     END;
@@ -29,9 +30,12 @@ BEGIN
   EXECUTE $fn$
     CREATE OR REPLACE FUNCTION read_system_audit_events(p_id text DEFAULT NULL)
     RETURNS SETOF "AuditEvent"
-    LANGUAGE sql SECURITY DEFINER SET search_path = public
+    LANGUAGE plpgsql SECURITY DEFINER SET search_path = public
     AS $body$
-      SELECT * FROM "AuditEvent" WHERE "workspaceId" IS NULL AND (p_id IS NULL OR id = p_id) ORDER BY "createdAt" DESC;
+    BEGIN
+      PERFORM set_config('row_security', 'off', true);
+      RETURN QUERY SELECT * FROM "AuditEvent" WHERE "workspaceId" IS NULL AND (p_id IS NULL OR id = p_id) ORDER BY "createdAt" DESC;
+    END;
     $body$;
   $fn$;
 
