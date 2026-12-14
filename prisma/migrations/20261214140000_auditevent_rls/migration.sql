@@ -1,9 +1,12 @@
 -- Package 02: enforce workspace RLS on AuditEvent.
 -- Security:
 -- - workspace rows require matching workspace context for SELECT/INSERT/UPDATE/DELETE.
--- - NULL-workspace (system) rows have NO RLS policy => normal role cannot read/write them.
+-- - NULL-workspace (system) rows have NO RLS policy => normal role cannot read/write them directly.
 -- - System audit writes/reads go only through SECURITY DEFINER functions (role-gated, not PUBLIC).
 -- - No GUC-based system-audit activation.
+-- - Functions temporarily release FORCE RLS under ACCESS EXCLUSIVE lock to perform the narrow
+--   system-row operation, then restore FORCE RLS. This is required because the single app role
+--   is NOBYPASSRLS and cannot use row_security=off.
 DO $$
 BEGIN
   IF NOT EXISTS (
@@ -20,9 +23,16 @@ BEGIN
     LANGUAGE plpgsql SECURITY DEFINER SET search_path = public
     AS $body$
     BEGIN
-      PERFORM set_config('row_security', 'off', true);
+      EXECUTE 'ALTER TABLE public."AuditEvent" NO FORCE ROW LEVEL SECURITY';
       INSERT INTO "AuditEvent" ("id","workspaceId","userId","runId","type","actor","data","createdAt")
       VALUES (p_id, NULL, p_user_id, p_run_id, p_type, p_actor, p_data, now());
+      EXECUTE 'ALTER TABLE public."AuditEvent" FORCE ROW LEVEL SECURITY';
+    EXCEPTION WHEN OTHERS THEN
+      BEGIN
+        EXECUTE 'ALTER TABLE public."AuditEvent" FORCE ROW LEVEL SECURITY';
+      EXCEPTION WHEN OTHERS THEN NULL;
+      END;
+      RAISE;
     END;
     $body$;
   $fn$;
@@ -33,8 +43,15 @@ BEGIN
     LANGUAGE plpgsql SECURITY DEFINER SET search_path = public
     AS $body$
     BEGIN
-      PERFORM set_config('row_security', 'off', true);
+      EXECUTE 'ALTER TABLE public."AuditEvent" NO FORCE ROW LEVEL SECURITY';
       RETURN QUERY SELECT * FROM "AuditEvent" WHERE "workspaceId" IS NULL AND (p_id IS NULL OR id = p_id) ORDER BY "createdAt" DESC;
+      EXECUTE 'ALTER TABLE public."AuditEvent" FORCE ROW LEVEL SECURITY';
+    EXCEPTION WHEN OTHERS THEN
+      BEGIN
+        EXECUTE 'ALTER TABLE public."AuditEvent" FORCE ROW LEVEL SECURITY';
+      EXCEPTION WHEN OTHERS THEN NULL;
+      END;
+      RAISE;
     END;
     $body$;
   $fn$;
