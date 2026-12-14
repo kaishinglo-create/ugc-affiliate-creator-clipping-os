@@ -541,7 +541,7 @@ app.get('/api/analytics/sources', async (req, reply) => {
 
 const AFFILIATE_CLICK_RE = /^[A-Za-z0-9_.:-]{1,128}$/;
 
-function affiliateClickData(workspaceId: string, body: any, key: string | null) {
+function affiliateClickData(workspaceId: string, body: any, key: string | null): (Record<string, string | null> & { workspaceId: string; idempotencyKey: string | null }) | null {
   const utm = normalizeUtm(body.utm ?? body);
   const optionalId = (value: unknown) => {
     if (value === undefined || value === null || String(value).trim() === '') return null;
@@ -581,13 +581,32 @@ app.post('/api/analytics/clicks', async (req, reply) => {
   const key = body.idempotencyKey ? String(body.idempotencyKey).trim().slice(0, 200) : null;
   const data = affiliateClickData(ctx.workspaceId, body, key);
   if (!data) return reply.code(400).send({ error: 'INVALID_INPUT' });
+
+  const conflictsClick = (existing: any): boolean => {
+    const keys = ['contentId','offerId','linkId','postId','campaignId','creatorId','productId','platform','utmSource','utmMedium','utmCampaign','utmContent','utmTerm','referrer'] as const;
+    for (const k of keys) {
+      const incoming = (data as any)[k] ?? null;
+      const prev = (existing as any)[k] ?? null;
+      if (incoming !== prev) return true;
+    }
+    // Same dedupe identity but different external event id is conflicting.
+    if (data.externalEventId && existing.externalEventId && String(existing.externalEventId) !== String(data.externalEventId)) return true;
+    return false;
+  };
+
   if (data.idempotencyKey) {
     const existing = await withWorkspaceTransaction(ctx.workspaceId, (tx: any) => tx.affiliateClick.findUnique({ where: { workspaceId_idempotencyKey: { workspaceId: ctx.workspaceId, idempotencyKey: String(data.idempotencyKey) } } }));
-    if (existing) { reply.code(200).send({ click: existing, duplicate: true }); return; }
+    if (existing) {
+      if (conflictsClick(existing)) return reply.code(409).send({ error: 'CONFLICTING_CLICK_PAYLOAD', code: 'CONFLICTING_CLICK_PAYLOAD' });
+      reply.code(200).send({ click: existing, duplicate: true }); return;
+    }
   }
   if (data.externalEventId) {
     const existing = await withWorkspaceTransaction(ctx.workspaceId, (tx: any) => tx.affiliateClick.findFirst({ where: { workspaceId: ctx.workspaceId, externalEventId: String(data.externalEventId) } }));
-    if (existing) { reply.code(200).send({ click: existing, duplicate: true }); return; }
+    if (existing) {
+      if (conflictsClick(existing)) return reply.code(409).send({ error: 'CONFLICTING_CLICK_PAYLOAD', code: 'CONFLICTING_CLICK_PAYLOAD' });
+      reply.code(200).send({ click: existing, duplicate: true }); return;
+    }
   }
   try {
     const click = await withWorkspaceTransaction(ctx.workspaceId, (tx: any) => tx.affiliateClick.create({ data }));
@@ -595,12 +614,20 @@ app.post('/api/analytics/clicks', async (req, reply) => {
     return;
   } catch (error: any) {
     if (error?.code === 'P2002' && (data.idempotencyKey || data.externalEventId)) {
-      const existing = await withWorkspaceTransaction(ctx.workspaceId, (tx: any) =>
-        data.idempotencyKey
-          ? tx.affiliateClick.findUnique({ where: { workspaceId_idempotencyKey: { workspaceId: ctx.workspaceId, idempotencyKey: String(data.idempotencyKey) } } })
-          : tx.affiliateClick.findFirst({ where: { workspaceId: ctx.workspaceId, externalEventId: String(data.externalEventId) } })
-      );
-      if (existing) { reply.code(200).send({ click: existing, duplicate: true }); return; }
+      const existing = await withWorkspaceTransaction(ctx.workspaceId, async (tx: any) => {
+        if (data.idempotencyKey) {
+          const byKey = await tx.affiliateClick.findUnique({ where: { workspaceId_idempotencyKey: { workspaceId: ctx.workspaceId, idempotencyKey: String(data.idempotencyKey) } } });
+          if (byKey) return byKey;
+        }
+        if (data.externalEventId) {
+          return tx.affiliateClick.findFirst({ where: { workspaceId: ctx.workspaceId, externalEventId: String(data.externalEventId) } });
+        }
+        return null;
+      });
+      if (existing) {
+        if (conflictsClick(existing)) return reply.code(409).send({ error: 'CONFLICTING_CLICK_PAYLOAD', code: 'CONFLICTING_CLICK_PAYLOAD' });
+        reply.code(200).send({ click: existing, duplicate: true }); return;
+      }
     }
     throw error;
   }
