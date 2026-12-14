@@ -520,6 +520,22 @@ P0-Abnahme: vier KPI-Karten, feste aufklappbare Desktop-Sidebar, rechter einklap
 P1/P2-Abnahme: Quellenstatus korrekt, keine Cross-Workspace-Daten, keine doppelten Jobs bei Wiederholung, STOP/Budget/Rollen/Approval negativ getestet, Vorlagen versioniert und reproduzierbar, Ergebnisprüfung mit Evidenz. P3: Sandbox/Mock-Verträge, Konflikt- und Retry-Tests; Live-Zugang separat EXTERNAL_BLOCKED bis verifiziert. T prüft alle Pakete mit bestehenden Gates. Reihenfolge P0 → L.0/L.9/L.10 (nach Abhängigkeiten) → P1/P2 in zugeordneten Phasen → optional P3 → T. Keine zweite Queue, Scheduler, Agentenregistry, DB oder Freigabeinfrastruktur. STOP, Free-only und separate Freigaben bleiben unverändert.
 
 
+## Statusabgleich 2026-12-12 — Runtime und Fix-Triage
+
+Main `9a8ba39138cd53b878672a7dbe22bbf956b49b46`, [CI 48600145932](https://github.com/kaishinglo-create/ugc-affiliate-creator-clipping-os/actions/runs/48600145932): Migration, npm check, lint und isolierte Browser-Abnahme erfolgreich. Keine aktuelle Live-/lokale Runtime-Abnahme daraus ableiten. Historische JSON-Statusfelder bleiben als Evidenz erhalten; `currentVerification` trennt aktuelle Beobachtung davon.
+
+Gemergt: #124–131 (Auth, STOP, AI readiness, Design-/Cloud-Plan, Agnes staging), #133–139 (ClipForge prerequisites, Archiv/Puffer, atomare Quota und Konkurrenztests). #132 geschlossen ohne Merge; #140 Audio-Roadmap separat im Draft. Keine produktive Provider-Aktivierung behaupten.
+
+| Priorität | Prüf-/Fix-Paket | Abnahme |
+| --- | --- | --- |
+| P0 | Runtime-Health, STOP, Auth/RLS, tatsächliche Service-/DB-Verbindung read-only prüfen | SHA, Zeit, Health-Evidenz; fehlende Zugänge BLOCKED |
+| P0 | N.9 Pfadcontainment, L.0 STOP/Memory/Free-only gegen aktuellen Code nachprüfen | reproduzierbarer Negativtest; Fix nur bei bestätigtem Defekt |
+| P1 | N.8 Clipping-Verträge, N.10 Rechte, O.9 Attribution nachprüfen | reproduzierbarer Test und isolierter Fix-Branch |
+| P1 | Owner Cockpit #132 Diff und L.10 Status abgleichen | aktuelle Browser-Evidenz und gesonderte Freigabe |
+| P2 | ClipForge/Agnes/Audio/AAI nach bestehenden Gates | keine Aktivierung ohne Rechte, Ressourcen, STOP und Freigabe |
+
+Vor Codefix: Befund, Reproduktion, Risiko, betroffene Dateien und Tests dokumentieren; Owner benachrichtigen; anschließend isolierten Fix beginnen. Kein Merge, Deployment, Publishing, Paid-Fallback oder Änderung produktiver Daten ohne gesonderte Freigabe. Keine zweite Runtime/Queue. Status aktuell: CI_VERIFIED / RUNTIME_NOT_VERIFIED.
+
 ## Erweiterung 2026-12-12 — UGC AI Audio Engine (music-cli Evaluation)
 
 **Status: PLANNED / NOT_VERIFIED. Nur Architektur- und Roadmap-Vorschlag; keine Implementierung, Installation, Ausführung, Produktivfreigabe, kein Publishing und kein Merge.** Quelle: [luongnv89/music-cli](https://github.com/luongnv89/music-cli) (Python 3.12+, MIT für den Repository-Code; verwendete Modellgewichte, Musikoutputs, externe Dienste und Rechte separat prüfen). Hauptzuordnung: **Phase N — Advanced Creative Studio**; Querschnitt zu L.0/L.9, M.5, P, AAI/S und T. Die vorhandenen Phasen, Gates und Prioritäten bleiben unverändert.
