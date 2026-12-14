@@ -1,0 +1,47 @@
+name: Package 02 DB Upgrade Fixture
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'prisma/migrations/**'
+      - 'scripts/verify-historical-upgrade.mjs'
+      - '.github/workflows/package-02-db-upgrade-fixture.yml'
+
+jobs:
+  historical-upgrade-fixture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: postgres
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      PG_ADMIN_URL: postgresql://postgres:postgres@127.0.0.1:5432/postgres
+      PG_APP_USER: ugc_os_app
+      PG_APP_PASS: ugc_os_app
+      PGPASSWORD: postgres
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Install PostgreSQL client
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client
+      - name: Prepare app role (non-superuser)
+        run: |
+          psql -h 127.0.0.1 -U postgres -d postgres -v ON_ERROR_STOP=1 -c "DO \$\$ BEGIN IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname='ugc_os_app') THEN CREATE ROLE ugc_os_app LOGIN PASSWORD 'ugc_os_app' NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE; END IF; END \$\$;"
+      - name: Verify historical migration checksums + temp DB upgrade/restore
+        run: node scripts/verify-historical-upgrade.mjs
