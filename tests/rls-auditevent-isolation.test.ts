@@ -103,10 +103,11 @@ describe('Package 02 RLS isolation for AuditEvent/Job', () => {
     expect(created.id).toBeTruthy();
 
     // Sentinel workspace GUC alone must NOT grant system audit read/insert.
-    await expect(prisma.$transaction(async (tx: any) => {
+    const leaked = await prisma.$transaction(async (tx: any) => {
       await tx.$executeRawUnsafe(`select set_config('app.current_workspace_id', '__system_audit__', true)`);
       return tx.auditEvent.findMany({ where: { id: created.id } });
-    })).rejects.toThrow();
+    });
+    expect(leaked).toHaveLength(0);
 
     await expect(prisma.$transaction(async (tx: any) => {
       await tx.$executeRawUnsafe(`select set_config('app.current_workspace_id', '__system_audit__', true)`);
