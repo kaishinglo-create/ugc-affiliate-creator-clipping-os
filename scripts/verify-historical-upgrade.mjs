@@ -130,9 +130,28 @@ async function main() {
     console.log(JSON.stringify({ status: 'OK', check: 'rls_enabled_tables', count: rls.length }));
 
     // constraints/FKs exist (must not be zero/missing)
-    const fks = (await app.query(`SELECT count(*)::int as n FROM information_schema.table_constraints WHERE constraint_type='FOREIGN KEY' AND table_schema='public'`)).rows[0].n;
-    const uniques = (await app.query(`SELECT count(*)::int as n FROM information_schema.table_constraints WHERE constraint_type IN ('UNIQUE','PRIMARY KEY') AND table_schema='public'`)).rows[0].n;
-    const pks = (await app.query(`SELECT count(*)::int as n FROM information_schema.table_constraints WHERE constraint_type='PRIMARY KEY' AND table_schema='public'`)).rows[0].n;
+    const fkRows = (await app.query(`
+      SELECT conname, conrelid::regclass::text AS table_name
+      FROM pg_constraint c JOIN pg_namespace n ON n.oid = c.connamespace
+      WHERE n.nspname='public' AND c.contype='f'
+      ORDER BY 2,1
+    `)).rows;
+    const pkRows = (await app.query(`
+      SELECT conname, conrelid::regclass::text AS table_name
+      FROM pg_constraint c JOIN pg_namespace n ON n.oid = c.connamespace
+      WHERE n.nspname='public' AND c.contype='p'
+      ORDER BY 2,1
+    `)).rows;
+    const uniqueRows = (await app.query(`
+      SELECT conname, conrelid::regclass::text AS table_name
+      FROM pg_constraint c JOIN pg_namespace n ON n.oid = c.connamespace
+      WHERE n.nspname='public' AND c.contype IN ('p','u')
+      ORDER BY 2,1
+    `)).rows;
+    const fks = fkRows.length;
+    const pks = pkRows.length;
+    const uniques = uniqueRows.length;
+    console.log(JSON.stringify({ status: 'INFO', check: 'constraint_inventory', foreignKeys: fks, primaryKeys: pks, uniqueOrPk: uniques, sampleFks: fkRows.slice(0,5).map((r)=>r.conname), samplePks: pkRows.slice(0,5).map((r)=>r.conname) }));
     if (fks < 1) throw new Error(`CONSTRAINT_CHECK_FAILED foreignKeys=${fks}`);
     if (pks < 1) throw new Error(`CONSTRAINT_CHECK_FAILED primaryKeys=${pks}`);
     if (uniques < pks) throw new Error(`CONSTRAINT_CHECK_FAILED uniqueOrPk=${uniques} primaryKeys=${pks}`);
@@ -165,8 +184,8 @@ async function main() {
     await r.connect();
     const restoredTables = (await r.query(`SELECT count(*)::int as n FROM information_schema.tables WHERE table_schema='public' AND table_type='BASE TABLE'`)).rows[0].n;
     const restoredSynthetic = (await r.query(`SELECT id, name, slug FROM "Workspace" WHERE id='ws_upgrade_test'`)).rows[0] ?? null;
-    const restoredFks = (await r.query(`SELECT count(*)::int as n FROM information_schema.table_constraints WHERE constraint_type='FOREIGN KEY' AND table_schema='public'`)).rows[0].n;
-    const restoredPks = (await r.query(`SELECT count(*)::int as n FROM information_schema.table_constraints WHERE constraint_type='PRIMARY KEY' AND table_schema='public'`)).rows[0].n;
+    const restoredFks = (await r.query(`SELECT count(*)::int as n FROM pg_constraint c JOIN pg_namespace n ON n.oid=c.connamespace WHERE n.nspname='public' AND c.contype='f'`)).rows[0].n;
+    const restoredPks = (await r.query(`SELECT count(*)::int as n FROM pg_constraint c JOIN pg_namespace n ON n.oid=c.connamespace WHERE n.nspname='public' AND c.contype='p'`)).rows[0].n;
     const restoredRls = (await r.query(`SELECT count(*)::int as n FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='public' AND c.relkind='r' AND c.relrowsecurity=true`)).rows[0].n;
     await r.end();
     if (synthetic && (!restoredSynthetic || restoredSynthetic.id !== synthetic.workspaceId)) {
