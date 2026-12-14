@@ -70,6 +70,8 @@ type AttributionBucket = {
   otherCents: number;
 };
 
+export type CurrencyTotal = { currency: string; count: number; amountCents: number; commissionCents: number; commissionCount: number };
+
 export type AttributionSummary = {
   clicks: number;
   conversions: number;
@@ -82,7 +84,10 @@ export type AttributionSummary = {
   approvedCents: number;
   paidCents: number;
   rejectedCents: number;
+  commissionCents: number;
+  commissionCount: number;
   statusTotals: Array<StatusTotal & { status: string }>;
+  byCurrency: CurrencyTotal[];
   byContent: AttributionBucketView[];
   byOffer: AttributionBucketView[];
 };
@@ -96,7 +101,10 @@ export type PayoutSummary = {
   unpaidCents: number;
   payableCents: number;
   paidCents: number;
+  commissionCents: number;
+  commissionCount: number;
   statusTotals: Array<StatusTotal & { status: string }>;
+  byCurrency: CurrencyTotal[];
 };
 
 export function isAffiliatePayoutAction(value: unknown): value is AffiliatePayoutAction {
@@ -138,6 +146,39 @@ function statusTotal(target: Map<string, StatusTotal>, status: string): StatusTo
   return target.get(status) ?? { count: 0, amountCents: 0 };
 }
 
+function currencyKey(currency: unknown): string {
+  const c = String(currency ?? '').trim().toUpperCase();
+  return c || 'UNKNOWN';
+}
+
+function addCurrencyTotal(target: Map<string, CurrencyTotal>, row: AffiliateConversionRow): void {
+  const key = currencyKey(row.currency);
+  const cur = target.get(key) ?? { currency: key, count: 0, amountCents: 0, commissionCents: 0, commissionCount: 0 };
+  cur.count += 1;
+  cur.amountCents += Number.isFinite(row.amountCents) ? row.amountCents : 0;
+  if (row.commissionCents !== null && row.commissionCents !== undefined && Number.isFinite(Number(row.commissionCents))) {
+    cur.commissionCents += Number(row.commissionCents);
+    cur.commissionCount += 1;
+  }
+  target.set(key, cur);
+}
+
+function finalizeCurrencyTotals(target: Map<string, CurrencyTotal>): CurrencyTotal[] {
+  return [...target.values()].sort((a, b) => a.currency.localeCompare(b.currency));
+}
+
+function commissionTotals(rows: AffiliateConversionRow[]): { commissionCents: number; commissionCount: number } {
+  let commissionCents = 0;
+  let commissionCount = 0;
+  for (const row of rows) {
+    if (row.commissionCents !== null && row.commissionCents !== undefined && Number.isFinite(Number(row.commissionCents))) {
+      commissionCents += Number(row.commissionCents);
+      commissionCount += 1;
+    }
+  }
+  return { commissionCents, commissionCount };
+}
+
 function roundRate(value: number): number {
   return Number(value.toFixed(4));
 }
@@ -158,6 +199,7 @@ function bucketList(buckets: Map<string, AttributionBucket>, keyName: 'contentId
 export function summarizeAttribution(clicks: AffiliateClickRow[], conversions: AffiliateConversionRow[]): AttributionSummary {
   const clickById = new Map(clicks.map((click) => [click.id, click]));
   const statusTotals = new Map<string, StatusTotal>();
+  const byCurrency = new Map<string, CurrencyTotal>();
   const byContent = new Map<string, AttributionBucket>();
   const byOffer = new Map<string, AttributionBucket>();
 
@@ -182,6 +224,7 @@ export function summarizeAttribution(clicks: AffiliateClickRow[], conversions: A
     const amountCents = Number.isFinite(conversion.amountCents) ? conversion.amountCents : 0;
     const status = String(conversion.status || 'pending');
     addStatusTotal(statusTotals, status, amountCents);
+    addCurrencyTotal(byCurrency, conversion);
 
     const click = conversion.clickId ? clickById.get(conversion.clickId) : undefined;
     if (!click) {
@@ -209,6 +252,7 @@ export function summarizeAttribution(clicks: AffiliateClickRow[], conversions: A
   const approved = statusTotal(statusTotals, 'approved');
   const paid = statusTotal(statusTotals, 'paid');
   const rejected = statusTotal(statusTotals, 'rejected');
+  const commission = commissionTotals(conversions);
 
   return {
     clicks: clicks.length,
@@ -222,9 +266,12 @@ export function summarizeAttribution(clicks: AffiliateClickRow[], conversions: A
     approvedCents: approved.amountCents,
     paidCents: paid.amountCents,
     rejectedCents: rejected.amountCents,
+    commissionCents: commission.commissionCents,
+    commissionCount: commission.commissionCount,
     statusTotals: [...statusTotals.entries()]
       .map(([status, totals]) => ({ status, ...totals }))
       .sort((a, b) => a.status.localeCompare(b.status)),
+    byCurrency: finalizeCurrencyTotals(byCurrency),
     byContent: bucketList(byContent, 'contentId'),
     byOffer: bucketList(byOffer, 'offerId'),
   };
@@ -232,9 +279,11 @@ export function summarizeAttribution(clicks: AffiliateClickRow[], conversions: A
 
 export function summarizePayouts(conversions: AffiliateConversionRow[]): PayoutSummary {
   const statusTotals = new Map<string, StatusTotal>();
+  const byCurrency = new Map<string, CurrencyTotal>();
   for (const conversion of conversions) {
     const amountCents = Number.isFinite(conversion.amountCents) ? conversion.amountCents : 0;
     addStatusTotal(statusTotals, String(conversion.status || 'pending'), amountCents);
+    addCurrencyTotal(byCurrency, conversion);
   }
 
   const pending = statusTotal(statusTotals, 'pending');
@@ -245,6 +294,7 @@ export function summarizePayouts(conversions: AffiliateConversionRow[]): PayoutS
   const other = [...statusTotals.entries()]
     .filter(([status]) => !knownStatuses.has(status))
     .reduce((sum, [, totals]) => ({ count: sum.count + totals.count, amountCents: sum.amountCents + totals.amountCents }), { count: 0, amountCents: 0 });
+  const commission = commissionTotals(conversions);
 
   return {
     pending,
@@ -255,9 +305,12 @@ export function summarizePayouts(conversions: AffiliateConversionRow[]): PayoutS
     unpaidCents: pending.amountCents + approved.amountCents,
     payableCents: approved.amountCents,
     paidCents: paid.amountCents,
+    commissionCents: commission.commissionCents,
+    commissionCount: commission.commissionCount,
     statusTotals: [...statusTotals.entries()]
       .map(([status, totals]) => ({ status, ...totals }))
       .sort((a, b) => a.status.localeCompare(b.status)),
+    byCurrency: finalizeCurrencyTotals(byCurrency),
   };
 }
 

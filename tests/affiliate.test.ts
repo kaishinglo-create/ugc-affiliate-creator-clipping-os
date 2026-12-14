@@ -41,14 +41,25 @@ describe('affiliate attribution and payouts', () => {
       attributed: true,
     });
 
+    // Identical payload + identical key => idempotent duplicate.
     const duplicate = await app.inject({
       method: 'POST', url: '/api/affiliate/conversions', headers,
-      payload: { clickId: click.json().click.id, amountCents: 9999, idempotencyKey: conversionKey },
+      payload: { clickId: click.json().click.id, amountCents: 5000, idempotencyKey: conversionKey },
     });
     expect(duplicate.statusCode).toBe(200);
     expect(duplicate.json().duplicate).toBe(true);
     expect(duplicate.json().conversion.id).toBe(conversion.json().conversion.id);
     expect(duplicate.json().conversion.amountCents).toBe(5000);
+
+    // Different amount + identical key => conflict; original remains unchanged.
+    const conflict = await app.inject({
+      method: 'POST', url: '/api/affiliate/conversions', headers,
+      payload: { clickId: click.json().click.id, amountCents: 9999, idempotencyKey: conversionKey },
+    });
+    expect(conflict.statusCode).toBe(409);
+    const afterConflict = await app.inject({ method: 'GET', url: '/api/affiliate/conversions', headers });
+    const original = afterConflict.json().conversions.find((c: any) => c.id === conversion.json().conversion.id);
+    expect(original.amountCents).toBe(5000);
 
     const invalidClick = await app.inject({
       method: 'POST', url: '/api/affiliate/conversions', headers,
