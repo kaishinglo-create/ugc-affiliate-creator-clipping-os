@@ -41,7 +41,7 @@ beforeAll(async () => {
   await chmod(ffprobe, 0o755);
   vi.stubEnv('FFPROBE_BIN', ffprobe);
 
-  const manifestSha = '3'.repeat(64);
+  const manifestSha = '837b05bb8eb87f023d320537c588220945fb61b0b43ed86bce7bea5d94b6671d';
   await withWorkspaceTransaction(workspaceId, (tx: any) => tx.mediaSource.create({
     data: {
       workspaceId, kind: 'UPLOAD', name: 'clip-ok.mp4', mimeType: 'video/mp4', sizeBytes: 15,

@@ -30,12 +30,12 @@ export async function requestClipRelease(input: {
   const clipName = String(input.clipName ?? '');
   // Replace the caller-supplied rights assertion with the stored source fact.
   const { assertMediaRights } = await import('./media-ingest.js');
-  await assertMediaRights(input.workspaceId, clipName);
+  const verifiedSource = await assertMediaRights(input.workspaceId, clipName);
   const clipPath = workspaceMediaPath(input.workspaceId, clipName);
   const evaluation = await evaluateClip({
     workspaceId: input.workspaceId,
     clipPath,
-    rightsStatus: input.rightsStatus,
+    rightsStatus: verifiedSource.rightsStatus,
     jobId: input.jobId,
     minWidth: input.minWidth,
     minHeight: input.minHeight,
