@@ -762,11 +762,12 @@ app.post('/api/affiliate/attribution/evaluate', async (req, reply) => {
     tx.affiliateConversion.findMany({ where: { workspaceId: ctx.workspaceId } }),
   ]));
   const summary: any = summarizeAttribution(clicks, conversions);
-  const candidates: Array<{ title: string; evidence: any; priorityScore: number; risk: string; effort: string }> = [];
+  const candidates: Array<{ key: string; title: string; evidence: any; priorityScore: number; risk: string; effort: string }> = [];
   if (summary.unattributedConversions > 0) {
     candidates.push({
-      title: `Affiliate: ${summary.unattributedConversions} unattributed conversion(s) need click binding`,
-      evidence: { metric: 'unattributedConversions', value: summary.unattributedConversions, conversions: summary.conversions, clicks: summary.clicks, verified: true },
+      key: 'affiliate.unattributed_conversions',
+      title: 'Affiliate: unattributed conversions need click binding',
+      evidence: { key: 'affiliate.unattributed_conversions', metric: 'unattributedConversions', value: summary.unattributedConversions, conversions: summary.conversions, clicks: summary.clicks, verified: true },
       priorityScore: Math.min(1000, summary.unattributedConversions * 30),
       risk: 'low',
       effort: 'small',
@@ -774,17 +775,19 @@ app.post('/api/affiliate/attribution/evaluate', async (req, reply) => {
   }
   if (summary.unresolvedClickIds > 0) {
     candidates.push({
-      title: `Affiliate: ${summary.unresolvedClickIds} conversion(s) reference missing click IDs`,
-      evidence: { metric: 'unresolvedClickIds', value: summary.unresolvedClickIds, conversions: summary.conversions, verified: true },
+      key: 'affiliate.unresolved_click_ids',
+      title: 'Affiliate: conversions reference missing click IDs',
+      evidence: { key: 'affiliate.unresolved_click_ids', metric: 'unresolvedClickIds', value: summary.unresolvedClickIds, conversions: summary.conversions, verified: true },
       priorityScore: Math.min(1000, summary.unresolvedClickIds * 40),
       risk: 'medium',
       effort: 'small',
     });
   }
-  if (summary.approvedCents > 0 && summary.paidCents === 0) {
+  if (summary.approvedCents > 0) {
     candidates.push({
+      key: 'affiliate.approved_unpaid_backlog',
       title: 'Affiliate: approved payouts pending settlement',
-      evidence: { metric: 'approvedUnpaidCents', value: summary.approvedCents, paidCents: summary.paidCents, verified: true },
+      evidence: { key: 'affiliate.approved_unpaid_backlog', metric: 'approvedUnpaidCents', value: summary.approvedCents, paidCents: summary.paidCents, verified: true },
       priorityScore: Math.min(1000, Math.round(summary.approvedCents / 100)),
       risk: 'low',
       effort: 'small',
@@ -795,9 +798,13 @@ app.post('/api/affiliate/attribution/evaluate', async (req, reply) => {
     await tx.$queryRaw`SELECT id FROM "Workspace" WHERE id = ${ctx.workspaceId} FOR UPDATE`;
     const out: any[] = [];
     for (const c of candidates) {
-      const existing = await tx.improvementTask.findFirst({
-        where: { workspaceId: ctx.workspaceId, title: c.title, status: { in: ['proposed', 'prioritized', 'in_sandbox', 'awaiting_human', 'accepted_for_handoff', 'review_rejected'] } },
+      // Stable identity: dedupe by evidence.key, not by mutable title/count.
+      const open = await tx.improvementTask.findMany({
+        where: { workspaceId: ctx.workspaceId, status: { in: ['proposed', 'prioritized', 'in_sandbox', 'awaiting_human', 'accepted_for_handoff', 'review_rejected'] } },
+        orderBy: { createdAt: 'desc' },
+        take: 500,
       });
+      const existing = open.find((t: any) => String((t.evidence as any)?.key ?? '') === c.key);
       if (existing) { out.push({ ...existing, created: false }); continue; }
       const task = await tx.improvementTask.create({
         data: {
@@ -850,22 +857,26 @@ app.get('/api/affiliate/conversions/:id/evidence', async (req, reply) => {
   if (!ctx) return;
   const id = parseAffiliateId((req.params as any).id);
   if (!id) return reply.code(400).send({ error: 'INVALID_CONVERSION_ID' });
+  const limitRaw = Number((req.query as any)?.limit ?? 100);
+  const limit = Number.isInteger(limitRaw) && limitRaw >= 1 && limitRaw <= 200 ? limitRaw : 100;
   const result: any = await withWorkspaceTransaction(ctx.workspaceId, async (tx: any) => {
     const conversion = await tx.affiliateConversion.findFirst({ where: { id, workspaceId: ctx.workspaceId } });
     if (!conversion) return null;
     const click = conversion.clickId
       ? await tx.affiliateClick.findFirst({ where: { id: String(conversion.clickId), workspaceId: ctx.workspaceId } })
       : null;
-    const eventsRaw = await tx.auditEvent.findMany({
-      where: {
-        workspaceId: ctx.workspaceId,
-        type: { in: ['affiliate_conversion_recorded', 'affiliate_payout_updated'] },
-      },
+    const where = {
+      workspaceId: ctx.workspaceId,
+      type: { in: ['affiliate_conversion_recorded', 'affiliate_payout_updated'] },
+      data: { path: ['conversionId'], equals: id },
+    } as any;
+    const totalMatched = await tx.auditEvent.count({ where });
+    const events = await tx.auditEvent.findMany({
+      where,
       orderBy: { createdAt: 'asc' },
-      take: 500,
+      take: limit,
     });
-    const events = eventsRaw.filter((e: any) => String((e.data as any)?.conversionId ?? '') === id).slice(0, 100);
-    return { conversion, click, events };
+    return { conversion, click, events, totalMatched };
   });
   if (!result) return reply.code(404).send({ error: 'NOT_FOUND' });
   return {
@@ -882,6 +893,12 @@ app.get('/api/affiliate/conversions/:id/evidence', async (req, reply) => {
         paidAt: result.conversion.paidAt ?? null,
       },
       auditEvents: result.events,
+      auditEventsMeta: {
+        totalMatched: result.totalMatched,
+        returned: result.events.length,
+        limit,
+        truncated: result.totalMatched > result.events.length,
+      },
     },
     dataAvailable: true,
   };

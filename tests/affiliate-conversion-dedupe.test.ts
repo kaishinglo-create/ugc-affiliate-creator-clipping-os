@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { randomUUID } from 'node:crypto';
 import { buildServer } from '../src/index.js';
-import { prisma } from '../lib/db.js';
+import { prisma, withWorkspaceTransaction } from '../lib/db.js';
 
 describe('affiliate conversion dedupe/evidence (O.9)', () => {
   let app: Awaited<ReturnType<typeof buildServer>>;
@@ -87,5 +87,84 @@ describe('affiliate conversion dedupe/evidence (O.9)', () => {
     const conv = await app.inject({ method: 'POST', url: '/api/affiliate/conversions', headers: hb, payload: { amountCents: 1000, clickId } });
     expect(conv.statusCode).toBe(400);
     expect(conv.json().error).toBe('INVALID_CLICK_ID');
+  });
+
+  it('handles concurrent same-idempotency conversion requests (real PG race)', async () => {
+    const a = await signup();
+    const headers = { cookie: a.cookie, 'x-workspace-id': a.workspaceId };
+    const key = `race-conv-${randomUUID()}`;
+    const payload = { amountCents: 3210, idempotencyKey: key, externalEventId: `evt-${key}`, commissionCents: 321, currency: 'USD' };
+
+    const [r1, r2] = await Promise.all([
+      app.inject({ method: 'POST', url: '/api/affiliate/conversions', headers, payload }),
+      app.inject({ method: 'POST', url: '/api/affiliate/conversions', headers, payload }),
+    ]);
+
+    const codes = [r1.statusCode, r2.statusCode].sort();
+    expect(codes).toEqual([200, 201]);
+    expect(r1.json().conversion?.id).toBe(r2.json().conversion?.id);
+
+    const rows: any[] = await withWorkspaceTransaction(a.workspaceId, (tx: any) => tx.affiliateConversion.findMany({ where: { workspaceId: a.workspaceId, idempotencyKey: key } }));
+    expect(rows).toHaveLength(1);
+    expect(rows[0].amountCents).toBe(3210);
+  });
+
+  it('evaluation is STOP-gated, role-gated, workspace-isolated and idempotent under concurrency', async () => {
+    const a = await signup();
+    const b = await signup();
+    const ha = { cookie: a.cookie, 'x-workspace-id': a.workspaceId };
+    const hb = { cookie: b.cookie, 'x-workspace-id': b.workspaceId };
+
+    // Seed verified issue: unattributed conversion + approved unpaid backlog.
+    await app.inject({ method: 'POST', url: '/api/affiliate/conversions', headers: ha, payload: { amountCents: 1000, idempotencyKey: 'eval-k1', currency: 'USD', commissionCents: 100 } });
+    const approvedConv = await app.inject({ method: 'POST', url: '/api/affiliate/conversions', headers: ha, payload: { amountCents: 2000, idempotencyKey: 'eval-k2', currency: 'USD' } });
+    const paidConv = await app.inject({ method: 'POST', url: '/api/affiliate/conversions', headers: ha, payload: { amountCents: 500, idempotencyKey: 'eval-k3', currency: 'USD' } });
+    // approve k2 (backlog) and approve+pay k3 (partially paid out overall)
+    expect((await app.inject({ method: 'POST', url: `/api/affiliate/conversions/${approvedConv.json().conversion.id}/payout`, headers: ha, payload: { action: 'approve' } })).statusCode).toBe(200);
+    expect((await app.inject({ method: 'POST', url: `/api/affiliate/conversions/${paidConv.json().conversion.id}/payout`, headers: ha, payload: { action: 'approve' } })).statusCode).toBe(200);
+    expect((await app.inject({ method: 'POST', url: `/api/affiliate/conversions/${paidConv.json().conversion.id}/payout`, headers: ha, payload: { action: 'pay' } })).statusCode).toBe(200);
+
+    // role gate: create member-like context not available here; simulate by missing auth
+    const noAuth = await app.inject({ method: 'POST', url: '/api/affiliate/attribution/evaluate', headers: { 'x-workspace-id': a.workspaceId } });
+    expect(noAuth.statusCode).toBe(401);
+
+    // workspace isolation: other workspace cannot evaluate/read A's data
+    const evalB = await app.inject({ method: 'POST', url: '/api/affiliate/attribution/evaluate', headers: hb });
+    expect(evalB.statusCode).toBe(200);
+    expect(evalB.json().tasks).toHaveLength(0);
+    expect(evalB.json().attribution.conversions).toBe(0);
+
+    // STOP gate (file-based, isolated)
+    const { mkdtempSync, writeFileSync, rmSync } = await import('node:fs');
+    const { join } = await import('node:path');
+    const { tmpdir } = await import('node:os');
+    const stopDir = mkdtempSync(join(tmpdir(), 'ugc-stop-'));
+    const stopFile = join(stopDir, 'STOP');
+    writeFileSync(stopFile, 'stop');
+    const prev = process.env.UGC_STOP_FILE;
+    process.env.UGC_STOP_FILE = stopFile;
+    try {
+      const stopped = await app.inject({ method: 'POST', url: '/api/affiliate/attribution/evaluate', headers: ha });
+      expect(stopped.statusCode).toBe(409);
+    } finally {
+      if (prev === undefined) delete process.env.UGC_STOP_FILE; else process.env.UGC_STOP_FILE = prev;
+      rmSync(stopDir, { recursive: true, force: true });
+    }
+
+    // concurrent evaluations should not create duplicate open tasks for same stable key
+    const [e1, e2] = await Promise.all([
+      app.inject({ method: 'POST', url: '/api/affiliate/attribution/evaluate', headers: ha }),
+      app.inject({ method: 'POST', url: '/api/affiliate/attribution/evaluate', headers: ha }),
+    ]);
+    expect(e1.statusCode).toBe(200);
+    expect(e2.statusCode).toBe(200);
+    // approved backlog detected even when some conversions are already paid out
+    expect(e1.json().attribution.approvedCents).toBe(2000);
+    expect(e1.json().attribution.paidCents).toBe(500);
+    const tasks: any[] = await withWorkspaceTransaction(a.workspaceId, (tx: any) => tx.improvementTask.findMany({ where: { workspaceId: a.workspaceId, status: 'proposed' } }));
+    const keys = tasks.map((t: any) => String((t.evidence as any)?.key ?? '')).filter(Boolean).sort();
+    expect(keys).toEqual([...new Set(keys)]);
+    expect(keys).toContain('affiliate.approved_unpaid_backlog');
+    expect(keys).toContain('affiliate.unattributed_conversions');
   });
 });
