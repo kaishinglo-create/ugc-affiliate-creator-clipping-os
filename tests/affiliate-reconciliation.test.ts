@@ -17,24 +17,22 @@ describe('affiliate payout reconciliation (O.9)', () => {
     return { cookie: String(res.headers['set-cookie'] ?? ''), workspaceId: String(body?.workspace?.id ?? '') };
   }
 
-  it('reports reconciliation by currency with discrepancies and no mixed-currency totals', async () => {
+  it('separates currencies/statuses and does not aggregate money across currencies', async () => {
     const a = await signup();
     const headers = { cookie: a.cookie, 'x-workspace-id': a.workspaceId };
 
     const click = await app.inject({ method: 'POST', url: '/api/analytics/clicks', headers, payload: { contentId: 'c1', offerId: 'o1' } });
     const clickId = click.json().click.id;
 
-    // USD attributed, commission present
+    // USD attributed, commission present (paid)
     const usd = await app.inject({ method: 'POST', url: '/api/affiliate/conversions', headers, payload: { clickId, amountCents: 5000, commissionCents: 500, currency: 'USD', idempotencyKey: 'usd1' } });
-    // EUR unattributed, missing commission, missing currency case handled separately below
+    // EUR unattributed, missing commission (pending)
     await app.inject({ method: 'POST', url: '/api/affiliate/conversions', headers, payload: { amountCents: 3000, currency: 'EUR', idempotencyKey: 'eur1' } });
     // Unknown currency (missing) + paid without reference
     const unk = await app.inject({ method: 'POST', url: '/api/affiliate/conversions', headers, payload: { amountCents: 700, idempotencyKey: 'unk1' } });
 
-    // Approve+pay USD with reference
     await app.inject({ method: 'POST', url: `/api/affiliate/conversions/${usd.json().conversion.id}/payout`, headers, payload: { action: 'approve' } });
     await app.inject({ method: 'POST', url: `/api/affiliate/conversions/${usd.json().conversion.id}/payout`, headers, payload: { action: 'pay', reference: 'PAY-1' } });
-    // Approve+pay unknown-currency conversion without reference
     await app.inject({ method: 'POST', url: `/api/affiliate/conversions/${unk.json().conversion.id}/payout`, headers, payload: { action: 'approve' } });
     await app.inject({ method: 'POST', url: `/api/affiliate/conversions/${unk.json().conversion.id}/payout`, headers, payload: { action: 'pay' } });
 
@@ -44,14 +42,27 @@ describe('affiliate payout reconciliation (O.9)', () => {
     expect(r.dataAvailable).toBe(true);
     expect(r.currencies).toEqual(['EUR', 'UNKNOWN', 'USD']);
 
+    // global money totals must not be mixed across currencies
+    expect(r.totals.amountCentsRecorded).toBe('NOT_AGGREGATED_CROSS_CURRENCY');
+    expect(r.totals.commissionCentsRecorded).toBe('NOT_AGGREGATED_CROSS_CURRENCY');
+    expect(r.totals.paidAmountCents).toBe('NOT_AGGREGATED_CROSS_CURRENCY');
+    // counts remain allowed
+    expect(r.totals.conversions).toBe(3);
+
     const usdRow = r.byCurrency.find((x: any) => x.currency === 'USD');
     const eurRow = r.byCurrency.find((x: any) => x.currency === 'EUR');
     const unkRow = r.byCurrency.find((x: any) => x.currency === 'UNKNOWN');
-    expect(usdRow.paidAmountCents).toBe(5000);
-    expect(usdRow.commissionCents).toBe(500);
-    expect(eurRow.amountCents).toBe(3000);
-    expect(eurRow.commissionCount).toBe(0);
-    expect(unkRow.paidWithoutReferenceCount).toBe(1);
+
+    expect(usdRow.byStatus.paid.amountCents).toBe(5000);
+    expect(usdRow.byStatus.paid.commissionCents).toBe(500);
+    expect(usdRow.byStatus.pending).toBeUndefined();
+
+    expect(eurRow.byStatus.pending.amountCents).toBe(3000);
+    expect(eurRow.byStatus.pending.commissionCents).toBe(0);
+    expect(eurRow.commissionMissingCount).toBe(1);
+
+    expect(unkRow.byStatus.paid.amountCents).toBe(700);
+    expect(unkRow.byStatus.paid.commissionCount).toBe(0);
 
     expect(r.totals.paidMissingReferenceCount).toBe(1);
     expect(r.totals.unattributedConversions).toBe(2);
@@ -62,13 +73,13 @@ describe('affiliate payout reconciliation (O.9)', () => {
     expect(types).toContain('COMMISSION_MISSING');
     expect(types).toContain('UNATTRIBUTED_CONVERSION');
     expect(types).toContain('CURRENCY_UNKNOWN');
+    expect(types).not.toContain('DUPLICATE_PAYOUT_REFERENCE');
 
-    // no mixed-currency single total is exposed as "revenue"; limitations are explicit
-    expect(r.limitations.join(' ')).toMatch(/not converted across currencies/i);
+    expect(r.limitations.join(' ')).toMatch(/not aggregated across currencies/i);
     expect(r.limitations.join(' ')).toMatch(/NOT_VERIFIED/);
   });
 
-  it('flags duplicate payout references and keeps workspace isolation', async () => {
+  it('treats shared payout reference as potential batch-payout reuse (not confirmed duplicate) and keeps workspace isolation', async () => {
     const a = await signup();
     const b = await signup();
     const ha = { cookie: a.cookie, 'x-workspace-id': a.workspaceId };
@@ -78,13 +89,19 @@ describe('affiliate payout reconciliation (O.9)', () => {
     const c2 = await app.inject({ method: 'POST', url: '/api/affiliate/conversions', headers: ha, payload: { amountCents: 1200, currency: 'USD', idempotencyKey: 'd2', commissionCents: 120 } });
     for (const c of [c1, c2]) {
       await app.inject({ method: 'POST', url: `/api/affiliate/conversions/${c.json().conversion.id}/payout`, headers: ha, payload: { action: 'approve' } });
-      await app.inject({ method: 'POST', url: `/api/affiliate/conversions/${c.json().conversion.id}/payout`, headers: ha, payload: { action: 'pay', reference: 'DUP-REF' } });
+      await app.inject({ method: 'POST', url: `/api/affiliate/conversions/${c.json().conversion.id}/payout`, headers: ha, payload: { action: 'pay', reference: 'BATCH-REF' } });
     }
 
     const ra = await app.inject({ method: 'GET', url: '/api/affiliate/payouts/reconciliation', headers: ha });
     expect(ra.statusCode).toBe(200);
-    expect(ra.json().reconciliation.totals.duplicatePayoutReferenceCount).toBe(1);
-    expect(ra.json().reconciliation.issues.some((i: any) => i.type === 'DUPLICATE_PAYOUT_REFERENCE')).toBe(true);
+    const r = ra.json().reconciliation;
+    expect(r.totals.payoutReferenceReuseCount).toBe(1);
+    const reuse = r.issues.find((i: any) => i.type === 'POTENTIAL_PAYOUT_REFERENCE_REUSE');
+    expect(reuse).toBeTruthy();
+    expect(reuse.severity).toBe('warning');
+    expect(reuse.evidence.verified).toBe('NOT_VERIFIED');
+    expect(reuse.evidence.reference).toBe('BATCH-REF');
+    expect(reuse.evidence.count).toBe(2);
 
     const rb = await app.inject({ method: 'GET', url: '/api/affiliate/payouts/reconciliation', headers: hb });
     expect(rb.statusCode).toBe(200);
