@@ -9,7 +9,7 @@ import { withWorkspaceTransaction } from '../lib/db.js';
 import { probeMedia } from './video/clipping.js';
 
 /** Content checksum bound to a human approval; no metadata or filename is used. */
-async function clipChecksum(path: string): Promise<string | null> {
+export async function clipChecksum(path: string): Promise<string | null> {
   try {
     const hash = createHash('sha256');
     for await (const chunk of createReadStream(path)) hash.update(chunk as Buffer);

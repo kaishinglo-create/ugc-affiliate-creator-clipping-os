@@ -2,9 +2,10 @@
  * Phase G manual release gate: a clip may only be released for export after a
  * passing persisted quality report and an explicit workspace approval.
  */
+import { basename } from 'node:path';
 import { withWorkspaceTransaction } from '../lib/db.js';
 import { workspaceMediaPath } from './media-workspace.js';
-import { evaluateClip, type QualityEvaluation } from './quality-gate.js';
+import { clipChecksum, evaluateClip, type QualityEvaluation } from './quality-gate.js';
 
 export const CLIP_RELEASE_ENTITY = 'media_clip';
 
@@ -72,6 +73,24 @@ export async function assertClipReleased(input: {
   if (!approval) throw releaseError('APPROVAL_NOT_FOUND', 404);
   if (approval.entityId !== String(input.outputName ?? '')) throw releaseError('APPROVAL_OUTPUT_MISMATCH', 400);
   if (approval.status !== 'approved') throw releaseError('CLIP_NOT_APPROVED', 403);
+
+  // Bind release to current file evidence: stale approvals must not release a
+  // changed clip with the same name.
+  const { assertWorkspaceMediaPath } = await import('./media-workspace.js');
+  const clipPath = assertWorkspaceMediaPath(input.workspaceId, approval.entityId);
+  const checksum = await clipChecksum(clipPath);
+  if (!checksum) throw releaseError('CLIP_EVIDENCE_MISSING', 409);
+  const report: any = await withWorkspaceTransaction(input.workspaceId, (tx: any) => tx.qualityReport.findFirst({
+    where: {
+      workspaceId: input.workspaceId,
+      clipPath: basename(clipPath),
+      checksum,
+      passed: true,
+    },
+    orderBy: { createdAt: 'desc' },
+    select: { id: true },
+  }));
+  if (!report) throw releaseError('QUALITY_EVIDENCE_STALE', 409);
   return approval;
 }
 

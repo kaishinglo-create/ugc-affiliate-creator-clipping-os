@@ -1,11 +1,12 @@
 import 'dotenv/config';
-import { randomUUID } from 'node:crypto';
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { createHash, randomUUID } from 'node:crypto';
+import { mkdir, mkdtemp, rm, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { prisma, withWorkspaceTransaction } from '../lib/db.js';
 import { registerDerivedMedia } from '../src/media-ingest.js';
+import { assertClipReleased } from '../src/media-release.js';
 
 const createdWorkspaces: string[] = [];
 const tempDirs: string[] = [];
@@ -62,12 +63,12 @@ describe('registerDerivedMedia', () => {
         }),
       );
 
+      const expectedSha = createHash('sha256').update('clip-bytes-123').digest('hex');
       const row: any = await registerDerivedMedia(ws, 'clip-1.mp4', 'source.mp4');
       expect(row.kind).toBe('DERIVED');
       expect(row.rightsStatus).toBe('AUTHORIZED');
       expect(row.sizeBytes).toBe(14);
-      expect(row.sha256).toMatch(/^[a-f0-9]{64}$/);
-      expect(row.sha256).not.toBe('src-sha');
+      expect(row.sha256).toBe(expectedSha);
       expect(row.storagePath).toBe(clipPath);
       expect(row.licenseNote).toContain('source.mp4');
     } finally {
@@ -104,6 +105,78 @@ describe('registerDerivedMedia', () => {
       );
 
       await expect(registerDerivedMedia(ws, 'missing.mp4', 'source.mp4')).rejects.toMatchObject({ code: 'MEDIA_NOT_FOUND' });
+    } finally {
+      if (prev === undefined) delete process.env.UGC_MEDIA_TMP_DIR;
+      else process.env.UGC_MEDIA_TMP_DIR = prev;
+    }
+  });
+
+  it('rejects symlinked derived output that escapes workspace root', async () => {
+    const ws = await workspace('clip-symlink');
+    const root = await mkdtemp(join(tmpdir(), 'ugc-clip-'));
+    tempDirs.push(root);
+    const wsRoot = join(root, 'ugc-media', ws);
+    await mkdir(wsRoot, { recursive: true });
+    const prev = process.env.UGC_MEDIA_TMP_DIR;
+    process.env.UGC_MEDIA_TMP_DIR = root;
+    try {
+      const sourcePath = join(wsRoot, 'source.mp4');
+      const outside = join(root, 'outside.mp4');
+      const linkPath = join(wsRoot, 'clip-link.mp4');
+      await writeFile(sourcePath, 'source-bytes');
+      await writeFile(outside, 'outside-secret');
+      await symlink(outside, linkPath);
+
+      await withWorkspaceTransaction(ws, (tx) =>
+        tx.mediaSource.create({
+          data: {
+            workspaceId: ws,
+            kind: 'UPLOAD',
+            name: 'source.mp4',
+            mimeType: 'video/mp4',
+            sizeBytes: 12,
+            sha256: 'src-sha',
+            storagePath: sourcePath,
+            rightsStatus: 'AUTHORIZED',
+            status: 'READY',
+          },
+        }),
+      );
+
+      await expect(registerDerivedMedia(ws, 'clip-link.mp4', 'source.mp4')).rejects.toMatchObject({ message: 'INVALID_MEDIA_NAME', statusCode: 400 });
+      const rows = await withWorkspaceTransaction<any[]>(ws, (tx) => tx.mediaSource.findMany({ where: { workspaceId: ws } }));
+      expect(rows.map((r: any) => r.name).sort()).toEqual(['source.mp4']);
+    } finally {
+      if (prev === undefined) delete process.env.UGC_MEDIA_TMP_DIR;
+      else process.env.UGC_MEDIA_TMP_DIR = prev;
+    }
+  });
+
+  it('rejects release when clip content changed (stale quality evidence)', async () => {
+    const ws = await workspace('clip-stale');
+    const root = await mkdtemp(join(tmpdir(), 'ugc-clip-'));
+    tempDirs.push(root);
+    const wsRoot = join(root, 'ugc-media', ws);
+    await mkdir(wsRoot, { recursive: true });
+    const prev = process.env.UGC_MEDIA_TMP_DIR;
+    process.env.UGC_MEDIA_TMP_DIR = root;
+    try {
+      const clipPath = join(wsRoot, 'clip-1.mp4');
+      await writeFile(clipPath, 'clip-bytes-123');
+      const checksum = `sha256:${createHash('sha256').update('clip-bytes-123').digest('hex')}`;
+
+      const approval: any = await withWorkspaceTransaction(ws, (tx) => tx.approval.create({
+        data: { workspaceId: ws, entityType: 'media_clip', entityId: 'clip-1.mp4', status: 'approved' },
+      }));
+      await withWorkspaceTransaction(ws, (tx) => tx.qualityReport.create({
+        data: { workspaceId: ws, clipPath: 'clip-1.mp4', checksum, passed: true, checksJson: [] as any },
+      }));
+
+      await expect(assertClipReleased({ workspaceId: ws, approvalId: approval.id, outputName: 'clip-1.mp4' })).resolves.toMatchObject({ id: approval.id });
+
+      // mutate content => checksum mismatch => stale evidence
+      await writeFile(clipPath, 'tampered-bytes');
+      await expect(assertClipReleased({ workspaceId: ws, approvalId: approval.id, outputName: 'clip-1.mp4' })).rejects.toMatchObject({ message: 'QUALITY_EVIDENCE_STALE' });
     } finally {
       if (prev === undefined) delete process.env.UGC_MEDIA_TMP_DIR;
       else process.env.UGC_MEDIA_TMP_DIR = prev;
