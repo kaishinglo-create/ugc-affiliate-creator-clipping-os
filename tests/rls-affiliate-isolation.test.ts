@@ -95,6 +95,29 @@ describe('RLS/non-superuser workspace isolation for affiliate/improvement data',
     expect(aMutate.tasks[0].priorityScore).toBe(99);
   });
 
+  it('rejects cross-workspace INSERT and allows same-workspace INSERT/DELETE (fail-closed)', async () => {
+    const a = await signup();
+    const b = await signup();
+
+    // Cross-workspace INSERT must fail (RLS WITH CHECK)
+    await expect(withWorkspaceTransaction(b.workspaceId, async (tx: any) => {
+      await tx.affiliateClick.create({ data: { workspaceId: a.workspaceId, contentId: 'x', offerId: 'y' } });
+    })).rejects.toThrow();
+
+    await expect(withWorkspaceTransaction(b.workspaceId, async (tx: any) => {
+      await tx.improvementTask.create({ data: { workspaceId: a.workspaceId, title: 'bad', evidence: { k: 1 }, priorityScore: 1, risk: 'low', effort: 'small', status: 'proposed' } });
+    })).rejects.toThrow();
+
+    // Same-workspace INSERT/DELETE allowed
+    const created: any = await withWorkspaceTransaction(a.workspaceId, async (tx: any) => {
+      return tx.affiliateClick.create({ data: { workspaceId: a.workspaceId, contentId: 'ok', offerId: 'ok' } });
+    });
+    const deleted = await withWorkspaceTransaction(a.workspaceId, async (tx: any) => {
+      return tx.affiliateClick.deleteMany({ where: { id: created.id, workspaceId: a.workspaceId } });
+    });
+    expect(deleted.count).toBe(1);
+  });
+
   it('fails closed without workspace context and does not leak context after transaction', async () => {
     const a = await signup();
     const ha = { cookie: a.cookie, 'x-workspace-id': a.workspaceId };
