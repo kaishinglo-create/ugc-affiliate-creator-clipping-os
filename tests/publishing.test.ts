@@ -248,11 +248,17 @@ describe('publishing adapters, approval gate and durable queue', () => {
     const attemptsBefore = await auditCount(owner.workspaceId, 'publishing_attempt');
     const failuresBefore = await auditCount(owner.workspaceId, 'publishing_attempt_failed');
 
+    const requestStartedAt = Date.now();
     const first = await processJob(owner, jobId);
     expect(first.statusCode).toBe(503);
     expect(first.json().job.status).toBe('RETRY_WAIT');
     expect(first.json().job.attempts).toBe(1);
-    expect(new Date(first.json().job.runAt).getTime()).toBeGreaterThan(Date.now());
+    // The retry must be scheduled with the deterministic 1s backoff measured
+    // from the attempt itself. Comparing against `Date.now()` after the
+    // response is wrong on a slow host: response latency alone can exceed the
+    // backoff window. Anchor on the pre-request clock instead, which makes the
+    // assertion stricter (runAt >= start + backoff) and latency-proof.
+    expect(new Date(first.json().job.runAt).getTime()).toBeGreaterThanOrEqual(requestStartedAt + 1_000);
 
     await new Promise((resolve) => setTimeout(resolve, 1_100));
     const second = await processJob(owner, jobId);

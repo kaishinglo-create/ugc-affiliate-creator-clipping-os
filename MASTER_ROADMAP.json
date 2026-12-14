@@ -441,5 +441,12 @@
       "no duplicate runtime"
     ],
     "implementationAuthorized": false
+  },
+  "secondProductionQualityUpgrade": {
+    "status": "LOCAL_VERIFIED_NOT_PRODUCTION",
+    "controllerRevision": 304,
+    "fullHd": "SHORT_AND_FULL_SEGMENT_VERIFIED_LOCAL",
+    "qualityGate": "2.0",
+    "audio": "BLOCKED_NO_VERIFIED_GERMAN_TTS"
   }
 }

@@ -23,6 +23,10 @@
     "verify:phase-g": "tsx scripts/verify-phase-g-pipeline.ts",
     "verify:mece-browser": "node --env-file=.env scripts/phase-g-mece-browsercheck.mjs",
     "verify:frontend": "node scripts/phase-g-frontend-acceptance.mjs",
+    "verify:c01-c18": "node scripts/c01-c18-fullstack-acceptance.mjs",
+    "verify:role-matrix": "node scripts/role-matrix-browser-acceptance.mjs",
+    "verify:responsive": "node scripts/responsive-18x5-acceptance.mjs",
+    "runner": "node scripts/autonomous-runner.mjs",
     "qa:full": "flock -n /tmp/opencode/ugc-qa-full.lock node scripts/qa-full.mjs"
   },
   "engines": { "node": ">=22.23.4 <23" },

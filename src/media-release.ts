@@ -4,7 +4,12 @@
  */
 import { withWorkspaceTransaction } from '../lib/db.js';
 import { workspaceMediaPath } from './media-workspace.js';
+import { stopGateActive } from './stop-gate.js';
 import { evaluateClip, type QualityEvaluation } from './quality-gate.js';
+
+function assertMediaStop(scope: string): void {
+  if (stopGateActive()) throw Object.assign(new Error('STOP_ACTIVE'), { statusCode: 409, code: 'STOP_ACTIVE', scope });
+}
 
 export const CLIP_RELEASE_ENTITY = 'media_clip';
 
@@ -26,15 +31,16 @@ export async function requestClipRelease(input: {
   minWidth?: number;
   minHeight?: number;
 }): Promise<ClipReleaseRequest> {
+  assertMediaStop('media.release.request');
   const clipName = String(input.clipName ?? '');
   // Replace the caller-supplied rights assertion with the stored source fact.
   const { assertMediaRights } = await import('./media-ingest.js');
-  await assertMediaRights(input.workspaceId, clipName);
+  const source = await assertMediaRights(input.workspaceId, clipName);
   const clipPath = workspaceMediaPath(input.workspaceId, clipName);
   const evaluation = await evaluateClip({
     workspaceId: input.workspaceId,
     clipPath,
-    rightsStatus: input.rightsStatus,
+    rightsStatus: source.rightsStatus,
     jobId: input.jobId,
     minWidth: input.minWidth,
     minHeight: input.minHeight,
@@ -61,6 +67,7 @@ export async function assertClipReleased(input: {
   approvalId: string;
   outputName: string;
 }): Promise<{ id: string; status: string; entityId: string }> {
+  assertMediaStop('media.release.assert');
   const approval: any = await withWorkspaceTransaction(input.workspaceId, (tx: any) => tx.approval.findFirst({
     where: {
       id: String(input.approvalId ?? ''),

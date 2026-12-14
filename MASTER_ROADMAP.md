@@ -282,3 +282,10 @@ Für sämtliche Frontend-Arbeiten gilt [Owner Cockpit Design](docs/design/OWNER_
 ## Roadmap-Ergänzung 2026-12-08
 
 Kanonische Detailplanung: [MASTER_ROADMAP_POST_K.md](MASTER_ROADMAP_POST_K.md), Abschnitt Owner Cockpit und Unified Task & Action Layer. P0 (L/Q): finale Cockpit-Abnahme; P1 (L/S): gemeinsame Task-/Action-Projektion und kontrollierte Zerlegung; P2 (Q/S/M/N): Exception-to-Action und versionierte Kampagnenvorlagen; P3 (Q/S): optionaler ClickUp-Adapter. T umfasst die Abnahme. Keine parallele Runtime; keine Änderung bestehender Freigaben. Status PLANNED / NOT_VERIFIED, P0 lokal gemeldet.
+
+## Second Production Quality Upgrade (2026-12-14, lokal)
+- N: UgcOsProductShowcase portrait composition improved (larger screenshots, subtitles, chips, brand glow, safe zones). IMPLEMENTED / locally VERIFIED.
+- N: Quality Gate 2.0 (decode, black/freeze, metadata, artifact checks) IMPLEMENTED / locally VERIFIED.
+- P: Segmented adaptive rendering with resume and PRODUCTION_PORTRAIT 1080x1920 profile IMPLEMENTED / locally VERIFIED (30s/900 frames).
+- L/S: 8-role business workflow dry-run remains SIMULATED_NO_MODEL_CONNECTION.
+- T: PRODUCTION_QUALITY_VERIFIED NOT set — external provider/TTS/rights review and owner approval outstanding.
