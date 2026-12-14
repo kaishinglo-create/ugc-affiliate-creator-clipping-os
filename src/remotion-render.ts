@@ -10,7 +10,7 @@
  * lease fencing + heartbeat, idempotent job creation.
  */
 import { spawn, type ChildProcess } from 'node:child_process';
-import { createHash } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { createReadStream } from 'node:fs';
 import fs from 'node:fs';
 import { mkdir, rm, stat } from 'node:fs/promises';
@@ -274,7 +274,8 @@ export async function runRemotionRender(
   const plan = buildRemotionRenderPlan(payload);
   const safeJobId = opts.jobId.replace(/[^A-Za-z0-9_-]/g, '') || 'render';
   const safeLease = opts.leaseId.replace(/[^A-Za-z0-9_-]/g, '').slice(-8) || 'lease';
-  const finalFile = `${payload.outputName.slice(0, 32)}-${safeJobId}-${safeLease}.mp4`;
+  const nonce = randomUUID().replace(/[^A-Za-z0-9]/g, '').slice(0, 8);
+  const finalFile = `${payload.outputName.slice(0, 24)}-${safeJobId.slice(-12)}-${safeLease}-${nonce}.mp4`;
   const outAbs = workspaceMediaPath(workspaceId, finalFile);
   const tmpAbs = workspaceMediaPath(workspaceId, `tmp-remotion-${opts.jobId}-${opts.leaseId}.mp4`);
   const mediaRoot = path.dirname(outAbs);
