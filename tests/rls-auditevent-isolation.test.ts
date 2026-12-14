@@ -2,6 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { randomUUID } from 'node:crypto';
 import { buildServer } from '../src/index.js';
 import { prisma, withWorkspaceTransaction } from '../lib/db.js';
+import { writeAuditEvent, withSystemAuditTransaction } from '../lib/audit.js';
 
 describe('Package 02 RLS isolation for AuditEvent/Job', () => {
   let app: Awaited<ReturnType<typeof buildServer>>;
@@ -82,5 +83,46 @@ describe('Package 02 RLS isolation for AuditEvent/Job', () => {
       return rows;
     });
     expect(outside).toHaveLength(0);
+  });
+
+  it('rejects missing/empty/invalid workspaceId for non-system audit writes', async () => {
+    await expect(writeAuditEvent({ type: 'bad', actor: 't', data: {} })).rejects.toThrow(/AUDIT_WORKSPACE_ID_REQUIRED/);
+    await expect(writeAuditEvent({ workspaceId: '', type: 'bad', actor: 't', data: {} })).rejects.toThrow(/AUDIT_WORKSPACE_ID_REQUIRED/);
+    await expect(writeAuditEvent({ workspaceId: '   ', type: 'bad', actor: 't', data: {} })).rejects.toThrow(/INVALID_AUDIT_WORKSPACE_ID|AUDIT_WORKSPACE_ID_REQUIRED/);
+    await expect(writeAuditEvent({ workspaceId: 'bad/id', type: 'bad', actor: 't', data: {} })).rejects.toThrow(/INVALID_AUDIT_WORKSPACE_ID/);
+  });
+
+  it('rejects ambiguous scope and requires explicit system flag for global audit', async () => {
+    const a = await signup();
+    await expect(writeAuditEvent({ workspaceId: a.workspaceId, type: 'bad', actor: 't', data: {}, system: true })).rejects.toThrow(/AUDIT_SCOPE_AMBIGUOUS/);
+  });
+
+  it('system-audit context requires DB gate (sentinel GUC alone is insufficient)', async () => {
+    await signup();
+    const created = await writeAuditEvent({ type: 'sys_ok', actor: 't', data: { ok: true }, system: true });
+    expect(created.id).toBeTruthy();
+
+    // Sentinel workspace GUC alone must NOT grant system audit read/insert.
+    await expect(prisma.$transaction(async (tx: any) => {
+      await tx.$executeRawUnsafe(`select set_config('app.current_workspace_id', '__system_audit__', true)`);
+      return tx.auditEvent.findMany({ where: { id: created.id } });
+    })).rejects.toThrow();
+
+    await expect(prisma.$transaction(async (tx: any) => {
+      await tx.$executeRawUnsafe(`select set_config('app.current_workspace_id', '__system_audit__', true)`);
+      return tx.auditEvent.create({ data: { workspaceId: null, type: 'bad_sys', actor: 't', data: { bad: true } } });
+    })).rejects.toThrow();
+
+    // Correct explicit system context can read.
+    const rows = await withSystemAuditTransaction((tx: any) => tx.auditEvent.findMany({ where: { id: created.id } }));
+    expect(rows).toHaveLength(1);
+  });
+
+  it('system audit rows are append-only (no update/delete even in system context)', async () => {
+    const created = await writeAuditEvent({ type: 'sys_append_only', actor: 't', data: { ok: true }, system: true });
+    await expect(withSystemAuditTransaction((tx: any) => tx.auditEvent.update({ where: { id: created.id }, data: { type: 'mutated' } }))).rejects.toThrow();
+    await expect(withSystemAuditTransaction((tx: any) => tx.auditEvent.delete({ where: { id: created.id } }))).rejects.toThrow();
+    const stillThere = await withSystemAuditTransaction((tx: any) => tx.auditEvent.findUnique({ where: { id: created.id } }));
+    expect(stillThere).toBeTruthy();
   });
 });

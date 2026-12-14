@@ -58,6 +58,7 @@ describe('central error redaction', () => {
     const event = await writeAuditEvent({
       type: 'redaction_regression',
       actor: 'redaction-test',
+      system: true,
       data: {
         message: 'OPENCODE_SERVER_PASSWORD=do-not-store-this',
         apiKey: 'do-not-store-this-either',

@@ -147,7 +147,7 @@ app.setErrorHandler(async (err, req, reply) => {
   const errMessage = redactText((err as Error)?.message ?? '');
   if (status < 500 && (errMessage.includes('SESSION_JWT_SECRET') || errMessage.includes('DATABASE_URL'))) {
     try {
-      await writeAuditEvent({ workspaceId: null, userId: null, runId: null, type: 'security_config_error', actor: null, data: { message: errMessage } });
+      await writeAuditEvent({ workspaceId: null, userId: null, runId: null, type: 'security_config_error', actor: null, data: { message: errMessage }, system: true });
     } catch (auditErr) {
       req.log.error({ err: redactError(auditErr) }, 'security config audit failed');
     }

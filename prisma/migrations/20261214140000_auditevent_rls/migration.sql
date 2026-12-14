@@ -1,7 +1,10 @@
 -- Package 02: enforce workspace RLS on AuditEvent (was missing RLS/policies).
--- Security: workspace rows require matching workspace context for SELECT/INSERT/UPDATE/DELETE.
--- NULL-workspace (system) rows are append-only and readable only in explicit system-audit context.
--- No cross-workspace access. No unauthenticated raw-prisma fallback.
+-- Security:
+-- - workspace rows require matching workspace context for SELECT/INSERT/UPDATE/DELETE.
+-- - NULL-workspace (system) rows readable/insertable ONLY with explicit system-audit context
+--   (workspace_id = '__system_audit__' AND app.system_audit = '1' set by SECURITY DEFINER fn).
+-- - session variable alone (workspace_id) is insufficient for system audit.
+-- - system audit rows are append-only (no update/delete policy).
 DO $$
 BEGIN
   IF NOT EXISTS (
@@ -17,6 +20,24 @@ BEGIN
     RAISE EXCEPTION 'AuditEvent.workspaceId missing; refusing to skip RLS migration silently';
   END IF;
 
+  EXECUTE $fn$
+    CREATE OR REPLACE FUNCTION enable_system_audit_context()
+    RETURNS void
+    LANGUAGE plpgsql
+    SECURITY DEFINER
+    AS $body$
+    BEGIN
+      IF current_setting('app.current_workspace_id', true) IS DISTINCT FROM '__system_audit__' THEN
+        RAISE EXCEPTION 'SYSTEM_AUDIT_CONTEXT_NOT_AUTHORIZED';
+      END IF;
+      PERFORM set_config('app.system_audit', '1', true);
+    END;
+    $body$;
+  $fn$;
+
+  EXECUTE 'REVOKE ALL ON FUNCTION enable_system_audit_context() FROM PUBLIC';
+  EXECUTE 'GRANT EXECUTE ON FUNCTION enable_system_audit_context() TO PUBLIC';
+
   EXECUTE 'ALTER TABLE "AuditEvent" ENABLE ROW LEVEL SECURITY';
   EXECUTE 'ALTER TABLE "AuditEvent" FORCE ROW LEVEL SECURITY';
   EXECUTE 'DROP POLICY IF EXISTS "AuditEvent_workspace_isolation" ON "AuditEvent"';
@@ -30,7 +51,7 @@ BEGIN
     FOR SELECT
     USING (
       ("workspaceId" IS NOT NULL AND "workspaceId" = current_workspace_id())
-      OR ("workspaceId" IS NULL AND current_workspace_id() = '__system_audit__')
+      OR ("workspaceId" IS NULL AND current_workspace_id() = '__system_audit__' AND current_setting('app.system_audit', true) = '1')
     )
   $policy$;
 
@@ -39,7 +60,7 @@ BEGIN
     FOR INSERT
     WITH CHECK (
       ("workspaceId" IS NOT NULL AND "workspaceId" = current_workspace_id())
-      OR ("workspaceId" IS NULL AND current_workspace_id() = '__system_audit__')
+      OR ("workspaceId" IS NULL AND current_workspace_id() = '__system_audit__' AND current_setting('app.system_audit', true) = '1')
     )
   $policy$;
 
