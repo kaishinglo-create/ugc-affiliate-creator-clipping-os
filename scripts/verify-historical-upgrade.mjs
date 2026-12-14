@@ -156,15 +156,44 @@ async function main() {
     if (pks < 1) throw new Error(`CONSTRAINT_CHECK_FAILED primaryKeys=${pks}`);
     if (uniques < pks) throw new Error(`CONSTRAINT_CHECK_FAILED uniqueOrPk=${uniques} primaryKeys=${pks}`);
 
-    // negative constraint test (must fail)
+    // Verify role attributes (must not be superuser/bypassrls)
+    const role = (await admin.query(`SELECT rolname, rolsuper, rolbypassrls FROM pg_roles WHERE rolname = $1`, [APP_USER])).rows[0];
+    if (!role) throw new Error('APP_ROLE_MISSING');
+    if (role.rolsuper || role.rolbypassrls) throw new Error(`APP_ROLE_UNSAFE super=${role.rolsuper} bypassrls=${role.rolbypassrls}`);
+    console.log(JSON.stringify({ status: 'OK', check: 'app_role_attributes', rolsuper: role.rolsuper, rolbypassrls: role.rolbypassrls }));
+
+    // Minimal privileges for the isolated temp DB only (no GRANT ALL, no bypass).
+    // Needed so the non-superuser role can exercise RLS/constraint checks.
+    await admin.query(`GRANT USAGE ON SCHEMA public TO "${APP_USER}"`);
+    await admin.query(`GRANT SELECT, INSERT ON TABLE "Workspace" TO "${APP_USER}"`);
+
+    // negative constraint test (must fail because of constraint, not privilege)
     let constraintRejected = false;
+    let constraintError = '';
     try {
       await app.query(`INSERT INTO "Workspace" (id, name, slug, "createdAt", "updatedAt") VALUES ('ws_upgrade_test','Dup','ws-upgrade-test', NOW(), NOW())`);
-    } catch {
+    } catch (e) {
       constraintRejected = true;
+      constraintError = String(e?.code ?? e?.message ?? e);
     }
     if (!constraintRejected) throw new Error('CONSTRAINT_NEGATIVE_TEST_FAILED');
-    console.log(JSON.stringify({ status: 'OK', check: 'constraints', foreignKeys: fks, primaryKeys: pks, uniqueOrPk: uniques, negativeConstraintRejected: constraintRejected }));
+    if (constraintError === '42501') throw new Error('CONSTRAINT_NEGATIVE_TEST_BLOCKED_BY_PRIVILEGE');
+    console.log(JSON.stringify({ status: 'OK', check: 'constraints', foreignKeys: fks, primaryKeys: pks, uniqueOrPk: uniques, negativeConstraintRejected: constraintRejected, negativeConstraintError: constraintError }));
+
+    // standalone unique constraints/indexes (beyond PKs) must exist
+    const standaloneUniques = (await admin.query(`
+      SELECT count(*)::int as n
+      FROM pg_constraint c JOIN pg_namespace n ON n.oid=c.connamespace
+      WHERE n.nspname='public' AND c.contype='u'
+    `)).rows[0].n;
+    const uniqueIndexes = (await admin.query(`
+      SELECT count(*)::int as n
+      FROM pg_indexes WHERE schemaname='public' AND indexdef ILIKE '%UNIQUE%'
+    `)).rows[0].n;
+    if (standaloneUniques < 1 && uniqueIndexes < 1) {
+      throw new Error(`UNIQUE_CONSTRAINT_CHECK_FAILED uniqueConstraints=${standaloneUniques} uniqueIndexes=${uniqueIndexes}`);
+    }
+    console.log(JSON.stringify({ status: 'OK', check: 'unique_constraints', standaloneUniques, uniqueIndexes }));
 
     // RLS actual enforcement under non-superuser (not just count)
     // Use a workspace-scoped table that exists post-migrations.
@@ -187,21 +216,51 @@ async function main() {
     const restoredFks = (await r.query(`SELECT count(*)::int as n FROM pg_constraint c JOIN pg_namespace n ON n.oid=c.connamespace WHERE n.nspname='public' AND c.contype='f'`)).rows[0].n;
     const restoredPks = (await r.query(`SELECT count(*)::int as n FROM pg_constraint c JOIN pg_namespace n ON n.oid=c.connamespace WHERE n.nspname='public' AND c.contype='p'`)).rows[0].n;
     const restoredRls = (await r.query(`SELECT count(*)::int as n FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='public' AND c.relkind='r' AND c.relrowsecurity=true`)).rows[0].n;
-    await r.end();
     if (synthetic && (!restoredSynthetic || restoredSynthetic.id !== synthetic.workspaceId)) {
       throw new Error('BACKUP_RESTORE_DATA_MISSING');
     }
     if (restoredFks < 1 || restoredPks < 1 || restoredRls < 1) {
       throw new Error(`RESTORE_INTEGRITY_FAILED fks=${restoredFks} pks=${restoredPks} rls=${restoredRls}`);
     }
-    console.log(JSON.stringify({ status: 'OK', check: 'backup_restore_roundtrip', restoredTables, restoredFks, restoredPks, restoredRls, restoredSyntheticPresent: Boolean(restoredSynthetic) }));
+    // Minimal privileges in restored temp DB for RLS verification only.
+    await r.query(`GRANT USAGE ON SCHEMA public TO "${APP_USER}"`);
+    await r.query(`GRANT SELECT ON TABLE "Workspace" TO "${APP_USER}"`);
+    await r.end();
+
+    // Verify RLS enforcement on restored DB as non-superuser login role.
+    const restoreAppUrl = ADMIN_URL.replace(/\/[^/]+$/, `/${restoreDb}`).replace(/:\/\/[^:]+:[^@]+@/, `://${APP_USER}:${APP_PASS}@`);
+    const rApp = new Client({ connectionString: restoreAppUrl });
+    await rApp.connect();
+    const restoredRole = (await rApp.query(`SELECT rolsuper, rolbypassrls FROM pg_roles WHERE rolname=current_user`)).rows[0];
+    if (restoredRole.rolsuper || restoredRole.rolbypassrls) throw new Error('RESTORE_APP_ROLE_NOT_SAFE');
+    await rApp.query(`select set_config('app.current_workspace_id', 'ws_upgrade_test', true)`);
+    const restoredVisible = (await rApp.query(`SELECT count(*)::int as n FROM "Workspace" WHERE id='ws_upgrade_test'`)).rows[0].n;
+    await rApp.query(`select set_config('app.current_workspace_id', 'ws_other', true)`);
+    const restoredHidden = (await rApp.query(`SELECT count(*)::int as n FROM "Workspace" WHERE id='ws_upgrade_test'`)).rows[0].n;
+    await rApp.end();
+    if (!(restoredVisible >= 1 && restoredHidden === 0)) {
+      throw new Error(`RESTORE_RLS_ENFORCEMENT_FAILED visible=${restoredVisible} hidden=${restoredHidden}`);
+    }
+    console.log(JSON.stringify({ status: 'OK', check: 'backup_restore_roundtrip', restoredTables, restoredFks, restoredPks, restoredRls, restoredSyntheticPresent: Boolean(restoredSynthetic), restoredRlsVisible: restoredVisible, restoredRlsHidden: restoredHidden }));
 
     if (!KEEP) {
       await admin.query(`DROP DATABASE IF EXISTS ${dbName}`);
       await admin.query(`DROP DATABASE IF EXISTS ${restoreDb}`);
       fs.rmSync(`/tmp/${dbName}.sql`, { force: true });
+      console.log(JSON.stringify({ status: 'OK', check: 'temp_db_cleanup', dbName, restoreDb, dumpRemoved: !fs.existsSync(`/tmp/${dbName}.sql`) }));
+    } else {
+      console.log(JSON.stringify({ status: 'OK', check: 'temp_db_kept', dbName, restoreDb }));
     }
     console.log(JSON.stringify({ status: 'OK', check: 'complete' }));
+  } catch (e) {
+    // Best-effort cleanup on failure (isolated temp DBs only).
+    if (!KEEP) {
+      try { await admin.query(`DROP DATABASE IF EXISTS ${dbName}`); } catch {}
+      try { await admin.query(`DROP DATABASE IF EXISTS ${restoreDb}`); } catch {}
+      try { fs.rmSync(`/tmp/${dbName}.sql`, { force: true }); } catch {}
+      console.log(JSON.stringify({ status: 'INFO', check: 'temp_db_cleanup_after_failure', dbName, restoreDb, dumpRemoved: !fs.existsSync(`/tmp/${dbName}.sql`) }));
+    }
+    throw e;
   } finally {
     await admin.end();
   }
