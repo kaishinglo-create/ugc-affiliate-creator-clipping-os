@@ -4264,6 +4264,40 @@ app.get('/api/phase-g/pipeline/:id', async (req, reply) => {
   return { job: publicMediaJob(job) };
 });
 
+app.get('/api/remotion/templates', async (req, reply) => {
+  const ctx = await requireAuthWorkspace(req, reply);
+  if (!ctx) return;
+  const { listRemotionTemplates } = await import('./remotion-templates.js');
+  return { templates: listRemotionTemplates() };
+});
+
+app.post('/api/remotion/render', { config: { rateLimit: { max: 20, timeWindow: '1 minute' } } }, async (req, reply) => {
+  const ctx = await requireAuthWorkspace(req, reply);
+  if (!ctx || !requireOperatorRole(ctx, reply)) return;
+  const { stopGateActive } = await import('./stop-gate.js');
+  if (stopGateActive()) return reply.code(409).send({ error: { code: 'STOP_ACTIVE', message: 'STOP active; remotion render enqueue blocked.' }, code: 'STOP_ACTIVE' });
+  const body = (req.body ?? {}) as any;
+  try {
+    const { enqueueRemotionRender } = await import('./remotion-render.js');
+    const job = await enqueueRemotionRender(ctx.workspaceId, body, body.idempotencyKey);
+    const { publicMediaJob } = await import('./media-workspace.js');
+    return reply.code(202).send({ job: publicMediaJob(job) });
+  } catch (error) {
+    const { mediaErrorBody, mediaErrorStatus } = await import('./media-workspace.js');
+    return reply.code(mediaErrorStatus(error)).send(mediaErrorBody(error));
+  }
+});
+
+app.get('/api/remotion/render/:id', async (req, reply) => {
+  const ctx = await requireAuthWorkspace(req, reply);
+  if (!ctx) return;
+  const { getJob } = await import('./jobs.js');
+  const { publicMediaJob } = await import('./media-workspace.js');
+  const job = await getJob(String((req.params as any)?.id ?? ''), ctx.workspaceId);
+  if (!job || job.type !== 'REMOTION_RENDER') return reply.code(404).send({ error: 'NOT_FOUND' });
+  return { job: publicMediaJob(job) };
+});
+
 /* Phase I: system health, incidents, recovery, improvements and sandboxes. */
 app.get('/api/system/health', async (req, reply) => {
   const ctx = await requireAuthWorkspace(req, reply);

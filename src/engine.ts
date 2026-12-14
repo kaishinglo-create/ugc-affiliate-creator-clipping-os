@@ -31,6 +31,7 @@ import { executeRun } from './workflows.js';
 import { discoveryEnabled, enqueueDueDiscoverySchedules, executeDiscovery } from './discovery.js';
 import { enqueueDuePublishingSchedules, recoverStalePublishingSchedules } from './publishing.js';
 import { executePhaseGPipelineJob } from './phase-g-pipeline.js';
+import { executeRemotionRenderJob } from './remotion-render.js';
 import { runOrchestration } from './orchestration.js';
 import { newSpan, trace } from './qa-trace.js';
 import { stopGateActive } from './stop-gate.js';
@@ -209,6 +210,10 @@ async function executeClaimedJob(workspaceId: string, job: any, workerId: string
       const result = await executePhaseGPipelineJob(workspaceId, job, workerId, leaseTtlMs);
       outcome = result.outcome;
       error = result.error;
+    } else if (job.type === 'REMOTION_RENDER') {
+      const result = await executeRemotionRenderJob(workspaceId, job, workerId, leaseTtlMs);
+      outcome = result.outcome;
+      error = result.error;
     } else {
       // Other job types are owned by their own driver (orchestration owns
       // AGENT_TASK); leave the claim decision to them.
@@ -335,8 +340,8 @@ export async function runEngineTick(opts: EngineTickOptions = {}): Promise<Engin
         limit: batchSize,
         leaseTtlMs,
         types: discoveryEnabled()
-          ? ['WORKFLOW_RUN', 'CONTENT_DISCOVERY', 'PHASE_G_PIPELINE']
-          : ['WORKFLOW_RUN', 'PHASE_G_PIPELINE'],
+          ? ['WORKFLOW_RUN', 'CONTENT_DISCOVERY', 'PHASE_G_PIPELINE', 'REMOTION_RENDER']
+          : ['WORKFLOW_RUN', 'PHASE_G_PIPELINE', 'REMOTION_RENDER'],
       });
       summary.claimed += claimed.length;
 
