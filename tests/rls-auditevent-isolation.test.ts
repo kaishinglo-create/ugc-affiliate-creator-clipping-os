@@ -147,4 +147,55 @@ describe('Package 02 RLS isolation for AuditEvent/Job', () => {
     expect(rows.length).toBe(1);
     expect(rows[0].type).toBe('sys_append_only');
   });
+  it('uses separate owner/runtime/definer roles without runtime DDL or role escalation', async () => {
+    const roleRows: any[] = await prisma.$queryRawUnsafe(`
+      SELECT r.rolname, r.rolcanlogin, r.rolsuper, r.rolbypassrls,
+        pg_has_role(current_user, r.oid, 'MEMBER') AS runtime_member
+      FROM pg_roles r WHERE r.rolname IN ('ugc_migrator', 'ugc_os_app', 'ugc_audit_definer')
+      ORDER BY r.rolname
+    `);
+    expect(roleRows).toHaveLength(3);
+    const roles = Object.fromEntries(roleRows.map((row) => [row.rolname, row]));
+    expect(roles.ugc_audit_definer.rolcanlogin).toBe(false);
+    expect(roles.ugc_audit_definer.rolsuper).toBe(false);
+    expect(roles.ugc_audit_definer.rolbypassrls).toBe(false);
+    expect(roles.ugc_audit_definer.runtime_member).toBe(false);
+    expect(roles.ugc_migrator.runtime_member).toBe(false);
+    expect(roles.ugc_os_app.rolcanlogin).toBe(true);
+    await expect(prisma.$executeRawUnsafe('SET ROLE ugc_audit_definer')).rejects.toThrow();
+    await expect(prisma.$executeRawUnsafe('SET ROLE ugc_migrator')).rejects.toThrow();
+    await expect(prisma.$executeRawUnsafe('ALTER TABLE public."AuditEvent" NO FORCE ROW LEVEL SECURITY')).rejects.toThrow();
+
+    const defs: any[] = await prisma.$queryRawUnsafe(`
+      SELECT p.proname, pg_get_functiondef(p.oid) AS definition,
+        owner.rolname AS owner_name
+      FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace
+        JOIN pg_roles owner ON owner.oid=p.proowner
+      WHERE n.nspname='public' AND p.proname IN ('write_system_audit_event','read_system_audit_events')
+    `);
+    expect(defs).toHaveLength(2);
+    for (const def of defs) {
+      expect(def.owner_name).toBe('ugc_audit_definer');
+      expect(def.definition).not.toMatch(/ALTER TABLE|NO FORCE ROW LEVEL SECURITY/i);
+    }
+  });
+
+  it('keeps forced RLS enabled during concurrent system and workspace audit operations', async () => {
+    const a = await signup();
+    const results = await Promise.all(Array.from({ length: 8 }, async (_, i) => {
+      if (i % 2 === 0) {
+        return writeAuditEvent({ type: 'parallel_system', actor: 'test', data: { i }, system: true });
+      }
+      return writeAuditEvent({ workspaceId: a.workspaceId, type: 'parallel_workspace', actor: 'test', data: { i } });
+    }));
+    expect(results).toHaveLength(8);
+    expect(new Set(results.map((result: any) => result.id)).size).toBe(8);
+    const rls: any[] = await prisma.$queryRawUnsafe(`
+      SELECT relrowsecurity, relforcerowsecurity FROM pg_class
+      WHERE oid='public."AuditEvent"'::regclass
+    `);
+    expect(rls[0].relrowsecurity).toBe(true);
+    expect(rls[0].relforcerowsecurity).toBe(true);
+  });
+
 });
