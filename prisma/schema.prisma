@@ -273,6 +273,7 @@ enum JobType {
   AGENT_TASK
   CONTENT_DISCOVERY
   PHASE_G_PIPELINE
+  REMOTION_RENDER
 }
 
 model WorkflowDefinition {
