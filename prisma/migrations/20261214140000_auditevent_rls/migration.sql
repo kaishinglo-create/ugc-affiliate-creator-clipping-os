@@ -72,20 +72,20 @@ BEGIN
   EXECUTE 'DROP POLICY IF EXISTS "AuditEvent_system_insert" ON public."AuditEvent"';
   EXECUTE $policy$
     CREATE POLICY "AuditEvent_select" ON "AuditEvent"
-    FOR SELECT USING ("workspaceId" IS NOT NULL AND "workspaceId" = current_workspace_id())
+    FOR SELECT TO ugc_os_app USING ("workspaceId" IS NOT NULL AND "workspaceId" = public.current_workspace_id())
   $policy$;
   EXECUTE $policy$
     CREATE POLICY "AuditEvent_insert" ON "AuditEvent"
-    FOR INSERT WITH CHECK ("workspaceId" IS NOT NULL AND "workspaceId" = current_workspace_id())
+    FOR INSERT TO ugc_os_app WITH CHECK ("workspaceId" IS NOT NULL AND "workspaceId" = public.current_workspace_id())
   $policy$;
   EXECUTE $policy$
     CREATE POLICY "AuditEvent_update" ON "AuditEvent"
-    FOR UPDATE USING ("workspaceId" IS NOT NULL AND "workspaceId" = current_workspace_id())
-             WITH CHECK ("workspaceId" IS NOT NULL AND "workspaceId" = current_workspace_id())
+    FOR UPDATE TO ugc_os_app USING ("workspaceId" IS NOT NULL AND "workspaceId" = public.current_workspace_id())
+             WITH CHECK ("workspaceId" IS NOT NULL AND "workspaceId" = public.current_workspace_id())
   $policy$;
   EXECUTE $policy$
     CREATE POLICY "AuditEvent_delete_workspace" ON "AuditEvent"
-    FOR DELETE USING ("workspaceId" IS NOT NULL AND "workspaceId" = current_workspace_id())
+    FOR DELETE TO ugc_os_app USING ("workspaceId" IS NOT NULL AND "workspaceId" = public.current_workspace_id())
   $policy$;
   EXECUTE $policy$
     CREATE POLICY "AuditEvent_system_select" ON public."AuditEvent"
@@ -100,4 +100,5 @@ BEGIN
 
   EXECUTE 'ALTER FUNCTION public.write_system_audit_event(text,text,text,text,text,jsonb) OWNER TO ugc_audit_definer';
   EXECUTE 'ALTER FUNCTION public.read_system_audit_events(text) OWNER TO ugc_audit_definer';
+  EXECUTE 'REVOKE CREATE ON SCHEMA public FROM ugc_audit_definer';
 END $$;

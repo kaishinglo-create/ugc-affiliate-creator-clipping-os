@@ -61,6 +61,7 @@ jobs:
           psql -h 127.0.0.1 -U postgres -d postgres -v ON_ERROR_STOP=1 -c "CREATE DATABASE ugc_os_ci OWNER ugc_migrator;"
           psql -h 127.0.0.1 -U postgres -d ugc_os_ci -v ON_ERROR_STOP=1 <<'SQL'
           GRANT USAGE ON SCHEMA public TO ugc_os_app;
+          GRANT CREATE ON SCHEMA public TO ugc_audit_definer;
           ALTER DEFAULT PRIVILEGES FOR ROLE ugc_migrator IN SCHEMA public GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO ugc_os_app;
           ALTER DEFAULT PRIVILEGES FOR ROLE ugc_migrator IN SCHEMA public GRANT USAGE, SELECT ON SEQUENCES TO ugc_os_app;
           GRANT ugc_audit_definer TO ugc_migrator WITH ADMIN FALSE, INHERIT FALSE, SET TRUE;
