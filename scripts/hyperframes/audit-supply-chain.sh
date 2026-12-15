@@ -30,6 +30,7 @@ npm install --package-lock-only --ignore-scripts --no-audit
 cp package-lock.json "$out/"
 npm sbom --package-lock-only --sbom-format cyclonedx > "$out/sbom.cdx.json"
 npm sbom --package-lock-only --sbom-format spdx > "$out/sbom.spdx.json"
+node "$GITHUB_WORKSPACE/scripts/hyperframes/audit-inventory.mjs" "$out"
 set +e
 npm audit --json --audit-level=high > "$out/npm-audit.json"
 audit_rc=$?
@@ -41,4 +42,4 @@ const out=process.argv[2],rc=Number(process.argv[3]);
 const a=JSON.parse(fs.readFileSync(out+'/npm-audit.json'));
 if(a.error||!a.metadata?.vulnerabilities||rc!==0||a.metadata.vulnerabilities.high||a.metadata.vulnerabilities.critical) throw Error('Audit blocked or incomplete');
 JS
-printf '%s\n' 'PARTIAL: npm evidence only; independent CVE, license, bundled/native artifacts and source equivalence review required.' > "$out/status.txt"
+printf '%s\n' 'PARTIAL: npm evidence only; OSV and license inventory collected; human license review, bundled/native artifacts and source equivalence remain.' > "$out/status.txt"
