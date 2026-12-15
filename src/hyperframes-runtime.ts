@@ -128,7 +128,7 @@ async function runMonitoredProcess(cmd: string, args: string[], opts: {
 
 export async function runHyperframesRender(input: unknown, opts: HyperframesRuntimeOptions): Promise<HyperframesRenderResult> {
   const startedAt = (opts.now ?? (() => new Date()))().toISOString();
-  const baseEvidence = { command: 'hyperframes' as const, args: [] as string[], startedAt, finishedAt: startedAt, exitCode: null as number | null, signal: null as string | null, timedOut: false, stopRequested: false, killSwitchActive: false, leaseLost: false, stdoutTail: '', stderrTail: '' };
+  const baseEvidence: any = { command: 'hyperframes' as const, args: [] as string[], startedAt, finishedAt: startedAt, exitCode: null as number | null, signal: null as string | null, timedOut: false, stopRequested: false, killSwitchActive: false, leaseLost: false, stdoutTail: '', stderrTail: '' };
   const finish = (partial: Partial<HyperframesRenderResult> & { ok: boolean }): HyperframesRenderResult => ({ ...partial, evidence: { ...baseEvidence, ...(partial.evidence ?? {}), finishedAt: new Date().toISOString() } } as HyperframesRenderResult);
 
   try { assertGovernance(opts); assertSafeId(opts.jobId, 'JOB_ID'); assertSafeId(opts.leaseId, 'LEASE_ID'); } catch (e: any) {
@@ -174,10 +174,10 @@ export async function runHyperframesRender(input: unknown, opts: HyperframesRunt
       const required = opts.requiredManifestBinaries ?? ['hyperframes', 'ffmpeg', 'ffprobe', 'chromium', 'bwrap', 'prlimit', 'node'];
       const mv = verifyManifest(manifest, required);
       manifestEvidence = { verified: mv.ok, errors: mv.errors, required };
-      if (!mv.ok) return finish({ ok: false, error: `RUNTIME_NOT_VERIFIED:${mv.errors.join(',')}`, evidence: { ...baseEvidence, manifest: manifestEvidence } });
+      if (!mv.ok) return finish({ ok: false, error: `RUNTIME_NOT_VERIFIED:${mv.errors.join(',')}`, evidence: { ...(baseEvidence as any), manifest: manifestEvidence } });
     } catch (e: any) {
       manifestEvidence = { verified: false, errors: [String(e?.message ?? e)], required: opts.requiredManifestBinaries ?? [] };
-      return finish({ ok: false, error: `RUNTIME_MANIFEST_INVALID:${String(e?.message ?? e)}`, evidence: { ...baseEvidence, manifest: manifestEvidence } });
+      return finish({ ok: false, error: `RUNTIME_MANIFEST_INVALID:${String(e?.message ?? e)}`, evidence: { ...(baseEvidence as any), manifest: manifestEvidence } });
     }
   }
 
@@ -214,7 +214,7 @@ export async function runHyperframesRender(input: unknown, opts: HyperframesRunt
   }
 
   const r = await runMonitoredProcess(execCmd, execArgs, { cwd: root, timeoutMs, heartbeatMs, spawnImpl: opts.spawnImpl ?? spawn, env: execEnv, isStopRequested: opts.isStopRequested, checkKillSwitchActive: opts.checkKillSwitchActive, isLeaseValid: opts.isLeaseValid, onHeartbeat: opts.onHeartbeat, getBudgetDecision: opts.getBudgetDecision });
-  const evidence = { ...baseEvidence, args: args.map((a) => (a === inputAbs ? '<input-html>' : a === tmpAbs ? '<tmp-output>' : a)), finishedAt: new Date().toISOString(), exitCode: r.code, signal: r.signal, timedOut: r.timedOut, stopRequested: r.aborted === 'STOP_REQUESTED', killSwitchActive: r.aborted === 'KILL_SWITCH_ACTIVE', leaseLost: r.aborted === 'LEASE_LOST', stdoutTail: r.stdout, stderrTail: r.stderr };
+  const evidence: any = { ...baseEvidence, args: args.map((a) => (a === inputAbs ? '<input-html>' : a === tmpAbs ? '<tmp-output>' : a)), finishedAt: new Date().toISOString(), exitCode: r.code, signal: r.signal, timedOut: r.timedOut, stopRequested: r.aborted === 'STOP_REQUESTED', killSwitchActive: r.aborted === 'KILL_SWITCH_ACTIVE', leaseLost: r.aborted === 'LEASE_LOST', stdoutTail: r.stdout, stderrTail: r.stderr };
 
   if (r.aborted) { await rm(tmpAbs, { force: true }).catch(() => undefined); return { ok: false, error: r.aborted, evidence }; }
   if (r.timedOut) { await rm(tmpAbs, { force: true }).catch(() => undefined); return { ok: false, error: 'TIMEOUT', evidence }; }

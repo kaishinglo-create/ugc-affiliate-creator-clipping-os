@@ -46,7 +46,7 @@ function assertStrictlyUnderRoot(root: string, target: string, label: string): v
 function pushDirScaffold(args: string[], dirPath: string): void {
   // Create directory ancestry inside sandbox so bind mountpoints exist without exposing host content.
   const parts = dirPath.split(path.sep).filter(Boolean);
-  let cur = path.sep;
+  let cur: string = path.sep;
   for (const part of parts) {
     cur = path.join(cur, part);
     args.push('--dir', cur);
