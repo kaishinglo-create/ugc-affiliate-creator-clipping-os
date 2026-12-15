@@ -60,6 +60,9 @@ jobs:
       - name: Prepare app role (non-superuser)
         run: |
           /usr/lib/postgresql/16/bin/psql -h 127.0.0.1 -U postgres -d postgres -v ON_ERROR_STOP=1 -c "DO \$\$ BEGIN IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname='ugc_os_app') THEN CREATE ROLE ugc_os_app LOGIN PASSWORD 'ugc_os_app' NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE; END IF; END \$\$;"
+      - name: Provision restricted audit owner
+        run: |
+          /usr/lib/postgresql/16/bin/psql -h 127.0.0.1 -U postgres -d postgres -v ON_ERROR_STOP=1 -c "CREATE ROLE ugc_audit_definer NOLOGIN NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE;"
       - name: Verify historical migration checksums + temp DB upgrade/restore
         env:
           PSQL_BIN: /usr/lib/postgresql/16/bin/psql

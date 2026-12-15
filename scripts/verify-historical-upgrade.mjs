@@ -213,7 +213,7 @@ async function main() {
 
     // backup/restore roundtrip
     await admin.query(`CREATE DATABASE ${restoreDb} OWNER ${APP_USER}`);
-    sh(`${PG_DUMP_BIN} "${ADMIN_URL.replace(/\/[^/]+$/, `/${dbName}`)}" --no-owner --no-privileges > /tmp/${dbName}.sql`);
+    sh(`${PG_DUMP_BIN} "${ADMIN_URL.replace(/\/[^/]+$/, `/${dbName}`)}"  > /tmp/${dbName}.sql`);
     sh(`${PSQL_BIN} "${ADMIN_URL.replace(/\/[^/]+$/, `/${restoreDb}`)}" -v ON_ERROR_STOP=1 -f /tmp/${dbName}.sql`);
     const r = new Client({ connectionString: ADMIN_URL.replace(/\/[^/]+$/, `/${restoreDb}`) });
     await r.connect();
@@ -228,6 +228,17 @@ async function main() {
     if (restoredFks < 1 || restoredPks < 1 || restoredRls < 1) {
       throw new Error(`RESTORE_INTEGRITY_FAILED fks=${restoredFks} pks=${restoredPks} rls=${restoredRls}`);
     }
+    const auditSecurity = (await r.query(`
+      SELECT count(*)::int AS n FROM pg_proc p
+      JOIN pg_roles o ON o.oid=p.proowner
+      JOIN pg_namespace n ON n.oid=p.pronamespace
+      WHERE n.nspname='public' AND p.proname IN ('write_system_audit_event','read_system_audit_events')
+      AND o.rolname='ugc_audit_definer' AND p.prosecdef
+      AND NOT has_function_privilege('public',p.oid,'EXECUTE')
+      AND has_function_privilege('ugc_os_app',p.oid,'EXECUTE')
+    `)).rows[0].n;
+    if (auditSecurity !== 2) throw new Error('RESTORE_AUDIT_SECURITY_FAILED');
+    console.log(JSON.stringify({ status: 'OK', check: 'restored_audit_function_security', count: auditSecurity }));
     // Minimal privileges in restored temp DB for RLS verification only.
     await r.query(`GRANT USAGE ON SCHEMA public TO "${APP_USER}"`);
     await r.query(`GRANT SELECT ON TABLE "KillSwitch" TO "${APP_USER}"`);
