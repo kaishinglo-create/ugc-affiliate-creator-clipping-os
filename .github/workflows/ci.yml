@@ -69,6 +69,14 @@ jobs:
       - run: npm ci
       - name: Apply migrations as owner, not application
         run: DATABASE_URL="$MIGRATION_DATABASE_URL" npm run db:migrate:deploy
+      - name: Grant existing media reservation function to runtime
+        run: |
+          PGPASSWORD=pgpass psql -h 127.0.0.1 -U postgres -d ugc_os_ci -v ON_ERROR_STOP=1 <<'SQL'
+          SELECT format('GRANT EXECUTE ON FUNCTION %s TO ugc_os_app', p.oid::regprocedure)
+          FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace
+          WHERE n.nspname='public' AND p.proname='reserve_media_buffer'
+          \gexec
+          SQL
       - run: npm run check
 
       - run: npm run lint
