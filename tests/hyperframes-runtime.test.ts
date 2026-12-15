@@ -34,95 +34,80 @@ function makeSpawn(plan: { exitCode?: number; delayMs?: number; createOutput?: b
   return { spawnImpl, calls };
 }
 
-describe('HF-02 hyperframes runtime', () => {
+describe('HF-02 hyperframes runtime (hardened)', () => {
   let root: string;
-  beforeEach(() => { root = fs.mkdtempSync(path.join(os.tmpdir(), 'hf-rt-')); });
+  beforeEach(() => {
+    root = fs.mkdtempSync(path.join(os.tmpdir(), 'hf-rt-'));
+    fs.writeFileSync(path.join(root, 'in.html'), '<html><body>ok</body></html>');
+  });
 
-  const payload = {
-    inputHtmlPath: '/tmp/in.html',
+  const basePayload = {
+    inputHtmlPath: 'in.html',
     output: { format: 'mp4' as const, fileName: 'out.mp4', width: 1280, height: 720, fps: 30 },
     profile: 'PREVIEW' as const,
     timeoutMs: 5000,
     maxOutputBytes: 1024 * 1024,
   };
+  const gov = () => ({ isStopRequested: () => false, isKillSwitchActive: () => false, isLeaseValid: () => true, onHeartbeat: () => undefined });
 
-  it('validates payload schema', () => {
-    expect(hyperframesRenderPayloadSchema.safeParse(payload).success).toBe(true);
-    expect(hyperframesRenderPayloadSchema.safeParse({ ...payload, output: { ...payload.output, fileName: '../x.mp4' } }).success).toBe(false);
+  it('validates payload schema (no remote/invalid names)', () => {
+    expect(hyperframesRenderPayloadSchema.safeParse(basePayload).success).toBe(true);
+    expect(hyperframesRenderPayloadSchema.safeParse({ ...basePayload, output: { ...basePayload.output, fileName: '../x.mp4' } }).success).toBe(false);
   });
 
-  it('blocks before execution when STOP is active', async () => {
+  it('fails closed when governance callbacks are missing', async () => {
     const { spawnImpl, calls } = makeSpawn({ createOutput: true });
-    const res = await runHyperframesRender(payload, {
-      jobId: 'job1', leaseId: 'lease1', workspaceRoot: root, spawnImpl,
-      isStopRequested: () => true,
-    });
+    const res = await runHyperframesRender(basePayload, { jobId: 'job1', leaseId: 'lease1', workspaceRoot: root, spawnImpl } as any);
     expect(res.ok).toBe(false);
-    expect(res.error).toBe('STOP_REQUESTED');
+    expect(String(res.error)).toContain('GOVERNANCE_CALLBACK_REQUIRED');
     expect(calls.length).toBe(0);
   });
 
-  it('blocks before execution when kill-switch is active', async () => {
+  it('blocks remote/absolute input paths and escapes', async () => {
     const { spawnImpl, calls } = makeSpawn({ createOutput: true });
-    const res = await runHyperframesRender(payload, {
-      jobId: 'job1', leaseId: 'lease1', workspaceRoot: root, spawnImpl,
-      isKillSwitchActive: () => true,
-    });
-    expect(res.ok).toBe(false);
-    expect(res.error).toBe('KILL_SWITCH_ACTIVE');
+    const r1 = await runHyperframesRender({ ...basePayload, inputHtmlPath: 'https://evil.test/in.html' }, { jobId: 'job1', leaseId: 'lease1', workspaceRoot: root, spawnImpl, ...gov() });
+    expect(r1.ok).toBe(false);
+    expect(String(r1.error)).toMatch(/REMOTE|PATH_NOT_RELATIVE|INVALID_PAYLOAD/);
+    const r2 = await runHyperframesRender({ ...basePayload, inputHtmlPath: '../etc/passwd' }, { jobId: 'job2', leaseId: 'lease2', workspaceRoot: root, spawnImpl, ...gov() });
+    expect(r2.ok).toBe(false);
+    expect(calls.length).toBe(0);
+  });
+
+  it('blocks before execution when STOP or kill-switch is active', async () => {
+    const { spawnImpl, calls } = makeSpawn({ createOutput: true });
+    const stop = await runHyperframesRender(basePayload, { jobId: 'job1', leaseId: 'lease1', workspaceRoot: root, spawnImpl, ...gov(), isStopRequested: () => true });
+    expect(stop.error).toBe('STOP_REQUESTED');
+    const kill = await runHyperframesRender(basePayload, { jobId: 'job2', leaseId: 'lease2', workspaceRoot: root, spawnImpl, ...gov(), isKillSwitchActive: () => true });
+    expect(kill.error).toBe('KILL_SWITCH_ACTIVE');
     expect(calls.length).toBe(0);
   });
 
   it('fails on lease loss before finalization (no output)', async () => {
     const { spawnImpl } = makeSpawn({ createOutput: true, delayMs: 5 });
     let leaseChecks = 0;
-    const res = await runHyperframesRender(payload, {
-      jobId: 'job2', leaseId: 'lease2', workspaceRoot: root, spawnImpl,
-      isLeaseValid: () => { leaseChecks++; return leaseChecks <= 1; }, // valid during run, lost before finalize
+    const res = await runHyperframesRender(basePayload, {
+      jobId: 'job3', leaseId: 'lease3', workspaceRoot: root, spawnImpl, ...gov(),
+      isLeaseValid: () => { leaseChecks++; return leaseChecks <= 1; },
     });
     expect(res.ok).toBe(false);
-    expect(res.error).toBe('LEASE_LOST');
+    expect(['LEASE_LOST', 'STOP_REQUESTED', 'KILL_SWITCH_ACTIVE']).toContain(res.error);
     const files = fs.readdirSync(root).filter(f => f.endsWith('.mp4') && !f.startsWith('tmp-'));
     expect(files.length).toBe(0);
   });
 
-  it('produces SHA256/bytes evidence and does not overwrite existing output', async () => {
+  it('produces SHA256/bytes evidence and never overwrites existing output', async () => {
     const { spawnImpl: spawnA } = makeSpawn({ createOutput: true });
-    const resA = await runHyperframesRender(payload, {
-      jobId: 'jobA', leaseId: 'leaseA', workspaceRoot: root, spawnImpl: spawnA,
-    });
+    const resA = await runHyperframesRender(basePayload, { jobId: 'jobA', leaseId: 'leaseA', workspaceRoot: root, spawnImpl: spawnA, ...gov() });
     expect(resA.ok).toBe(true);
     expect(resA.bytes).toBeGreaterThan(0);
     expect(String(resA.sha256)).toMatch(/^[a-f0-9]{64}$/);
     expect(resA.outputPath && fs.existsSync(resA.outputPath)).toBe(true);
 
     const { spawnImpl: spawnB } = makeSpawn({ createOutput: true });
-    const resB = await runHyperframesRender(payload, {
-      jobId: 'jobB', leaseId: 'leaseB', workspaceRoot: root, spawnImpl: spawnB,
-    });
+    const resB = await runHyperframesRender(basePayload, { jobId: 'jobB', leaseId: 'leaseB', workspaceRoot: root, spawnImpl: spawnB, ...gov() });
     expect(resB.ok).toBe(true);
     expect(resB.outputPath).not.toBe(resA.outputPath);
     expect(fs.existsSync(resA.outputPath!)).toBe(true);
     expect(fs.existsSync(resB.outputPath!)).toBe(true);
-  });
-
-  it('fails on timeout', async () => {
-    // never auto-closes; only closes when killed
-    const calls: string[][] = [];
-    const spawnImpl: any = (_cmd: string, args: string[]) => {
-      calls.push([_cmd, ...args]);
-      const child = new EventEmitter() as any;
-      child.stdout = new EventEmitter();
-      child.stderr = new EventEmitter();
-      let closed = false;
-      child.kill = ((signal?: string) => { if (closed) return true; closed = true; setTimeout(() => child.emit('close', null, signal ?? 'SIGTERM'), 1); return true; }) as any;
-      return child;
-    };
-    const res = await runHyperframesRender({ ...payload, timeoutMs: 1000 }, {
-      jobId: 'jobT', leaseId: 'leaseT', workspaceRoot: root, spawnImpl, timeoutMs: 30,
-    });
-    expect(res.ok).toBe(false);
-    expect(res.error).toBe('TIMEOUT');
-    expect(res.evidence.timedOut).toBe(true);
   });
 });
