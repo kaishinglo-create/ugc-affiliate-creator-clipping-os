@@ -8,7 +8,7 @@ import { buildHyperframesCommand, hyperframesRenderPayloadSchema, type Hyperfram
 
 export type GovernanceCallbacks = {
   isStopRequested: () => Promise<boolean> | boolean;
-  isKillSwitchActive: () => Promise<boolean> | boolean;
+  checkKillSwitchActive: () => Promise<boolean> | boolean;
   isLeaseValid: () => Promise<boolean> | boolean;
   onHeartbeat: () => Promise<void> | void;
   getBudgetDecision?: () => Promise<{ allowed: boolean; reason?: string }> | { allowed: boolean; reason?: string };
@@ -40,7 +40,7 @@ async function sha256File(absPath: string): Promise<string> {
 }
 
 function assertGovernance(opts: HyperframesRuntimeOptions): void {
-  for (const k of ['isStopRequested', 'isKillSwitchActive', 'isLeaseValid', 'onHeartbeat'] as const) {
+  for (const k of ['isStopRequested', 'checkKillSwitchActive', 'isLeaseValid', 'onHeartbeat'] as const) {
     if (typeof opts[k] !== 'function') throw Object.assign(new Error(`GOVERNANCE_CALLBACK_REQUIRED:${k}`), { code: 'GOVERNANCE_CALLBACK_REQUIRED' });
   }
 }
@@ -80,7 +80,7 @@ type RunMonitor = { code: number | null; signal: NodeJS.Signals | null; stdout: 
 
 async function runMonitoredProcess(cmd: string, args: string[], opts: {
   cwd: string; timeoutMs: number; heartbeatMs: number; spawnImpl: typeof spawn; env: NodeJS.ProcessEnv;
-  isStopRequested: () => Promise<boolean> | boolean; isKillSwitchActive: () => Promise<boolean> | boolean;
+  isStopRequested: () => Promise<boolean> | boolean; checkKillSwitchActive: () => Promise<boolean> | boolean;
   isLeaseValid: () => Promise<boolean> | boolean; onHeartbeat: () => Promise<void> | void;
   getBudgetDecision?: () => Promise<{ allowed: boolean; reason?: string }> | { allowed: boolean; reason?: string };
 }): Promise<RunMonitor> {
@@ -98,7 +98,7 @@ async function runMonitoredProcess(cmd: string, args: string[], opts: {
     const timeout = setTimeout(() => { timedOut = true; stopChild(undefined, 'term'); }, opts.timeoutMs);
     const heartbeat = setInterval(async () => {
       try {
-        const [stop, kill, leaseOk] = await Promise.all([opts.isStopRequested(), opts.isKillSwitchActive(), opts.isLeaseValid()]);
+        const [stop, kill, leaseOk] = await Promise.all([opts.isStopRequested(), opts.checkKillSwitchActive(), opts.isLeaseValid()]);
         if (stop) return stopChild('STOP_REQUESTED');
         if (kill) return stopChild('KILL_SWITCH_ACTIVE');
         if (!leaseOk) return stopChild('LEASE_LOST');
@@ -132,7 +132,7 @@ export async function runHyperframesRender(input: unknown, opts: HyperframesRunt
   const payload = parsed.data;
   try { assertNoRemoteRef(payload.inputHtmlPath); } catch (e: any) { return finish({ ok: false, error: String(e?.code ?? e?.message), evidence: baseEvidence }); }
 
-  if (await opts.isKillSwitchActive()) return finish({ ok: false, error: 'KILL_SWITCH_ACTIVE', evidence: { ...baseEvidence, killSwitchActive: true } });
+  if (await opts.checkKillSwitchActive()) return finish({ ok: false, error: 'KILL_SWITCH_ACTIVE', evidence: { ...baseEvidence, killSwitchActive: true } });
   if (await opts.isStopRequested()) return finish({ ok: false, error: 'STOP_REQUESTED', evidence: { ...baseEvidence, stopRequested: true } });
   if (!(await opts.isLeaseValid())) return finish({ ok: false, error: 'LEASE_LOST', evidence: { ...baseEvidence, leaseLost: true } });
   if (opts.getBudgetDecision) { const b = await opts.getBudgetDecision(); if (!b.allowed) return finish({ ok: false, error: b.reason ?? 'BUDGET_BLOCKED', evidence: baseEvidence }); }
@@ -171,14 +171,14 @@ export async function runHyperframesRender(input: unknown, opts: HyperframesRunt
   const maxOutputBytes = Math.max(1, Math.min(opts.maxOutputBytes ?? payload.maxOutputBytes, 500 * 1024 * 1024));
   const heartbeatMs = opts.heartbeatMs ?? 1_000;
 
-  const r = await runMonitoredProcess(bin, args, { cwd: root, timeoutMs, heartbeatMs, spawnImpl: opts.spawnImpl ?? spawn, env: safeEnv(isolatedHome, isolatedTmp), isStopRequested: opts.isStopRequested, isKillSwitchActive: opts.isKillSwitchActive, isLeaseValid: opts.isLeaseValid, onHeartbeat: opts.onHeartbeat, getBudgetDecision: opts.getBudgetDecision });
+  const r = await runMonitoredProcess(bin, args, { cwd: root, timeoutMs, heartbeatMs, spawnImpl: opts.spawnImpl ?? spawn, env: safeEnv(isolatedHome, isolatedTmp), isStopRequested: opts.isStopRequested, checkKillSwitchActive: opts.checkKillSwitchActive, isLeaseValid: opts.isLeaseValid, onHeartbeat: opts.onHeartbeat, getBudgetDecision: opts.getBudgetDecision });
   const evidence = { ...baseEvidence, args: args.map((a) => (a === inputAbs ? '<input-html>' : a === tmpAbs ? '<tmp-output>' : a)), finishedAt: new Date().toISOString(), exitCode: r.code, signal: r.signal, timedOut: r.timedOut, stopRequested: r.aborted === 'STOP_REQUESTED', killSwitchActive: r.aborted === 'KILL_SWITCH_ACTIVE', leaseLost: r.aborted === 'LEASE_LOST', stdoutTail: r.stdout, stderrTail: r.stderr };
 
   if (r.aborted) { await rm(tmpAbs, { force: true }).catch(() => undefined); return { ok: false, error: r.aborted, evidence }; }
   if (r.timedOut) { await rm(tmpAbs, { force: true }).catch(() => undefined); return { ok: false, error: 'TIMEOUT', evidence }; }
   if (r.code !== 0) { await rm(tmpAbs, { force: true }).catch(() => undefined); return { ok: false, error: `RENDER_FAILED:${r.code ?? 'null'}`, evidence }; }
 
-  if (await opts.isKillSwitchActive()) { await rm(tmpAbs, { force: true }).catch(() => undefined); return { ok: false, error: 'KILL_SWITCH_ACTIVE', evidence: { ...evidence, killSwitchActive: true } }; }
+  if (await opts.checkKillSwitchActive()) { await rm(tmpAbs, { force: true }).catch(() => undefined); return { ok: false, error: 'KILL_SWITCH_ACTIVE', evidence: { ...evidence, killSwitchActive: true } }; }
   if (await opts.isStopRequested()) { await rm(tmpAbs, { force: true }).catch(() => undefined); return { ok: false, error: 'STOP_REQUESTED', evidence: { ...evidence, stopRequested: true } }; }
   if (!(await opts.isLeaseValid())) { await rm(tmpAbs, { force: true }).catch(() => undefined); return { ok: false, error: 'LEASE_LOST', evidence: { ...evidence, leaseLost: true } }; }
 

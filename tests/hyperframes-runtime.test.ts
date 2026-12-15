@@ -48,7 +48,7 @@ describe('HF-02 hyperframes runtime (hardened)', () => {
     timeoutMs: 5000,
     maxOutputBytes: 1024 * 1024,
   };
-  const gov = () => ({ isStopRequested: () => false, isKillSwitchActive: () => false, isLeaseValid: () => true, onHeartbeat: () => undefined });
+  const gov = () => ({ isStopRequested: () => false, checkKillSwitchActive: () => false, isLeaseValid: () => true, onHeartbeat: () => undefined });
 
   it('validates payload schema (no remote/invalid names)', () => {
     expect(hyperframesRenderPayloadSchema.safeParse(basePayload).success).toBe(true);
@@ -77,7 +77,7 @@ describe('HF-02 hyperframes runtime (hardened)', () => {
     const { spawnImpl, calls } = makeSpawn({ createOutput: true });
     const stop = await runHyperframesRender(basePayload, { jobId: 'job1', leaseId: 'lease1', workspaceRoot: root, spawnImpl, ...gov(), isStopRequested: () => true });
     expect(stop.error).toBe('STOP_REQUESTED');
-    const kill = await runHyperframesRender(basePayload, { jobId: 'job2', leaseId: 'lease2', workspaceRoot: root, spawnImpl, ...gov(), isKillSwitchActive: () => true });
+    const kill = await runHyperframesRender(basePayload, { jobId: 'job2', leaseId: 'lease2', workspaceRoot: root, spawnImpl, ...gov(), checkKillSwitchActive: () => true });
     expect(kill.error).toBe('KILL_SWITCH_ACTIVE');
     expect(calls.length).toBe(0);
   });
