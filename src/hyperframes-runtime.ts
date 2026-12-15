@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import { mkdir, rm, stat, realpath } from 'node:fs/promises';
 import path from 'node:path';
 import { buildHyperframesCommand, hyperframesRenderPayloadSchema, type HyperframesRenderResult } from './hyperframes-contract.js';
+import { buildSandboxedCommand } from './hyperframes-sandbox.js';
 
 export type GovernanceCallbacks = {
   isStopRequested: () => Promise<boolean> | boolean;
@@ -24,6 +25,7 @@ export type HyperframesRuntimeOptions = GovernanceCallbacks & {
   now?: () => Date;
   spawnImpl?: typeof spawn;
   allowedBinaries?: Record<string, string>; // name -> absolute path (pinned)
+  enforceSandbox?: boolean; // default true; fail-closed when unavailable
 };
 
 const SAFE_ID = /^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$/;
@@ -171,7 +173,24 @@ export async function runHyperframesRender(input: unknown, opts: HyperframesRunt
   const maxOutputBytes = Math.max(1, Math.min(opts.maxOutputBytes ?? payload.maxOutputBytes, 500 * 1024 * 1024));
   const heartbeatMs = opts.heartbeatMs ?? 1_000;
 
-  const r = await runMonitoredProcess(bin, args, { cwd: root, timeoutMs, heartbeatMs, spawnImpl: opts.spawnImpl ?? spawn, env: safeEnv(isolatedHome, isolatedTmp), isStopRequested: opts.isStopRequested, checkKillSwitchActive: opts.checkKillSwitchActive, isLeaseValid: opts.isLeaseValid, onHeartbeat: opts.onHeartbeat, getBudgetDecision: opts.getBudgetDecision });
+  const enforceSandbox = opts.enforceSandbox !== false;
+  let execCmd = bin;
+  let execArgs = args;
+  let execEnv = safeEnv(isolatedHome, isolatedTmp);
+  if (enforceSandbox) {
+    try {
+      const sb = buildSandboxedCommand(bin, args, {
+        workspaceRoot: root, inputFile: inputAbs, outputDir: root, homeDir: isolatedHome, tmpDir: isolatedTmp,
+        timeoutSeconds: Math.ceil(timeoutMs / 1000), maxCpuSeconds: Math.ceil(timeoutMs / 1000),
+        maxMemoryBytes: 1024 * 1024 * 1024, maxPids: 128, maxOutputBytes, allowNetwork: false,
+      });
+      execCmd = sb.cmd; execArgs = sb.args; execEnv = sb.env;
+    } catch (e: any) {
+      return finish({ ok: false, error: `SANDBOX_UNAVAILABLE:${String(e?.code ?? e?.message ?? e)}`, evidence: baseEvidence });
+    }
+  }
+
+  const r = await runMonitoredProcess(execCmd, execArgs, { cwd: root, timeoutMs, heartbeatMs, spawnImpl: opts.spawnImpl ?? spawn, env: execEnv, isStopRequested: opts.isStopRequested, isKillSwitchActive: opts.checkKillSwitchActive, isLeaseValid: opts.isLeaseValid, onHeartbeat: opts.onHeartbeat, getBudgetDecision: opts.getBudgetDecision });
   const evidence = { ...baseEvidence, args: args.map((a) => (a === inputAbs ? '<input-html>' : a === tmpAbs ? '<tmp-output>' : a)), finishedAt: new Date().toISOString(), exitCode: r.code, signal: r.signal, timedOut: r.timedOut, stopRequested: r.aborted === 'STOP_REQUESTED', killSwitchActive: r.aborted === 'KILL_SWITCH_ACTIVE', leaseLost: r.aborted === 'LEASE_LOST', stdoutTail: r.stdout, stderrTail: r.stderr };
 
   if (r.aborted) { await rm(tmpAbs, { force: true }).catch(() => undefined); return { ok: false, error: r.aborted, evidence }; }
