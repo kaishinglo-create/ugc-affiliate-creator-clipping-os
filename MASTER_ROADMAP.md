@@ -282,3 +282,11 @@ Für sämtliche Frontend-Arbeiten gilt [Owner Cockpit Design](docs/design/OWNER_
 ## Roadmap-Ergänzung 2026-12-08
 
 Kanonische Detailplanung: [MASTER_ROADMAP_POST_K.md](MASTER_ROADMAP_POST_K.md), Abschnitt Owner Cockpit und Unified Task & Action Layer. P0 (L/Q): finale Cockpit-Abnahme; P1 (L/S): gemeinsame Task-/Action-Projektion und kontrollierte Zerlegung; P2 (Q/S/M/N): Exception-to-Action und versionierte Kampagnenvorlagen; P3 (Q/S): optionaler ClickUp-Adapter. T umfasst die Abnahme. Keine parallele Runtime; keine Änderung bestehender Freigaben. Status PLANNED / NOT_VERIFIED, P0 lokal gemeldet.
+
+## Post-Integration-Freeze (2026-12-15, development only)
+
+- Baseline: `origin/main` `f5025c57ac068ea0a77720d1382e4be44bf04e7d` (PR #159/#160/#161 merged). Main CI 49647739687 green.
+- Owner approval: further development only; no production approval. STOP/Kill-Switch/release/publishing gates active.
+- HF-01 HyperFrames Security Audit: **PASS_WITH_BLOCKERS**. Evidence: `docs/security/hyperframes/`.
+- HF-02 Isolated Rendering Runtime: NOT STARTED (blocked by HF-01 controls/provenance/sandbox proof).
+- Next sequence after HF-02 gates: Remotion shared adapter architecture -> Agnes full video job -> API Anything real search job -> ClipForge render/store -> UGC shared production engine -> 4 full video productions with quality checks.

@@ -1580,3 +1580,19 @@ Für sämtliche Frontend-Arbeiten gilt [Owner Cockpit Design](../design/OWNER_CO
 
 ## 2026-12-09 — Agnes staged provider
 Internal single-shot adapter, tests and skill added on feature branch. Not wired to live jobs; ownership, billing enforcement, UI and live verification remain blocked. No phase gate changed.
+
+## 2026-12-15 — Phase 00 Baseline (Integration Freeze Release for development only)
+
+- Owner approval: technical integration PR #159/#160/#161 accepted for further development only. **No production approval.** STOP/Kill-Switch/release/publishing gates remain active.
+- Baseline verified: `origin/main` = `f5025c57ac068ea0a77720d1382e4be44bf04e7d` (PR #161 merge). Main CI run `49647739687` (head f5025c5) = success.
+- Dirty worktree protected: `feature/dashboard-pixel-perfect-reference` untouched.
+- Work isolated on `feature/hf-production-engine` (worktree `/tmp/opencode/hf-prod-engine`).
+
+## 2026-12-15 — HF-01 HyperFrames Security Audit (PASS_WITH_BLOCKERS)
+
+- Audited `hyperframes@0.10.46` (Apache-2.0, heygen-com/hyperframes) read-only; no project install, no upgrades, no cloud use.
+- Evidence: `docs/security/hyperframes/HF01_SECURITY_AUDIT.md`, `hf01-audit.json`, `hyperframes-0.10.46.sbom.cdx.json` (CycloneDX 1.5), `hyperframes-0.10.46.npm-audit.json`, `hyperframes-0.10.46.package-lock.audit.json`.
+- npm audit (isolated lockfile, --ignore-scripts): 0 known vulnerabilities (127 deps total). Not a full NVD/CVE sweep.
+- Risks: Chromium/subprocess execution, browser/ffmpeg download supply chain, cloud/share/API-key surfaces, HTML/JS render runtime, filesystem/output overwrite risk.
+- Blockers before runtime use: no full CVE sweep beyond npm audit; no runtime sandbox proof (HF-02); no pinned local Chromium/ffmpeg provenance in repo; cloud/share/API-key features must be hard-disabled.
+- HF-02 not started (requires HF-02 controls).

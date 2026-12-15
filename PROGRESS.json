@@ -147,9 +147,9 @@
   },
   "nextPhaseStatus": "prepared_not_started",
   "nextPhasePreparation": "PHASE_I_PREPARATION.md",
-  "mainSha": "a159c83bf8d772ce391ffeb4bf2185f6807fd859",
-  "localMainSha": "a159c83bf8d772ce391ffeb4bf2185f6807fd859",
-  "remoteMainSha": "a159c83bf8d772ce391ffeb4bf2185f6807fd859",
+  "mainSha": "f5025c57ac068ea0a77720d1382e4be44bf04e7d",
+  "localMainSha": "f5025c57ac068ea0a77720d1382e4be44bf04e7d",
+  "remoteMainSha": "f5025c57ac068ea0a77720d1382e4be44bf04e7d",
   "mergeCommit": "5c4104595d0e23e1fefbd3bc352f532e855d712f",
   "pr": {
     "number": 33,
@@ -386,5 +386,45 @@
       "external live verification",
       "branch protection / PR #80"
     ]
+  },
+  "postIntegrationFreeze": {
+    "date": "2026-12-15",
+    "ownerApproval": "technical integration PR #159/#160/#161 accepted for further development only; no production approval; STOP/Kill-Switch/release/publishing gates remain active",
+    "baseline": {
+      "originMain": "f5025c57ac068ea0a77720d1382e4be44bf04e7d",
+      "mainCiRun": 49647739687,
+      "mainCiConclusion": "success",
+      "dirtyWorktreeProtected": "feature/dashboard-pixel-perfect-reference (untouched)",
+      "workBranch": "feature/hf-production-engine"
+    },
+    "hf01": {
+      "status": "PASS_WITH_BLOCKERS",
+      "package": "hyperframes@0.10.46",
+      "evidence": [
+        "docs/security/hyperframes/HF01_SECURITY_AUDIT.md",
+        "docs/security/hyperframes/hf01-audit.json",
+        "docs/security/hyperframes/hyperframes-0.10.46.sbom.cdx.json",
+        "docs/security/hyperframes/hyperframes-0.10.46.npm-audit.json",
+        "docs/security/hyperframes/hyperframes-0.10.46.package-lock.audit.json"
+      ],
+      "npmAuditVulnerabilities": {
+        "info": 0,
+        "low": 0,
+        "moderate": 0,
+        "high": 0,
+        "critical": 0,
+        "total": 0
+      },
+      "blockers": [
+        "No full NVD/CVE sweep beyond npm audit",
+        "No runtime sandbox proof yet (HF-02 required)",
+        "No pinned local Chromium/ffmpeg provenance verified in repo for HyperFrames",
+        "Cloud/share/API-key features present; must be hard-disabled"
+      ]
+    },
+    "hf02": {
+      "status": "NOT_STARTED",
+      "dependsOn": "HF-01 PASS_WITH_BLOCKERS controls"
+    }
   }
 }
