@@ -63,6 +63,29 @@ describe('HF-02 hyperframes runtime (hardened)', () => {
     expect(calls.length).toBe(0);
   });
 
+  it('blocks render when manifest marks hyperframes MISSING_BLOCKED (fail-closed)', async () => {
+    const manifest = path.join(root, 'manifest.json');
+    fs.writeFileSync(manifest, JSON.stringify({
+      manifestVersion: 1,
+      policy: { networkIsolationRequired: true, sandboxRequired: true, pinnedBinariesRequired: true, failClosed: true },
+      binaries: {
+        hyperframes: { path: null, version: '0.10.46', sha256: null, source: 'npm', license: 'Apache-2.0', approved: false, status: 'MISSING_BLOCKED' },
+        ffmpeg: { path: '/usr/bin/ffmpeg', version: 'x', sha256: '0'.repeat(64), source: 'test', license: 'x', approved: true, status: 'VERIFIED_LOCAL' },
+        ffprobe: { path: '/usr/bin/ffprobe', version: 'x', sha256: '0'.repeat(64), source: 'test', license: 'x', approved: true, status: 'VERIFIED_LOCAL' },
+        chromium: { path: '/usr/bin/chromium', version: 'x', sha256: '0'.repeat(64), source: 'test', license: 'x', approved: true, status: 'VERIFIED_LOCAL' },
+        bwrap: { path: '/usr/bin/bwrap', version: 'x', sha256: '0'.repeat(64), source: 'test', license: 'x', approved: true, status: 'VERIFIED_LOCAL' },
+        prlimit: { path: '/usr/bin/prlimit', version: 'x', sha256: '0'.repeat(64), source: 'test', license: 'x', approved: true, status: 'VERIFIED_LOCAL' },
+        node: { path: process.execPath, version: process.version, sha256: '0'.repeat(64), source: 'test', license: 'MIT', approved: true, status: 'VERIFIED_LOCAL' },
+      }
+    }));
+    const { spawnImpl, calls } = makeSpawn({ createOutput: true });
+    const res = await runHyperframesRender(basePayload, { jobId: 'job1', leaseId: 'lease1', workspaceRoot: root, spawnImpl, ...gov(), manifestPath: manifest });
+    expect(res.ok).toBe(false);
+    expect(String(res.error)).toContain('RUNTIME_NOT_VERIFIED');
+    expect(String(res.error)).toContain('MISSING_BLOCKED');
+    expect(calls.length).toBe(0);
+  });
+
   it('blocks remote/absolute input paths and escapes', async () => {
     const { spawnImpl, calls } = makeSpawn({ createOutput: true });
     const r1 = await runHyperframesRender({ ...basePayload, inputHtmlPath: 'https://evil.test/in.html' }, { jobId: 'job1', leaseId: 'lease1', workspaceRoot: root, spawnImpl, ...gov() });

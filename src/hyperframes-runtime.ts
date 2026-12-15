@@ -6,6 +6,8 @@ import { mkdir, rm, stat, realpath } from 'node:fs/promises';
 import path from 'node:path';
 import { buildHyperframesCommand, hyperframesRenderPayloadSchema, type HyperframesRenderResult } from './hyperframes-contract.js';
 import { buildSandboxedCommand } from './hyperframes-sandbox.js';
+import { loadManifest, verifyManifest } from './hyperframes-manifest.js';
+import { probeMp4, validateMp4Metadata } from './hyperframes-ffprobe.js';
 
 export type GovernanceCallbacks = {
   isStopRequested: () => Promise<boolean> | boolean;
@@ -26,6 +28,10 @@ export type HyperframesRuntimeOptions = GovernanceCallbacks & {
   spawnImpl?: typeof spawn;
   allowedBinaries?: Record<string, string>; // name -> absolute path (pinned)
   enforceSandbox?: boolean; // default true; fail-closed when unavailable
+  manifestPath?: string; // if set, verify required binaries before render
+  requiredManifestBinaries?: string[]; // default ['hyperframes','ffmpeg','ffprobe','chromium','bwrap','prlimit','node']
+  ffprobePath?: string; // if set, validate output with ffprobe
+  ffprobeConstraints?: { maxDurationSeconds?: number; allowedCodecs?: string[]; minWidth?: number; minHeight?: number };
 };
 
 const SAFE_ID = /^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$/;
@@ -160,6 +166,21 @@ export async function runHyperframesRender(input: unknown, opts: HyperframesRunt
   await mkdir(isolatedTmp, { recursive: true });
   await rm(tmpAbs, { force: true });
 
+  // Mandatory manifest verification gate (fail-closed). Missing/blocked/unapproved => no render.
+  let manifestEvidence: { verified: boolean; errors: string[]; required: string[] } | undefined;
+  if (opts.manifestPath) {
+    try {
+      const manifest = loadManifest(opts.manifestPath);
+      const required = opts.requiredManifestBinaries ?? ['hyperframes', 'ffmpeg', 'ffprobe', 'chromium', 'bwrap', 'prlimit', 'node'];
+      const mv = verifyManifest(manifest, required);
+      manifestEvidence = { verified: mv.ok, errors: mv.errors, required };
+      if (!mv.ok) return finish({ ok: false, error: `RUNTIME_NOT_VERIFIED:${mv.errors.join(',')}`, evidence: { ...baseEvidence, manifest: manifestEvidence } });
+    } catch (e: any) {
+      manifestEvidence = { verified: false, errors: [String(e?.message ?? e)], required: opts.requiredManifestBinaries ?? [] };
+      return finish({ ok: false, error: `RUNTIME_MANIFEST_INVALID:${String(e?.message ?? e)}`, evidence: { ...baseEvidence, manifest: manifestEvidence } });
+    }
+  }
+
   // command: prefer pinned absolute binary; fail closed if allowedBinaries provided and missing
   const { cmd, args } = buildHyperframesCommand({ ...payload, inputHtmlPath: inputAbs }, tmpAbs);
   let bin = cmd;
@@ -204,16 +225,34 @@ export async function runHyperframesRender(input: unknown, opts: HyperframesRunt
   if (!(await opts.isLeaseValid())) { await rm(tmpAbs, { force: true }).catch(() => undefined); return { ok: false, error: 'LEASE_LOST', evidence: { ...evidence, leaseLost: true } }; }
 
   const st = await stat(tmpAbs).catch(() => null);
-  if (!st || !st.isFile() || st.size <= 0) { await rm(tmpAbs, { force: true }).catch(() => undefined); return { ok: false, error: 'RENDER_NO_OUTPUT', evidence }; }
-  if (st.size > maxOutputBytes) { await rm(tmpAbs, { force: true }).catch(() => undefined); return { ok: false, error: 'OUTPUT_TOO_LARGE', evidence }; }
+  if (!st || !st.isFile() || st.size <= 0) { await rm(tmpAbs, { force: true }).catch(() => undefined); return { ok: false, error: 'RENDER_NO_OUTPUT', evidence: { ...evidence, manifest: manifestEvidence } }; }
+  if (st.size > maxOutputBytes) { await rm(tmpAbs, { force: true }).catch(() => undefined); return { ok: false, error: 'OUTPUT_TOO_LARGE', evidence: { ...evidence, manifest: manifestEvidence } }; }
+
+  // Quality gate: ffprobe validation before finalization (fail-closed when ffprobePath configured)
+  let quality: Record<string, unknown> | undefined;
+  const ffprobeBin = opts.ffprobePath ?? (opts.allowedBinaries?.ffprobe);
+  if (ffprobeBin) {
+    try {
+      const meta = probeMp4(tmpAbs, { ffprobePath: ffprobeBin });
+      validateMp4Metadata(meta, opts.ffprobeConstraints ?? { allowedCodecs: ['h264', 'hevc', 'vp9', 'av1'], minWidth: 1, minHeight: 1 });
+      quality = { ok: true, format: meta.format, durationSeconds: meta.durationSeconds, width: meta.width, height: meta.height, fps: meta.fps, codecName: meta.codecName, sizeBytes: meta.sizeBytes, sha256: meta.sha256 };
+    } catch (e: any) {
+      await rm(tmpAbs, { force: true }).catch(() => undefined);
+      return { ok: false, error: `QUALITY_GATE_FAILED:${String(e?.message ?? e)}`, evidence: { ...evidence, manifest: manifestEvidence, quality: { ok: false, error: String(e?.message ?? e) }, releaseIntent: 'NOT_RELEASED' } };
+    }
+  }
 
   try { await fs.promises.link(tmpAbs, outAbs); } catch (e: any) {
     await rm(tmpAbs, { force: true }).catch(() => undefined);
-    if ((e as NodeJS.ErrnoException)?.code === 'EEXIST') return { ok: false, error: `OUTPUT_EXISTS:${finalFile}`, evidence };
+    if ((e as NodeJS.ErrnoException)?.code === 'EEXIST') return { ok: false, error: `OUTPUT_EXISTS:${finalFile}`, evidence: { ...evidence, manifest: manifestEvidence, quality } };
     throw e;
   }
   await rm(tmpAbs, { force: true }).catch(() => undefined);
   const finalSt = await stat(outAbs);
   const sha256 = await sha256File(outAbs);
-  return { ok: true, outputPath: outAbs, bytes: finalSt.size, sha256, profile: payload.profile, evidence };
+  if (quality && typeof quality.sha256 === 'string' && quality.sha256 !== sha256) {
+    await rm(outAbs, { force: true }).catch(() => undefined);
+    return { ok: false, error: 'FINAL_SHA256_MISMATCH', evidence: { ...evidence, manifest: manifestEvidence, quality, bytes: finalSt.size, sha256, releaseIntent: 'NOT_RELEASED' } };
+  }
+  return { ok: true, outputPath: outAbs, bytes: finalSt.size, sha256, profile: payload.profile, evidence: { ...evidence, manifest: manifestEvidence, quality, releaseIntent: 'NOT_RELEASED' } };
 }
