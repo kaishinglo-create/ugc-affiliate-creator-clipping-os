@@ -22,16 +22,62 @@ function mustExist(bin: string): string {
   return bin;
 }
 
+function assertAbsolute(p: string, label: string): string {
+  if (!p || !path.isAbsolute(p)) throw Object.assign(new Error(`SANDBOX_PATH_NOT_ABSOLUTE:${label}`), { code: 'SANDBOX_PATH' });
+  return path.resolve(p);
+}
+
+function isUnderRoot(root: string, target: string): boolean {
+  const rel = path.relative(root, target);
+  return rel === '' || (!rel.startsWith('..' + path.sep) && rel !== '..' && !path.isAbsolute(rel));
+}
+
+function assertUnderRoot(root: string, target: string, label: string): void {
+  if (!isUnderRoot(root, target)) throw Object.assign(new Error(`SANDBOX_PATH_OUTSIDE_WORKSPACE:${label}`), { code: 'SANDBOX_PATH' });
+}
+
+function assertStrictlyUnderRoot(root: string, target: string, label: string): void {
+  const rel = path.relative(root, target);
+  if (!rel || rel === '.' || rel.startsWith('..' + path.sep) || rel === '..' || path.isAbsolute(rel)) {
+    throw Object.assign(new Error(`SANDBOX_PATH_OUTSIDE_WORKSPACE:${label}`), { code: 'SANDBOX_PATH' });
+  }
+}
+
+function pushDirScaffold(args: string[], dirPath: string): void {
+  // Create directory ancestry inside sandbox so bind mountpoints exist without exposing host content.
+  const parts = dirPath.split(path.sep).filter(Boolean);
+  let cur = path.sep;
+  for (const part of parts) {
+    cur = path.join(cur, part);
+    args.push('--dir', cur);
+  }
+}
+
+function pushFileMountScaffold(args: string[], filePath: string): void {
+  pushDirScaffold(args, path.dirname(filePath));
+}
+
 export function buildSandboxedCommand(innerCmd: string, innerArgs: string[], policy: SandboxPolicy): SandboxCommand {
   const bwrap = mustExist('/usr/bin/bwrap');
   const prlimit = mustExist('/usr/bin/prlimit');
   if (policy.allowNetwork !== false) throw Object.assign(new Error('NETWORK_MUST_BE_DISABLED'), { code: 'NETWORK_POLICY' });
 
-  for (const p of [policy.workspaceRoot, policy.inputFile, policy.outputDir, policy.homeDir, policy.tmpDir]) {
-    if (!path.isAbsolute(p)) throw Object.assign(new Error('SANDBOX_PATH_NOT_ABSOLUTE'), { code: 'SANDBOX_PATH' });
+  const workspaceRoot = assertAbsolute(policy.workspaceRoot, 'workspaceRoot');
+  const inputFile = assertAbsolute(policy.inputFile, 'inputFile');
+  const outputDir = assertAbsolute(policy.outputDir, 'outputDir');
+  const homeDir = assertAbsolute(policy.homeDir, 'homeDir');
+  const tmpDir = assertAbsolute(policy.tmpDir, 'tmpDir');
+
+  for (const [p, label] of [[outputDir, 'outputDir'], [homeDir, 'homeDir'], [tmpDir, 'tmpDir']] as const) {
+    assertStrictlyUnderRoot(workspaceRoot, p, label);
+  }
+  // Input must exist, be a file, and be contained in workspace root.
+  assertUnderRoot(workspaceRoot, inputFile, 'inputFile');
+  if (!fs.existsSync(inputFile) || !fs.statSync(inputFile).isFile()) {
+    throw Object.assign(new Error('SANDBOX_INPUT_NOT_FOUND'), { code: 'SANDBOX_PATH' });
   }
 
-  // read-only binds for system runtime only; no host home, no /etc secrets exposed except minimal resolver files may be absent (network is off anyway)
+  // Minimal read-only system binds. No host workspace root bind, no /etc secrets.
   const roBinds = ['/usr', '/bin', '/lib', '/lib64'];
   const bwrapArgs: string[] = [
     '--unshare-net',
@@ -44,20 +90,23 @@ export function buildSandboxedCommand(innerCmd: string, innerArgs: string[], pol
     '--tmpfs', '/tmp',
   ];
   for (const b of roBinds) if (fs.existsSync(b)) bwrapArgs.push('--ro-bind', b, b);
-  // chromium needs /etc fonts/ssl certs sometimes; bind read-only if present but do not expose /run secrets
-  for (const b of ['/etc/fonts', '/etc/ssl/certs', '/etc/resolv.conf', '/usr/share']) {
-    if (fs.existsSync(b)) bwrapArgs.push('--ro-bind', b, b);
+
+  // Create empty dir scaffolding for needed paths only, then bind exact targets.
+  // This avoids exposing unrelated workspace files.
+  pushFileMountScaffold(bwrapArgs, inputFile);
+  // Bind the input file read-only. Parent dir is an empty scaffold (no sibling leakage).
+  bwrapArgs.push('--ro-bind', inputFile, inputFile);
+
+  for (const dir of [outputDir, homeDir, tmpDir]) {
+    pushDirScaffold(bwrapArgs, dir);
+    bwrapArgs.push('--bind', dir, dir);
   }
-  // workspace: bind root read-only, then bind output/home/tmp writable
-  bwrapArgs.push('--ro-bind', policy.workspaceRoot, policy.workspaceRoot);
-  bwrapArgs.push('--bind', policy.outputDir, policy.outputDir);
-  bwrapArgs.push('--bind', policy.homeDir, policy.homeDir);
-  bwrapArgs.push('--bind', policy.tmpDir, policy.tmpDir);
-  bwrapArgs.push('--chdir', policy.workspaceRoot);
-  bwrapArgs.push('--setenv', 'HOME', policy.homeDir);
-  bwrapArgs.push('--setenv', 'TMPDIR', policy.tmpDir);
-  bwrapArgs.push('--setenv', 'TMP', policy.tmpDir);
-  bwrapArgs.push('--setenv', 'TEMP', policy.tmpDir);
+
+  bwrapArgs.push('--chdir', outputDir);
+  bwrapArgs.push('--setenv', 'HOME', homeDir);
+  bwrapArgs.push('--setenv', 'TMPDIR', tmpDir);
+  bwrapArgs.push('--setenv', 'TMP', tmpDir);
+  bwrapArgs.push('--setenv', 'TEMP', tmpDir);
   bwrapArgs.push('--setenv', 'PATH', '/usr/bin:/bin');
   bwrapArgs.push('--setenv', 'NODE_ENV', 'production');
   bwrapArgs.push('--');
@@ -73,6 +122,6 @@ export function buildSandboxedCommand(innerCmd: string, innerArgs: string[], pol
   return {
     cmd: prlimit,
     args: [...prlimitArgs, '--', bwrap, ...bwrapArgs, innerCmd, ...innerArgs],
-    env: { PATH: '/usr/bin:/bin', HOME: policy.homeDir, TMPDIR: policy.tmpDir, TMP: policy.tmpDir, TEMP: policy.tmpDir, NODE_ENV: 'production' },
+    env: { PATH: '/usr/bin:/bin', HOME: homeDir, TMPDIR: tmpDir, TMP: tmpDir, TEMP: tmpDir, NODE_ENV: 'production' },
   };
 }

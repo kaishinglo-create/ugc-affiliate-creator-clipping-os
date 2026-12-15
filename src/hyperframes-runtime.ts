@@ -148,12 +148,14 @@ export async function runHyperframesRender(input: unknown, opts: HyperframesRunt
   const safeName = payload.output.fileName.replace(/[^A-Za-z0-9._-]/g, '_');
   const nonce = randomUUID().replace(/[^A-Za-z0-9]/g, '').slice(0, 8);
   const finalFile = `${path.parse(safeName).name.slice(0, 48)}-${opts.jobId.slice(-12)}-${opts.leaseId.slice(-8)}-${nonce}.mp4`;
-  const outAbs = path.resolve(root, finalFile);
-  const tmpAbs = path.resolve(root, `tmp-hf-${opts.jobId.slice(-12)}-${opts.leaseId.slice(-8)}-${nonce}.mp4`);
-  if (!outAbs.startsWith(root + path.sep) || !tmpAbs.startsWith(root + path.sep)) return finish({ ok: false, error: 'PATH_ESCAPE', evidence: baseEvidence });
+  const outDir = path.join(root, 'out');
+  const outAbs = path.resolve(outDir, finalFile);
+  const tmpAbs = path.resolve(outDir, `tmp-hf-${opts.jobId.slice(-12)}-${opts.leaseId.slice(-8)}-${nonce}.mp4`);
+  if (!outAbs.startsWith(outDir + path.sep) || !tmpAbs.startsWith(outDir + path.sep)) return finish({ ok: false, error: 'PATH_ESCAPE', evidence: baseEvidence });
 
   const isolatedHome = path.join(root, '.hf-home');
   const isolatedTmp = path.join(root, '.hf-tmp');
+  await mkdir(outDir, { recursive: true });
   await mkdir(isolatedHome, { recursive: true });
   await mkdir(isolatedTmp, { recursive: true });
   await rm(tmpAbs, { force: true });
@@ -180,7 +182,7 @@ export async function runHyperframesRender(input: unknown, opts: HyperframesRunt
   if (enforceSandbox) {
     try {
       const sb = buildSandboxedCommand(bin, args, {
-        workspaceRoot: root, inputFile: inputAbs, outputDir: root, homeDir: isolatedHome, tmpDir: isolatedTmp,
+        workspaceRoot: root, inputFile: inputAbs, outputDir: outDir, homeDir: isolatedHome, tmpDir: isolatedTmp,
         timeoutSeconds: Math.ceil(timeoutMs / 1000), maxCpuSeconds: Math.ceil(timeoutMs / 1000),
         maxMemoryBytes: 1024 * 1024 * 1024, maxPids: 128, maxOutputBytes, allowNetwork: false,
       });
