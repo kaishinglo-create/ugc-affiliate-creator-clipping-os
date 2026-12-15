@@ -100,4 +100,4 @@ BEGIN
 
   EXECUTE 'ALTER FUNCTION public.write_system_audit_event(text,text,text,text,text,jsonb) OWNER TO ugc_audit_definer';
   EXECUTE 'ALTER FUNCTION public.read_system_audit_events(text) OWNER TO ugc_audit_definer';
-END $;
+END $$;
