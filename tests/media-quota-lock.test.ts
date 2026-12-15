@@ -13,7 +13,11 @@ describe('media quota concurrent transactions', () => {
     const locked = new Promise<void>(resolve => { ready = resolve; });
     const finish = new Promise<void>(resolve => { release = resolve; });
     const first = prisma.$transaction(async tx => {
-      await tx.$executeRaw`UPDATE public."MediaBufferQuota" SET "reservedBytes" = 800000000 WHERE id = 'global'`;
+      const ws = randomUUID();
+      await tx.workspace.create({data:{id:ws,name:ws,slug:ws}});
+      await tx.$queryRaw`SELECT set_config('app.current_workspace_id', ${ws}, true)`;
+      const rows = await tx.$queryRaw<unknown[]>`SELECT * FROM public.reserve_media_buffer(${ws}::text,'lock-holder',1::integer)`;
+      expect(rows).toHaveLength(1);
       ready();
       await finish;
       throw rollback;
