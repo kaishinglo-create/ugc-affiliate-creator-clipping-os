@@ -66,6 +66,16 @@ export async function executeHyperframesRenderJob(workspaceId: string, job: any,
   }
   const input = parsed.data;
   const heartbeat = async () => { await heartbeatJob(jobId, leaseId, workerId, { workspaceId, leaseTtlMs } as any).catch(() => undefined); };
+  const leaseValid = async (): Promise<boolean> => {
+    return withWorkspaceTransaction(workspaceId, async (tx: any) => {
+      const rows: { id: string }[] = await tx.$queryRaw`
+        SELECT id FROM "Job" WHERE id = ${jobId} AND "workspaceId" = ${workspaceId}
+          AND "leaseId" = ${leaseId} AND "leaseOwner" = ${workerId}
+          AND status = 'RUNNING' AND "leaseExpiresAt" > ${new Date()} FOR UPDATE
+      `;
+      return rows.length === 1;
+    }).catch(() => false); // fail-closed
+  };
 
   try {
     await assertCanExecute(workspaceId);
@@ -90,7 +100,7 @@ export async function executeHyperframesRenderJob(workspaceId: string, job: any,
       workspaceRoot,
       isStopRequested: async () => stopGateActive(),
       checkKillSwitchActive: async () => withWorkspaceTransaction(workspaceId, (tx: any) => isKillSwitchActive(workspaceId, tx)),
-      isLeaseValid: async () => true, // lease fenced by heartbeat/queue; full DB lease check wired in follow-up
+      isLeaseValid: leaseValid,
       onHeartbeat: heartbeat,
       getBudgetDecision: async () => ({ allowed: true }),
       manifestPath: path.resolve(process.cwd(), input.manifestPath),
