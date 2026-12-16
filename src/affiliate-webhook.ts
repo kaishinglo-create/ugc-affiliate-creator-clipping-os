@@ -5,7 +5,7 @@
  * fresh timestamp. Values are always taken from the signed provider payload;
  * this module never derives or invents an amount or commission.
  */
-import { createHmac, timingSafeEqual } from 'node:crypto';
+import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
 import { withWorkspaceTransaction } from '../lib/db.js';
 import { writeAuditEvent } from '../lib/audit.js';
 
@@ -42,6 +42,18 @@ export function verifyAffiliateWebhookSignature(input: {
   return left.length === right.length && timingSafeEqual(left, right);
 }
 
+export function validateWebhookEventId(value: string): string {
+  const id = String(value ?? '').trim();
+  if (!/^[A-Za-z0-9_.:-]{1,200}$/.test(id)) throw invalid('INVALID_EVENT_ID');
+  return id;
+}
+
+export function webhookIdempotencyKey(provider: string, eventId: string): string {
+  return 'webhook:v2:' + createHash('sha256')
+    .update(JSON.stringify([provider, validateWebhookEventId(eventId)]))
+    .digest('hex');
+}
+
 /** Persist a provider-confirmed conversion exactly once. */
 export async function applyAffiliateWebhookConversion(input: {
   workspaceId: string;
@@ -53,8 +65,7 @@ export async function applyAffiliateWebhookConversion(input: {
   currency?: string | null;
   actor: string;
 }): Promise<{ conversion: any; duplicate: boolean }> {
-  const externalEventId = String(input.externalEventId ?? '').trim().slice(0, 200);
-  if (!externalEventId || !/^[A-Za-z0-9_.:-]{1,200}$/.test(externalEventId)) throw invalid('INVALID_EVENT_ID');
+  const externalEventId = validateWebhookEventId(input.externalEventId);
   if (!Number.isInteger(input.amountCents) || input.amountCents < 0) throw invalid('INVALID_AMOUNT');
   if (input.commissionCents !== undefined && input.commissionCents !== null
     && (!Number.isInteger(input.commissionCents) || input.commissionCents < 0)) throw invalid('INVALID_COMMISSION');
@@ -78,7 +89,7 @@ export async function applyAffiliateWebhookConversion(input: {
         currency: input.currency ? String(input.currency).toUpperCase().slice(0, 8) : null,
         status: 'pending',
         externalEventId,
-        idempotencyKey: `webhook:${input.provider}:${externalEventId}`.slice(0, 200),
+        idempotencyKey: webhookIdempotencyKey(input.provider, externalEventId),
       },
     });
     await writeAuditEvent({
