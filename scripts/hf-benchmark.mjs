@@ -207,7 +207,7 @@ export async function probeEnvironment() {
 // ---------------------------------------------------------------------------
 // Profiles & Fixtures (Task 2)
 // ---------------------------------------------------------------------------
-const SIZE_SETS = [[480, 854], [720, 1280], [1080, 1920]];
+const SIZE_SETS = [[480, 854], [720, 1280], [1080, 1920], [1920, 1080]];
 const DURATIONS = [5, 15, 30];
 export function buildProfiles() {
   const profiles = [];

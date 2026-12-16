@@ -1723,7 +1723,7 @@ export async function settleRealPublishingSuccess(
         },
       });
     }
-    const { applied } = await completeJob(jobId, {
+    const { applied, job: settledJob } = await completeJob(jobId, {
       workspaceId,
       actor: actor ?? null,
       leaseId: opts.leaseId ?? job.leaseId ?? null,
@@ -1757,7 +1757,7 @@ export async function settleRealPublishingSuccess(
     return {
       statusCode: 200,
       body: {
-        job: null, // settled job handled by caller
+        job: publicJob(settledJob),
         result: { ok: true, externalId, url, publishedAt },
       },
     };

@@ -6,12 +6,13 @@
  * Validates registry, schemas, and all 9 skill manifests.
  */
 
-import { describe, it, expect, beforeAll, beforeEach } from 'vitest'
+import { execFileSync } from 'node:child_process'
+import { fileURLToPath } from 'node:url'
+import { describe, it, expect, beforeEach } from 'vitest'
 import fs from 'fs'
 import path from 'path'
 
-const REPO_ROOT = '/tmp/opencode/hf-prod-engine'
-const SKILLS_DIR = path.join(REPO_ROOT, 'skills', 'hyperframes')
+const SKILLS_DIR = fileURLToPath(new URL('../skills/hyperframes/', import.meta.url))
 const REGISTRY_PATH = path.join(SKILLS_DIR, 'registry.json')
 const SCHEMAS_DIR = path.join(SKILLS_DIR, 'schemas')
 
@@ -45,15 +46,21 @@ function safeParse(filePath: string): { ok: boolean; error: string | null; forma
   return { ok: true, error: null, formatted, parsed }
 }
 
-// Helper: run python3 -m json.tool and capture exit code
-function validateWithPython(filePath: string): { exitCode: number; output: string } {
-  const { execSync } = require('child_process')
+// Validate all JSON artifacts in one Python process to keep the suite bounded.
+function validateWithPython(filePaths: string[]): { exitCode: number; output: string } {
   try {
-    const output = execSync(`python3 -m json.tool "${filePath}"`, { encoding: 'utf-8' })
+    const output = execFileSync('python3', [
+      '-c',
+      'import json, pathlib, sys; [json.loads(pathlib.Path(name).read_text(encoding="utf-8")) for name in sys.argv[1:]]',
+      ...filePaths,
+    ], { encoding: 'utf-8' })
     return { exitCode: 0, output }
   } catch (e) {
-    const err = e as { status?: unknown; message?: string }
-    return { exitCode: 1, output: err.status !== undefined ? String(err.status) : String(err.message ?? e) }
+    const error = e as Error & { status?: number; stderr?: string | Buffer }
+    return {
+      exitCode: error.status ?? 1,
+      output: String(error.stderr ?? error.message),
+    }
   }
 }
 
@@ -118,11 +125,9 @@ describe('HyperFrames Schemas', () => {
     'skill-permissions.schema.json'
   ]
 
-  schemaFiles.forEach(fileName => {
-    it(`${fileName} validates with python3 -m json.tool`, () => {
-      const result = validateWithPython(path.join(SCHEMAS_DIR, fileName))
-      expect(result.exitCode).toBe(0)
-    })
+  it('validate with Python', () => {
+    const result = validateWithPython(schemaFiles.map(fileName => path.join(SCHEMAS_DIR, fileName)))
+    expect(result.exitCode).toBe(0)
   })
 })
 
@@ -131,15 +136,14 @@ describe('HyperFrames Schemas', () => {
 // -------------------------------------------------------
 
 describe('Skill Manifests', () => {
-  let manifestResults: Record<string, ReturnType<typeof safeParse>> = {}
+  const manifestResults: Record<string, ReturnType<typeof safeParse>> = {}
 
   beforeEach(() => {
     // Parse all 9 manifests before tests run
-    SKILL_IDS.forEach(id => {
+    for (const id of SKILL_IDS) {
       const manifestPath = path.join(SKILLS_DIR, id, 'manifest.json')
-      const result = safeParse(manifestPath)
-      manifestResults[id] = result
-    })
+      manifestResults[id] = safeParse(manifestPath)
+    }
   })
 
   it('each manifest has all required fields', () => {
@@ -262,35 +266,15 @@ describe('Skill Manifests', () => {
 // -------------------------------------------------------
 
 describe('Full Python Validation', () => {
-  it('python3 -m json.tool validates registry.json', () => {
-    const result = validateWithPython(REGISTRY_PATH)
-    expect(result.exitCode).toBe(0)
-  })
-
-  it('python3 -m json.tool validates skill-manifest.schema.json', () => {
-    const result = validateWithPython(path.join(SCHEMAS_DIR, 'skill-manifest.schema.json'))
-    expect(result.exitCode).toBe(0)
-  })
-
-  it('python3 -m json.tool validates skill-budget.schema.json', () => {
-    const result = validateWithPython(path.join(SCHEMAS_DIR, 'skill-budget.schema.json'))
-    expect(result.exitCode).toBe(0)
-  })
-
-  it('python3 -m json.tool validates skill-permissions.schema.json', () => {
-    const result = validateWithPython(path.join(SCHEMAS_DIR, 'skill-permissions.schema.json'))
-    expect(result.exitCode).toBe(0)
-  })
-
-  it('python3 -m json.tool validates all 9 skill manifests', () => {
-    let allPass = true
-    SKILL_IDS.forEach(id => {
-      const manifestPath = path.join(SKILLS_DIR, id, 'manifest.json')
-      const result = validateWithPython(manifestPath)
-      if (result.exitCode !== 0) {
-        allPass = false
-      }
-    })
-    expect(allPass).toBe(true)
+  it('Python parses the registry, schemas, and all 9 skill manifests', () => {
+    const files = [
+      REGISTRY_PATH,
+      path.join(SCHEMAS_DIR, 'skill-manifest.schema.json'),
+      path.join(SCHEMAS_DIR, 'skill-budget.schema.json'),
+      path.join(SCHEMAS_DIR, 'skill-permissions.schema.json'),
+      ...SKILL_IDS.map(id => path.join(SKILLS_DIR, id, 'manifest.json')),
+    ]
+    const result = validateWithPython(files)
+    expect(result.exitCode, result.output).toBe(0)
   })
 })
