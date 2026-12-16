@@ -596,8 +596,12 @@ export async function failJob(jobId: string, input: FailJobInput | string = {}, 
   if (job.status === 'SUCCEEDED' || job.status === 'CANCELLED' || job.status === 'FAILED' || job.status === 'DEAD_LETTER') return job;
   if (job.status !== 'RUNNING' && job.status !== 'RETRY_WAIT') return job;
 
+  const now = new Date();
   const leaseId = mergedOpts.leaseId ?? normalizedInput.leaseId ?? normalizedInput.claimId ?? null;
   const workerId = mergedOpts.workerId ?? normalizedInput.workerId ?? normalizedInput.leaseOwner ?? null;
+  if (job.status === 'RUNNING') {
+    if (!leaseId || !workerId || !job.leaseExpiresAt || new Date(job.leaseExpiresAt).getTime() <= now.getTime()) return job;
+  }
   if (job.leaseId) {
     if (!leaseId || !leaseMatches(job, leaseId, workerId)) return job;
   } else if (leaseId && !leaseMatches(job, leaseId, workerId)) {
@@ -610,7 +614,6 @@ export async function failJob(jobId: string, input: FailJobInput | string = {}, 
     ? false
     : (normalizedInput.retryable ?? true) && !normalizedInput.timeout;
   const error = sanitizeJobError(normalizedInput.error ?? mergedOpts.error ?? mergedOpts.reason ?? 'JOB_FAILED');
-  const now = new Date();
 
   if (job.status === 'RUNNING' && !transitionAllowed(job.status, retryable ? 'RETRY_WAIT' : 'FAILED')) {
     return job;
@@ -643,6 +646,7 @@ export async function failJob(jobId: string, input: FailJobInput | string = {}, 
       fencedWhere.leaseId = leaseId;
       if (workerId) fencedWhere.leaseOwner = workerId;
     }
+    if (job.status === 'RUNNING') fencedWhere.leaseExpiresAt = { gt: now };
     const terminalUpdate: any = await withJobTransaction(transaction, job.workspaceId, (tx) =>
       tx.job.updateMany({
         where: fencedWhere,
@@ -671,6 +675,7 @@ export async function failJob(jobId: string, input: FailJobInput | string = {}, 
     retryWhere.leaseId = leaseId;
     if (workerId) retryWhere.leaseOwner = workerId;
   }
+  if (job.status === 'RUNNING') retryWhere.leaseExpiresAt = { gt: now };
   const retryUpdate: any = await withJobTransaction(transaction, job.workspaceId, (tx) =>
     tx.job.updateMany({
       where: retryWhere,

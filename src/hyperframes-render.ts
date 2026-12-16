@@ -19,6 +19,7 @@ import { hyperframesRenderPayloadSchema } from './hyperframes-contract.js';
 import { runHyperframesRender } from './hyperframes-runtime.js';
 
 const SAFE_NAME = /^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/;
+const HYPERFRAMES_RUNTIME_MANIFEST_PATH = 'docs/security/hyperframes/runtime-manifest.local-crostini.json';
 
 /**
  * Reserve the job deadline must keep on top of the render deadline: process
@@ -32,9 +33,8 @@ export const hyperframesJobPayloadSchema = z
   .object({
     render: hyperframesRenderPayloadSchema,
     sourceMediaName: z.string().regex(SAFE_NAME).optional(),
-    manifestPath: z.string().min(1).default('docs/security/hyperframes/runtime-manifest.local-crostini.json'),
     timeoutMs: z.number().int().min(10_000).max(3_600_000).default(300_000),
-  })
+  }).strict()
   .refine((value) => value.timeoutMs >= value.render.timeoutMs + HYPERFRAMES_JOB_TIMEOUT_RESERVE_MS, {
     path: ['timeoutMs'],
     message:
@@ -193,9 +193,10 @@ export async function executeHyperframesRenderJob(
     await heartbeat();
 
     // Mandatory runtime verification (fail-closed). HyperFrames missing => BLOCKED, not success.
-    const manifest = loadManifest(path.resolve(process.cwd(), input.manifestPath));
+    const manifestPath = path.resolve(process.cwd(), HYPERFRAMES_RUNTIME_MANIFEST_PATH);
+    const manifest = loadManifest(manifestPath);
     const required = ['hyperframes', 'ffmpeg', 'ffprobe', 'chromium', 'bwrap', 'prlimit', 'node'];
-    const verification = verifyManifest(manifest, required);
+    const verification = await verifyManifest(manifest, required);
     if (!verification.ok) {
       const error = `RUNTIME_NOT_VERIFIED:${verification.errors.join(',')}`;
       await writeAuditEvent({ workspaceId, userId: null, runId: null, type: 'hyperframes_render_blocked', actor: workerId, data: { jobId, error, errors: verification.errors, releaseIntent: 'NOT_RELEASED' } } as any).catch(() => undefined);
@@ -221,7 +222,7 @@ export async function executeHyperframesRenderJob(
         allowed: false,
         reason: 'RESOURCE_BUDGET_RESERVATION_UNAVAILABLE',
       }),
-      manifestPath: path.resolve(process.cwd(), input.manifestPath),
+      manifestPath,
       requiredManifestBinaries: required,
       ffprobePath: manifest.binaries.ffprobe?.path ?? undefined,
       enforceSandbox: true,
@@ -231,6 +232,7 @@ export async function executeHyperframesRenderJob(
 
     if (!result.ok) {
       const error = String(result.error ?? 'RENDER_FAILED');
+      if (error === 'LEASE_LOST') return { outcome: 'failed', error };
       await failJob(jobId, { error, retryable: false }, { workspaceId, workerId, leaseId } as any, undefined).catch(() => undefined);
       return { outcome: 'failed', error };
     }
@@ -276,6 +278,7 @@ export async function executeHyperframesRenderJob(
     return { outcome: 'succeeded' };
   } catch (e: any) {
     const error = String(e?.code ?? e?.message ?? e);
+    if (error === 'LEASE_LOST') return { outcome: 'failed', error };
     const retryable = error !== 'STOP_ACTIVE' && error !== 'KILL_SWITCH_ACTIVE' && !error.startsWith('RUNTIME_NOT_VERIFIED');
     await failJob(jobId, { error, retryable }, { workspaceId, workerId, leaseId } as any, undefined).catch(() => undefined);
     return { outcome: retryable ? 'retry' : 'failed', error };

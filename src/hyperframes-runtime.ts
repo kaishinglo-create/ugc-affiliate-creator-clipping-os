@@ -200,7 +200,7 @@ export async function runHyperframesRender(input: unknown, opts: HyperframesRunt
     try {
       const manifest = loadManifest(opts.manifestPath);
       const required = opts.requiredManifestBinaries ?? ['hyperframes', 'ffmpeg', 'ffprobe', 'chromium', 'bwrap', 'prlimit', 'node'];
-      const mv = verifyManifest(manifest, required);
+      const mv = await verifyManifest(manifest, required);
       manifestEvidence = { verified: mv.ok, errors: mv.errors, required };
       if (!mv.ok) return finish({ ok: false, error: `RUNTIME_NOT_VERIFIED:${mv.errors.join(',')}`, evidence: { ...(baseEvidence as any), manifest: manifestEvidence } });
       verifiedManifest = manifest;

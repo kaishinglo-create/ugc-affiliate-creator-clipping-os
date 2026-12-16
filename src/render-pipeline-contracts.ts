@@ -71,10 +71,9 @@ export const RenderRequestSchema = z.object({
   profile: z.enum(['PREVIEW', 'PREVIEW_PORTRAIT', 'DRAFT', 'PRODUCTION', 'PRODUCTION_PORTRAIT']),
   output: z.object({ format: z.literal('mp4'), fileName: SafeName }),
   budget: ResourceBudgetSchema,
-  manifestPath: RelPath.optional(),
   idempotencyKey: z.string().min(1).max(256).optional(),
   releaseIntent: z.literal('NOT_RELEASED'),
-});
+}).strict();
 export type RenderRequest = z.infer<typeof RenderRequestSchema>;
 
 export const RenderEvidenceSchema = z.object({

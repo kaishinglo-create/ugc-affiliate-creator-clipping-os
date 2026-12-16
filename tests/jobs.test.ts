@@ -291,6 +291,40 @@ describe('jobs', () => {
     expect(defaulted.success).toBe(false);
     const defaultedOk = hyperframesJobPayloadSchema.safeParse({ render: { ...render, timeoutMs: 400_000 }, timeoutMs: 430_000 });
     expect(defaultedOk.success).toBe(true);
+    expect(hyperframesJobPayloadSchema.safeParse({
+      render,
+      manifestPath: '/workspace/user-controlled-manifest.json',
+      timeoutMs: 150_000,
+    }).success).toBe(false);
+  });
+
+  it('does not settle a running job after its lease expires', async () => {
+    const email = `jobfence-${Date.now()}@x.com`;
+    const slug = `jobfence-${Date.now()}`;
+    const signup = await app.inject({ method: 'POST', url: '/api/auth/signup', payload: { email, password: 'password1234', workspaceName: 'JOBFENCE', workspaceSlug: slug } });
+    const ws = signup.json().workspace.id;
+    const job = await createJob({
+      workspaceId: ws,
+      type: SCHEDULER_TEST_JOB_TYPE,
+      payload: {},
+      idempotencyKey: `jobfence-key-${Date.now()}`,
+      maxAttempts: 2,
+    });
+    const [claimed] = await claimDueJobs(ws, 'worker-test', { now: new Date(), limit: 1, types: [SCHEDULER_TEST_JOB_TYPE], leaseTtlMs: 60_000 });
+    await withWorkspaceTransaction(ws, (tx: any) => tx.job.update({
+      where: { id: job.id },
+      data: { leaseExpiresAt: new Date(Date.now() - 1_000) },
+    }));
+
+    const staleFailure = await failJob(job.id, {
+      error: 'STALE_WORKER_FAILURE',
+      retryable: false,
+    }, { workspaceId: ws, leaseId: claimed.leaseId, workerId: 'worker-test' });
+    expect(staleFailure.status).toBe('RUNNING');
+    expect(staleFailure.leaseId).toBe(claimed.leaseId);
+    expect(staleFailure.lastError).not.toBe('STALE_WORKER_FAILURE');
+
+    await purgeWorkspace(ws);
   });
 
   // --- B4: one render completion registers exactly one asset and one success audit.

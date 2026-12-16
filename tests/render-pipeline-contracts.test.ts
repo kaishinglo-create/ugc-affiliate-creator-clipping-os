@@ -10,6 +10,12 @@ describe('HF-04 render pipeline contracts', () => {
       composition: { version: 'hf.v1', id: 'comp-1', name: 'demo', timeline: { durationMs: 1000, fps: 30, width: 1080, height: 1920, scenes: [{ id: 's1', startMs: 0, endMs: 1000, layers: [] }] } },
     });
     expect(r.success).toBe(true);
+    if (r.success) {
+      expect(RenderRequestSchema.safeParse({
+        ...r.data,
+        manifestPath: '../../workspace/manifest.json',
+      }).success).toBe(false);
+    }
   });
 
   it('rejects path traversal / absolute / url paths (adversarial)', () => {
