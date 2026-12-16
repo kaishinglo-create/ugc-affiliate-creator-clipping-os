@@ -88,6 +88,7 @@ export function buildSandboxedCommand(innerCmd: string, innerArgs: string[], pol
     '--new-session',
     '--proc', '/proc',
     '--dev', '/dev',
+    '--size', String(Math.max(1, Math.floor(policy.maxOutputBytes))),
     '--tmpfs', '/tmp',
   ];
   for (const b of roBinds) if (fs.existsSync(b)) bwrapArgs.push('--ro-bind', b, b);
@@ -118,7 +119,7 @@ export function buildSandboxedCommand(innerCmd: string, innerArgs: string[], pol
     `--cpu=${Math.max(1, Math.ceil(policy.maxCpuSeconds))}`,
     `--as=${Math.max(64 * 1024 * 1024, Math.floor(policy.maxMemoryBytes))}`,
     `--nproc=${Math.max(16, Math.floor(policy.maxPids))}`,
-    `--fsize=${Math.max(1024 * 1024, Math.floor(policy.maxOutputBytes))}`,
+    `--fsize=${Math.max(1, Math.floor(policy.maxOutputBytes))}`,
   ];
 
   return {

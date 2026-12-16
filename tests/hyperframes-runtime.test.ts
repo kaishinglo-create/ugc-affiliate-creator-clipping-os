@@ -48,7 +48,7 @@ describe('HF-02 hyperframes runtime (hardened)', () => {
     timeoutMs: 5000,
     maxOutputBytes: 1024 * 1024,
   };
-  const gov = () => ({ isStopRequested: () => false, checkKillSwitchActive: () => false, isLeaseValid: () => true, onHeartbeat: () => undefined, getBudgetDecision: () => ({ allowed: true }), allowedBinaries: { hyperframes: process.execPath }, requireManifest: false, requireFfprobe: false });
+  const gov = () => ({ isStopRequested: () => false, checkKillSwitchActive: () => false, isLeaseValid: () => true, onHeartbeat: () => undefined, getBudgetDecision: () => ({ allowed: true }), allowedBinaries: { hyperframes: process.execPath }, requireManifest: false, requireFfprobe: false, enforceSandbox: false });
 
   it('validates payload schema (no remote/invalid names)', () => {
     expect(hyperframesRenderPayloadSchema.safeParse(basePayload).success).toBe(true);
