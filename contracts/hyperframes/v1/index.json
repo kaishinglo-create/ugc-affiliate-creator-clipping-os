@@ -1,0 +1,18 @@
+{
+  "version": "hf.v1",
+  "jsonSchemaDraft": "2020-12",
+  "contracts": [
+    "AssetManifest.schema.json",
+    "Composition.schema.json",
+    "QualityReport.schema.json",
+    "RenderError.schema.json",
+    "RenderEvidence.schema.json",
+    "RenderRequest.schema.json",
+    "RenderResult.schema.json",
+    "ResourceBudget.schema.json",
+    "RuntimeManifest.schema.json",
+    "Scene.schema.json",
+    "SkillManifest.schema.json",
+    "Timeline.schema.json"
+  ]
+}

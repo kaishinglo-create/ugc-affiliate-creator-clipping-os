@@ -1,0 +1,50 @@
+{
+  "$id": "urn:ugc-os:hyperframes:hf.v1:ResourceBudget",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "version": {
+      "type": "string",
+      "const": "hf.v1"
+    },
+    "timeoutMs": {
+      "type": "integer",
+      "minimum": 1000,
+      "maximum": 3600000
+    },
+    "maxCpuSeconds": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 86400
+    },
+    "maxMemoryBytes": {
+      "type": "integer",
+      "minimum": 67108864,
+      "maximum": 17179869184
+    },
+    "maxPids": {
+      "type": "integer",
+      "minimum": 16,
+      "maximum": 4096
+    },
+    "maxOutputBytes": {
+      "type": "integer",
+      "minimum": 1024,
+      "maximum": 2147483648
+    },
+    "maxTmpBytes": {
+      "type": "integer",
+      "minimum": 1024,
+      "maximum": 2147483648
+    }
+  },
+  "required": [
+    "version",
+    "timeoutMs",
+    "maxCpuSeconds",
+    "maxMemoryBytes",
+    "maxPids",
+    "maxOutputBytes"
+  ],
+  "additionalProperties": false
+}
