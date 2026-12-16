@@ -1,0 +1,171 @@
+{
+  "schemaVersion": 1,
+  "taskId": "HF01-GATE-RESOLUTION",
+  "generatedAt": "2026-12-16T00:59:44Z",
+  "baseMain": "f5025c57ac068ea0a77720d1382e4be44bf04e7d",
+  "artifact": {
+    "name": "hyperframes",
+    "version": "0.10.46",
+    "tarballSha256": "7c80e1deef66ee7b73485472641b7e430e9cf6168c66acaddedc51a215a2eb77",
+    "tag": "v0.10.46",
+    "targetCommit": "3eaf9df9fe76660a16ca1715b683817d8ee8c83e",
+    "closureCount": 127
+  },
+  "reconciliation": {
+    "ownerRefCommit": "040a638f8e5f4060d0067055d96430718abdd3dc",
+    "status": "NOT_FOUND",
+    "targetBranch": "feature/hf-production-engine",
+    "pr": 164
+  },
+  "gates": {
+    "G1": {
+      "state": "VERIFIED_PASS",
+      "evidence": [
+        "docs/security/hyperframes/G1-ARTIFACT-SELECTION.md",
+        "docs/security/hyperframes/g1-artifact-manifest.json"
+      ],
+      "summary": "Artifact selection verified: npm hyperframes@0.10.46 tarball sha256 7c80e1deef66ee7b73485472641b7e430e9cf6168c66acaddedc51a215a2eb77 (9,177,719 B, self-computed == manifest), lightweight tag v0.10.46 -> commit 3eaf9df9fe76660a16ca1715b683817d8ee8c83e, frozen closure 127 lock entries (69 regular + 58 optional, 126 unique name@version), no newer release at check time. Scope of this pass is artifact choice only (not CVE/licence/binary provenance).",
+      "blockers": []
+    },
+    "G2": {
+      "state": "VERIFIED_PASS",
+      "evidence": [
+        "docs/security/hyperframes/G2-CVE-REMEDIATION.md",
+        "docs/security/hyperframes/g2-cve-dedup.json",
+        "docs/security/hyperframes/hyperframes-0.10.46.package-lock.audit.json"
+      ],
+      "summary": "CVE/advisory pass for the selected artifact: 44 OSV rows -> 38 distinct advisories, 15 distinct affected name@version in the non-selected pin; 0/15 vulnerable pin versions present in the 0.10.46 closure, ws fixed at 8.23.2 (>=8.23.0), tar/onnxruntime not in closure; OSV refresh 126/126 queries = 0 hits, npm audit artifact total 0, 0 release-blocking HIGH/CRITICAL in closure. Verdict in source doc: PASS_WITH_CONDITIONS (VERIFIED_PASS-faehig for this artifact).",
+      "blockers": [
+        "EXCLUDED (not part of this pass): monorepo pin a8f4367 closure is HIGH-load (ws@8.22.1/8.22.2 GHSA-37g9-w4hg-h9qr, tar@7.5.22 nested onnxruntime-node); it is not the selected artifact and must not be called CVE-clean.",
+        "Conditions carried forward: re-run OSV refresh on the final delivery closure (done for G7), no cloud/share/API-key/download paths enabled."
+      ]
+    },
+    "G3": {
+      "state": "OWNER_APPROVAL_REQUIRED",
+      "evidence": [
+        "docs/security/hyperframes/G3-LICENSE-INVENTORY.md",
+        "docs/security/hyperframes/g3-license-inventory.json",
+        "docs/security/hyperframes/G3-GSAP-DECISION-PACKET.md",
+        "docs/security/hyperframes/GSAP-STANDARD-LICENSE.txt",
+        "docs/security/hyperframes/LICENSE.hyperframes-apache.txt",
+        "docs/security/hyperframes/THIRD-PARTY-NOTICES.md"
+      ],
+      "summary": "Closure licence inventory PASS separately: 127/127 lock entries resolved from registry (HTTP 200, 0 unresolved, 0 lock<->registry licence mismatches, 126/126 integrity match): 113 permissive, 14 weak-copyleft (optional LGPL-3.0-or-later sharp-libvips), 0 copyleft, 0 unknown. Apache-2.0 LICENSE mirror from tag v0.10.46 added (sha256 4259155f...6436b8) plus generated THIRD-PARTY-NOTICES.md (127 components, GSAP/MPL/OFL/Pixabay/Unicode sections). Gate stays OWNER_APPROVAL_REQUIRED because open item G3-O1 (vendored GSAP Standard License, non-OSI) has no owner decision yet.",
+      "blockers": [
+        "G3-O1: vendored GSAP (gsap@3.14.2 + gsap@3.15.0 under dist/vendor/npm/** and compiled into the Studio bundle) ships under the GSAP Standard License; decision packet with options A-D awaits owner decision - no approval claimed here (status OWNER_DECISION_PENDING in THIRD-PARTY-NOTICES.md).",
+        "G3-O2: mediabunny@1.66.0 MPL-2.0 obligation (license text + source form of the MPL-covered files) must be discharged at distribution time.",
+        "G3-O3/O4: LGPL text/replacement condition for installed sharp-libvips variant; Pixabay SFX CREDITS.md must travel with the artifact."
+      ]
+    },
+    "G4": {
+      "state": "VERIFIED_PASS",
+      "evidence": [
+        "docs/security/hyperframes/G45-IMPLEMENTATION-REVIEW.md",
+        "src/hyperframes-freeonly-guard.ts",
+        "src/hyperframes-contract.ts",
+        "tests/hyperframes-freeonly-guard.test.ts"
+      ],
+      "summary": "Free-only guard implemented and covered: command allowlist is structurally fixed to 'render' with fixed args (buildHyperframesCommand no longer consults HYPERFRAMES_BIN), pinned absolute binary required fail-closed (BINARY_NOT_PINNED), getBudgetDecision is a mandatory fail-closed callback, telemetry/update/auto-install opt-out envs, HTML remote-ref scan (http/https///file: blocked, data: allowed), manifest/ffprobe gates fail-closed, STOP/kill-switch/lease heartbeat preserved. Guard module + 7 guard tests present (test count verified by grep in this cell).",
+      "blockers": []
+    },
+    "G5": {
+      "state": "IN_PROGRESS",
+      "evidence": [
+        "docs/security/hyperframes/G45-IMPLEMENTATION-REVIEW.md",
+        "src/hyperframes-runtime.ts",
+        "src/hyperframes-sandbox.ts",
+        "tests/hyperframes-runtime.test.ts",
+        "tests/hyperframes-sandbox.test.ts",
+        "docs/security/hyperframes/g6-benchmark-results.json"
+      ],
+      "summary": "Implementation and unit coverage exist (runtime 8 tests, sandbox 8 tests, manifest 2 tests counted in this cell; repair cell reported them EXIT 0 plus typecheck EXIT 0 - not re-run here because node_modules is absent and installs are out of scope): bwrap/prlimit net-off sandbox, pinned binaries, manifest + ffprobe gates, heartbeat/lease checks wired in src/hyperframes-runtime.ts.",
+      "blockers": [
+        "E2E runtime-render probe not executed: G6 runtime probe failed with MODULE_NOT_FOUND 'zod' (node_modules removed by the parallel writer at probe time); no re-attempt in this cell.",
+        "Caller budget stub: src/hyperframes-render.ts:95 still returns getBudgetDecision: async () => ({ allowed: true }) - the callback contract is fail-closed, but the production caller is an always-true placeholder until the real budget decision is wired."
+      ]
+    },
+    "G6": {
+      "state": "BLOCKED",
+      "evidence": [
+        "docs/security/hyperframes/G6-BENCHMARK.md",
+        "docs/security/hyperframes/g6-benchmark-results.json",
+        "scripts/hf-benchmark.mjs"
+      ],
+      "summary": "Direct-CLI baseline measured on Celeron N3350 (2 cores, 6.4 GiB): 8/9 profiles OK (480x854/720x1280/1080x1920 x 5/15/30s except 1080x1920-30s), peak RSS 0.83-1.10 GiB, ffprobe PASS, byte-identical repeat of 480x854-5s; overallPass=false in g6-benchmark-results.json.",
+      "blockers": [
+        "1080x1920-30s NOT_RUN (timebox exhausted after 1144.5 s measured render time) - 8/9 profiles only.",
+        "Parallel test NOT_RUN (timebox/RAM) - parallel=null.",
+        "Runtime-path probe BLOCKED: NO_JSON_OUTPUT, MODULE_NOT_FOUND 'zod' from src/hyperframes-contract.ts at probe time; direct-CLI results do not transfer to the runtime path."
+      ]
+    },
+    "G7": {
+      "state": "VERIFIED_PASS",
+      "evidence": [
+        "docs/security/hyperframes/G7-SECURITY-REFRESH.md",
+        "docs/security/hyperframes/g7-osv-refresh.json",
+        "docs/security/hyperframes/hyperframes-0.10.46.sbom.cdx.final.json"
+      ],
+      "summary": "Security refresh verified: OSV batch refresh over all 126 unique name@version of the closure = 0 hits (HTTP 200, generated 2026-12-16T00:27:01Z, sanity check GHSA-37g9-w4hg-h9qr reproduced on ws@8.22.1), npm audit 0, all checksums match (tarball sha256/sha1, npm integrity, lock/SBOM/npm-audit vs G1, 6/6 runtime binaries vs manifest). Historical SBOM had 3 wrong nested name/purl entries; hyperframes-0.10.46.sbom.cdx.final.json is the corrected successor.",
+      "blockers": [
+        "Downstream consumers must use hyperframes-0.10.46.sbom.cdx.final.json (the historical hyperframes-0.10.46.sbom.cdx.json carries the naming defect).",
+        "Hyperframes binary stays MISSING_BLOCKED in the writer manifest; the G6 tmp provisioned binary is external and not manifest-authorised."
+      ]
+    },
+    "G8": {
+      "state": "IN_PROGRESS",
+      "evidence": [
+        "docs/security/hyperframes/gate-matrix.json",
+        "docs/security/hyperframes/00-RECONCILIATION.md"
+      ],
+      "summary": "This matrix consolidates G1-G7 evidence for PR #164 (draft, base main) at HEAD 4e75eff3d18618bae04bdd276c7d1c62fca4bde9. CI snapshot fetched 2026-12-16T00:57:52Z (UTC): monitoring=pass, historical-upgrade-fixture=pass, check=FAIL on this HEAD (eslint no-unused-vars 'os' in scripts/hf-benchmark.mjs:21:8, run 49687356255/job/153052004660). G8 stays IN_PROGRESS; the parent closes it only after green CI on the final push. No 'CI green' is claimed here.",
+      "blockers": [
+        "CI check run 49687356255 FAILED on 4e75eff at fetch time (lint error in scripts/hf-benchmark.mjs:21:8 'os' is defined but never used) - fix owned by the writer/parent, out of this cell's file scope.",
+        "G3 GSAP owner decision and G6/G5 open items must be resolved/accepted before full acceptance; acceptance closure of G8 requires green CI on the final push."
+      ]
+    }
+  },
+  "ci": {
+    "pr": 164,
+    "fetchedAt": "2026-12-16T00:57:52Z",
+    "headRefOid": "4e75eff3d18618bae04bdd276c7d1c62fca4bde9",
+    "state": "OPEN",
+    "isDraft": true,
+    "baseRefName": "main",
+    "checks": [
+      {
+        "name": "check",
+        "status": "COMPLETED",
+        "conclusion": "FAILURE",
+        "runUrl": "https://github.com/kaishinglo-create/ugc-affiliate-creator-clipping-os/actions/runs/49687356255/job/153052004660",
+        "workflow": "CI",
+        "startedAt": "2026-12-16T00:51:34Z"
+      },
+      {
+        "name": "historical-upgrade-fixture",
+        "status": "COMPLETED",
+        "conclusion": "SUCCESS",
+        "runUrl": "https://github.com/kaishinglo-create/ugc-affiliate-creator-clipping-os/actions/runs/49687356313/job/153052004995",
+        "workflow": "Package 02 DB Upgrade Fixture",
+        "startedAt": "2026-12-16T00:51:34Z"
+      },
+      {
+        "name": "monitoring",
+        "status": "COMPLETED",
+        "conclusion": "SUCCESS",
+        "runUrl": "https://github.com/kaishinglo-create/ugc-affiliate-creator-clipping-os/actions/runs/49687356245/job/153052004454",
+        "workflow": "Phase J monitoring",
+        "startedAt": "2026-12-16T00:51:34Z"
+      }
+    ],
+    "ghPrChecksExitCode": 1,
+    "ghPrChecksExitMeaning": "1 = at least one failing check at fetch time (check=fail)"
+  },
+  "notes": [
+    "HEAD at cell start: 4e75eff3d18618bae04bdd276c7d1c62fca4bde9 (>= required 4e75eff baseline); HEAD re-checked at cell end and recorded in the task report.",
+    "Parallel writer active in the same worktree: only the files assigned to this cell were written (gate-matrix.json, LICENSE.hyperframes-apache.txt, THIRD-PARTY-NOTICES.md, MASTER_ROADMAP.md, PROGRESS.json, docs/autonomous-build/STATE.md). No commits, no pushes, no src/test edits.",
+    "LICENSE mirror: copied from /tmp/opencode/hf01-g1-tmp/LICENSE-tag.txt, sha256 4259155fb06f127687ee7b0a8a3682d45132db0f2da26cbc0b7a2d1e796436b8 verified in this cell (matches G1 manifest and the required value).",
+    "Test counts (guard 7, runtime 8, sandbox 8, manifest 2) were re-counted in this cell by grep; the test suites themselves were NOT re-run here (node_modules absent, no installs allowed). Reported EXIT 0 results belong to the parent repair cell.",
+    "G45-IMPLEMENTATION-REVIEW.md documents the pre-repair state (review base 665a30d); the repairs landed in 4e75eff (src/hyperframes-freeonly-guard.ts + contract/sandbox changes + tests). Findings in that review that predate the repair are superseded only where the repair commit message and current sources show the fix.",
+    "State deviation check vs parent guidance: none - G1/G2/G7 VERIFIED_PASS, G3 OWNER_APPROVAL_REQUIRED, G4 VERIFIED_PASS, G5 IN_PROGRESS, G6 BLOCKED, G8 IN_PROGRESS all match the evidence read in this cell."
+  ]
+}
