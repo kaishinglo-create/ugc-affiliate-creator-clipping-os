@@ -91,6 +91,13 @@ model Workspace {
   memories             EnterpriseMemory[]
   knowledgeTransfers   KnowledgeTransfer[]
   decisionReplays      DecisionReplay[]
+  revenueEvents       RevenueEvent[]
+  costBuckets         CostBucket[]
+  fxRates             FxRate[]
+  revenueAdjustments  RevenueAdjustment[]
+  workLogs            WorkLog[]
+  budgetReservations  BudgetReservation[]
+
 }
 
 enum MembershipRole {
@@ -1429,4 +1436,100 @@ model GenerationJob {
   @@index([workspaceId, status])
   @@index([workspaceId, projectId])
   @@index([workspaceId, externalId])
+}
+
+model RevenueEvent {
+  id          String    @id @default(cuid())
+  workspaceId String
+  source      String
+  /// Optional business dimension: product:<id>, channel:<id>, customer:<id>, campaign:<id>
+  dimension   String?
+  amountCents Int?
+  currency    String?
+  status      String    @default("PENDING")
+  externalId  String?
+  recordedAt  DateTime  @default(now())
+  createdAt   DateTime  @default(now())
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@unique([workspaceId, externalId])
+  @@index([workspaceId, source, status])
+  @@index([workspaceId, recordedAt])
+}
+
+model RevenueAdjustment {
+  id             String    @id @default(cuid())
+  workspaceId    String
+  revenueEventId String?
+  kind           String
+  amountCents    Int
+  currency       String
+  status         String    @default("PENDING")
+  externalId     String?
+  createdAt      DateTime  @default(now())
+  workspace      Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@unique([workspaceId, externalId])
+  @@index([workspaceId, kind, status])
+}
+
+model WorkLog {
+  id              String    @id @default(cuid())
+  workspaceId     String
+  agentId         String?
+  minutesWorked   Int
+  hourlyRateCents Int
+  description     String?
+  workDate        DateTime  @default(now())
+  externalId      String?
+  workspace       Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@unique([workspaceId, externalId])
+  @@index([workspaceId, agentId, workDate])
+}
+
+model CostBucket {
+  id          String    @id @default(cuid())
+  workspaceId String
+  category    String
+  dimension   String?
+  amountCents Int?
+  currency    String?
+  status      String    @default("PENDING")
+  externalId  String?
+  recordedAt  DateTime  @default(now())
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@unique([workspaceId, externalId])
+  @@index([workspaceId, category, status])
+}
+
+model BudgetReservation {
+  id          String    @id @default(cuid())
+  workspaceId String
+  key         String
+  amountCents Int
+  currency    String    @default("EUR")
+  status      String    @default("RESERVED")
+  provider    String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@unique([workspaceId, key])
+  @@index([workspaceId, status])
+}
+
+model FxRate {
+  id          String    @id @default(cuid())
+  workspaceId String
+  base        String
+  quote       String
+  rateMicros  Int
+  source      String
+  observedAt  DateTime  @default(now())
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@unique([workspaceId, base, quote])
+  @@index([workspaceId, observedAt])
 }

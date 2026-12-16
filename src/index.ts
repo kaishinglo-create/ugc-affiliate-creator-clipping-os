@@ -1300,6 +1300,65 @@ app.get('/api/affiliate/revenue', async (req, reply) => {
   };
 });
 
+// MT-055: single workspace-scoped cross-business revenue read model.
+// Missing amounts are reported as UNKNOWN, never as fabricated revenue.
+app.get('/api/revenue/read-model', async (req, reply) => {
+  const ctx = await requireAuthWorkspace(req, reply);
+  if (!ctx) return;
+  const { getCrossBusinessRevenue } = await import('./revenue-read-model.js');
+  return { readModel: await getCrossBusinessRevenue(ctx.workspaceId) };
+});
+
+// Phase 1: full financial engine report and append-only corrections.
+app.get('/api/financial/report', async (req, reply) => {
+  const ctx = await requireAuthWorkspace(req, reply);
+  if (!ctx || !requireOperatorRole(ctx, reply)) return;
+  const { getFinancialReport } = await import('./financial-engine.js');
+  return { report: await getFinancialReport(ctx.workspaceId) };
+});
+app.post('/api/financial/adjustment', { config: { rateLimit: { max: 20, timeWindow: '1 minute' } } }, async (req, reply) => {
+  const ctx = await requireAuthWorkspace(req, reply);
+  if (!ctx || !requireOperatorRole(ctx, reply)) return;
+  const b = (req.body ?? {}) as any;
+  if (!b.externalId || !Number.isSafeInteger(b.amountCents) || b.amountCents < 0 || !b.currency || !b.kind) {
+    return reply.code(400).send({ error: 'INVALID_INPUT' });
+  }
+  const { assertStopClear } = await import('./stop-gate.js');
+  try { assertStopClear('financial.adjustment'); } catch (err: any) { return reply.code(409).send({ error: err?.message ?? 'STOP_ACTIVE' }); }
+  const { recordAdjustment } = await import('./financial-engine.js');
+  try {
+    const row = await recordAdjustment(ctx.workspaceId, b);
+    await writeAuditEvent({ workspaceId: ctx.workspaceId, userId: ctx.userId, actor: `user:${ctx.userId}`, type: 'financial.adjustment', data: { kind: b.kind, amountCents: b.amountCents, externalId: b.externalId } }).catch(() => undefined);
+    return reply.code(201).send({ adjustment: row });
+  } catch (e: any) { return reply.code(409).send({ error: 'DUPLICATE_OR_INVALID', detail: e?.code ?? null }); }
+});
+app.post('/api/financial/worklog', { config: { rateLimit: { max: 20, timeWindow: '1 minute' } } }, async (req, reply) => {
+  const ctx = await requireAuthWorkspace(req, reply);
+  if (!ctx || !requireOperatorRole(ctx, reply)) return;
+  const b = (req.body ?? {}) as any;
+  if (!b.externalId || !Number.isSafeInteger(b.minutesWorked) || b.minutesWorked <= 0 || !Number.isSafeInteger(b.hourlyRateCents) || b.hourlyRateCents < 0) {
+    return reply.code(400).send({ error: 'INVALID_INPUT' });
+  }
+  const { assertStopClear } = await import('./stop-gate.js');
+  try { assertStopClear('financial.worklog'); } catch (err: any) { return reply.code(409).send({ error: err?.message ?? 'STOP_ACTIVE' }); }
+  const { recordWorkLog } = await import('./financial-engine.js');
+  try {
+    const row = await recordWorkLog(ctx.workspaceId, b);
+    await writeAuditEvent({ workspaceId: ctx.workspaceId, userId: ctx.userId, actor: `user:${ctx.userId}`, type: 'financial.worklog', data: { externalId: b.externalId, minutesWorked: b.minutesWorked } }).catch(() => undefined);
+    return reply.code(201).send({ workLog: row });
+  }
+  catch (e: any) { return reply.code(409).send({ error: 'DUPLICATE_OR_INVALID', detail: e?.code ?? null }); }
+});
+
+// MT-056: margin from confirmed revenue/cost values; otherwise UNKNOWN.
+app.get('/api/revenue/margin', async (req, reply) => {
+  const ctx = await requireAuthWorkspace(req, reply);
+  if (!ctx) return;
+  const { getCrossBusinessMargin } = await import('./cross-business-margin.js');
+  return { margin: await getCrossBusinessMargin(ctx.workspaceId) };
+});
+
+
 // Business Hub
 app.get('/api/creators', async (req, reply) => {
   const ctx = await requireAuthWorkspace(req, reply);
