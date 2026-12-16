@@ -458,7 +458,15 @@ export async function executeRemotionRenderJob(
         },
       };
       await tx.job.update({ where: { id: job.id, workspaceId }, data: { payload: payloadOut } });
-      await completeJob(job.id, lease, tx);
+      const { applied } = await completeJob(job.id, lease, tx);
+      if (!applied) {
+        await writeAuditEvent({
+          workspaceId, userId: null, runId: null, type: 'remotion_render_lease_lost', actor: workerId,
+          data: { jobId: job.id, reason: 'LEASE_LOST' },
+          tx,
+        }).catch(() => undefined);
+        return { outcome: 'failed' as const };
+      }
       await writeAuditEvent({
         workspaceId, userId: null, runId: null, type: 'remotion_render_completed', actor: workerId,
         data: { jobId: job.id, outputPath: result.outputPath ?? null, bytes: result.bytes ?? null, sha256: result.sha256 ?? null, durationSeconds: result.durationSeconds ?? null, mediaSourceId: result.mediaSourceId ?? null },

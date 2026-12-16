@@ -78,6 +78,25 @@ export interface JobActionOptions {
   workspaceId: string;
 }
 
+/**
+ * Result of a fenced terminal transition (currently `completeJobFenced`).
+ * `applied === false` means the fenced UPDATE matched no row (stale lease,
+ * expired lease, wrong owner or the job already reached a terminal state), so
+ * the caller must NOT report success and must NOT register side effects.
+ */
+export interface CompleteJobResult {
+  applied: boolean;
+  job: any;
+}
+
+export interface CompleteJobOptions extends JobActionOptions {
+  /**
+   * Runs inside the same transaction as the fenced transition and only when the
+   * fence applied to exactly one row. Throwing rolls the whole thing back.
+   */
+  onApplied?: (tx: any, job: any) => Promise<void>;
+}
+
 export interface RequeueOptions {
   actor?: string | null;
   reason?: string | null;
@@ -129,6 +148,45 @@ function leaseMatches(job: any, leaseId?: string | null, workerId?: string | nul
   return true;
 }
 
+/**
+ * Reserved top-level payload namespace for scheduler metadata.
+ *
+ * The Job table has no column for "how long may one attempt run"; only the
+ * absolute deadline `timeoutAt` exists. To arm that deadline at claim time (and
+ * not at enqueue time) the requested duration has to survive the queue → the
+ * reserved payload key is the only durable place available without a schema
+ * migration. Domain payloads keep their shape: consumers read `payload.input`
+ * (or their own keys) and a Zod object strips the unknown top-level key.
+ */
+const JOB_PAYLOAD_SCHEDULER_KEY = '__scheduler';
+
+function normalizeTimeoutMs(value: unknown): number | null {
+  const n = Number(value);
+  if (!Number.isFinite(n) || n <= 0) return null;
+  return Math.trunc(n);
+}
+
+function withSchedulerTimeout(payload: unknown, timeoutMs: number | null): unknown {
+  if (timeoutMs === null) return payload;
+  if (typeof payload !== 'object' || payload === null || Array.isArray(payload)) return payload;
+  return { ...(payload as Record<string, unknown>), [JOB_PAYLOAD_SCHEDULER_KEY]: { timeoutMs } };
+}
+
+/** Read the per-attempt timeout duration that `createJob` stored for the scheduler. */
+export function getJobSchedulerTimeoutMs(payload: unknown): number | null {
+  if (typeof payload !== 'object' || payload === null || Array.isArray(payload)) return null;
+  const meta = (payload as Record<string, unknown>)[JOB_PAYLOAD_SCHEDULER_KEY];
+  if (typeof meta !== 'object' || meta === null || Array.isArray(meta)) return null;
+  return normalizeTimeoutMs((meta as Record<string, unknown>).timeoutMs);
+}
+
+function withJobResult(payload: unknown, result: unknown): Record<string, unknown> {
+  if (typeof payload === 'object' && payload !== null && !Array.isArray(payload)) {
+    return { ...(payload as Record<string, unknown>), result };
+  }
+  return { input: payload, result };
+}
+
 function transitionAllowed(from: string, to: string): boolean {
   const transitions: Record<string, string[]> = {
     QUEUED: ['RUNNING', 'CANCELLED', 'FAILED'],
@@ -157,11 +215,16 @@ export async function createJob(input: CreateJobInput, transaction?: any): Promi
 
     const now = new Date();
     const runAt = input.runAt ? toNow(input.runAt) : now;
-    const timeoutAt = input.timeoutAt
-      ? toNow(input.timeoutAt)
-      : input.timeoutMs
-        ? new Date(now.getTime() + Math.max(1, Number(input.timeoutMs)))
-        : null;
+    // B3: the wall-clock deadline is armed by the CLAIM, never by the enqueue.
+    // An enqueue-time deadline burns the budget while the job waits in the queue
+    // and — because nothing used to reset it — left `timeoutAt < now` behind
+    // after a retry, which made the job permanently unclaimable (zombie).
+    // The requested duration is stored in the payload instead and re-armed for
+    // every attempt. An explicit absolute `timeoutAt` is translated into the
+    // equivalent duration from enqueue (no caller passes it today).
+    const requestedTimeoutMs = normalizeTimeoutMs(input.timeoutMs)
+      ?? (input.timeoutAt ? normalizeTimeoutMs(toNow(input.timeoutAt).getTime() - now.getTime()) : null);
+    const payload = withSchedulerTimeout(input.payload, requestedTimeoutMs);
 
     // Workspace isolation: never allow cross-workspace references.
     if (input.parentJobId) {
@@ -204,14 +267,14 @@ export async function createJob(input: CreateJobInput, transaction?: any): Promi
           category: input.category ?? null,
           status: 'QUEUED',
           priority: Number.isFinite(Number(input.priority)) ? Number(input.priority) : 0,
-          payload: input.payload,
+          payload,
           idempotencyKey: input.idempotencyKey ?? null,
           maxAttempts: input.maxAttempts && input.maxAttempts > 0 ? input.maxAttempts : DEFAULT_JOB_MAX_ATTEMPTS,
           parentJobId: input.parentJobId ?? null,
           workflowRunId: input.workflowRunId ?? null,
           agentTaskId: input.agentTaskId ?? null,
           runAt,
-          timeoutAt,
+          timeoutAt: null,
         },
       });
       if (savepointCreated && savepoint) {
@@ -329,6 +392,11 @@ export async function claimDueJobs(workspaceId: string, workerId: string, opts: 
           "leaseOwner" = ${workerId},
           "leaseExpiresAt" = ${leaseExpiresAt},
           "attempts" = j."attempts" + 1,
+          "timeoutAt" = CASE
+            WHEN jsonb_typeof(j."payload" -> '__scheduler' -> 'timeoutMs') = 'number'
+              THEN ${now}::timestamptz + ((j."payload" -> '__scheduler' ->> 'timeoutMs')::double precision * interval '1 millisecond')
+            ELSE NULL
+          END,
           "updatedAt" = ${now}
       WHERE j."id" IN (
         SELECT k."id"
@@ -373,6 +441,7 @@ async function recoverWorkspaceExpiredJobs(tx: any, workspaceId: string, now: Da
         "leaseOwner" = NULL,
         "leaseExpiresAt" = NULL,
         "heartbeatAt" = NULL,
+        "timeoutAt" = NULL,
         "updatedAt" = ${now}
     WHERE "workspaceId" = ${workspaceId}
       AND status = 'RUNNING'::"JobStatus"
@@ -390,6 +459,7 @@ async function recoverWorkspaceExpiredJobs(tx: any, workspaceId: string, now: Da
         "leaseOwner" = NULL,
         "leaseExpiresAt" = NULL,
         "heartbeatAt" = NULL,
+        "timeoutAt" = NULL,
         "updatedAt" = ${now}
     WHERE "workspaceId" = ${workspaceId}
       AND status = 'RUNNING'::"JobStatus"
@@ -434,51 +504,82 @@ export async function heartbeatJob(jobId: string, leaseId: string, workerId: str
   return withJobTransaction(transaction, job.workspaceId, (tx) => tx.job.findUnique({ where: { id: jobId } }));
 }
 
-export async function completeJob(jobId: string, opts: JobActionOptions, transaction?: any): Promise<any> {
+/**
+ * Fenced completion. Returns `applied: true` only when the fenced UPDATE
+ * (id + workspace + status RUNNING + lease id/owner + unexpired lease) matched
+ * exactly one row. Callers MUST treat `applied: false` as LEASE_LOST: the job is
+ * still RUNNING (or already settled elsewhere) and nothing was written.
+ *
+ * `opts.onApplied` runs inside the same transaction, so side effects such as
+ * asset registration and success audit are atomic with the transition: either
+ * the fence applied and everything is recorded, or nothing is.
+ */
+export async function completeJobFenced(jobId: string, opts: CompleteJobOptions, transaction?: any): Promise<CompleteJobResult> {
   const requestedWorkspaceId = opts.workspaceId ?? null;
-  if (!requestedWorkspaceId) return null;
+  if (!requestedWorkspaceId) return { applied: false, job: null };
   const job = transaction
     ? await transaction.job.findFirst({ where: { id: jobId, workspaceId: requestedWorkspaceId } })
     : await readJob(jobId, requestedWorkspaceId);
-  if (!job) return null;
-  if (job.status === 'SUCCEEDED') return job;
+  if (!job) return { applied: false, job: null };
+  // Idempotent: an already succeeded job is a no-op, not a second success signal.
+  if (job.status === 'SUCCEEDED') return { applied: false, job };
   // A job that is waiting for an approval must be resumed through the approval
   // flow, not completed directly.
-  if (job.status === 'WAITING_FOR_APPROVAL') return job;
-  if (job.status !== 'RUNNING') return job;
+  if (job.status === 'WAITING_FOR_APPROVAL') return { applied: false, job };
+  if (job.status !== 'RUNNING') return { applied: false, job };
 
   if (job.leaseId) {
-    if (!opts.leaseId || !leaseMatches(job, opts.leaseId, opts.workerId)) return job;
+    if (!opts.leaseId || !leaseMatches(job, opts.leaseId, opts.workerId)) return { applied: false, job };
   } else if (opts.leaseId && !leaseMatches(job, opts.leaseId, opts.workerId)) {
-    return job;
+    return { applied: false, job };
   }
 
-  if (!transitionAllowed(job.status, 'SUCCEEDED')) return job;
+  if (!transitionAllowed(job.status, 'SUCCEEDED')) return { applied: false, job };
 
-  const where: any = { id: jobId, workspaceId: job.workspaceId, status: job.status };
+  const now = new Date();
+  const where: any = { id: jobId, workspaceId: job.workspaceId, status: 'RUNNING' };
   if (opts.leaseId) {
     where.leaseId = opts.leaseId;
+    // An expired lease may never complete a job (fencing, not only lease matching).
+    where.leaseExpiresAt = { gte: now };
     if (opts.workerId) where.leaseOwner = opts.workerId;
   }
 
-  const result: any = await withJobTransaction(transaction, job.workspaceId, (tx) =>
-    tx.job.updateMany({
+  return withJobTransaction(transaction, job.workspaceId, async (tx) => {
+    const result: any = await tx.job.updateMany({
       where,
       data: {
+        ...(opts.data === undefined ? {} : { payload: withJobResult(job.payload, opts.data) }),
         status: 'SUCCEEDED',
-        finishedAt: new Date(),
+        finishedAt: now,
         leaseId: null,
         leaseOwner: null,
         leaseExpiresAt: null,
         heartbeatAt: null,
-        updatedAt: new Date(),
+        updatedAt: now,
       },
-    })
-  );
-  if (result.count !== 1) {
-    return withJobTransaction(transaction, job.workspaceId, (tx) => tx.job.findUnique({ where: { id: jobId } }));
-  }
-  return withJobTransaction(transaction, job.workspaceId, (tx) => tx.job.findUnique({ where: { id: jobId } }));
+    });
+    const current = await tx.job.findUnique({ where: { id: jobId } });
+    if (result.count !== 1) return { applied: false, job: current };
+    if (opts.onApplied) await opts.onApplied(tx, current);
+    return { applied: true, job: current };
+  });
+}
+
+/**
+ * Backwards-compatible wrapper: returns an object with the job row (legacy contract)
+ * and the `applied` flag from the fenced transition. Callers must treat
+ * `applied === false` as LEASE_LOST: the job is still RUNNING and nothing was written.
+ * Prefer `completeJobFenced` wherever a swallowed fenced failure would be reported as
+ * success.
+ */
+export async function completeJob(jobId: string, opts: JobActionOptions, transaction?: any): Promise<any> {
+  const result = await completeJobFenced(jobId, opts as CompleteJobOptions, transaction);
+  // Backwards-compatible shape: legacy callers read job fields (status, payload,
+  // leaseOwner, ...) directly off the result, while fenced-aware callers read
+  // `{ applied, job }`. Return the job merged with both keys so neither breaks.
+  if (!result.job) return { applied: result.applied, job: null };
+  return { ...result.job, applied: result.applied, job: result.job };
 }
 
 export async function failJob(jobId: string, input: FailJobInput | string = {}, opts: JobActionOptions, transaction?: any): Promise<any> {
@@ -529,6 +630,10 @@ export async function failJob(jobId: string, input: FailJobInput | string = {}, 
     leaseOwner: null,
     leaseExpiresAt: null,
     heartbeatAt: null,
+    // B3: a requeued or dead job must not keep a deadline from a previous
+    // attempt. A stale `timeoutAt < now` makes the claim filter skip the job
+    // forever (RETRY_WAIT zombie). The claim re-arms a fresh deadline.
+    timeoutAt: null,
     updatedAt: now,
   };
 
@@ -654,6 +759,9 @@ export async function markWaitingForApproval(jobId: string, opts: JobActionOptio
         leaseOwner: null,
         leaseExpiresAt: null,
         heartbeatAt: null,
+        // No attempt is running while waiting for approval; the claim re-arms
+        // the deadline for the next attempt.
+        timeoutAt: null,
         updatedAt: new Date(),
       },
     })
@@ -695,6 +803,7 @@ export async function resumeAfterApproval(jobId: string, opts: JobActionOptions)
         leaseOwner: null,
         leaseExpiresAt: null,
         heartbeatAt: null,
+        timeoutAt: null,
         updatedAt: new Date(),
       },
     })
@@ -773,6 +882,7 @@ export async function requeueDeadLetterJob(jobId: string, opts: RequeueOptions):
         leaseOwner: null,
         leaseExpiresAt: null,
         heartbeatAt: null,
+        timeoutAt: null,
         maxAttempts: opts.maxAttempts && opts.maxAttempts > 0 ? opts.maxAttempts : job.maxAttempts,
         updatedAt: new Date(),
       },
@@ -1059,6 +1169,8 @@ export async function claimJobById(jobId: string, workerId: string, opts: ClaimJ
 
   const leaseId = randomUUID();
   const leaseExpiresAt = new Date(now.getTime() + leaseTtlMs);
+  // B3: the attempt deadline is armed by the claim (same rule as claimDueJobs).
+  const attemptTimeoutMs = getJobSchedulerTimeoutMs(job.payload);
   const result: any = await withJobTransaction(transaction, job.workspaceId, async (tx) => {
     // Second, immediate check closes the window between the gate above and the
     // write that takes ownership of a job.
@@ -1078,6 +1190,7 @@ export async function claimJobById(jobId: string, workerId: string, opts: ClaimJ
         leaseOwner: workerId,
         leaseExpiresAt,
         attempts: { increment: 1 },
+        timeoutAt: attemptTimeoutMs === null ? null : new Date(now.getTime() + attemptTimeoutMs),
         updatedAt: now,
       },
     });

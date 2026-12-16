@@ -1,0 +1,52 @@
+{
+  "id": "quality-check",
+  "version": "1.0.0",
+  "title": "Quality Check",
+  "description": "ffprobe/lint/snapshot locally. Fail-closed bei Mismatch. Validates generated output against HyperFrames contract rules and local asset integrity. No external validation services.",
+  "entrypoint": "SKILL.md",
+  "permissions": {
+    "network": "none",
+    "secrets": "none",
+    "filesystem": {
+      "read": ["workspace/**"],
+      "write": ["workspace/reports/**"]
+    },
+    "tools": ["ffprobe", "lint", "snapshot"],
+    "gsap": "forbidden"
+  },
+  "budget": {
+    "maxSteps": 5,
+    "maxWallSeconds": 45,
+    "maxFilesRead": 20,
+    "maxFilesWritten": 5,
+    "maxOutputBytes": 1048576
+  },
+  "inputs": [
+    {
+      "name": "candidateOutput",
+      "type": "object",
+      "properties": {
+        "htmlPath": {"type": "string"},
+        "videoPath": {"type": "string", "description": "Optional path to rendered video for comparison"}
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "name": "qualityReport",
+      "type": "object"
+    },
+    {
+      "name": "validationErrors",
+      "type": "array"
+    }
+  ],
+  "engines": ["hyperframes"],
+  "limitations": [
+    "Local validation only - no external services",
+    "ffprobe for media metadata validation",
+    "Lint for HTML/contract compliance",
+    "Snapshot for visual comparison against reference",
+    "Fail-closed on any mismatch"
+  ]
+}

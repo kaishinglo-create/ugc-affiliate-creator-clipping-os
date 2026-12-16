@@ -1,0 +1,48 @@
+{
+  "id": "recovery",
+  "version": "1.0.0",
+  "title": "Recovery",
+  "description": "Retry nur über bestehende Job-Engine, kein neuer Scheduler, Budget-Neureservierung nötig. Wiederherstellung bestehender Jobs über die bereits laufende Job-Engine, ohne einen neuen Scheduler zu starten und ohne zusätzliche Budget-Neureservierung abseits der bestehenden Engine-Kontrolle.",
+  "entrypoint": "SKILL.md",
+  "permissions": {
+    "network": "none",
+    "secrets": "none",
+    "filesystem": {
+      "read": ["workspace/jobs/**", "workspace/queues/**"],
+      "write": ["workspace/jobs/recovery/**"]
+    },
+    "tools": [],
+    "gsap": "forbidden"
+  },
+  "budget": {
+    "maxSteps": 4,
+    "maxWallSeconds": 60,
+    "maxFilesRead": 8,
+    "maxFilesWritten": 5,
+    "maxOutputBytes": 1048576
+  },
+  "inputs": [
+    {
+      "name": "failedJobId",
+      "type": "string",
+      "description": "Identifier of the failed job to recover"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "recoveryResult",
+      "type": "object"
+    },
+    {
+      "name": "rescheduledJobId",
+      "type": "string"
+    }
+  ],
+  "engines": ["hyperframes"],
+  "limitations": [
+    "Retry nur über bestehende Job-Engine - kein neuer Scheduler",
+    "Budget-Neureservierung innerhalb bestehender Engine-Kontrolle",
+    "Keine unabhängigen Job-Scheduler starten",
+    "Alle Job-Recovery-Operationen unterstehen der bestehenden Engine"
+  ]
+}
