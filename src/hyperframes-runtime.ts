@@ -8,13 +8,14 @@ import { buildHyperframesCommand, hyperframesRenderPayloadSchema, type Hyperfram
 import { buildSandboxedCommand } from './hyperframes-sandbox.js';
 import { loadManifest, verifyManifest } from './hyperframes-manifest.js';
 import { probeMp4, validateMp4Metadata } from './hyperframes-ffprobe.js';
+import { HYPERFRAMES_OPT_OUT_ENV, scanHtmlForRemoteRefs } from './hyperframes-freeonly-guard.js';
 
 export type GovernanceCallbacks = {
   isStopRequested: () => Promise<boolean> | boolean;
   checkKillSwitchActive: () => Promise<boolean> | boolean;
   isLeaseValid: () => Promise<boolean> | boolean;
   onHeartbeat: () => Promise<void> | void;
-  getBudgetDecision?: () => Promise<{ allowed: boolean; reason?: string }> | { allowed: boolean; reason?: string };
+  getBudgetDecision: () => Promise<{ allowed: boolean; reason?: string }> | { allowed: boolean; reason?: string };
 };
 
 export type HyperframesRuntimeOptions = GovernanceCallbacks & {
@@ -28,10 +29,12 @@ export type HyperframesRuntimeOptions = GovernanceCallbacks & {
   spawnImpl?: typeof spawn;
   allowedBinaries?: Record<string, string>; // name -> absolute path (pinned)
   enforceSandbox?: boolean; // default true; fail-closed when unavailable
-  manifestPath?: string; // if set, verify required binaries before render
+  manifestPath?: string; // required in production/verified mode
   requiredManifestBinaries?: string[]; // default ['hyperframes','ffmpeg','ffprobe','chromium','bwrap','prlimit','node']
   ffprobePath?: string; // if set, validate output with ffprobe
   ffprobeConstraints?: { maxDurationSeconds?: number; allowedCodecs?: string[]; minWidth?: number; minHeight?: number };
+  requireManifest?: boolean; // default true: fail-closed when manifest missing
+  requireFfprobe?: boolean; // default follows requireManifest: fail-closed when ffprobe gate missing
 };
 
 const SAFE_ID = /^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$/;
@@ -48,7 +51,7 @@ async function sha256File(absPath: string): Promise<string> {
 }
 
 function assertGovernance(opts: HyperframesRuntimeOptions): void {
-  for (const k of ['isStopRequested', 'checkKillSwitchActive', 'isLeaseValid', 'onHeartbeat'] as const) {
+  for (const k of ['isStopRequested', 'checkKillSwitchActive', 'isLeaseValid', 'onHeartbeat', 'getBudgetDecision'] as const) {
     if (typeof opts[k] !== 'function') throw Object.assign(new Error(`GOVERNANCE_CALLBACK_REQUIRED:${k}`), { code: 'GOVERNANCE_CALLBACK_REQUIRED' });
   }
 }
@@ -71,7 +74,7 @@ async function resolveContainedPath(root: string, candidate: string, label: stri
 }
 
 function safeEnv(isolatedHome: string, isolatedTmp: string): NodeJS.ProcessEnv {
-  // Minimal env, no secrets, isolated HOME/TMP.
+  // Minimal env, no secrets, isolated HOME/TMP. Free-only opt-out vars always set.
   return {
     PATH: '/usr/bin:/bin',
     HOME: isolatedHome,
@@ -81,7 +84,19 @@ function safeEnv(isolatedHome: string, isolatedTmp: string): NodeJS.ProcessEnv {
     LANG: process.env.LANG ?? 'C.UTF-8',
     LC_ALL: process.env.LC_ALL ?? 'C.UTF-8',
     NODE_ENV: process.env.NODE_ENV ?? 'production',
+    ...HYPERFRAMES_OPT_OUT_ENV,
   };
+}
+
+function pinnedRuntimeEnv(manifest: ReturnType<typeof loadManifest> | undefined): NodeJS.ProcessEnv {
+  // Only absolute manifest-pinned paths are forwarded to the child; otherwise omitted.
+  const out: NodeJS.ProcessEnv = {};
+  if (!manifest) return out;
+  const chromium = manifest.binaries?.chromium?.path;
+  if (chromium && path.isAbsolute(chromium)) out.HYPERFRAMES_BROWSER_PATH = chromium;
+  const ffmpeg = manifest.binaries?.ffmpeg?.path;
+  if (ffmpeg && path.isAbsolute(ffmpeg)) out.HYPERFRAMES_FFMPEG_PATH = ffmpeg;
+  return out;
 }
 
 type RunMonitor = { code: number | null; signal: NodeJS.Signals | null; stdout: string; stderr: string; timedOut: boolean; aborted?: 'STOP_REQUESTED' | 'KILL_SWITCH_ACTIVE' | 'LEASE_LOST' | 'BUDGET_BLOCKED'; };
@@ -90,7 +105,7 @@ async function runMonitoredProcess(cmd: string, args: string[], opts: {
   cwd: string; timeoutMs: number; heartbeatMs: number; spawnImpl: typeof spawn; env: NodeJS.ProcessEnv;
   isStopRequested: () => Promise<boolean> | boolean; checkKillSwitchActive: () => Promise<boolean> | boolean;
   isLeaseValid: () => Promise<boolean> | boolean; onHeartbeat: () => Promise<void> | void;
-  getBudgetDecision?: () => Promise<{ allowed: boolean; reason?: string }> | { allowed: boolean; reason?: string };
+  getBudgetDecision: () => Promise<{ allowed: boolean; reason?: string }> | { allowed: boolean; reason?: string };
 }): Promise<RunMonitor> {
   return await new Promise<RunMonitor>((resolve) => {
     const child: ChildProcess = opts.spawnImpl(cmd, args, { cwd: opts.cwd, env: opts.env, stdio: ['ignore', 'pipe', 'pipe'], detached: true });
@@ -110,7 +125,7 @@ async function runMonitoredProcess(cmd: string, args: string[], opts: {
         if (stop) return stopChild('STOP_REQUESTED');
         if (kill) return stopChild('KILL_SWITCH_ACTIVE');
         if (!leaseOk) return stopChild('LEASE_LOST');
-        if (opts.getBudgetDecision) { const b = await opts.getBudgetDecision(); if (!b.allowed) return stopChild('BUDGET_BLOCKED'); }
+        const b = await opts.getBudgetDecision(); if (!b.allowed) return stopChild('BUDGET_BLOCKED');
         await opts.onHeartbeat();
       } catch { stopChild('LEASE_LOST'); } // fail closed
     }, opts.heartbeatMs);
@@ -143,13 +158,24 @@ export async function runHyperframesRender(input: unknown, opts: HyperframesRunt
   if (await opts.checkKillSwitchActive()) return finish({ ok: false, error: 'KILL_SWITCH_ACTIVE', evidence: { ...baseEvidence, killSwitchActive: true } });
   if (await opts.isStopRequested()) return finish({ ok: false, error: 'STOP_REQUESTED', evidence: { ...baseEvidence, stopRequested: true } });
   if (!(await opts.isLeaseValid())) return finish({ ok: false, error: 'LEASE_LOST', evidence: { ...baseEvidence, leaseLost: true } });
-  if (opts.getBudgetDecision) { const b = await opts.getBudgetDecision(); if (!b.allowed) return finish({ ok: false, error: b.reason ?? 'BUDGET_BLOCKED', evidence: baseEvidence }); }
+  { const b = await opts.getBudgetDecision(); if (!b.allowed) return finish({ ok: false, error: b.reason ?? 'BUDGET_BLOCKED', evidence: baseEvidence }); }
 
   const root = await realpath(path.resolve(opts.workspaceRoot));
   let inputAbs: string;
   try { inputAbs = await resolveContainedPath(root, payload.inputHtmlPath, 'INPUT'); } catch (e: any) { return finish({ ok: false, error: String(e?.code ?? e?.message), evidence: baseEvidence }); }
   const inputSt = await stat(inputAbs).catch(() => null);
   if (!inputSt?.isFile()) return finish({ ok: false, error: 'INPUT_NOT_FOUND', evidence: baseEvidence });
+
+  // Free-only HTML content scan: block network references before sandbox/spawn.
+  const MAX_SCAN_BYTES = 10 * 1024 * 1024;
+  if (inputSt.size > MAX_SCAN_BYTES) return finish({ ok: false, error: 'INPUT_TOO_LARGE_FOR_SCAN', evidence: baseEvidence });
+  let inputHtml: string;
+  try { inputHtml = await fs.promises.readFile(inputAbs, 'utf8'); } catch { return finish({ ok: false, error: 'INPUT_SCAN_FAILED', evidence: baseEvidence }); }
+  const scan = scanHtmlForRemoteRefs(inputHtml);
+  if (scan.blocked) {
+    const err = `REMOTE_REF_IN_HTML:${scan.kind ?? 'UNKNOWN'}`;
+    return finish({ ok: false, error: err, evidence: { ...baseEvidence, stderrTail: err } });
+  }
 
   const safeName = payload.output.fileName.replace(/[^A-Za-z0-9._-]/g, '_');
   const nonce = randomUUID().replace(/[^A-Za-z0-9]/g, '').slice(0, 8);
@@ -167,7 +193,9 @@ export async function runHyperframesRender(input: unknown, opts: HyperframesRunt
   await rm(tmpAbs, { force: true });
 
   // Mandatory manifest verification gate (fail-closed). Missing/blocked/unapproved => no render.
+  const requireManifest = opts.requireManifest !== false;
   let manifestEvidence: { verified: boolean; errors: string[]; required: string[] } | undefined;
+  let verifiedManifest: ReturnType<typeof loadManifest> | undefined;
   if (opts.manifestPath) {
     try {
       const manifest = loadManifest(opts.manifestPath);
@@ -175,22 +203,33 @@ export async function runHyperframesRender(input: unknown, opts: HyperframesRunt
       const mv = verifyManifest(manifest, required);
       manifestEvidence = { verified: mv.ok, errors: mv.errors, required };
       if (!mv.ok) return finish({ ok: false, error: `RUNTIME_NOT_VERIFIED:${mv.errors.join(',')}`, evidence: { ...(baseEvidence as any), manifest: manifestEvidence } });
+      verifiedManifest = manifest;
     } catch (e: any) {
       manifestEvidence = { verified: false, errors: [String(e?.message ?? e)], required: opts.requiredManifestBinaries ?? [] };
       return finish({ ok: false, error: `RUNTIME_MANIFEST_INVALID:${String(e?.message ?? e)}`, evidence: { ...(baseEvidence as any), manifest: manifestEvidence } });
     }
+  } else if (requireManifest) {
+    return finish({ ok: false, error: 'RUNTIME_MANIFEST_REQUIRED', evidence: { ...(baseEvidence as any), manifest: { verified: false, errors: ['MANIFEST_PATH_MISSING'], required: opts.requiredManifestBinaries ?? [] } } });
   }
 
-  // command: prefer pinned absolute binary; fail closed if allowedBinaries provided and missing
-  const { cmd, args } = buildHyperframesCommand({ ...payload, inputHtmlPath: inputAbs }, tmpAbs);
-  let bin = cmd;
+  // Command args are fixed by contract; the binary MUST be a pinned absolute path.
+  // Pinning is the default (no env opt-in): from verifiedManifest or allowedBinaries; PATH lookup is forbidden.
+  const { args } = buildHyperframesCommand({ ...payload, inputHtmlPath: inputAbs }, tmpAbs);
+  let bin: string | undefined;
   if (opts.allowedBinaries) {
     const pinned = opts.allowedBinaries.hyperframes;
     if (!pinned || !path.isAbsolute(pinned) || !fs.existsSync(pinned)) return finish({ ok: false, error: 'BINARY_NOT_PINNED', evidence: baseEvidence });
     bin = pinned;
   }
-  // do not execute unverified PATH binaries when explicit hardening required via env
-  if (process.env.HF_REQUIRE_PINNED_BIN === '1' && !path.isAbsolute(bin)) return finish({ ok: false, error: 'BINARY_NOT_PINNED', evidence: baseEvidence });
+  // When manifest is verified, executable must match manifest-pinned path (no bypass).
+  if (verifiedManifest) {
+    const manifestBin = verifiedManifest.binaries?.hyperframes?.path;
+    if (!manifestBin || !path.isAbsolute(manifestBin)) return finish({ ok: false, error: 'BINARY_NOT_PINNED', evidence: { ...(baseEvidence as any), manifest: manifestEvidence } });
+    if (bin && bin !== manifestBin) return finish({ ok: false, error: 'BINARY_PATH_MISMATCH', evidence: { ...(baseEvidence as any), manifest: manifestEvidence, expected: manifestBin } });
+    if (!fs.existsSync(manifestBin)) return finish({ ok: false, error: 'BINARY_NOT_PINNED', evidence: { ...(baseEvidence as any), manifest: manifestEvidence } });
+    bin = manifestBin;
+  }
+  if (!bin || !path.isAbsolute(bin) || !fs.existsSync(bin)) return finish({ ok: false, error: 'BINARY_NOT_PINNED', evidence: baseEvidence });
 
   const timeoutMs = Math.max(1_000, Math.min(opts.timeoutMs ?? payload.timeoutMs, 600_000));
   const maxOutputBytes = Math.max(1, Math.min(opts.maxOutputBytes ?? payload.maxOutputBytes, 500 * 1024 * 1024));
@@ -212,6 +251,8 @@ export async function runHyperframesRender(input: unknown, opts: HyperframesRunt
       return finish({ ok: false, error: `SANDBOX_UNAVAILABLE:${String(e?.code ?? e?.message ?? e)}`, evidence: baseEvidence });
     }
   }
+  // Manifest-pinned browser/ffmpeg paths (only when absolute) for child env.
+  execEnv = { ...execEnv, ...pinnedRuntimeEnv(verifiedManifest) };
 
   const r = await runMonitoredProcess(execCmd, execArgs, { cwd: root, timeoutMs, heartbeatMs, spawnImpl: opts.spawnImpl ?? spawn, env: execEnv, isStopRequested: opts.isStopRequested, checkKillSwitchActive: opts.checkKillSwitchActive, isLeaseValid: opts.isLeaseValid, onHeartbeat: opts.onHeartbeat, getBudgetDecision: opts.getBudgetDecision });
   const evidence: any = { ...baseEvidence, args: args.map((a) => (a === inputAbs ? '<input-html>' : a === tmpAbs ? '<tmp-output>' : a)), finishedAt: new Date().toISOString(), exitCode: r.code, signal: r.signal, timedOut: r.timedOut, stopRequested: r.aborted === 'STOP_REQUESTED', killSwitchActive: r.aborted === 'KILL_SWITCH_ACTIVE', leaseLost: r.aborted === 'LEASE_LOST', stdoutTail: r.stdout, stderrTail: r.stderr };
@@ -228,9 +269,14 @@ export async function runHyperframesRender(input: unknown, opts: HyperframesRunt
   if (!st || !st.isFile() || st.size <= 0) { await rm(tmpAbs, { force: true }).catch(() => undefined); return { ok: false, error: 'RENDER_NO_OUTPUT', evidence: { ...evidence, manifest: manifestEvidence } }; }
   if (st.size > maxOutputBytes) { await rm(tmpAbs, { force: true }).catch(() => undefined); return { ok: false, error: 'OUTPUT_TOO_LARGE', evidence: { ...evidence, manifest: manifestEvidence } }; }
 
-  // Quality gate: ffprobe validation before finalization (fail-closed when ffprobePath configured)
+  // Quality gate: ffprobe validation before finalization (fail-closed in verified/production mode)
   let quality: Record<string, unknown> | undefined;
-  const ffprobeBin = opts.ffprobePath ?? (opts.allowedBinaries?.ffprobe);
+  const ffprobeBin = opts.ffprobePath ?? (opts.allowedBinaries?.ffprobe) ?? (verifiedManifest?.binaries?.ffprobe?.path ?? undefined);
+  const requireFfprobe = opts.requireFfprobe ?? requireManifest;
+  if (!ffprobeBin && requireFfprobe) {
+    await rm(tmpAbs, { force: true }).catch(() => undefined);
+    return { ok: false, error: 'QUALITY_GATE_FFPROBE_REQUIRED', evidence: { ...evidence, manifest: manifestEvidence, releaseIntent: 'NOT_RELEASED' } };
+  }
   if (ffprobeBin) {
     try {
       const meta = probeMp4(tmpAbs, { ffprobePath: ffprobeBin });

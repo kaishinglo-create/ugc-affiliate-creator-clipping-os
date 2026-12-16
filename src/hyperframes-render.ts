@@ -97,6 +97,8 @@ export async function executeHyperframesRenderJob(workspaceId: string, job: any,
       requiredManifestBinaries: required,
       ffprobePath: manifest.binaries.ffprobe?.path ?? undefined,
       enforceSandbox: true,
+      requireManifest: true,
+      requireFfprobe: true,
     });
 
     if (!result.ok) {

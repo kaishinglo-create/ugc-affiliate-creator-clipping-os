@@ -48,7 +48,7 @@ describe('HF-02 hyperframes runtime (hardened)', () => {
     timeoutMs: 5000,
     maxOutputBytes: 1024 * 1024,
   };
-  const gov = () => ({ isStopRequested: () => false, checkKillSwitchActive: () => false, isLeaseValid: () => true, onHeartbeat: () => undefined });
+  const gov = () => ({ isStopRequested: () => false, checkKillSwitchActive: () => false, isLeaseValid: () => true, onHeartbeat: () => undefined, getBudgetDecision: () => ({ allowed: true }), allowedBinaries: { hyperframes: process.execPath }, requireManifest: false, requireFfprobe: false });
 
   it('validates payload schema (no remote/invalid names)', () => {
     expect(hyperframesRenderPayloadSchema.safeParse(basePayload).success).toBe(true);
@@ -60,6 +60,14 @@ describe('HF-02 hyperframes runtime (hardened)', () => {
     const res = await runHyperframesRender(basePayload, { jobId: 'job1', leaseId: 'lease1', workspaceRoot: root, spawnImpl } as any);
     expect(res.ok).toBe(false);
     expect(String(res.error)).toContain('GOVERNANCE_CALLBACK_REQUIRED');
+    expect(calls.length).toBe(0);
+  });
+
+  it('fails closed by default when manifest is missing (production path)', async () => {
+    const { spawnImpl, calls } = makeSpawn({ createOutput: true });
+    const res = await runHyperframesRender(basePayload, { jobId: 'job1', leaseId: 'lease1', workspaceRoot: root, spawnImpl, isStopRequested: () => false, checkKillSwitchActive: () => false, isLeaseValid: () => true, onHeartbeat: () => undefined, getBudgetDecision: () => ({ allowed: true }), enforceSandbox: false } as any);
+    expect(res.ok).toBe(false);
+    expect(String(res.error)).toContain('RUNTIME_MANIFEST_REQUIRED');
     expect(calls.length).toBe(0);
   });
 
