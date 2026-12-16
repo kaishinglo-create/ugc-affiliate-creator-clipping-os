@@ -31,6 +31,8 @@ import {
   summarizePayouts,
 } from './affiliate.js';
 import { getBrowserGateway, resolveBrowserActorFromBody, validateBrowserUrl } from './browser-gateway.js';
+import { createAgnesVideoServiceFromEnv } from './agnes-video-service.js';
+import { assertStopClear } from './stop-gate.js';
 import { newSpan, trace } from './qa-trace.js';
 import {
   listProviders as listApiIntegrations,
@@ -5479,6 +5481,195 @@ app.delete('/api/api-integrations/:provider', { config: { rateLimit: { max: 20, 
   if (!result) return reply.code(404).send({ error: 'UNKNOWN_PROVIDER' });
   return { provider: result.key, connection: result.connection };
 });
+
+// AI Video Studio (Agnes adapter foundation; real service optional/configured)
+  const agnes = createAgnesVideoServiceFromEnv(process.env);
+
+  app.get('/api/studio/agnes/status', async (req, reply) => {
+    const ctx = await requireAuthWorkspace(req, reply);
+    if (!ctx) return;
+    return agnes.health();
+  });
+
+  app.get('/api/studio/agnes/tasks', async (req, reply) => {
+    const ctx = await requireAuthWorkspace(req, reply);
+    if (!ctx) return;
+    if (!agnes.isConfigured()) return reply.code(503).send({ error: 'AGNES_NOT_CONFIGURED' });
+    try {
+      const tasks = await agnes.listTasks();
+      return { tasks };
+    } catch (err: any) {
+      return reply.code(502).send({ error: 'AGNES_UPSTREAM_ERROR', detail: redactText(String(err?.message ?? err)) });
+    }
+  });
+
+  app.get('/api/studio/agnes/tasks/:id', async (req, reply) => {
+    const ctx = await requireAuthWorkspace(req, reply);
+    if (!ctx) return;
+    if (!agnes.isConfigured()) return reply.code(503).send({ error: 'AGNES_NOT_CONFIGURED' });
+    try {
+      const task = await agnes.getTask((req.params as any)?.id);
+      return { task };
+    } catch (err: any) {
+      return reply.code(502).send({ error: 'AGNES_UPSTREAM_ERROR', detail: redactText(String(err?.message ?? err)) });
+    }
+  });
+
+  app.post('/api/studio/agnes/tasks', { config: { rateLimit: { max: 10, timeWindow: '1 minute' } } }, async (req, reply) => {
+    const ctx = await requireAuthWorkspace(req, reply);
+    if (!ctx || !requireOperatorRole(ctx, reply)) return;
+    if (!agnes.isConfigured()) return reply.code(503).send({ error: 'AGNES_NOT_CONFIGURED' });
+    try {
+      assertStopClear(ctx.workspaceId);
+    } catch (err: any) {
+      return reply.code(409).send({ error: err?.message ?? 'STOP_ACTIVE' });
+    }
+    const { isKillSwitchActive } = await import('../lib/security.js');
+    const killSwitchActive = await withWorkspaceTransaction(ctx.workspaceId, (tx: any) => isKillSwitchActive(ctx.workspaceId, tx));
+    if (killSwitchActive) return reply.code(409).send({ error: 'KILL_SWITCH_ACTIVE' });
+    try {
+      const task = await agnes.createTask((req.body ?? {}) as any);
+      await writeAuditEvent({
+        workspaceId: ctx.workspaceId,
+        userId: ctx.userId,
+        actor: `user:${ctx.userId}`,
+        type: 'studio.agnes.task.create',
+        data: { entityType: 'agnes_task', entityId: task.id || null, kind: (req.body as any)?.kind ?? null, status: task.status },
+      }).catch(() => {});
+      reply.code(201).send({ task });
+      return;
+    } catch (err: any) {
+      if (err?.name === 'ZodError') return reply.code(400).send({ error: 'INVALID_INPUT', issues: err.issues });
+      return reply.code(502).send({ error: 'AGNES_UPSTREAM_ERROR', detail: redactText(String(err?.message ?? err)) });
+    }
+  });
+
+  // Minimal persistent project state for Agnes studio (workspace-scoped).
+  app.get('/api/studio/agnes/projects', async (req, reply) => {
+    const ctx = await requireAuthWorkspace(req, reply);
+    if (!ctx) return;
+    const projects = await withWorkspaceTransaction(ctx.workspaceId, async (tx) =>
+      (tx as any).videoProject.findMany({ where: { workspaceId: ctx.workspaceId }, orderBy: { updatedAt: 'desc' }, take: 50, include: { _count: { select: { scenes: true, jobs: true } } } }),
+    );
+    return { projects };
+  });
+
+  app.post('/api/studio/agnes/projects', async (req, reply) => {
+    const ctx = await requireAuthWorkspace(req, reply);
+    if (!ctx || !requireOperatorRole(ctx, reply)) return;
+    const body = (req.body ?? {}) as any;
+    const name = String(body.name ?? '').trim().slice(0, 200) || 'Untitled Video Project';
+    const brief = typeof body.brief === 'string' ? body.brief.slice(0, 20000) : null;
+    const project = await withWorkspaceTransaction(ctx.workspaceId, async (tx) =>
+      (tx as any).videoProject.create({ data: { workspaceId: ctx.workspaceId, name, brief, status: 'draft', createdBy: ctx.userId, meta: body.meta ?? null } }),
+    );
+    await writeAuditEvent({ workspaceId: ctx.workspaceId, userId: ctx.userId, actor: `user:${ctx.userId}`, type: 'studio.agnes.project.create', data: { entityType: 'video_project', entityId: project.id } }).catch(() => {});
+    return reply.code(201).send({ project });
+  });
+
+  app.get('/api/studio/agnes/projects/:id', async (req, reply) => {
+    const ctx = await requireAuthWorkspace(req, reply);
+    if (!ctx) return;
+    const id = String((req.params as any)?.id ?? '');
+    const project = await withWorkspaceTransaction(ctx.workspaceId, async (tx) =>
+      (tx as any).videoProject.findFirst({ where: { id, workspaceId: ctx.workspaceId }, include: { scenes: { orderBy: { order: 'asc' } }, jobs: { orderBy: { createdAt: 'desc' }, take: 20 } } }),
+    );
+    if (!project) return reply.code(404).send({ error: 'NOT_FOUND' });
+    return { project };
+  });
+
+  app.put('/api/studio/agnes/projects/:id', async (req, reply) => {
+    const ctx = await requireAuthWorkspace(req, reply);
+    if (!ctx || !requireOperatorRole(ctx, reply)) return;
+    const id = String((req.params as any)?.id ?? '');
+    const body = (req.body ?? {}) as any;
+    const data: any = {};
+    if (typeof body.name === 'string') data.name = body.name.trim().slice(0, 200) || 'Untitled Video Project';
+    if (typeof body.brief === 'string') data.brief = body.brief.slice(0, 20000);
+    if (typeof body.status === 'string') data.status = body.status.slice(0, 40);
+    if (body.meta !== undefined) data.meta = body.meta;
+    const project = await withWorkspaceTransaction(ctx.workspaceId, async (tx) => {
+      const existing = await (tx as any).videoProject.findFirst({ where: { id, workspaceId: ctx.workspaceId } });
+      if (!existing) return null;
+      return (tx as any).videoProject.update({ where: { id }, data });
+    });
+    if (!project) return reply.code(404).send({ error: 'NOT_FOUND' });
+    return { project };
+  });
+
+  // Import a completed Agnes task result into workspace media store (idempotent/deduped).
+  app.post('/api/studio/agnes/tasks/:id/import', { config: { rateLimit: { max: 10, timeWindow: '1 minute' } } }, async (req, reply) => {
+    const ctx = await requireAuthWorkspace(req, reply);
+    if (!ctx || !requireOperatorRole(ctx, reply)) return;
+    if (!agnes.isConfigured()) return reply.code(503).send({ error: 'AGNES_NOT_CONFIGURED' });
+    try { assertStopClear(ctx.workspaceId); } catch (err: any) { return reply.code(409).send({ error: err?.message ?? 'STOP_ACTIVE' }); }
+    const taskId = String((req.params as any)?.id ?? '').trim();
+    if (!taskId) return reply.code(400).send({ error: 'INVALID_INPUT' });
+    try {
+      const task = await agnes.getTask(taskId);
+      const status = String((task as any)?.status ?? '').toLowerCase();
+      // Agnes exposes final video via /api/video/{task_id}; only import when task looks completed.
+      const completed = ['completed', 'done', 'success', 'succeeded', 'finished'].includes(status);
+      if (!completed) {
+        return reply.code(409).send({ error: 'TASK_NOT_COMPLETED', status: (task as any)?.status ?? null });
+      }
+      const baseUrl = (process.env.AGNES_BASE_URL ?? '').trim().replace(/\/$/, '');
+      const resultUrl = `${baseUrl}/api/video/${encodeURIComponent(taskId)}`;
+      const { downloadAgnesResultToWorkspace } = await import('./agnes-media.js');
+      const media = await downloadAgnesResultToWorkspace({ workspaceId: ctx.workspaceId, url: resultUrl, allowedBaseUrl: baseUrl, taskId });
+      const now = new Date().toISOString();
+      const record = await withWorkspaceTransaction(ctx.workspaceId, async (tx) => {
+        const existing = await (tx as any).generationJob.findFirst({
+          where: { workspaceId: ctx.workspaceId, provider: 'agnes', externalId: taskId, status: 'imported' },
+          orderBy: { updatedAt: 'desc' },
+        });
+        if (existing && (existing.output as any)?.sha256 === media.sha256) return { job: existing, deduped: true };
+        const job = await (tx as any).generationJob.create({
+          data: {
+            workspaceId: ctx.workspaceId,
+            provider: 'agnes',
+            kind: String((task as any)?.type ?? (task as any)?.kind ?? 'video'),
+            status: 'imported',
+            externalId: taskId,
+            prompt: typeof (task as any)?.prompt === 'string' ? (task as any).prompt : null,
+            input: { taskId, source: 'agnes' },
+            output: { mediaName: media.name, bytes: media.bytes, contentType: media.contentType, sha256: media.sha256, importedAt: now, agnesStatus: (task as any)?.status ?? null },
+            createdBy: ctx.userId,
+          },
+        });
+        // Best-effort AssetVersion record for existing media library compatibility.
+        try {
+          await (tx as any).assetVersion.create({
+            data: {
+              workspaceId: ctx.workspaceId,
+              title: `Agnes ${taskId}`,
+              version: 1,
+              type: 'video',
+              url: `/api/media/files/${encodeURIComponent(media.name)}`,
+              status: 'ready',
+            },
+          });
+        } catch { /* optional */ }
+        return { job, deduped: false };
+      });
+      await writeAuditEvent({
+        workspaceId: ctx.workspaceId, userId: ctx.userId, actor: `user:${ctx.userId}`,
+        type: 'studio.agnes.task.import',
+        data: { entityType: 'agnes_task', entityId: taskId, mediaName: media.name, sha256: media.sha256, deduped: record.deduped },
+      }).catch(() => {});
+      return {
+        task: { id: taskId, status: (task as any)?.status ?? null },
+        media: { name: media.name, bytes: media.bytes, contentType: media.contentType, sha256: media.sha256, url: `/api/media/files/${encodeURIComponent(media.name)}` },
+        job: record.job,
+        deduped: record.deduped || media.reused,
+      };
+    } catch (err: any) {
+      const msg = redactText(String(err?.message ?? err));
+      if (String(err?.code) === 'AGNES_ORIGIN_NOT_ALLOWED' || String(err?.code) === 'UNSAFE_HOST') return reply.code(400).send({ error: 'UNSAFE_MEDIA_URL' });
+      if (String(err?.message ?? '').startsWith('DOWNLOAD_FAILED_')) return reply.code(502).send({ error: 'AGNES_RESULT_DOWNLOAD_FAILED', detail: msg });
+      return reply.code(502).send({ error: 'AGNES_UPSTREAM_ERROR', detail: msg });
+    }
+  });
 
 export async function buildServer() {
   await app.ready();
