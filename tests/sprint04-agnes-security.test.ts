@@ -4,12 +4,14 @@ import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, describe, expect, it, vi } from 'vitest';
-import { buildServer } from '../src/index.js';
 import { prisma } from '../lib/db.js';
 
-// AGNES_BASE_URL is set by the runner to a closed loopback port (127.0.0.1:9):
-// the service counts as "configured", but STOP/schema rejections must happen
-// before any upstream call, so no network traffic occurs in this suite.
+// Must be set BEFORE the first import of src/index.ts (agnes service is
+// constructed from env at module load). Closed loopback port: no traffic.
+vi.stubEnv('AGNES_BASE_URL', 'http://127.0.0.1:9');
+const { buildServer } = await import('../src/index.js');
+
+// STOP/schema rejections must happen before any upstream call, so no network traffic occurs.
 
 const workspaceIds: string[] = [];
 let app: any;
