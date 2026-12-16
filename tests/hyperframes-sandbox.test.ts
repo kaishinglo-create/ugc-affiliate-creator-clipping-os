@@ -57,6 +57,22 @@ describe('HF-02 sandbox (bwrap+prlimit)', () => {
     const joined = cmd.args.join('\n');
     expect(joined).toContain(`--ro-bind\n${inputFile}\n${inputFile}`);
     expect(joined).not.toContain(`--ro-bind\n${root}\n${root}`);
+    // Free-only opt-out envs must be present in both env object and bwrap --setenv args.
+    const optOuts: Record<string, string> = {
+      HYPERFRAMES_NO_TELEMETRY: '1',
+      DO_NOT_TRACK: '1',
+      HYPERFRAMES_NO_UPDATE_CHECK: '1',
+      HYPERFRAMES_NO_AUTO_INSTALL: '1',
+      HYPERFRAMES_SKIP_SKILLS: '1',
+      HYPERFRAMES_NO_OPTIONAL_INSTALL: '1',
+    };
+    for (const [k, v] of Object.entries(optOuts)) {
+      expect(cmd.env[k]).toBe(v);
+      const idx = cmd.args.indexOf(k);
+      expect(idx).toBeGreaterThan(0);
+      expect(cmd.args[idx - 1]).toBe('--setenv');
+      expect(cmd.args[idx + 1]).toBe(v);
+    }
   });
 
   it('rejects output/home/tmp outside workspace root', () => {

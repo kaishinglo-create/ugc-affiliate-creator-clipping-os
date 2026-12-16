@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { HYPERFRAMES_OPT_OUT_ENV } from './hyperframes-freeonly-guard.js';
 
 export type SandboxPolicy = {
   workspaceRoot: string; // realpath
@@ -109,6 +110,7 @@ export function buildSandboxedCommand(innerCmd: string, innerArgs: string[], pol
   bwrapArgs.push('--setenv', 'TEMP', tmpDir);
   bwrapArgs.push('--setenv', 'PATH', '/usr/bin:/bin');
   bwrapArgs.push('--setenv', 'NODE_ENV', 'production');
+  for (const [k, v] of Object.entries(HYPERFRAMES_OPT_OUT_ENV)) bwrapArgs.push('--setenv', k, v);
   bwrapArgs.push('--');
 
   // prlimit enforces cpu/as/nproc/fsize; applies to wrapped command
@@ -122,6 +124,6 @@ export function buildSandboxedCommand(innerCmd: string, innerArgs: string[], pol
   return {
     cmd: prlimit,
     args: [...prlimitArgs, '--', bwrap, ...bwrapArgs, innerCmd, ...innerArgs],
-    env: { PATH: '/usr/bin:/bin', HOME: homeDir, TMPDIR: tmpDir, TMP: tmpDir, TEMP: tmpDir, NODE_ENV: 'production' },
+    env: { PATH: '/usr/bin:/bin', HOME: homeDir, TMPDIR: tmpDir, TMP: tmpDir, TEMP: tmpDir, NODE_ENV: 'production', ...HYPERFRAMES_OPT_OUT_ENV },
   };
 }

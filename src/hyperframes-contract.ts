@@ -49,8 +49,10 @@ export type HyperframesRenderResult = {
 };
 
 export function buildHyperframesCommand(payload: HyperframesRenderPayload, outAbs: string): { cmd: string; args: string[] } {
-  // No shell. Args are fixed/validated; binary is configurable but command name is explicit.
-  const cmd = process.env.HYPERFRAMES_BIN || 'hyperframes';
+  // No shell. Args are fixed/validated; cmd is a fixed placeholder that the runtime
+  // must resolve to a pinned absolute binary (fail-closed BINARY_NOT_PINNED otherwise).
+  // HYPERFRAMES_BIN env override is intentionally NOT consulted.
+  const cmd = 'hyperframes';
   const args = [
     'render',
     payload.inputHtmlPath,
