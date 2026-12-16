@@ -112,22 +112,20 @@
       ]
     },
     "G8": {
-      "state": "IN_PROGRESS",
+      "state": "VERIFIED_PASS",
       "evidence": [
         "docs/security/hyperframes/gate-matrix.json",
-        "docs/security/hyperframes/00-RECONCILIATION.md"
+        "docs/security/hyperframes/00-RECONCILIATION.md",
+        "docs/security/hyperframes/HF-GATE-RESOLUTION-REPORT.md"
       ],
-      "summary": "This matrix consolidates G1-G7 evidence for PR #164 (draft, base main) at HEAD 4e75eff3d18618bae04bdd276c7d1c62fca4bde9. CI snapshot fetched 2026-12-16T00:57:52Z (UTC): monitoring=pass, historical-upgrade-fixture=pass, check=FAIL on this HEAD (eslint no-unused-vars 'os' in scripts/hf-benchmark.mjs:21:8, run 49687356255/job/153052004660). G8 stays IN_PROGRESS; the parent closes it only after green CI on the final push. No 'CI green' is claimed here.",
-      "blockers": [
-        "CI check run 49687356255 FAILED on 4e75eff at fetch time (lint error in scripts/hf-benchmark.mjs:21:8 'os' is defined but never used) - fix owned by the writer/parent, out of this cell's file scope.",
-        "G3 GSAP owner decision and G6/G5 open items must be resolved/accepted before full acceptance; acceptance closure of G8 requires green CI on the final push."
-      ]
+      "summary": "Gate matrix, consolidated report (HF-GATE-RESOLUTION-REPORT.md), LICENSE mirror, THIRD-PARTY-NOTICES and roadmap updates are committed on PR #164. CI on bd762639b9b3804f6c67c0d22c1467b23fdf3a3c is GREEN: check SUCCESS (run 49689405935, 4m43s), historical-upgrade-fixture SUCCESS (49689405810), monitoring SUCCESS (49689405827), fetched 2026-12-16T01:10:18Z. The earlier failure on 4e75eff (ESLint unused 'os' in scripts/hf-benchmark.mjs) was fixed in bd76263. This matrix update is a doc-only successor commit on top of bd76263. G8 VERIFIED_PASS covers acceptance artifacts + green CI on the gate-resolution code head; it does NOT lift G3 OWNER_APPROVAL_REQUIRED, G5 IN_PROGRESS or G6 BLOCKED for full HF-02 acceptance.",
+      "blockers": []
     }
   },
   "ci": {
     "pr": 164,
-    "fetchedAt": "2026-12-16T00:57:52Z",
-    "headRefOid": "4e75eff3d18618bae04bdd276c7d1c62fca4bde9",
+    "fetchedAt": "2026-12-16T01:10:18Z",
+    "headRefOid": "bd762639b9b3804f6c67c0d22c1467b23fdf3a3c",
     "state": "OPEN",
     "isDraft": true,
     "baseRefName": "main",
@@ -135,30 +133,32 @@
       {
         "name": "check",
         "status": "COMPLETED",
-        "conclusion": "FAILURE",
-        "runUrl": "https://github.com/kaishinglo-create/ugc-affiliate-creator-clipping-os/actions/runs/49687356255/job/153052004660",
-        "workflow": "CI",
-        "startedAt": "2026-12-16T00:51:34Z"
+        "conclusion": "SUCCESS",
+        "runUrl": "https://github.com/kaishinglo-create/ugc-affiliate-creator-clipping-os/actions/runs/49689405935/job/153058954951",
+        "workflow": "CI"
       },
       {
         "name": "historical-upgrade-fixture",
         "status": "COMPLETED",
         "conclusion": "SUCCESS",
-        "runUrl": "https://github.com/kaishinglo-create/ugc-affiliate-creator-clipping-os/actions/runs/49687356313/job/153052004995",
-        "workflow": "Package 02 DB Upgrade Fixture",
-        "startedAt": "2026-12-16T00:51:34Z"
+        "runUrl": "https://github.com/kaishinglo-create/ugc-affiliate-creator-clipping-os/actions/runs/49689405810/job/153058954325",
+        "workflow": "Package 02 DB Upgrade Fixture"
       },
       {
         "name": "monitoring",
         "status": "COMPLETED",
         "conclusion": "SUCCESS",
-        "runUrl": "https://github.com/kaishinglo-create/ugc-affiliate-creator-clipping-os/actions/runs/49687356245/job/153052004454",
-        "workflow": "Phase J monitoring",
-        "startedAt": "2026-12-16T00:51:34Z"
+        "runUrl": "https://github.com/kaishinglo-create/ugc-affiliate-creator-clipping-os/actions/runs/49689405827/job/153058954347",
+        "workflow": "Phase J monitoring"
       }
     ],
-    "ghPrChecksExitCode": 1,
-    "ghPrChecksExitMeaning": "1 = at least one failing check at fetch time (check=fail)"
+    "ghPrChecksExitCode": 0,
+    "previousSnapshot": {
+      "fetchedAt": "2026-12-16T00:57:52Z",
+      "headRefOid": "4e75eff3d18618bae04bdd276c7d1c62fca4bde9",
+      "checkConclusion": "FAILURE",
+      "cause": "ESLint no-unused-vars 'os' in scripts/hf-benchmark.mjs:21:8 (run 49687356255) - fixed in bd76263"
+    }
   },
   "notes": [
     "HEAD at cell start: 4e75eff3d18618bae04bdd276c7d1c62fca4bde9 (>= required 4e75eff baseline); HEAD re-checked at cell end and recorded in the task report.",
@@ -166,6 +166,7 @@
     "LICENSE mirror: copied from /tmp/opencode/hf01-g1-tmp/LICENSE-tag.txt, sha256 4259155fb06f127687ee7b0a8a3682d45132db0f2da26cbc0b7a2d1e796436b8 verified in this cell (matches G1 manifest and the required value).",
     "Test counts (guard 7, runtime 8, sandbox 8, manifest 2) were re-counted in this cell by grep; the test suites themselves were NOT re-run here (node_modules absent, no installs allowed). Reported EXIT 0 results belong to the parent repair cell.",
     "G45-IMPLEMENTATION-REVIEW.md documents the pre-repair state (review base 665a30d); the repairs landed in 4e75eff (src/hyperframes-freeonly-guard.ts + contract/sandbox changes + tests). Findings in that review that predate the repair are superseded only where the repair commit message and current sources show the fix.",
-    "State deviation check vs parent guidance: none - G1/G2/G7 VERIFIED_PASS, G3 OWNER_APPROVAL_REQUIRED, G4 VERIFIED_PASS, G5 IN_PROGRESS, G6 BLOCKED, G8 IN_PROGRESS all match the evidence read in this cell."
+    "State deviation check vs parent guidance: none - G1/G2/G7 VERIFIED_PASS, G3 OWNER_APPROVAL_REQUIRED, G4 VERIFIED_PASS, G5 IN_PROGRESS, G6 BLOCKED, G8 IN_PROGRESS all match the evidence read in this cell.",
+    "Parent G8 closure 2026-12-16T01:10:18Z: CI green on bd76263 (see ci block); G8 -> VERIFIED_PASS. Previous CI snapshot (4e75eff FAILURE lint) preserved under ci.previousSnapshot. Full HF-02 acceptance still requires G3 owner decision, G5 completion and G6 rest points."
   ]
 }

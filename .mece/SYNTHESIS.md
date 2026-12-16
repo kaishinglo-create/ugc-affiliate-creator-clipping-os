@@ -55,8 +55,9 @@ Parent-Commits nur mit expliziten Pfadlisten.
 - **G5 IN_PROGRESS** — Sandbox/STOP-Kette implementiert+getestet; E2E-Runtime-Probe ausstehend
   (G6-Blocker), Budget-Caller-Stub (`allowed:true`) muss durch echte Budgetentscheidung ersetzt werden.
 - **G6 BLOCKED** — 8/9 Profile Direkt-CLI belegt; `1080x1920/30s`, Paralleltest, Runtime-Probe fehlen.
-- **G8 IN_PROGRESS** — Matrix/Roadmap/Report erstellt; Abschluss erst mit grüner CI `check` auf
-  dem finalen Head (Parent verifiziert nach Push; Matrix-CI-Snapshot wird dann aktualisiert).
+- **G8 VERIFIED_PASS** — Matrix/Roadmap/Report erstellt; CI auf `bd76263` grün
+  (check 49689405935, fixture 49689405810, monitoring 49689405827); Matrix-CI-Snapshot
+  aktualisiert. G8-„PASS" hebt G3/G5/G6 nicht auf.
 
 ## Governance
 
@@ -67,6 +68,6 @@ HF-02-Gesamtabnahme erst nach G3-Entscheid + G6-Resten + G5-Abschluss + grüner 
 
 ## Nächste Aktion
 
-Parent: Push (Lint-Fix + G8 + Report) → CI auf PR #164 prüfen → bei Grün G8-Matrix-CI-Snapshot
-aktualisieren und G8 auf VERIFIED_PASS heben (Folge-Commit). Owner: GSAP-Option A–D entscheiden.
+Parent: Lint-Fix + G8 + Report gepusht (`bd76263`), CI grün verifiziert, Matrix-Snapshot +
+G8-Status im Folgecommit aktualisiert. Owner: GSAP-Option A–D entscheiden.
 Danach G6-Reste + Budget-Verdrahtung + Binary-Provisionierung ins Writer-Manifest.

@@ -19,10 +19,10 @@
 | G5 Sandbox/STOP | **IN_PROGRESS** | `src/hyperframes-runtime.ts`, `src/hyperframes-sandbox.ts`, `G45-IMPLEMENTATION-REVIEW.md`, `G6-BENCHMARK.md` (Probe fehlt) |
 | G6 Hardware Benchmark | **BLOCKED** | `G6-BENCHMARK.md`, `g6-benchmark-results.json`, `scripts/hf-benchmark.mjs` |
 | G7 Final Security Refresh | **VERIFIED_PASS** | `G7-SECURITY-REFRESH.md`, `g7-osv-refresh.json`, `hyperframes-0.10.46.sbom.cdx.final.json` |
-| G8 Acceptance | **IN_PROGRESS** | `gate-matrix.json`, `00-RECONCILIATION.md`, Roadmap-Dateien; CI-Snapshot im Matrix-Stand |
+| G8 Acceptance | **VERIFIED_PASS** | `gate-matrix.json`, `00-RECONCILIATION.md`, Roadmap-Dateien; CI grün auf `bd76263` (s. §9) |
 
-**HF-02 ist damit NICHT vollständig abgenommen.** Erfüllte Gates: G1, G2, G4, G7.
-Offen: G3 (Owner-Entscheidung GSAP), G5 (E2E-Probe + echter Budget-Anschluss), G6 (3 Punkte), G8 (formaler Abschluss nach grüner CI auf dem finalen Push).
+**HF-02 ist damit NICHT vollständig abgenommen.** Erfüllte Gates: G1, G2, G4, G7, G8.
+Offen: G3 (Owner-Entscheidung GSAP), G5 (E2E-Probe + echter Budget-Anschluss), G6 (3 Punkte).
 
 ## 2. Task 00 — Reconciliation (`00-RECONCILIATION.md`)
 
@@ -79,11 +79,11 @@ Direkt-CLI-Baseline auf Intel Celeron N3350 (2 Kerne, 6.4 GiB, ~0.45 GiB availab
 - **Advisories:** OSV-Refresh (s. §4) + isoliertes `npm audit --json` = 0/0/0/0/0/0 (127 Deps).
 - **Prüfsummen:** Tarball (SHA256+SHA1+Bytes+Registry-integrity), Audit-Lock, SBOMs, npm-audit-JSON sowie Binaries Node/bwrap/prlimit/ffmpeg/ffprobe/chromium gegen Writer-Manifest — **alle YES**. HyperFrames-Binary im Writer-Manifest weiterhin `MISSING_BLOCKED` (G6-Provisionierung extern unter `/tmp`, sha256 `b30fac20…ef50` dokumentiert) — Provisionierung ins Manifest ist HF-02-Aufgabe, kein G7-Fehler.
 
-## 9. G8 — Acceptance, CI, Roadmap (IN_PROGRESS zum Matrix-Zeitpunkt)
+## 9. G8 — Acceptance, CI, Roadmap (VERIFIED_PASS nach grüner CI auf `bd76263`)
 
 - **Matrix:** `gate-matrix.json` (States nur aus der erlaubten Menge; 27 Evidence-Pfade existenzgeprüft, 0 fehlend; SHA256 `09265527…94093`).
 - **Roadmap:** `MASTER_ROADMAP.md`, `PROGRESS.json` (JSON-validiert), `docs/autonomous-build/STATE.md` auf den Gate-Stand aktualisiert (HF-01 PASS-WITH-CONDITIONS akzeptiert, Artefakt gepinnt, G1/G2/G4/G7 VERIFIED, G3 Owner-Entscheid, G5 IN_PROGRESS, G6 BLOCKED partiell, PR #164 Draft).
-- **CI:** Auf HEAD `4e75eff` rot nur wegen ESLint `no-unused-vars` (`os`) in `scripts/hf-benchmark.mjs:21` — in diesem Commit behoben. Übrige Checks (`historical-upgrade-fixture`, `monitoring`) grün. Der finale CI-Stand dieses Pushes wird im PR #164-Kommentar nachgezogen; G8 wird erst mit grünem `check` auf dem finalen Head als `VERIFIED_PASS` geschlossen (Matrix-Feld `ci` trägt den Snapshot-Zeitpunkt).
+- **CI:** Auf HEAD `4e75eff` rot nur wegen ESLint `no-unused-vars` (`os`) in `scripts/hf-benchmark.mjs:21` — in `bd76263` behoben. **CI auf `bd76263` grün** (Abruf 2026-12-16T01:10Z): `check` SUCCESS (Run 49689405935, 4m43s), `historical-upgrade-fixture` SUCCESS (49689405810), `monitoring` SUCCESS (49689405827). Die Gate-Matrix wurde danach mit diesem CI-Snapshot aktualisiert und G8 auf `VERIFIED_PASS` gehoben (doc-only Folgecommit; Vor-Snapshot unter `ci.previousSnapshot` erhalten).
 
 ## 10. Governance-Einhaltung
 
