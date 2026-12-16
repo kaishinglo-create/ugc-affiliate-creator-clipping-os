@@ -1367,3 +1367,66 @@ model MediaReservation {
   @@unique([workspaceId, idempotencyKey])
   @@index([workspaceId, status])
 }
+
+model VideoProject {
+  id          String   @id @default(cuid())
+  workspaceId String
+  campaignId  String?
+  productId   String?
+  name        String
+  brief       String?
+  status      String   @default("draft")
+  meta        Json?
+  createdBy   String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  scenes      VideoScene[]
+  jobs        GenerationJob[]
+
+  @@index([workspaceId, createdAt])
+  @@index([workspaceId, campaignId])
+}
+
+model VideoScene {
+  id          String   @id @default(cuid())
+  workspaceId String
+  projectId   String
+  order       Int      @default(0)
+  kind        String   @default("scene")
+  prompt      String?
+  script      String?
+  status      String   @default("draft")
+  meta        Json?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  project     VideoProject @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  jobs        GenerationJob[]
+
+  @@index([workspaceId, projectId])
+}
+
+model GenerationJob {
+  id            String   @id @default(cuid())
+  workspaceId   String
+  projectId     String?
+  sceneId       String?
+  provider      String   @default("agnes")
+  kind          String
+  status        String   @default("queued")
+  externalId    String?
+  prompt        String?
+  input         Json?
+  output        Json?
+  error         String?
+  idempotencyKey String?
+  createdBy     String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  project       VideoProject? @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  scene         VideoScene?   @relation(fields: [sceneId], references: [id], onDelete: SetNull)
+
+  @@unique([workspaceId, idempotencyKey])
+  @@index([workspaceId, status])
+  @@index([workspaceId, projectId])
+  @@index([workspaceId, externalId])
+}
