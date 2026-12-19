@@ -5,5 +5,20 @@
   "mergeCommit": "4a19bed0f1d85eb392c002222868ce0caf062b26",
   "finalCiRun": 45909401512,
   "finalCiStatus": "success",
-  "finalPrState": "OPEN_MERGEABLE_CLEAN"
+  "finalPrState": "OPEN_MERGEABLE_CLEAN",
+  "auditReconciliation": {
+    "auditId": "FULL_SYSTEM_AUDIT_2026-12-12",
+    "capturedUtc": "2026-12-12T10:23:54Z",
+    "branchObserved": "feature/dashboard-pixel-perfect-reference",
+    "headObserved": "5e8f8a40f8762f2e4160d148aabaa8f57f7bca0f",
+    "overall": "PARTIAL_NO_GO",
+    "notes": [
+      "Local dirty worktree (43 modified, 161 untracked).",
+      "Typecheck FAIL: src/remotion-adapters.ts priority not in schema.",
+      "Remotion targeted tests PASS 16/16.",
+      "Controller validate PASS (133 tasks).",
+      "GitHub run 48412379280 failed Extended browser acceptance."
+    ],
+    "reportDir": "docs/audit/FULL_SYSTEM_AUDIT_2026-12-12"
+  }
 }

@@ -1,0 +1,889 @@
+{
+  "generatedAt": "2026-12-13",
+  "count": 49,
+  "agents": [
+    {
+      "file": ".opencode/agents/affiliate-business.md",
+      "description": "Affiliate Business Domain Engineer für Nischen, Produkte, Links, UTM, Attribution.",
+      "model": "opencode/deepseek-v4.1-flash-free",
+      "mode": "subagent",
+      "role": "Affiliate Engineer.",
+      "skillsReferenced": 3,
+      "modelApprovedFree": true,
+      "classification": [
+        "REGISTERED",
+        "MODEL_CONNECTION_REQUIRED"
+      ],
+      "localExecutable": false,
+      "liveVerified": false,
+      "simulatedConfigTest": "PASS",
+      "lastActualExecution": null,
+      "gap": "No live model/provider connection; no per-agent execution harness."
+    },
+    {
+      "file": ".opencode/agents/agent-runtime.md",
+      "description": "AI Agent Runtime Engineer für Lifecycle, Registry und Tool Permissions.",
+      "model": "opencode/hy4-flash-free",
+      "mode": "subagent",
+      "role": "Agent-Runtime Engineer.",
+      "skillsReferenced": 3,
+      "modelApprovedFree": true,
+      "classification": [
+        "REGISTERED",
+        "MODEL_CONNECTION_REQUIRED"
+      ],
+      "localExecutable": false,
+      "liveVerified": false,
+      "simulatedConfigTest": "PASS",
+      "lastActualExecution": null,
+      "gap": "No live model/provider connection; no per-agent execution harness."
+    },
+    {
+      "file": ".opencode/agents/ai-assistant.md",
+      "description": "Unified AI Assistant Engineer; zentrale Bedienoberfläche ohne zweite Chat-Runtime.",
+      "model": "opencode/hy4-flash-free",
+      "mode": "subagent",
+      "role": "Assistant Engineer.",
+      "skillsReferenced": 3,
+      "modelApprovedFree": true,
+      "classification": [
+        "REGISTERED",
+        "MODEL_CONNECTION_REQUIRED"
+      ],
+      "localExecutable": false,
+      "liveVerified": false,
+      "simulatedConfigTest": "PASS",
+      "lastActualExecution": null,
+      "gap": "No live model/provider connection; no per-agent execution harness."
+    },
+    {
+      "file": ".opencode/agents/ai-workforce.md",
+      "description": "AI Company and Multi-Agent Business Engineer für KI-CEO/COO/Mitarbeiter.",
+      "model": "opencode/flint-v1.1-free",
+      "mode": "subagent",
+      "role": "AI-Workforce Engineer.",
+      "skillsReferenced": 3,
+      "modelApprovedFree": true,
+      "classification": [
+        "REGISTERED",
+        "MODEL_CONNECTION_REQUIRED"
+      ],
+      "localExecutable": false,
+      "liveVerified": false,
+      "simulatedConfigTest": "PASS",
+      "lastActualExecution": null,
+      "gap": "No live model/provider connection; no per-agent execution harness."
+    },
+    {
+      "file": ".opencode/agents/api-auditor.md",
+      "description": "Prüft API, Ollama, Provider und Fehlerbehandlung",
+      "model": "opencode/iceman-free",
+      "mode": "subagent",
+      "role": "Spezialisierter UGC-OS-Entwicklungsagent.",
+      "skillsReferenced": 1,
+      "modelApprovedFree": true,
+      "classification": [
+        "REGISTERED",
+        "MODEL_CONNECTION_REQUIRED"
+      ],
+      "localExecutable": false,
+      "liveVerified": false,
+      "simulatedConfigTest": "PASS",
+      "lastActualExecution": null,
+      "gap": "No live model/provider connection; no per-agent execution harness."
+    },
+    {
+      "file": ".opencode/agents/api-mcp-integration.md",
+      "description": "API, MCP and Provider Integration Engineer; Registry, Credentials, Mock Contract Tests.",
+      "model": "opencode/nemotron-3.5-super-vl-free",
+      "mode": "subagent",
+      "role": "Integration Engineer.",
+      "skillsReferenced": 3,
+      "modelApprovedFree": true,
+      "classification": [
+        "REGISTERED",
+        "MODEL_CONNECTION_REQUIRED"
+      ],
+      "localExecutable": false,
+      "liveVerified": false,
+      "simulatedConfigTest": "PASS",
+      "lastActualExecution": null,
+      "gap": "No live model/provider connection; no per-agent execution harness."
+    },
+    {
+      "file": ".opencode/agents/backend-engineer.md",
+      "description": "Senior Backend Engineer für API-Routes, Services und Audit.",
+      "model": "opencode/tidepool-alpha-free",
+      "mode": "subagent",
+      "role": "Backend Engineer.",
+      "skillsReferenced": 3,
+      "modelApprovedFree": true,
+      "classification": [
+        "REGISTERED",
+        "MODEL_CONNECTION_REQUIRED"
+      ],
+      "localExecutable": false,
+      "liveVerified": false,
+      "simulatedConfigTest": "PASS",
+      "lastActualExecution": null,
+      "gap": "No live model/provider connection; no per-agent execution harness."
+    },
+    {
+      "file": ".opencode/agents/browser-computer-use.md",
+      "description": "Browser and Computer Automation Engineer für Gateway, Sessions, STOP, Approval.",
+      "model": "opencode/tinsel-alpha-free",
+      "mode": "subagent",
+      "role": "Browser-Automation Engineer.",
+      "skillsReferenced": 3,
+      "modelApprovedFree": true,
+      "classification": [
+        "REGISTERED",
+        "MODEL_CONNECTION_REQUIRED"
+      ],
+      "localExecutable": false,
+      "liveVerified": false,
+      "simulatedConfigTest": "PASS",
+      "lastActualExecution": null,
+      "gap": "No live model/provider connection; no per-agent execution harness."
+    },
+    {
+      "file": ".opencode/agents/build-agents.md",
+      "description": "Master Orchestrator / Principal Engineering Director; steuert UGC OS Master Execution A–Z.",
+      "model": "opencode/hy4-flash-free",
+      "mode": "primary",
+      "role": "Master Orchestrator.",
+      "skillsReferenced": 3,
+      "modelApprovedFree": true,
+      "classification": [
+        "REGISTERED",
+        "MODEL_CONNECTION_REQUIRED"
+      ],
+      "localExecutable": false,
+      "liveVerified": false,
+      "simulatedConfigTest": "PASS",
+      "lastActualExecution": null,
+      "gap": "No live model/provider connection; no per-agent execution harness."
+    },
+    {
+      "file": ".opencode/agents/cli-anything.md",
+      "description": "CLI-Anything and Tool Harness Engineer für Discovery, Schemas, Exit-Code-Verträge.",
+      "model": "opencode/nemotron-3.5-lightning-free",
+      "mode": "subagent",
+      "role": "CLI-anything Engineer.",
+      "skillsReferenced": 3,
+      "modelApprovedFree": true,
+      "classification": [
+        "REGISTERED",
+        "MODEL_CONNECTION_REQUIRED"
+      ],
+      "localExecutable": false,
+      "liveVerified": false,
+      "simulatedConfigTest": "PASS",
+      "lastActualExecution": null,
+      "gap": "No live model/provider connection; no per-agent execution harness."
+    },
+    {
+      "file": ".opencode/agents/clipping-business.md",
+      "description": "Clipping Business Engineer für Source, Rights, Transcription, Clips, Export.",
+      "model": "opencode/flint-v1.1-free",
+      "mode": "subagent",
+      "role": "Clipping Engineer.",
+      "skillsReferenced": 3,
+      "modelApprovedFree": true,
+      "classification": [
+        "REGISTERED",
+        "MODEL_CONNECTION_REQUIRED"
+      ],
+      "localExecutable": false,
+      "liveVerified": false,
+      "simulatedConfigTest": "PASS",
+      "lastActualExecution": null,
+      "gap": "No live model/provider connection; no per-agent execution harness."
+    },
+    {
+      "file": ".opencode/agents/cost-compliance.md",
+      "description": "Free-only and Provider Compliance Engineer; unbekannte Kosten blockieren.",
+      "model": "opencode/hy4-flash-free",
+      "mode": "subagent",
+      "role": "Cost-Compliance Engineer.",
+      "skillsReferenced": 3,
+      "modelApprovedFree": true,
+      "classification": [
+        "REGISTERED",
+        "MODEL_CONNECTION_REQUIRED"
+      ],
+      "localExecutable": false,
+      "liveVerified": false,
+      "simulatedConfigTest": "PASS",
+      "lastActualExecution": null,
+      "gap": "No live model/provider connection; no per-agent execution harness."
+    },
+    {
+      "file": ".opencode/agents/creator-business.md",
+      "description": "Creator Revenue Suite Engineer für Profiles, Channels, Content, Analytics.",
+      "model": "opencode/muse-ember-1.1-free",
+      "mode": "subagent",
+      "role": "Creator Engineer.",
+      "skillsReferenced": 3,
+      "modelApprovedFree": true,
+      "classification": [
+        "REGISTERED",
+        "MODEL_CONNECTION_REQUIRED"
+      ],
+      "localExecutable": false,
+      "liveVerified": false,
+      "simulatedConfigTest": "PASS",
+      "lastActualExecution": null,
+      "gap": "No live model/provider connection; no per-agent execution harness."
+    },
+    {
+      "file": ".opencode/agents/database-engineer.md",
+      "description": "PostgreSQL/Prisma-Spezialist für Migrationen, Constraints, RLS/FORCE RLS.",
+      "model": "opencode/mimo-v2.6-flash-free",
+      "mode": "subagent",
+      "role": "Database Engineer.",
+      "skillsReferenced": 3,
+      "modelApprovedFree": true,
+      "classification": [
+        "REGISTERED",
+        "MODEL_CONNECTION_REQUIRED"
+      ],
+      "localExecutable": false,
+      "liveVerified": false,
+      "simulatedConfigTest": "PASS",
+      "lastActualExecution": null,
+      "gap": "No live model/provider connection; no per-agent execution harness."
+    },
+    {
+      "file": ".opencode/agents/debugging-root-cause.md",
+      "description": "Senior Debugging and Regression Engineer; Ursachen statt Symptome.",
+      "model": "opencode/iceman-free",
+      "mode": "subagent",
+      "role": "Debugging Engineer.",
+      "skillsReferenced": 3,
+      "modelApprovedFree": true,
+      "classification": [
+        "REGISTERED",
+        "MODEL_CONNECTION_REQUIRED"
+      ],
+      "localExecutable": false,
+      "liveVerified": false,
+      "simulatedConfigTest": "PASS",
+      "lastActualExecution": null,
+      "gap": "No live model/provider connection; no per-agent execution harness."
+    },
+    {
+      "file": ".opencode/agents/execution-controller.md",
+      "description": "Master Controller Specialist für State, Claims, Checkpoints, Recovery, Gates.",
+      "model": "opencode/deepseek-v4.1-flash-free",
+      "mode": "subagent",
+      "role": "Controller-Spezialist.",
+      "skillsReferenced": 3,
+      "modelApprovedFree": true,
+      "classification": [
+        "REGISTERED",
+        "MODEL_CONNECTION_REQUIRED"
+      ],
+      "localExecutable": false,
+      "liveVerified": false,
+      "simulatedConfigTest": "PASS",
+      "lastActualExecution": null,
+      "gap": "No live model/provider connection; no per-agent execution harness."
+    },
+    {
+      "file": ".opencode/agents/financial-intelligence.md",
+      "description": "Financial Data and Analytics Engineer; IST/GESCHÄTZT/SIMULIERT/UNBEKANNT/VERALTET.",
+      "model": "opencode/mimo-v2.6-flash-free",
+      "mode": "subagent",
+      "role": "Finance Engineer.",
+      "skillsReferenced": 3,
+      "modelApprovedFree": true,
+      "classification": [
+        "REGISTERED",
+        "MODEL_CONNECTION_REQUIRED"
+      ],
+      "localExecutable": false,
+      "liveVerified": false,
+      "simulatedConfigTest": "PASS",
+      "lastActualExecution": null,
+      "gap": "No live model/provider connection; no per-agent execution harness."
+    },
+    {
+      "file": ".opencode/agents/frontend-auditor.md",
+      "description": "Prüft Frontend, Formulare, Browser-Verhalten und Responsive UI",
+      "model": "opencode/flint-v1.1-free",
+      "mode": "subagent",
+      "role": "Spezialisierter UGC-OS-Entwicklungsagent.",
+      "skillsReferenced": 1,
+      "modelApprovedFree": true,
+      "classification": [
+        "REGISTERED",
+        "MODEL_CONNECTION_REQUIRED"
+      ],
+      "localExecutable": false,
+      "liveVerified": false,
+      "simulatedConfigTest": "PASS",
+      "lastActualExecution": null,
+      "gap": "No live model/provider connection; no per-agent execution harness."
+    },
+    {
+      "file": ".opencode/agents/frontend-engineer.md",
+      "description": "Senior Frontend Engineer für Owner Cockpit, Formulare und UI-States.",
+      "model": "opencode/seaglass-alpha-free",
+      "mode": "subagent",
+      "role": "Frontend Engineer.",
+      "skillsReferenced": 3,
+      "modelApprovedFree": true,
+      "classification": [
+        "REGISTERED",
+        "MODEL_CONNECTION_REQUIRED"
+      ],
+      "localExecutable": false,
+      "liveVerified": false,
+      "simulatedConfigTest": "PASS",
+      "lastActualExecution": null,
+      "gap": "No live model/provider connection; no per-agent execution harness."
+    },
+    {
+      "file": ".opencode/agents/fullstack-integration.md",
+      "description": "Fullstack Contract and Wiring Engineer; D01 Wiring Matrix und Contract Drift.",
+      "model": "opencode/nemotron-3.5-lightning-free",
+      "mode": "subagent",
+      "role": "Integrations Engineer.",
+      "skillsReferenced": 3,
+      "modelApprovedFree": true,
+      "classification": [
+        "REGISTERED",
+        "MODEL_CONNECTION_REQUIRED"
+      ],
+      "localExecutable": false,
+      "liveVerified": false,
+      "simulatedConfigTest": "PASS",
+      "lastActualExecution": null,
+      "gap": "No live model/provider connection; no per-agent execution harness."
+    },
+    {
+      "file": ".opencode/agents/independent-review.md",
+      "description": "Independent Principal Code Reviewer; keine Produktcode-Reparatur.",
+      "model": "opencode/flint-v1.1-free",
+      "mode": "subagent",
+      "role": "Independent Reviewer.",
+      "skillsReferenced": 3,
+      "modelApprovedFree": true,
+      "classification": [
+        "REGISTERED",
+        "MODEL_CONNECTION_REQUIRED"
+      ],
+      "localExecutable": false,
+      "liveVerified": false,
+      "simulatedConfigTest": "PASS",
+      "lastActualExecution": null,
+      "gap": "No live model/provider connection; no per-agent execution harness."
+    },
+    {
+      "file": ".opencode/agents/kdp-business.md",
+      "description": "Amazon KDP Business Engineer für Research, Manuskript, Cover, QA, Publishing Prep.",
+      "model": "opencode/tidepool-alpha-free",
+      "mode": "subagent",
+      "role": "KDP Engineer.",
+      "skillsReferenced": 3,
+      "modelApprovedFree": true,
+      "classification": [
+        "REGISTERED",
+        "MODEL_CONNECTION_REQUIRED"
+      ],
+      "localExecutable": false,
+      "liveVerified": false,
+      "simulatedConfigTest": "PASS",
+      "lastActualExecution": null,
+      "gap": "No live model/provider connection; no per-agent execution harness."
+    },
+    {
+      "file": ".opencode/agents/local-ai-runtime.md",
+      "description": "Local AI and Model Runtime Engineer für Hardware, Modelle, Ressourcenlimits.",
+      "model": "opencode/mimo-v2.6-flash-free",
+      "mode": "subagent",
+      "role": "Local Runtime Engineer.",
+      "skillsReferenced": 3,
+      "modelApprovedFree": true,
+      "classification": [
+        "REGISTERED",
+        "MODEL_CONNECTION_REQUIRED"
+      ],
+      "localExecutable": false,
+      "liveVerified": false,
+      "simulatedConfigTest": "PASS",
+      "lastActualExecution": null,
+      "gap": "No live model/provider connection; no per-agent execution harness."
+    },
+    {
+      "file": ".opencode/agents/master-exec-operator.md",
+      "description": "Führt Master-Execution-Controller-Flow (validate/next/explain/claim/checkpoint/complete) sicher aus und respektiert A–Z-Regeln",
+      "model": "opencode/hy4-flash-free",
+      "mode": "subagent",
+      "role": "Spezialisierter UGC-OS-Entwicklungsagent.",
+      "skillsReferenced": 1,
+      "modelApprovedFree": true,
+      "classification": [
+        "REGISTERED",
+        "MODEL_CONNECTION_REQUIRED"
+      ],
+      "localExecutable": false,
+      "liveVerified": false,
+      "simulatedConfigTest": "PASS",
+      "lastActualExecution": null,
+      "gap": "No live model/provider connection; no per-agent execution harness."
+    },
+    {
+      "file": ".opencode/agents/media-pipeline.md",
+      "description": "Media Processing and Rendering Engineer für FFmpeg/Whisper, Composition, Export.",
+      "model": "opencode/iceman-free",
+      "mode": "subagent",
+      "role": "Media Engineer.",
+      "skillsReferenced": 3,
+      "modelApprovedFree": true,
+      "classification": [
+        "REGISTERED",
+        "MODEL_CONNECTION_REQUIRED"
+      ],
+      "localExecutable": false,
+      "liveVerified": false,
+      "simulatedConfigTest": "PASS",
+      "lastActualExecution": null,
+      "gap": "No live model/provider connection; no per-agent execution harness."
+    },
+    {
+      "file": ".opencode/agents/media-security.md",
+      "description": "Media Rights and Filesystem Security Engineer; Path/Symlink/Race-Schutz.",
+      "model": "opencode/nemotron-3.5-super-vl-free",
+      "mode": "subagent",
+      "role": "Media-Security Engineer.",
+      "skillsReferenced": 3,
+      "modelApprovedFree": true,
+      "classification": [
+        "REGISTERED",
+        "MODEL_CONNECTION_REQUIRED"
+      ],
+      "localExecutable": false,
+      "liveVerified": false,
+      "simulatedConfigTest": "PASS",
+      "lastActualExecution": null,
+      "gap": "No live model/provider connection; no per-agent execution harness."
+    },
+    {
+      "file": ".opencode/agents/memory-knowledge.md",
+      "description": "Enterprise Memory and Knowledge Engineer für Provenance, ACL, Transfer, Replay.",
+      "model": "opencode/seaglass-alpha-free",
+      "mode": "subagent",
+      "role": "Memory Engineer.",
+      "skillsReferenced": 3,
+      "modelApprovedFree": true,
+      "classification": [
+        "REGISTERED",
+        "MODEL_CONNECTION_REQUIRED"
+      ],
+      "localExecutable": false,
+      "liveVerified": false,
+      "simulatedConfigTest": "PASS",
+      "lastActualExecution": null,
+      "gap": "No live model/provider connection; no per-agent execution harness."
+    },
+    {
+      "file": ".opencode/agents/mobile-pwa.md",
+      "description": "Mobile and PWA Engineer für Responsive Layout, Mobile Approvals, Offline Read-only.",
+      "model": "opencode/nemotron-3.5-super-vl-free",
+      "mode": "subagent",
+      "role": "Mobile Engineer.",
+      "skillsReferenced": 3,
+      "modelApprovedFree": true,
+      "classification": [
+        "REGISTERED",
+        "MODEL_CONNECTION_REQUIRED"
+      ],
+      "localExecutable": false,
+      "liveVerified": false,
+      "simulatedConfigTest": "PASS",
+      "lastActualExecution": null,
+      "gap": "No live model/provider connection; no per-agent execution harness."
+    },
+    {
+      "file": ".opencode/agents/orchestrator.md",
+      "description": "Leitet MECE-Wellen, verteilt Zellen und überwacht Reparatur und Regression",
+      "model": "opencode/muse-ember-1.1-free",
+      "mode": "primary",
+      "role": "Spezialisierter UGC-OS-Entwicklungsagent.",
+      "skillsReferenced": 1,
+      "modelApprovedFree": true,
+      "classification": [
+        "REGISTERED",
+        "MODEL_CONNECTION_REQUIRED"
+      ],
+      "localExecutable": false,
+      "liveVerified": false,
+      "simulatedConfigTest": "PASS",
+      "lastActualExecution": null,
+      "gap": "No live model/provider connection; no per-agent execution harness."
+    },
+    {
+      "file": ".opencode/agents/owner-cockpit.md",
+      "description": "Dashboard and Owner Experience Engineer; bindet genehmigte Designreferenzen.",
+      "model": "opencode/tinsel-alpha-free",
+      "mode": "subagent",
+      "role": "Owner-Cockpit Engineer.",
+      "skillsReferenced": 3,
+      "modelApprovedFree": true,
+      "classification": [
+        "REGISTERED",
+        "MODEL_CONNECTION_REQUIRED"
+      ],
+      "localExecutable": false,
+      "liveVerified": false,
+      "simulatedConfigTest": "PASS",
+      "lastActualExecution": null,
+      "gap": "No live model/provider connection; no per-agent execution harness."
+    },
+    {
+      "file": ".opencode/agents/publishing-monetization.md",
+      "description": "Publishing and Monetization Engineer; Queue, Scheduling, Approval, Attribution.",
+      "model": "opencode/seaglass-alpha-free",
+      "mode": "subagent",
+      "role": "Publishing Engineer.",
+      "skillsReferenced": 3,
+      "modelApprovedFree": true,
+      "classification": [
+        "REGISTERED",
+        "MODEL_CONNECTION_REQUIRED"
+      ],
+      "localExecutable": false,
+      "liveVerified": false,
+      "simulatedConfigTest": "PASS",
+      "lastActualExecution": null,
+      "gap": "No live model/provider connection; no per-agent execution harness."
+    },
+    {
+      "file": ".opencode/agents/qa-e2e.md",
+      "description": "End-to-End and Test Automation Engineer; Tests ergänzen, nie abschwächen.",
+      "model": "opencode/muse-ember-1.1-free",
+      "mode": "subagent",
+      "role": "QA Engineer.",
+      "skillsReferenced": 3,
+      "modelApprovedFree": true,
+      "classification": [
+        "REGISTERED",
+        "MODEL_CONNECTION_REQUIRED"
+      ],
+      "localExecutable": false,
+      "liveVerified": false,
+      "simulatedConfigTest": "PASS",
+      "lastActualExecution": null,
+      "gap": "No live model/provider connection; no per-agent execution harness."
+    },
+    {
+      "file": ".opencode/agents/queue-worker.md",
+      "description": "Durable Queue and Worker Engineer für Claims, Leases, Retry, DLQ.",
+      "model": "opencode/deepseek-v4.1-flash-free",
+      "mode": "subagent",
+      "role": "Queue Engineer.",
+      "skillsReferenced": 3,
+      "modelApprovedFree": true,
+      "classification": [
+        "REGISTERED",
+        "MODEL_CONNECTION_REQUIRED"
+      ],
+      "localExecutable": false,
+      "liveVerified": false,
+      "simulatedConfigTest": "PASS",
+      "lastActualExecution": null,
+      "gap": "No live model/provider connection; no per-agent execution harness."
+    },
+    {
+      "file": ".opencode/agents/regression-agent.md",
+      "description": "Führt unabhängige Regressionstests und Verifikation durch",
+      "model": "opencode/nemotron-3.5-lightning-free",
+      "mode": "subagent",
+      "role": "Spezialisierter UGC-OS-Entwicklungsagent.",
+      "skillsReferenced": 1,
+      "modelApprovedFree": true,
+      "classification": [
+        "REGISTERED",
+        "MODEL_CONNECTION_REQUIRED"
+      ],
+      "localExecutable": false,
+      "liveVerified": false,
+      "simulatedConfigTest": "PASS",
+      "lastActualExecution": null,
+      "gap": "No live model/provider connection; no per-agent execution harness."
+    },
+    {
+      "file": ".opencode/agents/release-evidence.md",
+      "description": "Release Engineering, Documentation and Acceptance Engineer; Owner Approval Packet.",
+      "model": "opencode/tidepool-alpha-free",
+      "mode": "subagent",
+      "role": "Release Engineer.",
+      "skillsReferenced": 3,
+      "modelApprovedFree": true,
+      "classification": [
+        "REGISTERED",
+        "MODEL_CONNECTION_REQUIRED"
+      ],
+      "localExecutable": false,
+      "liveVerified": false,
+      "simulatedConfigTest": "PASS",
+      "lastActualExecution": null,
+      "gap": "No live model/provider connection; no per-agent execution harness."
+    },
+    {
+      "file": ".opencode/agents/reliability-performance.md",
+      "description": "SRE, Performance and Disaster Recovery Engineer; keine erfundenen Benchmarks.",
+      "model": "opencode/seaglass-alpha-free",
+      "mode": "subagent",
+      "role": "Reliability Engineer.",
+      "skillsReferenced": 3,
+      "modelApprovedFree": true,
+      "classification": [
+        "REGISTERED",
+        "MODEL_CONNECTION_REQUIRED"
+      ],
+      "localExecutable": false,
+      "liveVerified": false,
+      "simulatedConfigTest": "PASS",
+      "lastActualExecution": null,
+      "gap": "No live model/provider connection; no per-agent execution harness."
+    },
+    {
+      "file": ".opencode/agents/repair-agent.md",
+      "description": "Behebt bestätigte Findings innerhalb zugewiesener Dateien",
+      "model": "opencode/deepseek-v4.1-flash-free",
+      "mode": "subagent",
+      "role": "Spezialisierter UGC-OS-Entwicklungsagent.",
+      "skillsReferenced": 1,
+      "modelApprovedFree": true,
+      "classification": [
+        "REGISTERED",
+        "MODEL_CONNECTION_REQUIRED"
+      ],
+      "localExecutable": false,
+      "liveVerified": false,
+      "simulatedConfigTest": "PASS",
+      "lastActualExecution": null,
+      "gap": "No live model/provider connection; no per-agent execution harness."
+    },
+    {
+      "file": ".opencode/agents/repo-hygiene.md",
+      "description": "Repository Integrity and Git Specialist; WIP-Schutz und sichere Inspektion.",
+      "model": "opencode/flint-v1.1-free",
+      "mode": "subagent",
+      "role": "Repository-Hygiene.",
+      "skillsReferenced": 3,
+      "modelApprovedFree": true,
+      "classification": [
+        "REGISTERED",
+        "MODEL_CONNECTION_REQUIRED"
+      ],
+      "localExecutable": false,
+      "liveVerified": false,
+      "simulatedConfigTest": "PASS",
+      "lastActualExecution": null,
+      "gap": "No live model/provider connection; no per-agent execution harness."
+    },
+    {
+      "file": ".opencode/agents/roadmap-traceability.md",
+      "description": "Requirements-and-Traceability Engineer; erhält historische A–T und ordnet U–Z zu.",
+      "model": "opencode/muse-ember-1.1-free",
+      "mode": "subagent",
+      "role": "Traceability Engineer.",
+      "skillsReferenced": 3,
+      "modelApprovedFree": true,
+      "classification": [
+        "REGISTERED",
+        "MODEL_CONNECTION_REQUIRED"
+      ],
+      "localExecutable": false,
+      "liveVerified": false,
+      "simulatedConfigTest": "PASS",
+      "lastActualExecution": null,
+      "gap": "No live model/provider connection; no per-agent execution harness."
+    },
+    {
+      "file": ".opencode/agents/security-auditor.md",
+      "description": "Prüft Routing, Authentifizierung und Dateizugriffe",
+      "model": "opencode/muse-ember-1.1-free",
+      "mode": "subagent",
+      "role": "Spezialisierter UGC-OS-Entwicklungsagent.",
+      "skillsReferenced": 1,
+      "modelApprovedFree": true,
+      "classification": [
+        "REGISTERED",
+        "MODEL_CONNECTION_REQUIRED"
+      ],
+      "localExecutable": false,
+      "liveVerified": false,
+      "simulatedConfigTest": "PASS",
+      "lastActualExecution": null,
+      "gap": "No live model/provider connection; no per-agent execution harness."
+    },
+    {
+      "file": ".opencode/agents/security-engineer.md",
+      "description": "Principal Application Security Engineer für AuthZ, RLS, Secrets, CSP, SSRF.",
+      "model": "opencode/nemotron-3.5-lightning-free",
+      "mode": "subagent",
+      "role": "Security Engineer.",
+      "skillsReferenced": 3,
+      "modelApprovedFree": true,
+      "classification": [
+        "REGISTERED",
+        "MODEL_CONNECTION_REQUIRED"
+      ],
+      "localExecutable": false,
+      "liveVerified": false,
+      "simulatedConfigTest": "PASS",
+      "lastActualExecution": null,
+      "gap": "No live model/provider connection; no per-agent execution harness."
+    },
+    {
+      "file": ".opencode/agents/self-learning-healing.md",
+      "description": "Self-Learning, Self-Healing and Improvement Engineer mit strikten Grenzen.",
+      "model": "opencode/tidepool-alpha-free",
+      "mode": "subagent",
+      "role": "Resilience Engineer.",
+      "skillsReferenced": 3,
+      "modelApprovedFree": true,
+      "classification": [
+        "REGISTERED",
+        "MODEL_CONNECTION_REQUIRED"
+      ],
+      "localExecutable": false,
+      "liveVerified": false,
+      "simulatedConfigTest": "PASS",
+      "lastActualExecution": null,
+      "gap": "No live model/provider connection; no per-agent execution harness."
+    },
+    {
+      "file": ".opencode/agents/skills-engineer.md",
+      "description": "Skill Library and Capability Engineer; Registry, Versionen, Evaluation, Runtime Consumption.",
+      "model": "opencode/iceman-free",
+      "mode": "subagent",
+      "role": "Skills Engineer.",
+      "skillsReferenced": 10,
+      "modelApprovedFree": true,
+      "classification": [
+        "REGISTERED",
+        "MODEL_CONNECTION_REQUIRED"
+      ],
+      "localExecutable": false,
+      "liveVerified": false,
+      "simulatedConfigTest": "PASS",
+      "lastActualExecution": null,
+      "gap": "No live model/provider connection; no per-agent execution harness."
+    },
+    {
+      "file": ".opencode/agents/stop-governance.md",
+      "description": "STOP, Kill-Switch and Approval Safety Engineer; globale STOP-Caller-Matrix.",
+      "model": "opencode/tinsel-alpha-free",
+      "mode": "subagent",
+      "role": "STOP-Safety Engineer.",
+      "skillsReferenced": 3,
+      "modelApprovedFree": true,
+      "classification": [
+        "REGISTERED",
+        "MODEL_CONNECTION_REQUIRED"
+      ],
+      "localExecutable": false,
+      "liveVerified": false,
+      "simulatedConfigTest": "PASS",
+      "lastActualExecution": null,
+      "gap": "No live model/provider connection; no per-agent execution harness."
+    },
+    {
+      "file": ".opencode/agents/stop-safety-reviewer.md",
+      "description": "Prüft STOP/Kill-Switch, Side-Effect-Pfade und zugehörige Tests auf Verstöße gegen Sicherheitsregeln",
+      "model": "opencode/iceman-free",
+      "mode": "subagent",
+      "role": "Spezialisierter UGC-OS-Entwicklungsagent.",
+      "skillsReferenced": 1,
+      "modelApprovedFree": true,
+      "classification": [
+        "REGISTERED",
+        "MODEL_CONNECTION_REQUIRED"
+      ],
+      "localExecutable": false,
+      "liveVerified": false,
+      "simulatedConfigTest": "PASS",
+      "lastActualExecution": null,
+      "gap": "No live model/provider connection; no per-agent execution harness."
+    },
+    {
+      "file": ".opencode/agents/synthesis-agent.md",
+      "description": "Erstellt den abschließenden MECE-Wellenbericht",
+      "model": "opencode/mimo-v2.6-flash-free",
+      "mode": "subagent",
+      "role": "Spezialisierter UGC-OS-Entwicklungsagent.",
+      "skillsReferenced": 1,
+      "modelApprovedFree": true,
+      "classification": [
+        "REGISTERED",
+        "MODEL_CONNECTION_REQUIRED"
+      ],
+      "localExecutable": false,
+      "liveVerified": false,
+      "simulatedConfigTest": "PASS",
+      "lastActualExecution": null,
+      "gap": "No live model/provider connection; no per-agent execution harness."
+    },
+    {
+      "file": ".opencode/agents/system-architect.md",
+      "description": "Principal Software Architect für Systemgrenzen und gemeinsame Komponenten.",
+      "model": "opencode/iceman-free",
+      "mode": "subagent",
+      "role": "Systemarchitekt.",
+      "skillsReferenced": 3,
+      "modelApprovedFree": true,
+      "classification": [
+        "REGISTERED",
+        "MODEL_CONNECTION_REQUIRED"
+      ],
+      "localExecutable": false,
+      "liveVerified": false,
+      "simulatedConfigTest": "PASS",
+      "lastActualExecution": null,
+      "gap": "No live model/provider connection; no per-agent execution harness."
+    },
+    {
+      "file": ".opencode/agents/verifier-gates.md",
+      "description": "Independent Quality Gate Verification Engineer; führt echte Gates aus, ohne Code zu ändern.",
+      "model": "opencode/deepseek-v4.1-flash-free",
+      "mode": "subagent",
+      "role": "Verification Engineer.",
+      "skillsReferenced": 3,
+      "modelApprovedFree": true,
+      "classification": [
+        "REGISTERED",
+        "MODEL_CONNECTION_REQUIRED"
+      ],
+      "localExecutable": false,
+      "liveVerified": false,
+      "simulatedConfigTest": "PASS",
+      "lastActualExecution": null,
+      "gap": "No live model/provider connection; no per-agent execution harness."
+    },
+    {
+      "file": ".opencode/agents/workflow-automation.md",
+      "description": "Workflow and Automation Engineer für DAGs, Scheduler und Recovery.",
+      "model": "opencode/muse-ember-1.1-free",
+      "mode": "subagent",
+      "role": "Workflow Engineer.",
+      "skillsReferenced": 3,
+      "modelApprovedFree": true,
+      "classification": [
+        "REGISTERED",
+        "MODEL_CONNECTION_REQUIRED"
+      ],
+      "localExecutable": false,
+      "liveVerified": false,
+      "simulatedConfigTest": "PASS",
+      "lastActualExecution": null,
+      "gap": "No live model/provider connection; no per-agent execution harness."
+    }
+  ],
+  "note": "Simulation = config validation only, not real agent execution. No agent classified INTEGRATION_VERIFIED or LIVE_VERIFIED."
+}

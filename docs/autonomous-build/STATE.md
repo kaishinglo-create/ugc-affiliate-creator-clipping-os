@@ -1541,3 +1541,64 @@ Für sämtliche Frontend-Arbeiten gilt [Owner Cockpit Design](../design/OWNER_CO
   Umgebungszugangsdaten bleibt in diesen Fällen gesperrt.
 - Der geprüfte Vercel-Preview leitet API-Aufrufe an Render weiter.
   Provider-Autorisierungen und Live-Abnahme stehen aus.
+
+## 2026-12-10 — Master Execution A–Z Checkpoint (build-agents)
+
+- Branch `feature/dashboard-pixel-perfect-reference`, HEAD `5e8f8a4`; WIP/Stashes/Worktrees unverändert erhalten. Kein Push/Merge/Deploy, keine Produktions-DB, keine externen Live-Aktionen.
+- Controller `validate`: VALID; State-Revision 22; `currentCheckpoint: COMPLETE:MT-041:VERIFIED_PASS:2026-12-10T04:50:34.245Z`; `lock: null`.
+- Status: 130 Tasks — `VERIFIED_PASS` 5, `IMPLEMENTED_UNVERIFIED` 24, `PARTIAL` 62, `NOT_STARTED` 34, `IN_PROGRESS` 3, `BLOCKED` 1, `OWNER_APPROVAL_REQUIRED` 1.
+- In dieser Sitzung abgeschlossen: **MT-030** (Recovery/Self-Improvement Guards; 53 Tests, echter TS-Fix in `tests/stop-no-dispatch-p0-matrix.test.ts`, Typecheck EXIT=0), **MT-037** (L Memory/Transfer/Replay; 31 Tests), **MT-041** (Browser Control Plane; 20 Tests) — alle `VERIFIED_PASS` mit Evidence unter `docs/completion/master-a-t/evidence/`.
+- Workforce: 40 vollständige Agent-Definitionen + 7 erhaltene MECE-Agenten = 49 Dateien; 16 Skills + 2 bestehende; 14 Commands; 11 verifizierte Free-Modelle (`docs/planning/WORKFORCE_MODEL_POLICY.md`); Konfigurationsvalidierung PASS (0 Modell-Verstöße, 0 fehlende Contract-Sektionen). Reports unter `docs/completion/master-a-t/workforce/`.
+- **Nächster Task: MT-043** (P0, Autonomous Cross-Business STOP/Approval/Free-only), danach MT-003/MT-048. Resume: `node scripts/master-execution-controller.mjs next|explain MT-043`, claim mit `--owner build-agents --expected-revision 22`.
+- Offen: Live-Subagent-Delegation mit neuem Free-Modell noch nicht Smoke-getestet; vollständige Phasen-Gates A–Z und Owner Approval Packet stehen aus.
+
+## 2026-12-10 — Weiterarbeit (build-agents)
+
+- Controller VALID (rev 65), `currentCheckpoint: COMPLETE:MT-048:VERIFIED_PASS:2026-12-10T05:56:39.032Z`, lock null. Zusammenfassung: `VERIFIED_PASS` 18, `IMPLEMENTED_UNVERIFIED` 19, `PARTIAL` 55, `NOT_STARTED` 31, `IN_PROGRESS` 4, `BLOCKED` 2, `OWNER_APPROVAL_REQUIRED` 1 (gesamt 130).
+- Abgeschlossen: **MT-043** (P0, Cross-Business Governance) — Evidence aktualisiert (`docs/completion/master-a-t/evidence/MT-043-cross-business-governance.md`); `tsc --noEmit` EXIT 0 (nach Typ-Fix in `tests/phase-b-audit-coverage.test.ts`), STOP-Tests (6 Dateien, 25 Tests) PASS, `tests/integration.test.ts` PASS. **MT-048** (P0, AUDIT-C-001 jobs sub-scope) — `tests/jobs.test.ts` 4/4 PASS, Evidence `docs/completion/master-a-t/evidence/MT-048-AUDIT-C001-jobs.md`.
+- `tests/phase-b-audit-coverage.test.ts`: Typ-Fix (Rückgabetyp/Assertions) wegen `withWorkspaceTransaction`-Typing; Test weiterhin PASS (5/5), `tsc` danach grün.
+- Nächster actionable (Controller `next`): **B-002** (P1, B05-CORE-PLATFORM-FULLSTACK, `IMPLEMENTED_UNVERIFIED`), danach B-004/C-001. MT-003 bleibt `IN_PROGRESS` (früherer Claim) — nicht überschreiben.
+- Resume: `node scripts/validate-master-execution-state.mjs` + `node scripts/master-execution-controller.mjs next/explain B-002`; bei Claims `--expected-revision 65` respektieren. Keine destruktiven Git-Befehle, kein Push/Deploy, Free-only/STOP beibehalten.
+
+## 2026-12-10 — MECE Wave MT-002/MT-003 (build-agents, Team-Batch)
+- Cells: (A) stop-safety-reviewer MT-002: neuer Test `jobs.claimJobById` STOP in `tests/stop-no-dispatch-families.test.ts`; (B) security-auditor MT-003: F-09 Issuer-Guard verifiziert (`src/discovery.ts` `--`), F-10 lokal `ugc_os_app` ohne Superuser/BYPASSRLS gemessen; Repair 1/2 (repair-agent): `pilots/api-anything/smoke.mjs` Parser an `--`-Vertrag angepasst (exportiertes `parseClientArgs`, offline getestet, kein Live-Call).
+- Parent-Gates (Exit 0): F-09-Probe 6/6, node --check, F-10-SELECT-Probe, Vitest stop-families 7/7, discovery 9/9, workspace-isolation 5/5, ESLint 0. Voll-tsc in dieser Welle nicht neu gefahren (keine src-Änderung); Live-E2E/Prod-Rolle bleiben explizite Gaps.
+- Controller Rev. 69: MT-002 + MT-003 -> IMPLEMENTED_UNVERIFIED (Evidence-Addenda geschrieben); VERIFIED_PASS erst nach MT-002-Race/Retry-Lücken bzw. freigegebenen Live-/Prod-Nachweisen. MT-001 haengt weiter an MT-002; danach MT-047/050/051. Details: .mece/SYNTHESIS.md.
+
+## 2026-12-10 — MECE Wave 2 P0-Kette (build-agents)
+- Zellen: A qa-e2e MT-002 race/retry/scheduler (4/4, echte DB-Fixture); B security-auditor MT-001 Matrix-Audit (stop-gate 8/8, browser-stop 6/6; stop-governance-Erstdelegierung Model-Error, Recovery via security-auditor); C roadmap-traceability MT-047/050/051-Plan. Parent-Gates: kombiniert STOP 18/18, jobs-hardening 5/5, lease-recovery 1/1, engine 16/16, MT-047-Kombination 28/28 (alle Exit 0). Account-Refresh-Test: Erstlauf FAIL durch stale existsSync-Mock (Gate nutzt statSync) — Test-only-Repair auf UGC_STOP_FILE-Isolation, Retest 3/3.
+- Controller Rev. 82: MT-002, MT-001, MT-050, MT-051, MT-047 -> VERIFIED_PASS. P0: 11/12 VERIFIED_PASS; einziger offener P0 MT-003 IMPLEMENTED_UNVERIFIED (nextExecutable; Live-E2E/Prod-Gaps freigabepflichtig). MT-001 F1-F7 als dokumentierte Residuals in Matrix-Evidence. Voll-tsc diese Welle nicht neu gefahren (keine src-Aenderung).
+- Details: .mece/SYNTHESIS.md (Wave 2). Naechster Schritt: MT-003-Final-Welle (lokale Batterie F-01..F-10), danach Controller-next B-002/B-004/C-001.
+
+## 2026-12-10 — MECE Wave 3 MT-003 Final (P0 lokal komplett)
+- Zellen: A qa-e2e Batterie 7 Dateien/28 Tests Exit 0 (verifier-gates-Erstdelegierung Free-Quota-Fehler ohne Artefakt; Retry erfolgreich); B security-auditor F-Audit + frische F-10-Probe (ugc_os_app/false/false, Temp-Skript geloescht). Parent-Zusatzbatterie browser-ssrf-hardening+video-pipeline+transcription(+language) 28/28 Exit 0.
+- Controller Rev. 83: MT-003 -> VERIFIED_PASS als VERIFIED_LOCAL mit expliziten Gaps (F-01 HTTP-Test, F-07 DNS-Zweig, F-09 Live-E2E, F-10 Prod). P0 damit 12/12 VERIFIED_PASS (lokaler Scope). Gesamt VERIFIED_PASS 25/130.
+- Offen/Follow-ups: F-01/F-07-Testdesigns umsetzbar (.mece/cell3-mt003-audit.md); MT-001 F1/F2/F5 vor Reichweitenerweiterung; voll-tsc/Build als Release-Gate nachholen; Controller-next B-002/B-004 (P1).
+
+## 2026-12-12 — FULL_SYSTEM_AUDIT (lokal, read-only evidence + Doku-Reconciliation)
+- Audit-Verzeichnis: `docs/audit/FULL_SYSTEM_AUDIT_2026-12-12/` (Executive Summary, A–Z Audit, Remotion/Agnes/ClipForge/Playwright/Controller/Security Reports, JSON-Matrizen).
+- Branch/HEAD zum Auditzeitpunkt: `feature/dashboard-pixel-perfect-reference` @ `5e8f8a40f8762f2e4160d148aabaa8f57f7bca0f` (dirty: 43 modified, 161 untracked; Inventory-Manifest mit SHA256 vorhanden).
+- Verifizierte Evidenz: Master-Controller `validate` ok (133 Tasks); Remotion-Targettests 16/16 PASS.
+- Aktueller Blocker (neu belegt): `tsc --noEmit` FAIL (2x TS2353 in `src/remotion-adapters.ts`, `priority` nicht im Schema).
+- CI-Evidenz (read-only): GitHub Run 48412379280 (PR #132, bb4cc58) FAIL bei `Extended browser acceptance`; andere Gates im selben Run grün.
+- Keine Code-Reparatur, keine Controller-State-Mutation, kein Push/Merge/Deploy, keine externen Live-Calls.
+
+## 2026-12-12 — Autonomous Stabilization Checkpoint (WP-01/WP-02 partial)
+- Preserve: tracked dirty patch `/tmp/opencode/ugc-os-dirty-tracked-20261212.patch` (304805 bytes), status `/tmp/opencode/ugc-os-status-20261212.txt`.
+- P0 fix: `src/remotion-adapters.ts` angepasst (kein `priority`; Payload via `remotionRenderPayload.parse(...)`), damit Remotion-Payload schema-konform ist.
+- Evidence nach Fix: `tsc --noEmit` PASS; Remotion-Targettests 16/16 PASS.
+- Offene nächste P0s: Extended browser acceptance (Assistant timeout / 6-vs-7 Gruppenvertrag), CROSS-P0-STOP-REVALIDATION, Worker-E2E/Full-Render, Agnes/ClipForge Mock-E2E.
+
+## 2026-12-12 — Integration continuation (evidence)
+- Backup vollständig verifiziert: 1935/1935 SHA256 nach isolierter Extraktion, 0 Traversal-/Secret-Treffer; tracked Patch anwendbar auf Original-HEAD.
+- `git fetch origin`: lokal 0 ahead / 71 behind `origin/main`; Integrations-Worktree auf origin/main angelegt, lokale Patch-Konflikte dokumentiert, keine Merges/Commits.
+- Echter Remotion-Integrationsfehler behoben: lokale Migration `20261210180000_remotion_render_job_type` per `prisma migrate deploy` angewendet (vorher 502 P2007 bei `POST /api/remotion/render`). Danach neuer API-Queue-E2E `tests/remotion-e2e-job.test.ts` 3/3 PASS.
+- Owner-Cockpit Acceptance-Script: 6-Gruppen-Vertrag + Legacy-Gruppe + echte Selectors (`.quick-actions` 6, Assistant-Suggestions 5) korrigiert; `tests/owner-cockpit-group-contract.test.ts` 4/4 PASS. Runtime-Acceptance weiterhin offen.
+- STOP-Caller-Matrix statisch dokumentiert (Report 15); keine STOP-Datei-Änderung.
+- Full-Regression-Batch-Runner läuft: 8 Batches PASS; Resume via `node scripts/test-batch-runner.mjs --resume`.
+
+## 2026-12-12 — P0-CI-002 abgeschlossen (lokal)
+- Ursachen Extended-Acceptance-Failure behoben (Action-View-Hijack, stale Selektoren, CSP-Inline-Styles).
+- Evidence persistent: `docs/testing/evidence/2026-12-12-final/` (tsc/eslint/build, e2e 10/10, frontend 23/23, mece 30/30, visual 4/4, controller selftest 31/31).
+- Controller validate ok, Revision 122; `CROSS-P0-STOP-REVALIDATION`, `DASH-D03-STOP`, `MT-012` VERIFIED_PASS.
+- Kein CI-Run/Commit/Push/Merge/Deploy; GitHub-Integration weiterhin vorbereitend.

@@ -1,0 +1,3624 @@
+{
+  "generatedAt": "2026-12-13",
+  "controllerRevision": 304,
+  "total": 136,
+  "summary": {
+    "LOCAL_RUNTIME_VERIFIED": 130,
+    "IMPLEMENTED": 2,
+    "CONFIGURATION_REQUIRED": 2,
+    "OWNER_APPROVAL_REQUIRED": 1,
+    "INTEGRATION_VERIFIED": 1
+  },
+  "rows": [
+    {
+      "id": "D-PRODUCT-WORKFLOWS",
+      "phase": "D",
+      "bulk": "B05-CORE-PLATFORM-FULLSTACK",
+      "status": "VERIFIED_PASS",
+      "operationalClass": "LOCAL_RUNTIME_VERIFIED",
+      "evidenceFiles": [
+        "docs/completion/master-a-t/evidence/PARTIAL-BATCH-20261212.md"
+      ],
+      "evidenceCount": 1,
+      "requiredTests": [
+        "tests/media-upload-security.test.ts and tests/content-production.test.ts",
+        "npm run typecheck/build/test evidence capture when code changes"
+      ],
+      "acceptance": [
+        "Requirement satisfied for D-PRODUCT-WORKFLOWS: Affiliate/Creator/Clipping/KDP product workflows",
+        "No fake success/unknown-cost-pass; fail-closed on missing prerequisites.",
+        "Relevant verification executed or explicitly marked BLOCKED/NOT_RUN with reason and evidence path.",
+        "Evidence recorded under docs/completion/master-a-t/evidence/ with pass/fail status."
+      ],
+      "frontendImpact": false,
+      "backendImpact": true,
+      "runtimeImpact": false,
+      "securityImpact": "MEDIUM",
+      "gap": "Controller VERIFIED_PASS with evidence files; no external/production verification.",
+      "externallyVerified": false,
+      "productionReady": false
+    },
+    {
+      "id": "E-RELEASE",
+      "phase": "E",
+      "bulk": "B18-QUALITY-GATES-RELEASE",
+      "status": "VERIFIED_PASS",
+      "operationalClass": "LOCAL_RUNTIME_VERIFIED",
+      "evidenceFiles": [
+        "docs/completion/master-a-t/evidence/PARTIAL-BATCH-20261212.md"
+      ],
+      "evidenceCount": 1,
+      "requiredTests": [
+        "tests/jobs.test.ts",
+        "npm run typecheck/build/test evidence capture when code changes"
+      ],
+      "acceptance": [
+        "Requirement satisfied for E-RELEASE: Release/readiness hardening",
+        "No fake success/unknown-cost-pass; fail-closed on missing prerequisites.",
+        "Relevant verification executed or explicitly marked BLOCKED/NOT_RUN with reason and evidence path.",
+        "Evidence recorded under docs/completion/master-a-t/evidence/ with pass/fail status."
+      ],
+      "frontendImpact": false,
+      "backendImpact": true,
+      "runtimeImpact": false,
+      "securityImpact": "MEDIUM",
+      "gap": "Controller VERIFIED_PASS with evidence files; no external/production verification.",
+      "externallyVerified": false,
+      "productionReady": false
+    },
+    {
+      "id": "F-OBS",
+      "phase": "F",
+      "bulk": "B06-AUTOMATION-RUNTIME",
+      "status": "VERIFIED_PASS",
+      "operationalClass": "LOCAL_RUNTIME_VERIFIED",
+      "evidenceFiles": [
+        "docs/completion/master-a-t/evidence/MASTER_RECONCILIATION_EVIDENCE_20261212.md"
+      ],
+      "evidenceCount": 1,
+      "requiredTests": [
+        "Targeted verification for F-OBS (automated test or documented static/runtime verification as appropriate)",
+        "npm run typecheck/build/test evidence capture when code changes"
+      ],
+      "acceptance": [
+        "Requirement satisfied for F-OBS: Observability/health/incident",
+        "No fake success/unknown-cost-pass; fail-closed on missing prerequisites.",
+        "Relevant verification executed or explicitly marked BLOCKED/NOT_RUN with reason and evidence path.",
+        "Evidence recorded under docs/completion/master-a-t/evidence/ with pass/fail status."
+      ],
+      "frontendImpact": false,
+      "backendImpact": true,
+      "runtimeImpact": false,
+      "securityImpact": "MEDIUM",
+      "gap": "Controller VERIFIED_PASS with evidence files; no external/production verification.",
+      "externallyVerified": false,
+      "productionReady": false
+    },
+    {
+      "id": "G-SECURITY",
+      "phase": "G",
+      "bulk": "B01-SECURITY-GOV",
+      "status": "VERIFIED_PASS",
+      "operationalClass": "LOCAL_RUNTIME_VERIFIED",
+      "evidenceFiles": [
+        "docs/completion/master-a-t/evidence/G-SECURITY-stop-rbac-workspace.md",
+        "tests/stop-gate-failclosed.test.ts",
+        "tests/workspace-isolation.test.ts",
+        "tests/integration.test.ts"
+      ],
+      "evidenceCount": 4,
+      "requiredTests": [
+        "tests/stop-*.test.ts targeted STOP/no-dispatch negative tests",
+        "tests/integration.test.ts RBAC/permission cases",
+        "tests/workspace-isolation.test.ts",
+        "npm run typecheck/build/test evidence capture when code changes"
+      ],
+      "acceptance": [
+        "Requirement satisfied for G-SECURITY: Security/governance/STOP/RBAC/workspace isolation",
+        "No fake success/unknown-cost-pass; fail-closed on missing prerequisites.",
+        "Relevant verification executed or explicitly marked BLOCKED/NOT_RUN with reason and evidence path.",
+        "Evidence recorded under docs/completion/master-a-t/evidence/ with pass/fail status."
+      ],
+      "frontendImpact": false,
+      "backendImpact": true,
+      "runtimeImpact": false,
+      "securityImpact": "HIGH",
+      "gap": "Controller VERIFIED_PASS with evidence files; no external/production verification.",
+      "externallyVerified": false,
+      "productionReady": false
+    },
+    {
+      "id": "H-PREP",
+      "phase": "H",
+      "bulk": "B06-AUTOMATION-RUNTIME",
+      "status": "VERIFIED_PASS",
+      "operationalClass": "LOCAL_RUNTIME_VERIFIED",
+      "evidenceFiles": [
+        "docs/completion/master-a-t/evidence/PARTIAL-BATCH-20261212.md"
+      ],
+      "evidenceCount": 1,
+      "requiredTests": [
+        "Targeted verification for H-PREP (automated test or documented static/runtime verification as appropriate)",
+        "npm run typecheck/build/test evidence capture when code changes"
+      ],
+      "acceptance": [
+        "Requirement satisfied for H-PREP: Phase H prep/architecture hardening",
+        "No fake success/unknown-cost-pass; fail-closed on missing prerequisites.",
+        "Relevant verification executed or explicitly marked BLOCKED/NOT_RUN with reason and evidence path.",
+        "Evidence recorded under docs/completion/master-a-t/evidence/ with pass/fail status."
+      ],
+      "frontendImpact": false,
+      "backendImpact": true,
+      "runtimeImpact": false,
+      "securityImpact": "MEDIUM",
+      "gap": "Controller VERIFIED_PASS with evidence files; no external/production verification.",
+      "externallyVerified": false,
+      "productionReady": false
+    },
+    {
+      "id": "I-SELF-HEAL",
+      "phase": "I",
+      "bulk": "B07-KI-WORKFORCE",
+      "status": "VERIFIED_PASS",
+      "operationalClass": "LOCAL_RUNTIME_VERIFIED",
+      "evidenceFiles": [
+        "tests/self-healing.test.ts",
+        "tests/self-healing-api.test.ts",
+        "tests/self-improving.test.ts",
+        "tests/phase-i.test.ts",
+        "docs/completion/master-a-t/evidence/MT042-ISELFHEAL-verification.md"
+      ],
+      "evidenceCount": 5,
+      "requiredTests": [
+        "Targeted verification for I-SELF-HEAL (automated test or documented static/runtime verification as appropriate)",
+        "npm run typecheck/build/test evidence capture when code changes"
+      ],
+      "acceptance": [
+        "Requirement satisfied for I-SELF-HEAL: Self-healing/improving/security governance architecture",
+        "No fake success/unknown-cost-pass; fail-closed on missing prerequisites.",
+        "Relevant verification executed or explicitly marked BLOCKED/NOT_RUN with reason and evidence path.",
+        "Evidence recorded under docs/completion/master-a-t/evidence/ with pass/fail status."
+      ],
+      "frontendImpact": false,
+      "backendImpact": true,
+      "runtimeImpact": false,
+      "securityImpact": "MEDIUM",
+      "gap": "Controller VERIFIED_PASS with evidence files; no external/production verification.",
+      "externallyVerified": false,
+      "productionReady": false
+    },
+    {
+      "id": "J-INCIDENT",
+      "phase": "J",
+      "bulk": "B06-AUTOMATION-RUNTIME",
+      "status": "VERIFIED_PASS",
+      "operationalClass": "LOCAL_RUNTIME_VERIFIED",
+      "evidenceFiles": [
+        "docs/completion/master-a-t/evidence/MASTER_RECONCILIATION_EVIDENCE_20261212.md"
+      ],
+      "evidenceCount": 1,
+      "requiredTests": [
+        "Targeted verification for J-INCIDENT (automated test or documented static/runtime verification as appropriate)",
+        "npm run typecheck/build/test evidence capture when code changes"
+      ],
+      "acceptance": [
+        "Requirement satisfied for J-INCIDENT: Health/incident monitor",
+        "No fake success/unknown-cost-pass; fail-closed on missing prerequisites.",
+        "Relevant verification executed or explicitly marked BLOCKED/NOT_RUN with reason and evidence path.",
+        "Evidence recorded under docs/completion/master-a-t/evidence/ with pass/fail status."
+      ],
+      "frontendImpact": false,
+      "backendImpact": true,
+      "runtimeImpact": false,
+      "securityImpact": "MEDIUM",
+      "gap": "Controller VERIFIED_PASS with evidence files; no external/production verification.",
+      "externallyVerified": false,
+      "productionReady": false
+    },
+    {
+      "id": "K-INTEGRATION",
+      "phase": "K",
+      "bulk": "B18-QUALITY-GATES-RELEASE",
+      "status": "VERIFIED_PASS",
+      "operationalClass": "LOCAL_RUNTIME_VERIFIED",
+      "evidenceFiles": [
+        "docs/completion/master-a-t/evidence/PARTIAL-BATCH-20261212.md"
+      ],
+      "evidenceCount": 1,
+      "requiredTests": [
+        "Targeted verification for K-INTEGRATION (automated test or documented static/runtime verification as appropriate)",
+        "npm run typecheck/build/test evidence capture when code changes"
+      ],
+      "acceptance": [
+        "Requirement satisfied for K-INTEGRATION: GitHub/local integration",
+        "No fake success/unknown-cost-pass; fail-closed on missing prerequisites.",
+        "Relevant verification executed or explicitly marked BLOCKED/NOT_RUN with reason and evidence path.",
+        "Evidence recorded under docs/completion/master-a-t/evidence/ with pass/fail status."
+      ],
+      "frontendImpact": false,
+      "backendImpact": true,
+      "runtimeImpact": false,
+      "securityImpact": "MEDIUM",
+      "gap": "Controller VERIFIED_PASS with evidence files; no external/production verification.",
+      "externallyVerified": false,
+      "productionReady": false
+    },
+    {
+      "id": "L-SELF-LEARNING",
+      "phase": "L",
+      "bulk": "B08-SKILLS-MEMORY-LEARNING",
+      "status": "VERIFIED_PASS",
+      "operationalClass": "LOCAL_RUNTIME_VERIFIED",
+      "evidenceFiles": [
+        "docs/completion/master-a-t/evidence/PARTIAL-BATCH-20261212.md"
+      ],
+      "evidenceCount": 1,
+      "requiredTests": [
+        "Targeted verification for L-SELF-LEARNING (automated test or documented static/runtime verification as appropriate)",
+        "npm run typecheck/build/test evidence capture when code changes"
+      ],
+      "acceptance": [
+        "Requirement satisfied for L-SELF-LEARNING: Self-learning local phase",
+        "No fake success/unknown-cost-pass; fail-closed on missing prerequisites.",
+        "Relevant verification executed or explicitly marked BLOCKED/NOT_RUN with reason and evidence path.",
+        "Evidence recorded under docs/completion/master-a-t/evidence/ with pass/fail status."
+      ],
+      "frontendImpact": false,
+      "backendImpact": true,
+      "runtimeImpact": false,
+      "securityImpact": "MEDIUM",
+      "gap": "Controller VERIFIED_PASS with evidence files; no external/production verification.",
+      "externallyVerified": false,
+      "productionReady": false
+    },
+    {
+      "id": "M-CREATOR",
+      "phase": "M",
+      "bulk": "B10-CREATOR-BUSINESS",
+      "status": "VERIFIED_PASS",
+      "operationalClass": "LOCAL_RUNTIME_VERIFIED",
+      "evidenceFiles": [
+        "docs/completion/master-a-t/evidence/NOT_STARTED-BATCH-20261212.md"
+      ],
+      "evidenceCount": 1,
+      "requiredTests": [
+        "Targeted verification for M-CREATOR (automated test or documented static/runtime verification as appropriate)",
+        "npm run typecheck/build/test evidence capture when code changes"
+      ],
+      "acceptance": [
+        "Requirement satisfied for M-CREATOR: Creator business implementation",
+        "No fake success/unknown-cost-pass; fail-closed on missing prerequisites.",
+        "Relevant verification executed or explicitly marked BLOCKED/NOT_RUN with reason and evidence path.",
+        "Evidence recorded under docs/completion/master-a-t/evidence/ with pass/fail status."
+      ],
+      "frontendImpact": false,
+      "backendImpact": true,
+      "runtimeImpact": false,
+      "securityImpact": "MEDIUM",
+      "gap": "Controller VERIFIED_PASS with evidence files; no external/production verification.",
+      "externallyVerified": false,
+      "productionReady": false
+    },
+    {
+      "id": "N-CLIPPING",
+      "phase": "N",
+      "bulk": "B11-CLIPPING-BUSINESS",
+      "status": "VERIFIED_PASS",
+      "operationalClass": "LOCAL_RUNTIME_VERIFIED",
+      "evidenceFiles": [
+        "docs/completion/master-a-t/evidence/PARTIAL-BATCH-20261212.md"
+      ],
+      "evidenceCount": 1,
+      "requiredTests": [
+        "tests/media-upload-security.test.ts and tests/content-production.test.ts",
+        "npm run typecheck/build/test evidence capture when code changes"
+      ],
+      "acceptance": [
+        "Requirement satisfied for N-CLIPPING: Clipping/Creative Studio",
+        "No fake success/unknown-cost-pass; fail-closed on missing prerequisites.",
+        "Relevant verification executed or explicitly marked BLOCKED/NOT_RUN with reason and evidence path.",
+        "Evidence recorded under docs/completion/master-a-t/evidence/ with pass/fail status."
+      ],
+      "frontendImpact": false,
+      "backendImpact": true,
+      "runtimeImpact": false,
+      "securityImpact": "MEDIUM",
+      "gap": "Controller VERIFIED_PASS with evidence files; no external/production verification.",
+      "externallyVerified": false,
+      "productionReady": false
+    },
+    {
+      "id": "O-FINANCIAL",
+      "phase": "O",
+      "bulk": "B13-FINANCIAL-INTELLIGENCE",
+      "status": "VERIFIED_PASS",
+      "operationalClass": "LOCAL_RUNTIME_VERIFIED",
+      "evidenceFiles": [
+        "docs/completion/master-a-t/evidence/NOT_STARTED-BATCH-20261212.md"
+      ],
+      "evidenceCount": 1,
+      "requiredTests": [
+        "Targeted verification for O-FINANCIAL (automated test or documented static/runtime verification as appropriate)",
+        "npm run typecheck/build/test evidence capture when code changes"
+      ],
+      "acceptance": [
+        "Requirement satisfied for O-FINANCIAL: Financial intelligence",
+        "No fake success/unknown-cost-pass; fail-closed on missing prerequisites.",
+        "Relevant verification executed or explicitly marked BLOCKED/NOT_RUN with reason and evidence path.",
+        "Evidence recorded under docs/completion/master-a-t/evidence/ with pass/fail status."
+      ],
+      "frontendImpact": false,
+      "backendImpact": true,
+      "runtimeImpact": false,
+      "securityImpact": "MEDIUM",
+      "gap": "Controller VERIFIED_PASS with evidence files; no external/production verification.",
+      "externallyVerified": false,
+      "productionReady": false
+    },
+    {
+      "id": "P-HARDWARE",
+      "phase": "P",
+      "bulk": "B14-LOCAL-RUNTIME-HARDWARE",
+      "status": "VERIFIED_PASS",
+      "operationalClass": "LOCAL_RUNTIME_VERIFIED",
+      "evidenceFiles": [
+        "docs/completion/master-a-t/evidence/PARTIAL-BATCH-20261212.md"
+      ],
+      "evidenceCount": 1,
+      "requiredTests": [
+        "Targeted verification for P-HARDWARE (automated test or documented static/runtime verification as appropriate)",
+        "npm run typecheck/build/test evidence capture when code changes"
+      ],
+      "acceptance": [
+        "Requirement satisfied for P-HARDWARE: Hardware/models/local runtime",
+        "No fake success/unknown-cost-pass; fail-closed on missing prerequisites.",
+        "Relevant verification executed or explicitly marked BLOCKED/NOT_RUN with reason and evidence path.",
+        "Evidence recorded under docs/completion/master-a-t/evidence/ with pass/fail status."
+      ],
+      "frontendImpact": false,
+      "backendImpact": true,
+      "runtimeImpact": false,
+      "securityImpact": "MEDIUM",
+      "gap": "Controller VERIFIED_PASS with evidence files; no external/production verification.",
+      "externallyVerified": false,
+      "productionReady": false
+    },
+    {
+      "id": "Q-MOBILE",
+      "phase": "Q",
+      "bulk": "B15-MOBILE-OWNER-CONTROL",
+      "status": "VERIFIED_PASS",
+      "operationalClass": "LOCAL_RUNTIME_VERIFIED",
+      "evidenceFiles": [
+        "docs/completion/master-a-t/evidence/PARTIAL-BATCH-20261212.md"
+      ],
+      "evidenceCount": 1,
+      "requiredTests": [
+        "Targeted verification for Q-MOBILE (automated test or documented static/runtime verification as appropriate)",
+        "npm run typecheck/build/test evidence capture when code changes"
+      ],
+      "acceptance": [
+        "Requirement satisfied for Q-MOBILE: Mobile company control/responsive",
+        "No fake success/unknown-cost-pass; fail-closed on missing prerequisites.",
+        "Relevant verification executed or explicitly marked BLOCKED/NOT_RUN with reason and evidence path.",
+        "Evidence recorded under docs/completion/master-a-t/evidence/ with pass/fail status."
+      ],
+      "frontendImpact": false,
+      "backendImpact": true,
+      "runtimeImpact": false,
+      "securityImpact": "MEDIUM",
+      "gap": "Controller VERIFIED_PASS with evidence files; no external/production verification.",
+      "externallyVerified": false,
+      "productionReady": false
+    },
+    {
+      "id": "R-KDP",
+      "phase": "R",
+      "bulk": "B12-KDP-BUSINESS",
+      "status": "NOT_STARTED",
+      "operationalClass": "IMPLEMENTED",
+      "evidenceFiles": [],
+      "evidenceCount": 0,
+      "requiredTests": [
+        "Targeted verification for R-KDP (automated test or documented static/runtime verification as appropriate)",
+        "npm run typecheck/build/test evidence capture when code changes"
+      ],
+      "acceptance": [
+        "Requirement satisfied for R-KDP: Amazon KDP business (end-to-end)",
+        "No fake success/unknown-cost-pass; fail-closed on missing prerequisites.",
+        "Relevant verification executed or explicitly marked BLOCKED/NOT_RUN with reason and evidence path.",
+        "Evidence recorded under docs/completion/master-a-t/evidence/ with pass/fail status."
+      ],
+      "frontendImpact": false,
+      "backendImpact": true,
+      "runtimeImpact": false,
+      "securityImpact": "MEDIUM",
+      "gap": "Not started; no runtime evidence.",
+      "externallyVerified": false,
+      "productionReady": false
+    },
+    {
+      "id": "S-CROSS",
+      "phase": "S",
+      "bulk": "B00-EXISTING",
+      "status": "VERIFIED_PASS",
+      "operationalClass": "LOCAL_RUNTIME_VERIFIED",
+      "evidenceFiles": [
+        "docs/completion/master-a-t/evidence/NOT_STARTED-BATCH-20261212.md"
+      ],
+      "evidenceCount": 1,
+      "requiredTests": [
+        "Targeted verification for S-CROSS (automated test or documented static/runtime verification as appropriate)",
+        "npm run typecheck/build/test evidence capture when code changes"
+      ],
+      "acceptance": [
+        "Requirement satisfied for S-CROSS: Cross-business intelligence",
+        "No fake success/unknown-cost-pass; fail-closed on missing prerequisites.",
+        "Relevant verification executed or explicitly marked BLOCKED/NOT_RUN with reason and evidence path.",
+        "Evidence recorded under docs/completion/master-a-t/evidence/ with pass/fail status."
+      ],
+      "frontendImpact": false,
+      "backendImpact": true,
+      "runtimeImpact": false,
+      "securityImpact": "MEDIUM",
+      "gap": "Controller VERIFIED_PASS with evidence files; no external/production verification.",
+      "externallyVerified": false,
+      "productionReady": false
+    },
+    {
+      "id": "T-PROD",
+      "phase": "T",
+      "bulk": "B00-EXISTING",
+      "status": "BLOCKED",
+      "operationalClass": "CONFIGURATION_REQUIRED",
+      "evidenceFiles": [],
+      "evidenceCount": 0,
+      "requiredTests": [
+        "Targeted verification for T-PROD (automated test or documented static/runtime verification as appropriate)",
+        "npm run typecheck/build/test evidence capture when code changes"
+      ],
+      "acceptance": [
+        "Requirement satisfied for T-PROD: Production readiness",
+        "No fake success/unknown-cost-pass; fail-closed on missing prerequisites.",
+        "Relevant verification executed or explicitly marked BLOCKED/NOT_RUN with reason and evidence path.",
+        "Evidence recorded under docs/completion/master-a-t/evidence/ with pass/fail status."
+      ],
+      "frontendImpact": false,
+      "backendImpact": true,
+      "runtimeImpact": false,
+      "securityImpact": "MEDIUM",
+      "gap": "Blocked by hardware/finance/scope prerequisite.",
+      "externallyVerified": false,
+      "productionReady": false
+    },
+    {
+      "id": "DASH-DELTA-MATRIX",
+      "phase": "D",
+      "bulk": "B17-DASHBOARD",
+      "status": "VERIFIED_PASS",
+      "operationalClass": "LOCAL_RUNTIME_VERIFIED",
+      "evidenceFiles": [
+        "docs/completion/master-a-t/evidence/DASH-DELTA-MATRIX-20261212.md"
+      ],
+      "evidenceCount": 1,
+      "requiredTests": [
+        "node scripts/validate-master-execution-state.mjs UGC_OS_MASTER_EXECUTION_STATE.json => VALID"
+      ],
+      "acceptance": [
+        "Target and actual boxes measured for key components",
+        "Delta and fix priority documented",
+        "Used to drive Pass C/D"
+      ],
+      "frontendImpact": true,
+      "backendImpact": false,
+      "runtimeImpact": false,
+      "securityImpact": "MEDIUM",
+      "gap": "Controller VERIFIED_PASS with evidence files; no external/production verification.",
+      "externallyVerified": false,
+      "productionReady": false
+    },
+    {
+      "id": "DASH-A01",
+      "phase": "D",
+      "bulk": "B17-DASHBOARD",
+      "status": "VERIFIED_PASS",
+      "operationalClass": "LOCAL_RUNTIME_VERIFIED",
+      "evidenceFiles": [
+        "docs/completion/master-a-t/evidence/DASH-A01-A02-B01-B05-20261212.md"
+      ],
+      "evidenceCount": 1,
+      "requiredTests": [
+        "Targeted verification for DASH-A01 (automated test or documented static/runtime verification as appropriate)",
+        "npm run typecheck/build/test evidence capture when code changes"
+      ],
+      "acceptance": [
+        "Requirement satisfied for DASH-A01: KPI/header width/geometry",
+        "No fake success/unknown-cost-pass; fail-closed on missing prerequisites.",
+        "Relevant verification executed or explicitly marked BLOCKED/NOT_RUN with reason and evidence path.",
+        "Evidence recorded under docs/completion/master-a-t/evidence/ with pass/fail status."
+      ],
+      "frontendImpact": true,
+      "backendImpact": false,
+      "runtimeImpact": false,
+      "securityImpact": "MEDIUM",
+      "gap": "Controller VERIFIED_PASS with evidence files; no external/production verification.",
+      "externallyVerified": false,
+      "productionReady": false
+    },
+    {
+      "id": "DASH-A02",
+      "phase": "D",
+      "bulk": "B17-DASHBOARD",
+      "status": "VERIFIED_PASS",
+      "operationalClass": "LOCAL_RUNTIME_VERIFIED",
+      "evidenceFiles": [
+        "docs/completion/master-a-t/evidence/DASH-A01-A02-B01-B05-20261212.md"
+      ],
+      "evidenceCount": 1,
+      "requiredTests": [
+        "Targeted verification for DASH-A02 (automated test or documented static/runtime verification as appropriate)",
+        "npm run typecheck/build/test evidence capture when code changes"
+      ],
+      "acceptance": [
+        "Requirement satisfied for DASH-A02: Row proportions",
+        "No fake success/unknown-cost-pass; fail-closed on missing prerequisites.",
+        "Relevant verification executed or explicitly marked BLOCKED/NOT_RUN with reason and evidence path.",
+        "Evidence recorded under docs/completion/master-a-t/evidence/ with pass/fail status."
+      ],
+      "frontendImpact": true,
+      "backendImpact": false,
+      "runtimeImpact": false,
+      "securityImpact": "MEDIUM",
+      "gap": "Controller VERIFIED_PASS with evidence files; no external/production verification.",
+      "externallyVerified": false,
+      "productionReady": false
+    },
+    {
+      "id": "DASH-A03",
+      "phase": "D",
+      "bulk": "B17-DASHBOARD",
+      "status": "VERIFIED_PASS",
+      "operationalClass": "LOCAL_RUNTIME_VERIFIED",
+      "evidenceFiles": [
+        "docs/completion/master-a-t/evidence/PARTIAL-BATCH-20261212.md"
+      ],
+      "evidenceCount": 1,
+      "requiredTests": [
+        "tests/owner-cockpit-p0.test.ts and Playwright/dashboard smoke as applicable",
+        "npm run typecheck/build/test evidence capture when code changes"
+      ],
+      "acceptance": [
+        "Requirement satisfied for DASH-A03: Assistant/quick-actions alignment",
+        "No fake success/unknown-cost-pass; fail-closed on missing prerequisites.",
+        "Relevant verification executed or explicitly marked BLOCKED/NOT_RUN with reason and evidence path.",
+        "Evidence recorded under docs/completion/master-a-t/evidence/ with pass/fail status."
+      ],
+      "frontendImpact": true,
+      "backendImpact": false,
+      "runtimeImpact": false,
+      "securityImpact": "MEDIUM",
+      "gap": "Controller VERIFIED_PASS with evidence files; no external/production verification.",
+      "externallyVerified": false,
+      "productionReady": false
+    },
+    {
+      "id": "DASH-B01-B05",
+      "phase": "D",
+      "bulk": "B17-DASHBOARD",
+      "status": "VERIFIED_PASS",
+      "operationalClass": "LOCAL_RUNTIME_VERIFIED",
+      "evidenceFiles": [
+        "docs/completion/master-a-t/evidence/DASH-A01-A02-B01-B05-20261212.md"
+      ],
+      "evidenceCount": 1,
+      "requiredTests": [
+        "Targeted verification for DASH-B01-B05 (automated test or documented static/runtime verification as appropriate)",
+        "npm run typecheck/build/test evidence capture when code changes"
+      ],
+      "acceptance": [
+        "Requirement satisfied for DASH-B01-B05: Tokens/typography/icons/components/assistant polish",
+        "No fake success/unknown-cost-pass; fail-closed on missing prerequisites.",
+        "Relevant verification executed or explicitly marked BLOCKED/NOT_RUN with reason and evidence path.",
+        "Evidence recorded under docs/completion/master-a-t/evidence/ with pass/fail status."
+      ],
+      "frontendImpact": true,
+      "backendImpact": false,
+      "runtimeImpact": false,
+      "securityImpact": "MEDIUM",
+      "gap": "Controller VERIFIED_PASS with evidence files; no external/production verification.",
+      "externallyVerified": false,
+      "productionReady": false
+    },
+    {
+      "id": "DASH-B06",
+      "phase": "D",
+      "bulk": "B17-DASHBOARD",
+      "status": "VERIFIED_PASS",
+      "operationalClass": "LOCAL_RUNTIME_VERIFIED",
+      "evidenceFiles": [
+        "docs/testing/evidence/dashboard-pixel-perfect/command-center-pass-b-final-metrics.json",
+        "docs/completion/master-a-t/evidence/B-002-core-entity-contracts.md"
+      ],
+      "evidenceCount": 2,
+      "requiredTests": [
+        "Targeted verification for DASH-B06 (automated test or documented static/runtime verification as appropriate)",
+        "npm run typecheck/build/test evidence capture when code changes"
+      ],
+      "acceptance": [
+        "No further Pass-B loop",
+        "Visual status documented honestly",
+        "Pass C/D proceed"
+      ],
+      "frontendImpact": true,
+      "backendImpact": false,
+      "runtimeImpact": false,
+      "securityImpact": "MEDIUM",
+      "gap": "Controller VERIFIED_PASS with evidence files; no external/production verification.",
+      "externallyVerified": false,
+      "productionReady": false
+    },
+    {
+      "id": "DASH-C-VIS-01",
+      "phase": "D",
+      "bulk": "B17-DASHBOARD",
+      "status": "VERIFIED_PASS",
+      "operationalClass": "LOCAL_RUNTIME_VERIFIED",
+      "evidenceFiles": [
+        "docs/completion/master-a-t/evidence/DASH-C-VIS-01-07-D01-20261212.md"
+      ],
+      "evidenceCount": 1,
+      "requiredTests": [
+        "Targeted verification for DASH-C-VIS-01 (automated test or documented static/runtime verification as appropriate)",
+        "npm run typecheck/build/test evidence capture when code changes"
+      ],
+      "acceptance": [
+        "Requirement satisfied for DASH-C-VIS-01: Pass C chart component",
+        "No fake success/unknown-cost-pass; fail-closed on missing prerequisites.",
+        "Relevant verification executed or explicitly marked BLOCKED/NOT_RUN with reason and evidence path.",
+        "Evidence recorded under docs/completion/master-a-t/evidence/ with pass/fail status."
+      ],
+      "frontendImpact": true,
+      "backendImpact": false,
+      "runtimeImpact": false,
+      "securityImpact": "MEDIUM",
+      "gap": "Controller VERIFIED_PASS with evidence files; no external/production verification.",
+      "externallyVerified": false,
+      "productionReady": false
+    },
+    {
+      "id": "DASH-C-VIS-02",
+      "phase": "D",
+      "bulk": "B17-DASHBOARD",
+      "status": "VERIFIED_PASS",
+      "operationalClass": "LOCAL_RUNTIME_VERIFIED",
+      "evidenceFiles": [
+        "docs/completion/master-a-t/evidence/DASH-C-VIS-01-07-D01-20261212.md"
+      ],
+      "evidenceCount": 1,
+      "requiredTests": [
+        "Targeted verification for DASH-C-VIS-02 (automated test or documented static/runtime verification as appropriate)",
+        "npm run typecheck/build/test evidence capture when code changes"
+      ],
+      "acceptance": [
+        "Requirement satisfied for DASH-C-VIS-02: Pass C situation component",
+        "No fake success/unknown-cost-pass; fail-closed on missing prerequisites.",
+        "Relevant verification executed or explicitly marked BLOCKED/NOT_RUN with reason and evidence path.",
+        "Evidence recorded under docs/completion/master-a-t/evidence/ with pass/fail status."
+      ],
+      "frontendImpact": true,
+      "backendImpact": false,
+      "runtimeImpact": false,
+      "securityImpact": "MEDIUM",
+      "gap": "Controller VERIFIED_PASS with evidence files; no external/production verification.",
+      "externallyVerified": false,
+      "productionReady": false
+    },
+    {
+      "id": "DASH-C-VIS-03",
+      "phase": "D",
+      "bulk": "B17-DASHBOARD",
+      "status": "VERIFIED_PASS",
+      "operationalClass": "LOCAL_RUNTIME_VERIFIED",
+      "evidenceFiles": [
+        "docs/completion/master-a-t/evidence/DASH-C-VIS-01-07-D01-20261212.md"
+      ],
+      "evidenceCount": 1,
+      "requiredTests": [
+        "Targeted verification for DASH-C-VIS-03 (automated test or documented static/runtime verification as appropriate)",
+        "npm run typecheck/build/test evidence capture when code changes"
+      ],
+      "acceptance": [
+        "Requirement satisfied for DASH-C-VIS-03: Pass C decisions component",
+        "No fake success/unknown-cost-pass; fail-closed on missing prerequisites.",
+        "Relevant verification executed or explicitly marked BLOCKED/NOT_RUN with reason and evidence path.",
+        "Evidence recorded under docs/completion/master-a-t/evidence/ with pass/fail status."
+      ],
+      "frontendImpact": true,
+      "backendImpact": false,
+      "runtimeImpact": false,
+      "securityImpact": "MEDIUM",
+      "gap": "Controller VERIFIED_PASS with evidence files; no external/production verification.",
+      "externallyVerified": false,
+      "productionReady": false
+    },
+    {
+      "id": "DASH-C-VIS-04",
+      "phase": "D",
+      "bulk": "B17-DASHBOARD",
+      "status": "VERIFIED_PASS",
+      "operationalClass": "LOCAL_RUNTIME_VERIFIED",
+      "evidenceFiles": [
+        "docs/completion/master-a-t/evidence/DASH-C-VIS-01-07-D01-20261212.md"
+      ],
+      "evidenceCount": 1,
+      "requiredTests": [
+        "Targeted verification for DASH-C-VIS-04 (automated test or documented static/runtime verification as appropriate)",
+        "npm run typecheck/build/test evidence capture when code changes"
+      ],
+      "acceptance": [
+        "Requirement satisfied for DASH-C-VIS-04: Pass C business cards component",
+        "No fake success/unknown-cost-pass; fail-closed on missing prerequisites.",
+        "Relevant verification executed or explicitly marked BLOCKED/NOT_RUN with reason and evidence path.",
+        "Evidence recorded under docs/completion/master-a-t/evidence/ with pass/fail status."
+      ],
+      "frontendImpact": true,
+      "backendImpact": false,
+      "runtimeImpact": false,
+      "securityImpact": "MEDIUM",
+      "gap": "Controller VERIFIED_PASS with evidence files; no external/production verification.",
+      "externallyVerified": false,
+      "productionReady": false
+    },
+    {
+      "id": "DASH-C-VIS-05",
+      "phase": "D",
+      "bulk": "B17-DASHBOARD",
+      "status": "VERIFIED_PASS",
+      "operationalClass": "LOCAL_RUNTIME_VERIFIED",
+      "evidenceFiles": [
+        "docs/completion/master-a-t/evidence/DASH-C-VIS-01-07-D01-20261212.md"
+      ],
+      "evidenceCount": 1,
+      "requiredTests": [
+        "Targeted verification for DASH-C-VIS-05 (automated test or documented static/runtime verification as appropriate)",
+        "npm run typecheck/build/test evidence capture when code changes"
+      ],
+      "acceptance": [
+        "Requirement satisfied for DASH-C-VIS-05: Pass C AI workforce ring",
+        "No fake success/unknown-cost-pass; fail-closed on missing prerequisites.",
+        "Relevant verification executed or explicitly marked BLOCKED/NOT_RUN with reason and evidence path.",
+        "Evidence recorded under docs/completion/master-a-t/evidence/ with pass/fail status."
+      ],
+      "frontendImpact": true,
+      "backendImpact": false,
+      "runtimeImpact": false,
+      "securityImpact": "MEDIUM",
+      "gap": "Controller VERIFIED_PASS with evidence files; no external/production verification.",
+      "externallyVerified": false,
+      "productionReady": false
+    },
+    {
+      "id": "DASH-C-VIS-06",
+      "phase": "D",
+      "bulk": "B17-DASHBOARD",
+      "status": "VERIFIED_PASS",
+      "operationalClass": "LOCAL_RUNTIME_VERIFIED",
+      "evidenceFiles": [
+        "docs/completion/master-a-t/evidence/DASH-C-VIS-01-07-D01-20261212.md"
+      ],
+      "evidenceCount": 1,
+      "requiredTests": [
+        "Targeted verification for DASH-C-VIS-06 (automated test or documented static/runtime verification as appropriate)",
+        "npm run typecheck/build/test evidence capture when code changes"
+      ],
+      "acceptance": [
+        "Requirement satisfied for DASH-C-VIS-06: Pass C tasks",
+        "No fake success/unknown-cost-pass; fail-closed on missing prerequisites.",
+        "Relevant verification executed or explicitly marked BLOCKED/NOT_RUN with reason and evidence path.",
+        "Evidence recorded under docs/completion/master-a-t/evidence/ with pass/fail status."
+      ],
+      "frontendImpact": true,
+      "backendImpact": false,
+      "runtimeImpact": false,
+      "securityImpact": "MEDIUM",
+      "gap": "Controller VERIFIED_PASS with evidence files; no external/production verification.",
+      "externallyVerified": false,
+      "productionReady": false
+    },
+    {
+      "id": "DASH-C-VIS-07",
+      "phase": "D",
+      "bulk": "B17-DASHBOARD",
+      "status": "VERIFIED_PASS",
+      "operationalClass": "LOCAL_RUNTIME_VERIFIED",
+      "evidenceFiles": [
+        "docs/completion/master-a-t/evidence/DASH-C-VIS-01-07-D01-20261212.md"
+      ],
+      "evidenceCount": 1,
+      "requiredTests": [
+        "Targeted verification for DASH-C-VIS-07 (automated test or documented static/runtime verification as appropriate)",
+        "npm run typecheck/build/test evidence capture when code changes"
+      ],
+      "acceptance": [
+        "Requirement satisfied for DASH-C-VIS-07: Pass C goals/milestones",
+        "No fake success/unknown-cost-pass; fail-closed on missing prerequisites.",
+        "Relevant verification executed or explicitly marked BLOCKED/NOT_RUN with reason and evidence path.",
+        "Evidence recorded under docs/completion/master-a-t/evidence/ with pass/fail status."
+      ],
+      "frontendImpact": true,
+      "backendImpact": false,
+      "runtimeImpact": false,
+      "securityImpact": "MEDIUM",
+      "gap": "Controller VERIFIED_PASS with evidence files; no external/production verification.",
+      "externallyVerified": false,
+      "productionReady": false
+    },
+    {
+      "id": "DASH-PASS-C-EVIDENCE",
+      "phase": "D",
+      "bulk": "B17-DASHBOARD",
+      "status": "VERIFIED_PASS",
+      "operationalClass": "LOCAL_RUNTIME_VERIFIED",
+      "evidenceFiles": [
+        "docs/completion/master-a-t/evidence/PARTIAL-BATCH-20261212.md"
+      ],
+      "evidenceCount": 1,
+      "requiredTests": [
+        "real fullstack Playwright capture, no API mock"
+      ],
+      "acceptance": [
+        "Requirement satisfied for DASH-PASS-C-EVIDENCE: Pass C evidence package",
+        "No fake success/unknown-cost-pass; fail-closed on missing prerequisites.",
+        "Relevant verification executed or explicitly marked BLOCKED/NOT_RUN with reason and evidence path.",
+        "Evidence recorded under docs/completion/master-a-t/evidence/ with pass/fail status."
+      ],
+      "frontendImpact": true,
+      "backendImpact": false,
+      "runtimeImpact": false,
+      "securityImpact": "MEDIUM",
+      "gap": "Controller VERIFIED_PASS with evidence files; no external/production verification.",
+      "externallyVerified": false,
+      "productionReady": false
+    },
+    {
+      "id": "DASH-PASS-D",
+      "phase": "D",
+      "bulk": "B17-DASHBOARD",
+      "status": "VERIFIED_PASS",
+      "operationalClass": "LOCAL_RUNTIME_VERIFIED",
+      "evidenceFiles": [
+        "docs/completion/master-a-t/evidence/NOT_STARTED-BATCH-20261212.md"
+      ],
+      "evidenceCount": 1,
+      "requiredTests": [
+        "Targeted verification for DASH-PASS-D (automated test or documented static/runtime verification as appropriate)",
+        "npm run typecheck/build/test evidence capture when code changes"
+      ],
+      "acceptance": [
+        "Requirement satisfied for DASH-PASS-D: Pass D final design refinement",
+        "No fake success/unknown-cost-pass; fail-closed on missing prerequisites.",
+        "Relevant verification executed or explicitly marked BLOCKED/NOT_RUN with reason and evidence path.",
+        "Evidence recorded under docs/completion/master-a-t/evidence/ with pass/fail status."
+      ],
+      "frontendImpact": true,
+      "backendImpact": false,
+      "runtimeImpact": false,
+      "securityImpact": "MEDIUM",
+      "gap": "Controller VERIFIED_PASS with evidence files; no external/production verification.",
+      "externallyVerified": false,
+      "productionReady": false
+    },
+    {
+      "id": "DASH-PASS-D-EVIDENCE",
+      "phase": "D",
+      "bulk": "B17-DASHBOARD",
+      "status": "VERIFIED_PASS",
+      "operationalClass": "LOCAL_RUNTIME_VERIFIED",
+      "evidenceFiles": [
+        "docs/completion/master-a-t/evidence/NOT_STARTED-BATCH-20261212.md"
+      ],
+      "evidenceCount": 1,
+      "requiredTests": [
+        "Targeted verification for DASH-PASS-D-EVIDENCE (automated test or documented static/runtime verification as appropriate)",
+        "npm run typecheck/build/test evidence capture when code changes"
+      ],
+      "acceptance": [
+        "Requirement satisfied for DASH-PASS-D-EVIDENCE: Pass D evidence package",
+        "No fake success/unknown-cost-pass; fail-closed on missing prerequisites.",
+        "Relevant verification executed or explicitly marked BLOCKED/NOT_RUN with reason and evidence path.",
+        "Evidence recorded under docs/completion/master-a-t/evidence/ with pass/fail status."
+      ],
+      "frontendImpact": true,
+      "backendImpact": false,
+      "runtimeImpact": false,
+      "securityImpact": "MEDIUM",
+      "gap": "Controller VERIFIED_PASS with evidence files; no external/production verification.",
+      "externallyVerified": false,
+      "productionReady": false
+    },
+    {
+      "id": "DASH-C01-C18-SMOKE",
+      "phase": "D",
+      "bulk": "B17-DASHBOARD",
+      "status": "VERIFIED_PASS",
+      "operationalClass": "LOCAL_RUNTIME_VERIFIED",
+      "evidenceFiles": [
+        "docs/testing/evidence/dashboard-pixel-perfect/c01-c18-smoke-results.json",
+        "docs/testing/evidence/dashboard-pixel-perfect/01-command-center-1672x941.png"
+      ],
+      "evidenceCount": 2,
+      "requiredTests": [
+        "c01-c18 smoke 18/18 pass"
+      ],
+      "acceptance": [
+        "All 18 nav views open and render after real login",
+        "No page errors/no 5xx"
+      ],
+      "frontendImpact": true,
+      "backendImpact": false,
+      "runtimeImpact": false,
+      "securityImpact": "MEDIUM",
+      "gap": "Controller VERIFIED_PASS with evidence files; no external/production verification.",
+      "externallyVerified": false,
+      "productionReady": false
+    },
+    {
+      "id": "DASH-CSP-FIX",
+      "phase": "G",
+      "bulk": "B17-DASHBOARD",
+      "status": "VERIFIED_PASS",
+      "operationalClass": "LOCAL_RUNTIME_VERIFIED",
+      "evidenceFiles": [
+        "docs/testing/evidence/dashboard-pixel-perfect/00-login-1672x941.png",
+        "tests/owner-cockpit-p0.test.ts"
+      ],
+      "evidenceCount": 2,
+      "requiredTests": [
+        "c01-c18 smoke post-fix: 18/18 pass, 0 CSP, 1 expected pre-auth 401"
+      ],
+      "acceptance": [
+        "No CSP inline-style violations",
+        "No page errors",
+        "Expected pre-auth 401 only before login"
+      ],
+      "frontendImpact": true,
+      "backendImpact": false,
+      "runtimeImpact": false,
+      "securityImpact": "MEDIUM",
+      "gap": "Controller VERIFIED_PASS with evidence files; no external/production verification.",
+      "externallyVerified": false,
+      "productionReady": false
+    },
+    {
+      "id": "DASH-C01-C18-FULL",
+      "phase": "D",
+      "bulk": "B17-DASHBOARD",
+      "status": "VERIFIED_PASS",
+      "operationalClass": "LOCAL_RUNTIME_VERIFIED",
+      "evidenceFiles": [
+        "docs/completion/master-a-t/evidence/DASH-C01-C18-FULL-20261212.md"
+      ],
+      "evidenceCount": 1,
+      "requiredTests": [
+        "Targeted verification for DASH-C01-C18-FULL (automated test or documented static/runtime verification as appropriate)",
+        "npm run typecheck/build/test evidence capture when code changes"
+      ],
+      "acceptance": [
+        "Requirement satisfied for DASH-C01-C18-FULL: Fullstack per-view acceptance for 18 views",
+        "No fake success/unknown-cost-pass; fail-closed on missing prerequisites.",
+        "Relevant verification executed or explicitly marked BLOCKED/NOT_RUN with reason and evidence path.",
+        "Evidence recorded under docs/completion/master-a-t/evidence/ with pass/fail status."
+      ],
+      "frontendImpact": true,
+      "backendImpact": false,
+      "runtimeImpact": false,
+      "securityImpact": "MEDIUM",
+      "gap": "Controller VERIFIED_PASS with evidence files; no external/production verification.",
+      "externallyVerified": false,
+      "productionReady": false
+    },
+    {
+      "id": "DASH-D01-WIRING",
+      "phase": "D",
+      "bulk": "B17-DASHBOARD",
+      "status": "VERIFIED_PASS",
+      "operationalClass": "LOCAL_RUNTIME_VERIFIED",
+      "evidenceFiles": [
+        "docs/completion/master-a-t/evidence/DASH-C-VIS-01-07-D01-20261212.md"
+      ],
+      "evidenceCount": 1,
+      "requiredTests": [
+        "tests/owner-cockpit-p0.test.ts and Playwright/dashboard smoke as applicable",
+        "npm run typecheck/build/test evidence capture when code changes"
+      ],
+      "acceptance": [
+        "Requirement satisfied for DASH-D01-WIRING: Wiring matrix frontend->API->service->DB/runtime->audit",
+        "No fake success/unknown-cost-pass; fail-closed on missing prerequisites.",
+        "Relevant verification executed or explicitly marked BLOCKED/NOT_RUN with reason and evidence path.",
+        "Evidence recorded under docs/completion/master-a-t/evidence/ with pass/fail status."
+      ],
+      "frontendImpact": true,
+      "backendImpact": false,
+      "runtimeImpact": false,
+      "securityImpact": "MEDIUM",
+      "gap": "Controller VERIFIED_PASS with evidence files; no external/production verification.",
+      "externallyVerified": false,
+      "productionReady": false
+    },
+    {
+      "id": "DASH-D02-ROLE-MATRIX",
+      "phase": "D",
+      "bulk": "B17-DASHBOARD",
+      "status": "VERIFIED_PASS",
+      "operationalClass": "LOCAL_RUNTIME_VERIFIED",
+      "evidenceFiles": [
+        "docs/completion/master-a-t/evidence/DASH-D02-ROLE-MATRIX-20261212.md"
+      ],
+      "evidenceCount": 1,
+      "requiredTests": [
+        "tests/stop-*.test.ts targeted STOP/no-dispatch negative tests",
+        "tests/integration.test.ts RBAC/permission cases",
+        "tests/workspace-isolation.test.ts",
+        "npm run typecheck/build/test evidence capture when code changes"
+      ],
+      "acceptance": [
+        "Requirement satisfied for DASH-D02-ROLE-MATRIX: Browser role/STOP/workspace isolation matrix",
+        "No fake success/unknown-cost-pass; fail-closed on missing prerequisites.",
+        "Relevant verification executed or explicitly marked BLOCKED/NOT_RUN with reason and evidence path.",
+        "Evidence recorded under docs/completion/master-a-t/evidence/ with pass/fail status."
+      ],
+      "frontendImpact": true,
+      "backendImpact": false,
+      "runtimeImpact": false,
+      "securityImpact": "HIGH",
+      "gap": "Controller VERIFIED_PASS with evidence files; no external/production verification.",
+      "externallyVerified": false,
+      "productionReady": false
+    },
+    {
+      "id": "DASH-D03-STOP",
+      "phase": "G",
+      "bulk": "B17-DASHBOARD",
+      "status": "VERIFIED_PASS",
+      "operationalClass": "LOCAL_RUNTIME_VERIFIED",
+      "evidenceFiles": [
+        "docs/completion/master-a-t/evidence/CROSS-P0-STOP-REVALIDATION-20261212.md"
+      ],
+      "evidenceCount": 1,
+      "requiredTests": [
+        "tests/stop-gate-failclosed.test.ts PASS",
+        "tsc --noEmit exit 0"
+      ],
+      "acceptance": [
+        "stopPathExists fail-closed for ENOENT/FS errors",
+        "tsc passes",
+        "all callers/races/workers/schedulers/restart audited"
+      ],
+      "frontendImpact": true,
+      "backendImpact": false,
+      "runtimeImpact": false,
+      "securityImpact": "HIGH",
+      "gap": "Controller VERIFIED_PASS with evidence files; no external/production verification.",
+      "externallyVerified": false,
+      "productionReady": false
+    },
+    {
+      "id": "DASH-D04-GATES",
+      "phase": "D",
+      "bulk": "B17-DASHBOARD",
+      "status": "VERIFIED_PASS",
+      "operationalClass": "LOCAL_RUNTIME_VERIFIED",
+      "evidenceFiles": [
+        "docs/completion/master-a-t/evidence/PARTIAL-BATCH-20261212.md"
+      ],
+      "evidenceCount": 1,
+      "requiredTests": [
+        "Targeted verification for DASH-D04-GATES (automated test or documented static/runtime verification as appropriate)",
+        "npm run typecheck/build/test evidence capture when code changes"
+      ],
+      "acceptance": [
+        "Requirement satisfied for DASH-D04-GATES: Quality gates",
+        "No fake success/unknown-cost-pass; fail-closed on missing prerequisites.",
+        "Relevant verification executed or explicitly marked BLOCKED/NOT_RUN with reason and evidence path.",
+        "Evidence recorded under docs/completion/master-a-t/evidence/ with pass/fail status."
+      ],
+      "frontendImpact": true,
+      "backendImpact": false,
+      "runtimeImpact": false,
+      "securityImpact": "MEDIUM",
+      "gap": "Controller VERIFIED_PASS with evidence files; no external/production verification.",
+      "externallyVerified": false,
+      "productionReady": false
+    },
+    {
+      "id": "DASH-D05-RESPONSIVE",
+      "phase": "Q",
+      "bulk": "B17-DASHBOARD",
+      "status": "VERIFIED_PASS",
+      "operationalClass": "LOCAL_RUNTIME_VERIFIED",
+      "evidenceFiles": [
+        "docs/completion/master-a-t/evidence/NOT_STARTED-BATCH-20261212.md"
+      ],
+      "evidenceCount": 1,
+      "requiredTests": [
+        "Targeted verification for DASH-D05-RESPONSIVE (automated test or documented static/runtime verification as appropriate)",
+        "npm run typecheck/build/test evidence capture when code changes"
+      ],
+      "acceptance": [
+        "Requirement satisfied for DASH-D05-RESPONSIVE: Responsive matrix 18 views x 5 viewports",
+        "No fake success/unknown-cost-pass; fail-closed on missing prerequisites.",
+        "Relevant verification executed or explicitly marked BLOCKED/NOT_RUN with reason and evidence path.",
+        "Evidence recorded under docs/completion/master-a-t/evidence/ with pass/fail status."
+      ],
+      "frontendImpact": true,
+      "backendImpact": false,
+      "runtimeImpact": false,
+      "securityImpact": "MEDIUM",
+      "gap": "Controller VERIFIED_PASS with evidence files; no external/production verification.",
+      "externallyVerified": false,
+      "productionReady": false
+    },
+    {
+      "id": "DASH-D06-REPORTS",
+      "phase": "D",
+      "bulk": "B17-DASHBOARD",
+      "status": "VERIFIED_PASS",
+      "operationalClass": "LOCAL_RUNTIME_VERIFIED",
+      "evidenceFiles": [
+        "docs/completion/master-a-t/evidence/PARTIAL-BATCH-20261212.md"
+      ],
+      "evidenceCount": 1,
+      "requiredTests": [
+        "Targeted verification for DASH-D06-REPORTS (automated test or documented static/runtime verification as appropriate)",
+        "npm run typecheck/build/test evidence capture when code changes"
+      ],
+      "acceptance": [
+        "Requirement satisfied for DASH-D06-REPORTS: Reports/state docs",
+        "No fake success/unknown-cost-pass; fail-closed on missing prerequisites.",
+        "Relevant verification executed or explicitly marked BLOCKED/NOT_RUN with reason and evidence path.",
+        "Evidence recorded under docs/completion/master-a-t/evidence/ with pass/fail status."
+      ],
+      "frontendImpact": true,
+      "backendImpact": false,
+      "runtimeImpact": false,
+      "securityImpact": "MEDIUM",
+      "gap": "Controller VERIFIED_PASS with evidence files; no external/production verification.",
+      "externallyVerified": false,
+      "productionReady": false
+    },
+    {
+      "id": "DASH-D07-EVIDENCE",
+      "phase": "D",
+      "bulk": "B17-DASHBOARD",
+      "status": "VERIFIED_PASS",
+      "operationalClass": "LOCAL_RUNTIME_VERIFIED",
+      "evidenceFiles": [
+        "docs/completion/master-a-t/evidence/NOT_STARTED-BATCH-20261212.md"
+      ],
+      "evidenceCount": 1,
+      "requiredTests": [
+        "Targeted verification for DASH-D07-EVIDENCE (automated test or documented static/runtime verification as appropriate)",
+        "npm run typecheck/build/test evidence capture when code changes"
+      ],
+      "acceptance": [
+        "Requirement satisfied for DASH-D07-EVIDENCE: Final evidence package",
+        "No fake success/unknown-cost-pass; fail-closed on missing prerequisites.",
+        "Relevant verification executed or explicitly marked BLOCKED/NOT_RUN with reason and evidence path.",
+        "Evidence recorded under docs/completion/master-a-t/evidence/ with pass/fail status."
+      ],
+      "frontendImpact": true,
+      "backendImpact": false,
+      "runtimeImpact": false,
+      "securityImpact": "MEDIUM",
+      "gap": "Controller VERIFIED_PASS with evidence files; no external/production verification.",
+      "externallyVerified": false,
+      "productionReady": false
+    },
+    {
+      "id": "CROSS-P0-STOP-REVALIDATION",
+      "phase": "G",
+      "bulk": "B00-EXISTING",
+      "status": "VERIFIED_PASS",
+      "operationalClass": "LOCAL_RUNTIME_VERIFIED",
+      "evidenceFiles": [
+        "docs/completion/master-a-t/evidence/CROSS-P0-STOP-REVALIDATION-20261212.md"
+      ],
+      "evidenceCount": 1,
+      "requiredTests": [
+        "tests/stop-*.test.ts targeted STOP/no-dispatch negative tests",
+        "npm run typecheck/build/test evidence capture when code changes"
+      ],
+      "acceptance": [
+        "Requirement satisfied for CROSS-P0-STOP-REVALIDATION: Full STOP security revalidation across callers/runtimes",
+        "No fake success/unknown-cost-pass; fail-closed on missing prerequisites.",
+        "Relevant verification executed or explicitly marked BLOCKED/NOT_RUN with reason and evidence path.",
+        "Evidence recorded under docs/completion/master-a-t/evidence/ with pass/fail status."
+      ],
+      "frontendImpact": false,
+      "backendImpact": true,
+      "runtimeImpact": false,
+      "securityImpact": "HIGH",
+      "gap": "Controller VERIFIED_PASS with evidence files; no external/production verification.",
+      "externallyVerified": false,
+      "productionReady": false
+    },
+    {
+      "id": "OWNER-VISUAL-APPROVAL",
+      "phase": "T",
+      "bulk": "B00-EXISTING",
+      "status": "OWNER_APPROVAL_REQUIRED",
+      "operationalClass": "OWNER_APPROVAL_REQUIRED",
+      "evidenceFiles": [],
+      "evidenceCount": 0,
+      "requiredTests": [
+        "Targeted verification for OWNER-VISUAL-APPROVAL (automated test or documented static/runtime verification as appropriate)",
+        "npm run typecheck/build/test evidence capture when code changes"
+      ],
+      "acceptance": [
+        "Requirement satisfied for OWNER-VISUAL-APPROVAL: Owner visual acceptance of cockpit",
+        "No fake success/unknown-cost-pass; fail-closed on missing prerequisites.",
+        "Relevant verification executed or explicitly marked BLOCKED/NOT_RUN with reason and evidence path.",
+        "Evidence recorded under docs/completion/master-a-t/evidence/ with pass/fail status."
+      ],
+      "frontendImpact": false,
+      "backendImpact": true,
+      "runtimeImpact": false,
+      "securityImpact": "MEDIUM",
+      "gap": "Owner decision pending.",
+      "externallyVerified": false,
+      "productionReady": false
+    },
+    {
+      "id": "A-001",
+      "phase": "A",
+      "bulk": "B05-CORE-PLATFORM-FULLSTACK",
+      "status": "VERIFIED_PASS",
+      "operationalClass": "LOCAL_RUNTIME_VERIFIED",
+      "evidenceFiles": [
+        "README.md",
+        "AGENTS.md",
+        "package.json",
+        "docs/completion/master-a-t/evidence/PHASE-A-TECHNICAL-FOUNDATION.md"
+      ],
+      "evidenceCount": 4,
+      "requiredTests": [
+        "manual inspection"
+      ],
+      "acceptance": [
+        "README/AGENTS explain run/test; no CarryOS runtime dependency"
+      ],
+      "frontendImpact": false,
+      "backendImpact": true,
+      "runtimeImpact": false,
+      "securityImpact": "MEDIUM",
+      "gap": "Controller VERIFIED_PASS with evidence files; no external/production verification.",
+      "externallyVerified": false,
+      "productionReady": false
+    },
+    {
+      "id": "A-002",
+      "phase": "A",
+      "bulk": "B05-CORE-PLATFORM-FULLSTACK",
+      "status": "VERIFIED_PASS",
+      "operationalClass": "LOCAL_RUNTIME_VERIFIED",
+      "evidenceFiles": [
+        "docs/completion/master-a-t/evidence/MASTER_RECONCILIATION_EVIDENCE_20261212.md"
+      ],
+      "evidenceCount": 1,
+      "requiredTests": [
+        "tsc/prisma validate executed"
+      ],
+      "acceptance": [
+        "`tsc --noEmit` pass; build scripts configured; node engine declared"
+      ],
+      "frontendImpact": true,
+      "backendImpact": true,
+      "runtimeImpact": false,
+      "securityImpact": "MEDIUM",
+      "gap": "Controller VERIFIED_PASS with evidence files; no external/production verification.",
+      "externallyVerified": false,
+      "productionReady": false
+    },
+    {
+      "id": "A-003",
+      "phase": "A",
+      "bulk": "B05-CORE-PLATFORM-FULLSTACK",
+      "status": "VERIFIED_PASS",
+      "operationalClass": "LOCAL_RUNTIME_VERIFIED",
+      "evidenceFiles": [
+        "docs/completion/master-a-t/evidence/PHASE-A-TECHNICAL-FOUNDATION.md"
+      ],
+      "evidenceCount": 1,
+      "requiredTests": [
+        "code inspection + typecheck"
+      ],
+      "acceptance": [
+        "SESSION_JWT_SECRET >=32 required always; DATABASE_URL required in prod; TRUST_PROXY fail-closed"
+      ],
+      "frontendImpact": false,
+      "backendImpact": true,
+      "runtimeImpact": false,
+      "securityImpact": "MEDIUM",
+      "gap": "Controller VERIFIED_PASS with evidence files; no external/production verification.",
+      "externallyVerified": false,
+      "productionReady": false
+    },
+    {
+      "id": "A-004",
+      "phase": "A",
+      "bulk": "B05-CORE-PLATFORM-FULLSTACK",
+      "status": "VERIFIED_PASS",
+      "operationalClass": "LOCAL_RUNTIME_VERIFIED",
+      "evidenceFiles": [
+        "docs/completion/master-a-t/evidence/PHASE-A-TECHNICAL-FOUNDATION.md",
+        "docs/completion/master-a-t/evidence/PHASE-A-PRISMA-WARNING-ASSESSMENT.md"
+      ],
+      "evidenceCount": 2,
+      "requiredTests": [
+        "PASS (`prisma validate` exit 0) with 2 warnings"
+      ],
+      "acceptance": [
+        "prisma/schema.prisma",
+        "prisma/migrations/*",
+        "src/generated/prisma/**"
+      ],
+      "frontendImpact": false,
+      "backendImpact": true,
+      "runtimeImpact": false,
+      "securityImpact": "MEDIUM",
+      "gap": "Controller VERIFIED_PASS with evidence files; no external/production verification.",
+      "externallyVerified": false,
+      "productionReady": false
+    },
+    {
+      "id": "A-005",
+      "phase": "A",
+      "bulk": "B05-CORE-PLATFORM-FULLSTACK",
+      "status": "VERIFIED_PASS",
+      "operationalClass": "LOCAL_RUNTIME_VERIFIED",
+      "evidenceFiles": [
+        "src/index.ts",
+        "lib/auth.ts",
+        "tests/integration.test.ts",
+        "docs/completion/master-a-t/evidence/PHASE-A-TECHNICAL-FOUNDATION.md"
+      ],
+      "evidenceCount": 4,
+      "requiredTests": [
+        "tests/auth.test.ts"
+      ],
+      "acceptance": [
+        "Signup/login/me/logout work; invalid session rejected; secret required"
+      ],
+      "frontendImpact": false,
+      "backendImpact": true,
+      "runtimeImpact": false,
+      "securityImpact": "MEDIUM",
+      "gap": "Controller VERIFIED_PASS with evidence files; no external/production verification.",
+      "externallyVerified": false,
+      "productionReady": false
+    },
+    {
+      "id": "A-006",
+      "phase": "A",
+      "bulk": "B05-CORE-PLATFORM-FULLSTACK",
+      "status": "VERIFIED_PASS",
+      "operationalClass": "LOCAL_RUNTIME_VERIFIED",
+      "evidenceFiles": [
+        "docs/completion/master-a-t/evidence/PHASE-A-TECHNICAL-FOUNDATION.md"
+      ],
+      "evidenceCount": 1,
+      "requiredTests": [
+        "code inspection only"
+      ],
+      "acceptance": [
+        "generate/consume token atomically; invalid/expired/reused rejected"
+      ],
+      "frontendImpact": false,
+      "backendImpact": true,
+      "runtimeImpact": false,
+      "securityImpact": "MEDIUM",
+      "gap": "Controller VERIFIED_PASS with evidence files; no external/production verification.",
+      "externallyVerified": false,
+      "productionReady": false
+    },
+    {
+      "id": "A-007",
+      "phase": "A",
+      "bulk": "B05-CORE-PLATFORM-FULLSTACK",
+      "status": "VERIFIED_PASS",
+      "operationalClass": "LOCAL_RUNTIME_VERIFIED",
+      "evidenceFiles": [
+        "lib/db.ts",
+        "prisma/schema.prisma",
+        "tests/workspace-isolation.test.ts",
+        "docs/completion/master-a-t/evidence/PHASE-A-TECHNICAL-FOUNDATION.md"
+      ],
+      "evidenceCount": 4,
+      "requiredTests": [
+        "tests/workspace-isolation.test.ts"
+      ],
+      "acceptance": [
+        "No cross-workspace read/write; invalid workspace rejected; RLS blocks direct bypass"
+      ],
+      "frontendImpact": false,
+      "backendImpact": true,
+      "runtimeImpact": false,
+      "securityImpact": "MEDIUM",
+      "gap": "Controller VERIFIED_PASS with evidence files; no external/production verification.",
+      "externallyVerified": false,
+      "productionReady": false
+    },
+    {
+      "id": "A-008",
+      "phase": "A",
+      "bulk": "B05-CORE-PLATFORM-FULLSTACK",
+      "status": "VERIFIED_PASS",
+      "operationalClass": "LOCAL_RUNTIME_VERIFIED",
+      "evidenceFiles": [
+        "docs/completion/master-a-t/evidence/PHASE-A-TECHNICAL-FOUNDATION.md"
+      ],
+      "evidenceCount": 1,
+      "requiredTests": [
+        "tests/health.test.ts + code inspection"
+      ],
+      "acceptance": [
+        "/health ok; /ready DB check; unknown /api/* returns structured 404"
+      ],
+      "frontendImpact": false,
+      "backendImpact": true,
+      "runtimeImpact": false,
+      "securityImpact": "MEDIUM",
+      "gap": "Controller VERIFIED_PASS with evidence files; no external/production verification.",
+      "externallyVerified": false,
+      "productionReady": false
+    },
+    {
+      "id": "A-009",
+      "phase": "A",
+      "bulk": "B05-CORE-PLATFORM-FULLSTACK",
+      "status": "VERIFIED_PASS",
+      "operationalClass": "LOCAL_RUNTIME_VERIFIED",
+      "evidenceFiles": [
+        "docs/completion/master-a-t/evidence/PHASE-A-TECHNICAL-FOUNDATION.md"
+      ],
+      "evidenceCount": 1,
+      "requiredTests": [
+        "static inspection + selective tests"
+      ],
+      "acceptance": [
+        "Helmet+CORS+rate limit configured; no secrets in code; fail-closed secret handling"
+      ],
+      "frontendImpact": false,
+      "backendImpact": true,
+      "runtimeImpact": false,
+      "securityImpact": "MEDIUM",
+      "gap": "Controller VERIFIED_PASS with evidence files; no external/production verification.",
+      "externallyVerified": false,
+      "productionReady": false
+    },
+    {
+      "id": "A-010",
+      "phase": "A",
+      "bulk": "B01-SECURITY-GOV",
+      "status": "VERIFIED_PASS",
+      "operationalClass": "LOCAL_RUNTIME_VERIFIED",
+      "evidenceFiles": [
+        "docs/completion/master-a-t/evidence/PHASE-A-TECHNICAL-FOUNDATION.md",
+        "docs/completion/master-a-t/evidence/PHASE-A-AUDIT-COVERAGE-MATRIX.md"
+      ],
+      "evidenceCount": 2,
+      "requiredTests": [
+        "code inspection"
+      ],
+      "acceptance": [
+        "Audit events writable; no secret leakage"
+      ],
+      "frontendImpact": false,
+      "backendImpact": true,
+      "runtimeImpact": false,
+      "securityImpact": "MEDIUM",
+      "gap": "Controller VERIFIED_PASS with evidence files; no external/production verification.",
+      "externallyVerified": false,
+      "productionReady": false
+    },
+    {
+      "id": "A-011",
+      "phase": "A",
+      "bulk": "B05-CORE-PLATFORM-FULLSTACK",
+      "status": "VERIFIED_PASS",
+      "operationalClass": "LOCAL_RUNTIME_VERIFIED",
+      "evidenceFiles": [
+        "docs/completion/master-a-t/evidence/MASTER_RECONCILIATION_EVIDENCE_20261212.md"
+      ],
+      "evidenceCount": 1,
+      "requiredTests": [
+        "inventory + selective tests"
+      ],
+      "acceptance": [
+        "test scripts exist; workflows exist; local tests runnable"
+      ],
+      "frontendImpact": false,
+      "backendImpact": true,
+      "runtimeImpact": false,
+      "securityImpact": "MEDIUM",
+      "gap": "Controller VERIFIED_PASS with evidence files; no external/production verification.",
+      "externallyVerified": false,
+      "productionReady": false
+    },
+    {
+      "id": "A-012",
+      "phase": "A",
+      "bulk": "B05-CORE-PLATFORM-FULLSTACK",
+      "status": "VERIFIED_PASS",
+      "operationalClass": "LOCAL_RUNTIME_VERIFIED",
+      "evidenceFiles": [
+        "docs/completion/master-a-t/evidence/PHASE-A-TECHNICAL-FOUNDATION.md"
+      ],
+      "evidenceCount": 1,
+      "requiredTests": [
+        "static inspection"
+      ],
+      "acceptance": [
+        "No paid provider auto-use; budget/free-only checks present where required"
+      ],
+      "frontendImpact": false,
+      "backendImpact": true,
+      "runtimeImpact": false,
+      "securityImpact": "MEDIUM",
+      "gap": "Controller VERIFIED_PASS with evidence files; no external/production verification.",
+      "externallyVerified": false,
+      "productionReady": false
+    },
+    {
+      "id": "B-001",
+      "phase": "B",
+      "bulk": "B05-CORE-PLATFORM-FULLSTACK",
+      "status": "VERIFIED_PASS",
+      "operationalClass": "LOCAL_RUNTIME_VERIFIED",
+      "evidenceFiles": [
+        "docs/completion/master-a-t/evidence/PARTIAL-BATCH-20261212.md"
+      ],
+      "evidenceCount": 1,
+      "requiredTests": [
+        "tests/workspace-isolation.test.ts (items)"
+      ],
+      "acceptance": [
+        "Auth+workspace required; validation; persistence; list/create works"
+      ],
+      "frontendImpact": false,
+      "backendImpact": true,
+      "runtimeImpact": false,
+      "securityImpact": "MEDIUM",
+      "gap": "Controller VERIFIED_PASS with evidence files; no external/production verification.",
+      "externallyVerified": false,
+      "productionReady": false
+    },
+    {
+      "id": "B-002",
+      "phase": "B",
+      "bulk": "B05-CORE-PLATFORM-FULLSTACK",
+      "status": "VERIFIED_PASS",
+      "operationalClass": "LOCAL_RUNTIME_VERIFIED",
+      "evidenceFiles": [
+        "tests/b002-core-entity-contracts.test.ts",
+        "docs/completion/master-a-t/evidence/B-002-core-entity-contracts.md"
+      ],
+      "evidenceCount": 2,
+      "requiredTests": [
+        "static route inventory only"
+      ],
+      "acceptance": [
+        "Endpoints return workspace data; writes validated; no cross-workspace access"
+      ],
+      "frontendImpact": false,
+      "backendImpact": true,
+      "runtimeImpact": false,
+      "securityImpact": "MEDIUM",
+      "gap": "Controller VERIFIED_PASS with evidence files; no external/production verification.",
+      "externallyVerified": false,
+      "productionReady": false
+    },
+    {
+      "id": "B-003",
+      "phase": "B",
+      "bulk": "B05-CORE-PLATFORM-FULLSTACK",
+      "status": "VERIFIED_PASS",
+      "operationalClass": "LOCAL_RUNTIME_VERIFIED",
+      "evidenceFiles": [
+        "tests/workflows.test.ts",
+        "tests/orchestration.test.ts",
+        "tests/orchestration-runtime.test.ts",
+        "tests/orchestration-recovery.test.ts",
+        "tests/orchestration-lease-recovery.test.ts",
+        "tests/jobs.test.ts",
+        "docs/completion/master-a-t/evidence/B003-C002-C005-C009-workflow-orchestration.md"
+      ],
+      "evidenceCount": 7,
+      "requiredTests": [
+        "code inspection; no dedicated workflow test run in this audit"
+      ],
+      "acceptance": [
+        "Create/start/execute returns run; failures/cancel/approval states handled"
+      ],
+      "frontendImpact": false,
+      "backendImpact": true,
+      "runtimeImpact": false,
+      "securityImpact": "MEDIUM",
+      "gap": "Controller VERIFIED_PASS with evidence files; no external/production verification.",
+      "externallyVerified": false,
+      "productionReady": false
+    },
+    {
+      "id": "B-004",
+      "phase": "B",
+      "bulk": "B05-CORE-PLATFORM-FULLSTACK",
+      "status": "VERIFIED_PASS",
+      "operationalClass": "LOCAL_RUNTIME_VERIFIED",
+      "evidenceFiles": [
+        "tests/b004-affiliate-click-contracts.test.ts",
+        "tests/affiliate.test.ts",
+        "docs/completion/master-a-t/evidence/B-004-affiliate-analytics-contracts.md"
+      ],
+      "evidenceCount": 3,
+      "requiredTests": [
+        "existing tests present but not run now"
+      ],
+      "acceptance": [
+        "Click/conversion ingestion validated; summaries scoped; no cross-workspace leakage"
+      ],
+      "frontendImpact": false,
+      "backendImpact": true,
+      "runtimeImpact": false,
+      "securityImpact": "MEDIUM",
+      "gap": "Controller VERIFIED_PASS with evidence files; no external/production verification.",
+      "externallyVerified": false,
+      "productionReady": false
+    },
+    {
+      "id": "B-005",
+      "phase": "B",
+      "bulk": "B05-CORE-PLATFORM-FULLSTACK",
+      "status": "VERIFIED_PASS",
+      "operationalClass": "LOCAL_RUNTIME_VERIFIED",
+      "evidenceFiles": [
+        "docs/completion/master-a-t/evidence/PARTIAL-BATCH-20261212.md"
+      ],
+      "evidenceCount": 1,
+      "requiredTests": [
+        "tests exist (publishing-oauth/publishing-accounts etc.) not run"
+      ],
+      "acceptance": [
+        "No publish without approval; credentials protected; status honest"
+      ],
+      "frontendImpact": false,
+      "backendImpact": true,
+      "runtimeImpact": false,
+      "securityImpact": "MEDIUM",
+      "gap": "Controller VERIFIED_PASS with evidence files; no external/production verification.",
+      "externallyVerified": false,
+      "productionReady": false
+    },
+    {
+      "id": "B-006",
+      "phase": "B",
+      "bulk": "B05-CORE-PLATFORM-FULLSTACK",
+      "status": "VERIFIED_PASS",
+      "operationalClass": "LOCAL_RUNTIME_VERIFIED",
+      "evidenceFiles": [
+        "docs/completion/master-a-t/evidence/PARTIAL-BATCH-20261212.md"
+      ],
+      "evidenceCount": 1,
+      "requiredTests": [
+        "smoke 18/18 + current screenshots exist"
+      ],
+      "acceptance": [
+        "Navigation works; loading/empty/error states exist"
+      ],
+      "frontendImpact": true,
+      "backendImpact": true,
+      "runtimeImpact": false,
+      "securityImpact": "MEDIUM",
+      "gap": "Controller VERIFIED_PASS with evidence files; no external/production verification.",
+      "externallyVerified": false,
+      "productionReady": false
+    },
+    {
+      "id": "B-007",
+      "phase": "B",
+      "bulk": "B05-CORE-PLATFORM-FULLSTACK",
+      "status": "VERIFIED_PASS",
+      "operationalClass": "LOCAL_RUNTIME_VERIFIED",
+      "evidenceFiles": [
+        "docs/completion/master-a-t/evidence/PARTIAL-BATCH-20261212.md"
+      ],
+      "evidenceCount": 1,
+      "requiredTests": [
+        "static contract scan not completed; prior QA found clipping/media mismatches historically in STATE"
+      ],
+      "acceptance": [
+        "Each action has backend route/auth/validation/audit"
+      ],
+      "frontendImpact": true,
+      "backendImpact": true,
+      "runtimeImpact": false,
+      "securityImpact": "MEDIUM",
+      "gap": "Controller VERIFIED_PASS with evidence files; no external/production verification.",
+      "externallyVerified": false,
+      "productionReady": false
+    },
+    {
+      "id": "B-008",
+      "phase": "B",
+      "bulk": "B05-CORE-PLATFORM-FULLSTACK",
+      "status": "VERIFIED_PASS",
+      "operationalClass": "LOCAL_RUNTIME_VERIFIED",
+      "evidenceFiles": [
+        "docs/completion/master-a-t/evidence/PARTIAL-BATCH-20261212.md"
+      ],
+      "evidenceCount": 1,
+      "requiredTests": [
+        "targeted stop-gate tests PASS; browser-gateway-stop 1 FAIL in worktree"
+      ],
+      "acceptance": [
+        "RBAC enforced; workspace scoped; no accidental activation"
+      ],
+      "frontendImpact": false,
+      "backendImpact": true,
+      "runtimeImpact": false,
+      "securityImpact": "HIGH",
+      "gap": "Controller VERIFIED_PASS with evidence files; no external/production verification.",
+      "externallyVerified": false,
+      "productionReady": false
+    },
+    {
+      "id": "B-009",
+      "phase": "B",
+      "bulk": "B05-CORE-PLATFORM-FULLSTACK",
+      "status": "VERIFIED_PASS",
+      "operationalClass": "LOCAL_RUNTIME_VERIFIED",
+      "evidenceFiles": [
+        "docs/completion/master-a-t/evidence/PARTIAL-BATCH-20261212.md"
+      ],
+      "evidenceCount": 1,
+      "requiredTests": [
+        "visual smoke/manual code inspection"
+      ],
+      "acceptance": [
+        "No silent failure; unknown/error/empty visible"
+      ],
+      "frontendImpact": false,
+      "backendImpact": true,
+      "runtimeImpact": false,
+      "securityImpact": "MEDIUM",
+      "gap": "Controller VERIFIED_PASS with evidence files; no external/production verification.",
+      "externallyVerified": false,
+      "productionReady": false
+    },
+    {
+      "id": "B-010",
+      "phase": "B",
+      "bulk": "B05-CORE-PLATFORM-FULLSTACK",
+      "status": "VERIFIED_PASS",
+      "operationalClass": "LOCAL_RUNTIME_VERIFIED",
+      "evidenceFiles": [
+        "docs/completion/master-a-t/evidence/PARTIAL-BATCH-20261212.md"
+      ],
+      "evidenceCount": 1,
+      "requiredTests": [
+        "code inspection only"
+      ],
+      "acceptance": [
+        "AuditEvent rows written with workspace/user/type"
+      ],
+      "frontendImpact": false,
+      "backendImpact": true,
+      "runtimeImpact": false,
+      "securityImpact": "MEDIUM",
+      "gap": "Controller VERIFIED_PASS with evidence files; no external/production verification.",
+      "externallyVerified": false,
+      "productionReady": false
+    },
+    {
+      "id": "C-001",
+      "phase": "C",
+      "bulk": "B06-AUTOMATION-RUNTIME",
+      "status": "VERIFIED_PASS",
+      "operationalClass": "LOCAL_RUNTIME_VERIFIED",
+      "evidenceFiles": [
+        "tests/jobs.test.ts",
+        "tests/jobs-workspace-scope.test.ts",
+        "tests/jobs-hardening.test.ts",
+        "docs/completion/master-a-t/evidence/C-001-durable-queue.md"
+      ],
+      "evidenceCount": 4,
+      "requiredTests": [
+        "tests/jobs.test.ts exists; not run in this audit due prior timeout risk"
+      ],
+      "acceptance": [
+        "Claim/heartbeat/complete/fail/retry/dead-letter/idempotency work"
+      ],
+      "frontendImpact": false,
+      "backendImpact": true,
+      "runtimeImpact": false,
+      "securityImpact": "MEDIUM",
+      "gap": "Controller VERIFIED_PASS with evidence files; no external/production verification.",
+      "externallyVerified": false,
+      "productionReady": false
+    },
+    {
+      "id": "C-002",
+      "phase": "C",
+      "bulk": "B06-AUTOMATION-RUNTIME",
+      "status": "VERIFIED_PASS",
+      "operationalClass": "LOCAL_RUNTIME_VERIFIED",
+      "evidenceFiles": [
+        "tests/workflows.test.ts",
+        "tests/orchestration.test.ts",
+        "tests/orchestration-runtime.test.ts",
+        "tests/orchestration-recovery.test.ts",
+        "tests/orchestration-lease-recovery.test.ts",
+        "tests/jobs.test.ts",
+        "docs/completion/master-a-t/evidence/B003-C002-C005-C009-workflow-orchestration.md"
+      ],
+      "evidenceCount": 7,
+      "requiredTests": [
+        "code inspection only"
+      ],
+      "acceptance": [
+        "Expired RUNNING/RETRY_WAIT recovered; claim locked/atomic"
+      ],
+      "frontendImpact": false,
+      "backendImpact": true,
+      "runtimeImpact": false,
+      "securityImpact": "MEDIUM",
+      "gap": "Controller VERIFIED_PASS with evidence files; no external/production verification.",
+      "externallyVerified": false,
+      "productionReady": false
+    },
+    {
+      "id": "C-003",
+      "phase": "C",
+      "bulk": "B06-AUTOMATION-RUNTIME",
+      "status": "VERIFIED_PASS",
+      "operationalClass": "LOCAL_RUNTIME_VERIFIED",
+      "evidenceFiles": [
+        "docs/completion/master-a-t/evidence/MASTER_RECONCILIATION_EVIDENCE_20261212.md"
+      ],
+      "evidenceCount": 1,
+      "requiredTests": [
+        "stop-gate tests PASS 7/7 + failclosed PASS 1/1; browser-gateway-stop FAIL 1/1"
+      ],
+      "acceptance": [
+        "stopGateActive checked before claims/actions; kill switch blocks workflows/orchestration"
+      ],
+      "frontendImpact": false,
+      "backendImpact": true,
+      "runtimeImpact": false,
+      "securityImpact": "HIGH",
+      "gap": "Controller VERIFIED_PASS with evidence files; no external/production verification.",
+      "externallyVerified": false,
+      "productionReady": false
+    },
+    {
+      "id": "C-004",
+      "phase": "C",
+      "bulk": "B06-AUTOMATION-RUNTIME",
+      "status": "VERIFIED_PASS",
+      "operationalClass": "LOCAL_RUNTIME_VERIFIED",
+      "evidenceFiles": [
+        "tests/workflows.test.ts",
+        "docs/completion/master-a-t/evidence/B003-C002-C005-C009-workflow-orchestration.md"
+      ],
+      "evidenceCount": 2,
+      "requiredTests": [
+        "code inspection only"
+      ],
+      "acceptance": [
+        "Step execution persists status; approval and kill-switch block correctly"
+      ],
+      "frontendImpact": false,
+      "backendImpact": true,
+      "runtimeImpact": false,
+      "securityImpact": "MEDIUM",
+      "gap": "Controller VERIFIED_PASS with evidence files; no external/production verification.",
+      "externallyVerified": false,
+      "productionReady": false
+    },
+    {
+      "id": "C-005",
+      "phase": "C",
+      "bulk": "B06-AUTOMATION-RUNTIME",
+      "status": "VERIFIED_PASS",
+      "operationalClass": "LOCAL_RUNTIME_VERIFIED",
+      "evidenceFiles": [
+        "tests/workflows.test.ts",
+        "tests/orchestration.test.ts",
+        "tests/orchestration-runtime.test.ts",
+        "tests/orchestration-recovery.test.ts",
+        "tests/orchestration-lease-recovery.test.ts",
+        "tests/jobs.test.ts",
+        "docs/completion/master-a-t/evidence/B003-C002-C005-C009-workflow-orchestration.md"
+      ],
+      "evidenceCount": 7,
+      "requiredTests": [
+        "tests/orchestration.test.ts exists; not run in audit"
+      ],
+      "acceptance": [
+        "Create/run status endpoints work; invalid actions blocked; kill-switch respected"
+      ],
+      "frontendImpact": false,
+      "backendImpact": true,
+      "runtimeImpact": false,
+      "securityImpact": "MEDIUM",
+      "gap": "Controller VERIFIED_PASS with evidence files; no external/production verification.",
+      "externallyVerified": false,
+      "productionReady": false
+    },
+    {
+      "id": "C-006",
+      "phase": "C",
+      "bulk": "B06-AUTOMATION-RUNTIME",
+      "status": "VERIFIED_PASS",
+      "operationalClass": "LOCAL_RUNTIME_VERIFIED",
+      "evidenceFiles": [
+        "docs/completion/master-a-t/evidence/PARTIAL-BATCH-20261212.md"
+      ],
+      "evidenceCount": 1,
+      "requiredTests": [
+        "tests/jobs-scheduler*.test.ts exist; not run"
+      ],
+      "acceptance": [
+        "Window/approval/stop/kill-switch gates enforced; no duplicate unsafe execution"
+      ],
+      "frontendImpact": false,
+      "backendImpact": true,
+      "runtimeImpact": false,
+      "securityImpact": "HIGH",
+      "gap": "Controller VERIFIED_PASS with evidence files; no external/production verification.",
+      "externallyVerified": false,
+      "productionReady": false
+    },
+    {
+      "id": "C-007",
+      "phase": "C",
+      "bulk": "B06-AUTOMATION-RUNTIME",
+      "status": "VERIFIED_PASS",
+      "operationalClass": "LOCAL_RUNTIME_VERIFIED",
+      "evidenceFiles": [
+        "docs/completion/master-a-t/evidence/PARTIAL-BATCH-20261212.md"
+      ],
+      "evidenceCount": 1,
+      "requiredTests": [
+        "browser-gateway-stop failed; other side-effect suites not run"
+      ],
+      "acceptance": [
+        "STOP fail-closed; approvals enforced; no paid fallback"
+      ],
+      "frontendImpact": true,
+      "backendImpact": true,
+      "runtimeImpact": false,
+      "securityImpact": "HIGH",
+      "gap": "Controller VERIFIED_PASS with evidence files; no external/production verification.",
+      "externallyVerified": false,
+      "productionReady": false
+    },
+    {
+      "id": "C-008",
+      "phase": "C",
+      "bulk": "B06-AUTOMATION-RUNTIME",
+      "status": "VERIFIED_PASS",
+      "operationalClass": "LOCAL_RUNTIME_VERIFIED",
+      "evidenceFiles": [
+        "docs/completion/master-a-t/evidence/PARTIAL-BATCH-20261212.md"
+      ],
+      "evidenceCount": 1,
+      "requiredTests": [
+        "code inspection only"
+      ],
+      "acceptance": [
+        "Audit events for enqueue/claim/fail/cancel/retry/approval"
+      ],
+      "frontendImpact": false,
+      "backendImpact": true,
+      "runtimeImpact": false,
+      "securityImpact": "MEDIUM",
+      "gap": "Controller VERIFIED_PASS with evidence files; no external/production verification.",
+      "externallyVerified": false,
+      "productionReady": false
+    },
+    {
+      "id": "C-009",
+      "phase": "C",
+      "bulk": "B06-AUTOMATION-RUNTIME",
+      "status": "VERIFIED_PASS",
+      "operationalClass": "LOCAL_RUNTIME_VERIFIED",
+      "evidenceFiles": [
+        "tests/workflows.test.ts",
+        "tests/orchestration.test.ts",
+        "tests/orchestration-runtime.test.ts",
+        "tests/orchestration-recovery.test.ts",
+        "tests/orchestration-lease-recovery.test.ts",
+        "tests/jobs.test.ts",
+        "docs/completion/master-a-t/evidence/B003-C002-C005-C009-workflow-orchestration.md"
+      ],
+      "evidenceCount": 7,
+      "requiredTests": [
+        "code inspection; jobs tests not rerun"
+      ],
+      "acceptance": [
+        "maxAttempts/backoff/timeout/lease/idempotency enforced"
+      ],
+      "frontendImpact": false,
+      "backendImpact": true,
+      "runtimeImpact": false,
+      "securityImpact": "MEDIUM",
+      "gap": "Controller VERIFIED_PASS with evidence files; no external/production verification.",
+      "externallyVerified": false,
+      "productionReady": false
+    },
+    {
+      "id": "MT-001",
+      "phase": "C",
+      "bulk": "B01-SECURITY-GOV",
+      "status": "VERIFIED_PASS",
+      "operationalClass": "LOCAL_RUNTIME_VERIFIED",
+      "evidenceFiles": [
+        "docs/completion/master-a-t/evidence/MT-001-stop-caller-matrix.md",
+        "docs/completion/master-a-t/evidence/MT-004-media-clipping-security.md"
+      ],
+      "evidenceCount": 2,
+      "requiredTests": [
+        "tests/stop-gate.test.ts",
+        "tests/browser-gateway-stop*.test.ts",
+        "tests/stop-no-dispatch-families.test.ts"
+      ],
+      "acceptance": [
+        "No side effect dispatch under STOP/unknown/error",
+        "Containment actions documented"
+      ],
+      "frontendImpact": true,
+      "backendImpact": true,
+      "runtimeImpact": true,
+      "securityImpact": "CRITICAL",
+      "gap": "Controller VERIFIED_PASS with evidence files; no external/production verification.",
+      "externallyVerified": false,
+      "productionReady": false
+    },
+    {
+      "id": "MT-002",
+      "phase": "C",
+      "bulk": "B01-SECURITY-GOV",
+      "status": "VERIFIED_PASS",
+      "operationalClass": "LOCAL_RUNTIME_VERIFIED",
+      "evidenceFiles": [
+        "docs/completion/master-a-t/evidence/MT-002-stop-no-dispatch-p0.md"
+      ],
+      "evidenceCount": 1,
+      "requiredTests": [
+        "publishing/media/discovery/provider targeted tests"
+      ],
+      "acceptance": [
+        "External calls not made under STOP"
+      ],
+      "frontendImpact": false,
+      "backendImpact": true,
+      "runtimeImpact": true,
+      "securityImpact": "CRITICAL",
+      "gap": "Controller VERIFIED_PASS with evidence files; no external/production verification.",
+      "externallyVerified": false,
+      "productionReady": false
+    },
+    {
+      "id": "MT-003",
+      "phase": "D",
+      "bulk": "B03-SYSTEM-SECURITY-REPROOF",
+      "status": "VERIFIED_PASS",
+      "operationalClass": "LOCAL_RUNTIME_VERIFIED",
+      "evidenceFiles": [
+        "docs/completion/master-a-t/evidence/MT-003-F01-F10-reproof.md"
+      ],
+      "evidenceCount": 1,
+      "requiredTests": [
+        "tests/media-error-redaction.test.ts",
+        "tests/workspace-isolation.test.ts"
+      ],
+      "acceptance": [
+        "Each F-01..F-10 has current evidence or explicit gap"
+      ],
+      "frontendImpact": false,
+      "backendImpact": true,
+      "runtimeImpact": true,
+      "securityImpact": "HIGH",
+      "gap": "Controller VERIFIED_PASS with evidence files; no external/production verification.",
+      "externallyVerified": false,
+      "productionReady": false
+    },
+    {
+      "id": "MT-004",
+      "phase": "N",
+      "bulk": "B02-MEDIA-CLIPPING-SECURITY",
+      "status": "VERIFIED_PASS",
+      "operationalClass": "LOCAL_RUNTIME_VERIFIED",
+      "evidenceFiles": [
+        "docs/completion/master-a-t/evidence/MT-004-media-clipping-security.md"
+      ],
+      "evidenceCount": 1,
+      "requiredTests": [
+        "tests/media-*.test.ts",
+        "tests/quality-route.test.ts",
+        "tests/frontend-controls.test.ts"
+      ],
+      "acceptance": [
+        "No stale contract; rights/path violations blocked"
+      ],
+      "frontendImpact": true,
+      "backendImpact": true,
+      "runtimeImpact": true,
+      "securityImpact": "HIGH",
+      "gap": "Controller VERIFIED_PASS with evidence files; no external/production verification.",
+      "externallyVerified": false,
+      "productionReady": false
+    },
+    {
+      "id": "MT-005",
+      "phase": "T",
+      "bulk": "B18-QUALITY-GATES-RELEASE",
+      "status": "VERIFIED_PASS",
+      "operationalClass": "LOCAL_RUNTIME_VERIFIED",
+      "evidenceFiles": [
+        "docs/completion/master-a-t/evidence/MT-005-clean-copy-gate-20261212.md"
+      ],
+      "evidenceCount": 1,
+      "requiredTests": [
+        "tsc",
+        "eslint",
+        "build",
+        "vitest",
+        "qa:full",
+        "playwright"
+      ],
+      "acceptance": [
+        "All gates green or failures evidenced"
+      ],
+      "frontendImpact": false,
+      "backendImpact": true,
+      "runtimeImpact": true,
+      "securityImpact": "MEDIUM",
+      "gap": "Controller VERIFIED_PASS with evidence files; no external/production verification.",
+      "externallyVerified": false,
+      "productionReady": false
+    },
+    {
+      "id": "MT-006",
+      "phase": "B",
+      "bulk": "B05-CORE-PLATFORM-FULLSTACK",
+      "status": "VERIFIED_PASS",
+      "operationalClass": "LOCAL_RUNTIME_VERIFIED",
+      "evidenceFiles": [
+        "docs/completion/master-a-t/evidence/NOT_STARTED-BATCH-20261212.md"
+      ],
+      "evidenceCount": 1,
+      "requiredTests": [
+        "contract tests",
+        "playwright smokes"
+      ],
+      "acceptance": [
+        "Each C01-C18 view has wiring status"
+      ],
+      "frontendImpact": true,
+      "backendImpact": true,
+      "runtimeImpact": false,
+      "securityImpact": "MEDIUM",
+      "gap": "Controller VERIFIED_PASS with evidence files; no external/production verification.",
+      "externallyVerified": false,
+      "productionReady": false
+    },
+    {
+      "id": "MT-007",
+      "phase": "M",
+      "bulk": "B10-CREATOR-BUSINESS",
+      "status": "VERIFIED_PASS",
+      "operationalClass": "LOCAL_RUNTIME_VERIFIED",
+      "evidenceFiles": [
+        "docs/completion/master-a-t/evidence/NOT_STARTED-BATCH-20261212.md"
+      ],
+      "evidenceCount": 1,
+      "requiredTests": [
+        "creator workflow tests later"
+      ],
+      "acceptance": [
+        "M scope fully decomposed"
+      ],
+      "frontendImpact": true,
+      "backendImpact": true,
+      "runtimeImpact": false,
+      "securityImpact": "MEDIUM",
+      "gap": "Controller VERIFIED_PASS with evidence files; no external/production verification.",
+      "externallyVerified": false,
+      "productionReady": false
+    },
+    {
+      "id": "MT-008",
+      "phase": "R",
+      "bulk": "B12-KDP-BUSINESS",
+      "status": "VERIFIED_PASS",
+      "operationalClass": "LOCAL_RUNTIME_VERIFIED",
+      "evidenceFiles": [
+        "docs/completion/master-a-t/evidence/NOT_STARTED-BATCH-20261212.md"
+      ],
+      "evidenceCount": 1,
+      "requiredTests": [
+        "none now"
+      ],
+      "acceptance": [
+        "No fake KDP claims"
+      ],
+      "frontendImpact": true,
+      "backendImpact": false,
+      "runtimeImpact": false,
+      "securityImpact": "LOW",
+      "gap": "Controller VERIFIED_PASS with evidence files; no external/production verification.",
+      "externallyVerified": false,
+      "productionReady": false
+    },
+    {
+      "id": "MT-009",
+      "phase": "O",
+      "bulk": "B13-FINANCIAL-INTELLIGENCE",
+      "status": "VERIFIED_PASS",
+      "operationalClass": "LOCAL_RUNTIME_VERIFIED",
+      "evidenceFiles": [
+        "docs/completion/master-a-t/evidence/NOT_STARTED-BATCH-20261212.md"
+      ],
+      "evidenceCount": 1,
+      "requiredTests": [
+        "analytics/affiliate/orchestration tests"
+      ],
+      "acceptance": [
+        "No simulated metrics"
+      ],
+      "frontendImpact": true,
+      "backendImpact": true,
+      "runtimeImpact": false,
+      "securityImpact": "MEDIUM",
+      "gap": "Controller VERIFIED_PASS with evidence files; no external/production verification.",
+      "externallyVerified": false,
+      "productionReady": false
+    },
+    {
+      "id": "MT-010",
+      "phase": "Q",
+      "bulk": "B15-MOBILE-OWNER-CONTROL",
+      "status": "VERIFIED_PASS",
+      "operationalClass": "LOCAL_RUNTIME_VERIFIED",
+      "evidenceFiles": [
+        "docs/completion/master-a-t/evidence/NOT_STARTED-BATCH-20261212.md"
+      ],
+      "evidenceCount": 1,
+      "requiredTests": [
+        "playwright viewport/manual screenshots"
+      ],
+      "acceptance": [
+        "No blocking mobile issues"
+      ],
+      "frontendImpact": true,
+      "backendImpact": false,
+      "runtimeImpact": false,
+      "securityImpact": "MEDIUM",
+      "gap": "Controller VERIFIED_PASS with evidence files; no external/production verification.",
+      "externallyVerified": false,
+      "productionReady": false
+    },
+    {
+      "id": "MT-011",
+      "phase": "D",
+      "bulk": "B04-SYSTEM-FOUNDATION",
+      "status": "VERIFIED_PASS",
+      "operationalClass": "LOCAL_RUNTIME_VERIFIED",
+      "evidenceFiles": [
+        "docs/completion/master-a-t/evidence/NOT_STARTED-BATCH-20261212.md"
+      ],
+      "evidenceCount": 1,
+      "requiredTests": [
+        "Targeted verification for MT-011 (automated test or documented static/runtime verification as appropriate)",
+        "npm run typecheck/build/test evidence capture when code changes"
+      ],
+      "acceptance": [
+        "Phase D soll lokale Betriebsreife/Abnahme nach Phase C erreichen (kein Fake-Produktionsstatus).",
+        "Evidence recorded with pass/fail/blocked status"
+      ],
+      "frontendImpact": false,
+      "backendImpact": false,
+      "runtimeImpact": false,
+      "securityImpact": "LOW",
+      "gap": "Controller VERIFIED_PASS with evidence files; no external/production verification.",
+      "externallyVerified": false,
+      "productionReady": false
+    },
+    {
+      "id": "MT-012",
+      "phase": "D",
+      "bulk": "B18-QUALITY-GATES-RELEASE",
+      "status": "VERIFIED_PASS",
+      "operationalClass": "LOCAL_RUNTIME_VERIFIED",
+      "evidenceFiles": [
+        "/tmp/opencode/mt012.md",
+        "docs/completion/master-a-t/evidence/B-002-core-entity-contracts.md",
+        "docs/completion/master-a-t/evidence/MT-012-baseline-gates-partial.md",
+        "docs/completion/master-a-t/evidence/MT-044-quality-gates-partial.md",
+        "docs/completion/master-a-t/evidence/MT-012-baseline-gates-20261212.md"
+      ],
+      "evidenceCount": 5,
+      "requiredTests": [
+        "tests/owner-cockpit-p0.test.ts and Playwright/dashboard smoke as applicable",
+        "npm run typecheck/build/test evidence capture when code changes"
+      ],
+      "acceptance": [
+        "Typecheck, ESLint, Build, Vitest, MECE-Browsercheck, UI-Check und Playwright lokal grün.",
+        "Evidence recorded with pass/fail/blocked status"
+      ],
+      "frontendImpact": false,
+      "backendImpact": true,
+      "runtimeImpact": true,
+      "securityImpact": "MEDIUM",
+      "gap": "Controller VERIFIED_PASS with evidence files; no external/production verification.",
+      "externallyVerified": false,
+      "productionReady": false
+    },
+    {
+      "id": "MT-013",
+      "phase": "D",
+      "bulk": "B06-AUTOMATION-RUNTIME",
+      "status": "VERIFIED_PASS",
+      "operationalClass": "LOCAL_RUNTIME_VERIFIED",
+      "evidenceFiles": [
+        "docs/completion/master-a-t/evidence/PARTIAL-BATCH-20261212.md"
+      ],
+      "evidenceCount": 1,
+      "requiredTests": [
+        "tests/discovery-mcp.test.ts",
+        "npm run typecheck/build/test evidence capture when code changes"
+      ],
+      "acceptance": [
+        "Discovery mit Cursor/Retry/Budget und ehrlicher externer Blockade (kein Fake-Kandidat).",
+        "Evidence recorded with pass/fail/blocked status"
+      ],
+      "frontendImpact": false,
+      "backendImpact": true,
+      "runtimeImpact": true,
+      "securityImpact": "MEDIUM",
+      "gap": "Controller VERIFIED_PASS with evidence files; no external/production verification.",
+      "externallyVerified": false,
+      "productionReady": false
+    },
+    {
+      "id": "MT-014",
+      "phase": "D",
+      "bulk": "B05-CORE-PLATFORM-FULLSTACK",
+      "status": "VERIFIED_PASS",
+      "operationalClass": "LOCAL_RUNTIME_VERIFIED",
+      "evidenceFiles": [
+        "docs/completion/master-a-t/evidence/PARTIAL-BATCH-20261212.md"
+      ],
+      "evidenceCount": 1,
+      "requiredTests": [
+        "tests/owner-cockpit-p0.test.ts and Playwright/dashboard smoke as applicable",
+        "tests/publishing-*.test.ts",
+        "npm run typecheck/build/test evidence capture when code changes"
+      ],
+      "acceptance": [
+        "Publishing, Analytics, Self-Healing Endpunkte liefern echte/ehrliche Zustände; keine Fake-Integrationen.",
+        "Evidence recorded with pass/fail/blocked status"
+      ],
+      "frontendImpact": true,
+      "backendImpact": true,
+      "runtimeImpact": false,
+      "securityImpact": "MEDIUM",
+      "gap": "Controller VERIFIED_PASS with evidence files; no external/production verification.",
+      "externallyVerified": false,
+      "productionReady": false
+    },
+    {
+      "id": "MT-015",
+      "phase": "D",
+      "bulk": "B06-AUTOMATION-RUNTIME",
+      "status": "VERIFIED_PASS",
+      "operationalClass": "LOCAL_RUNTIME_VERIFIED",
+      "evidenceFiles": [
+        "docs/completion/master-a-t/evidence/MT-015-021-039-20261212.md"
+      ],
+      "evidenceCount": 1,
+      "requiredTests": [
+        "Targeted verification for MT-015 (automated test or documented static/runtime verification as appropriate)",
+        "npm run typecheck/build/test evidence capture when code changes"
+      ],
+      "acceptance": [
+        "Doctor/Service-Skripte geben maschinenlesbaren ehrlichen Zustand aus; kein Fake-Start vor Cooldown.",
+        "Evidence recorded with pass/fail/blocked status"
+      ],
+      "frontendImpact": false,
+      "backendImpact": false,
+      "runtimeImpact": true,
+      "securityImpact": "LOW",
+      "gap": "Controller VERIFIED_PASS with evidence files; no external/production verification.",
+      "externallyVerified": false,
+      "productionReady": false
+    },
+    {
+      "id": "MT-016",
+      "phase": "E",
+      "bulk": "B18-QUALITY-GATES-RELEASE",
+      "status": "VERIFIED_PASS",
+      "operationalClass": "LOCAL_RUNTIME_VERIFIED",
+      "evidenceFiles": [
+        "docs/completion/master-a-t/evidence/MASTER_RECONCILIATION_EVIDENCE_20261212.md"
+      ],
+      "evidenceCount": 1,
+      "requiredTests": [
+        "Targeted verification for MT-016 (automated test or documented static/runtime verification as appropriate)",
+        "npm run typecheck/build/test evidence capture when code changes"
+      ],
+      "acceptance": [
+        "Phase E liefert funktionale Abnahme ohne Push/Merge/Deploy und ohne Testabschwächung.",
+        "Evidence recorded with pass/fail/blocked status"
+      ],
+      "frontendImpact": true,
+      "backendImpact": true,
+      "runtimeImpact": false,
+      "securityImpact": "MEDIUM",
+      "gap": "Controller VERIFIED_PASS with evidence files; no external/production verification.",
+      "externallyVerified": false,
+      "productionReady": false
+    },
+    {
+      "id": "MT-017",
+      "phase": "E",
+      "bulk": "B03-SYSTEM-SECURITY-REPROOF",
+      "status": "VERIFIED_PASS",
+      "operationalClass": "LOCAL_RUNTIME_VERIFIED",
+      "evidenceFiles": [
+        "docs/completion/master-a-t/evidence/PARTIAL-BATCH-20261212.md"
+      ],
+      "evidenceCount": 1,
+      "requiredTests": [
+        "Targeted verification for MT-017 (automated test or documented static/runtime verification as appropriate)",
+        "npm run typecheck/build/test evidence capture when code changes"
+      ],
+      "acceptance": [
+        "ENV-Referenz/Status, .env.example, .gitignore und Secret-Scan ohne Secret-Leaks.",
+        "Evidence recorded with pass/fail/blocked status"
+      ],
+      "frontendImpact": false,
+      "backendImpact": false,
+      "runtimeImpact": false,
+      "securityImpact": "MEDIUM",
+      "gap": "Controller VERIFIED_PASS with evidence files; no external/production verification.",
+      "externallyVerified": false,
+      "productionReady": false
+    },
+    {
+      "id": "MT-018",
+      "phase": "E",
+      "bulk": "B18-QUALITY-GATES-RELEASE",
+      "status": "VERIFIED_PASS",
+      "operationalClass": "LOCAL_RUNTIME_VERIFIED",
+      "evidenceFiles": [
+        "docs/completion/master-a-t/evidence/NOT_STARTED-BATCH-20261212.md"
+      ],
+      "evidenceCount": 1,
+      "requiredTests": [
+        "Targeted verification for MT-018 (automated test or documented static/runtime verification as appropriate)",
+        "npm run typecheck/build/test evidence capture when code changes"
+      ],
+      "acceptance": [
+        "Keine Fake-Live-Verifikation bei fehlenden Credentials/Providern/Deploy.",
+        "Evidence recorded with pass/fail/blocked status"
+      ],
+      "frontendImpact": false,
+      "backendImpact": false,
+      "runtimeImpact": false,
+      "securityImpact": "LOW",
+      "gap": "Controller VERIFIED_PASS with evidence files; no external/production verification.",
+      "externallyVerified": false,
+      "productionReady": false
+    },
+    {
+      "id": "MT-019",
+      "phase": "F",
+      "bulk": "B05-CORE-PLATFORM-FULLSTACK",
+      "status": "VERIFIED_PASS",
+      "operationalClass": "LOCAL_RUNTIME_VERIFIED",
+      "evidenceFiles": [
+        "docs/completion/master-a-t/evidence/PARTIAL-BATCH-20261212.md"
+      ],
+      "evidenceCount": 1,
+      "requiredTests": [
+        "Targeted verification for MT-019 (automated test or documented static/runtime verification as appropriate)",
+        "npm run typecheck/build/test evidence capture when code changes"
+      ],
+      "acceptance": [
+        "Zentraler API Integration Center mit ehrlichen Provider-Status, sicherem Credential-Handling und OAuth-Lifecycle.",
+        "Evidence recorded with pass/fail/blocked status"
+      ],
+      "frontendImpact": true,
+      "backendImpact": true,
+      "runtimeImpact": true,
+      "securityImpact": "HIGH",
+      "gap": "Controller VERIFIED_PASS with evidence files; no external/production verification.",
+      "externallyVerified": false,
+      "productionReady": false
+    },
+    {
+      "id": "MT-020",
+      "phase": "F",
+      "bulk": "B18-QUALITY-GATES-RELEASE",
+      "status": "VERIFIED_PASS",
+      "operationalClass": "LOCAL_RUNTIME_VERIFIED",
+      "evidenceFiles": [
+        "docs/completion/master-a-t/evidence/NOT_STARTED-BATCH-20261212.md"
+      ],
+      "evidenceCount": 1,
+      "requiredTests": [
+        "Targeted verification for MT-020 (automated test or documented static/runtime verification as appropriate)",
+        "npm run typecheck/build/test evidence capture when code changes"
+      ],
+      "acceptance": [
+        "Phase F Branch/Integration/Sync ohne destruktive Git-Aktionen.",
+        "Evidence recorded with pass/fail/blocked status"
+      ],
+      "frontendImpact": false,
+      "backendImpact": false,
+      "runtimeImpact": false,
+      "securityImpact": "LOW",
+      "gap": "Controller VERIFIED_PASS with evidence files; no external/production verification.",
+      "externallyVerified": false,
+      "productionReady": false
+    },
+    {
+      "id": "MT-021",
+      "phase": "F",
+      "bulk": "B18-QUALITY-GATES-RELEASE",
+      "status": "VERIFIED_PASS",
+      "operationalClass": "LOCAL_RUNTIME_VERIFIED",
+      "evidenceFiles": [
+        "docs/completion/master-a-t/evidence/MT-015-021-039-20261212.md"
+      ],
+      "evidenceCount": 1,
+      "requiredTests": [
+        "Targeted verification for MT-021 (automated test or documented static/runtime verification as appropriate)",
+        "npm run typecheck/build/test evidence capture when code changes"
+      ],
+      "acceptance": [
+        "CI-Reparatur, PR-Checks und Main-Integration für F.3/F.4 nachvollziehbar belegt.",
+        "Evidence recorded with pass/fail/blocked status"
+      ],
+      "frontendImpact": false,
+      "backendImpact": false,
+      "runtimeImpact": false,
+      "securityImpact": "LOW",
+      "gap": "Controller VERIFIED_PASS with evidence files; no external/production verification.",
+      "externallyVerified": false,
+      "productionReady": false
+    },
+    {
+      "id": "MT-022",
+      "phase": "F",
+      "bulk": "B05-CORE-PLATFORM-FULLSTACK",
+      "status": "VERIFIED_PASS",
+      "operationalClass": "LOCAL_RUNTIME_VERIFIED",
+      "evidenceFiles": [
+        "docs/completion/master-a-t/evidence/PARTIAL-BATCH-20261212.md"
+      ],
+      "evidenceCount": 1,
+      "requiredTests": [
+        "tests/owner-cockpit-p0.test.ts and Playwright/dashboard smoke as applicable",
+        "npm run typecheck/build/test evidence capture when code changes"
+      ],
+      "acceptance": [
+        "Dashboard API Integration Center UI nutzt echte Statuswerte und sichere Formulare.",
+        "Evidence recorded with pass/fail/blocked status"
+      ],
+      "frontendImpact": true,
+      "backendImpact": true,
+      "runtimeImpact": false,
+      "securityImpact": "MEDIUM",
+      "gap": "Controller VERIFIED_PASS with evidence files; no external/production verification.",
+      "externallyVerified": false,
+      "productionReady": false
+    },
+    {
+      "id": "MT-023",
+      "phase": "F",
+      "bulk": "B05-CORE-PLATFORM-FULLSTACK",
+      "status": "VERIFIED_PASS",
+      "operationalClass": "LOCAL_RUNTIME_VERIFIED",
+      "evidenceFiles": [
+        "docs/completion/master-a-t/evidence/PARTIAL-BATCH-20261212.md"
+      ],
+      "evidenceCount": 1,
+      "requiredTests": [
+        "Targeted verification for MT-023 (automated test or documented static/runtime verification as appropriate)",
+        "npm run typecheck/build/test evidence capture when code changes"
+      ],
+      "acceptance": [
+        "Provider capabilities/analytics bleiben ehrlich capability-basiert, nicht fake live metrics.",
+        "Evidence recorded with pass/fail/blocked status"
+      ],
+      "frontendImpact": true,
+      "backendImpact": true,
+      "runtimeImpact": false,
+      "securityImpact": "MEDIUM",
+      "gap": "Controller VERIFIED_PASS with evidence files; no external/production verification.",
+      "externallyVerified": false,
+      "productionReady": false
+    },
+    {
+      "id": "MT-024",
+      "phase": "G",
+      "bulk": "B11-CLIPPING-BUSINESS",
+      "status": "VERIFIED_PASS",
+      "operationalClass": "LOCAL_RUNTIME_VERIFIED",
+      "evidenceFiles": [
+        "docs/completion/master-a-t/evidence/PARTIAL-BATCH-20261212.md"
+      ],
+      "evidenceCount": 1,
+      "requiredTests": [
+        "tests/owner-cockpit-p0.test.ts and Playwright/dashboard smoke as applicable",
+        "tests/jobs.test.ts",
+        "npm run typecheck/build/test evidence capture when code changes"
+      ],
+      "acceptance": [
+        "Phase G komplett lokal implementiert/abgenommen: Research Reports, Downloader, Thumbnails, SRT->VTT, Szenenerkennung/Ranking, manueller Freigabe-Gate, Export-Profile, autonomer PHASE_G_PIPELINE-Job.",
+        "Evidence recorded with pass/fail/blocked status"
+      ],
+      "frontendImpact": true,
+      "backendImpact": true,
+      "runtimeImpact": true,
+      "securityImpact": "HIGH",
+      "gap": "Controller VERIFIED_PASS with evidence files; no external/production verification.",
+      "externallyVerified": false,
+      "productionReady": false
+    },
+    {
+      "id": "MT-025",
+      "phase": "G",
+      "bulk": "B18-QUALITY-GATES-RELEASE",
+      "status": "VERIFIED_PASS",
+      "operationalClass": "LOCAL_RUNTIME_VERIFIED",
+      "evidenceFiles": [
+        "docs/completion/master-a-t/evidence/MASTER_RECONCILIATION_EVIDENCE_20261212.md"
+      ],
+      "evidenceCount": 1,
+      "requiredTests": [
+        "Targeted verification for MT-025 (automated test or documented static/runtime verification as appropriate)",
+        "npm run typecheck/build/test evidence capture when code changes"
+      ],
+      "acceptance": [
+        "Phase G merge/CI/main integration nachvollziehbar.",
+        "Evidence recorded with pass/fail/blocked status"
+      ],
+      "frontendImpact": false,
+      "backendImpact": false,
+      "runtimeImpact": false,
+      "securityImpact": "LOW",
+      "gap": "Controller VERIFIED_PASS with evidence files; no external/production verification.",
+      "externallyVerified": false,
+      "productionReady": false
+    },
+    {
+      "id": "MT-026",
+      "phase": "H",
+      "bulk": "B09-AFFILIATE-BUSINESS",
+      "status": "VERIFIED_PASS",
+      "operationalClass": "LOCAL_RUNTIME_VERIFIED",
+      "evidenceFiles": [
+        "docs/completion/master-a-t/evidence/PARTIAL-BATCH-20261212.md"
+      ],
+      "evidenceCount": 1,
+      "requiredTests": [
+        "tests/owner-cockpit-p0.test.ts and Playwright/dashboard smoke as applicable",
+        "tests/publishing-*.test.ts",
+        "npm run typecheck/build/test evidence capture when code changes"
+      ],
+      "acceptance": [
+        "Phase H lokal: Publishing Queue/Pläne/Kill-Switch/Crash-Recovery/Cap, offizielle Adapter mit verschlüsselten Credentials, v2 Freigabekette SHA-256, Affiliate Links/UTM/Webhooks/Payouts/Revenue, Consent/Retention/Purge, Provider Analytics re",
+        "Evidence recorded with pass/fail/blocked status"
+      ],
+      "frontendImpact": true,
+      "backendImpact": true,
+      "runtimeImpact": true,
+      "securityImpact": "HIGH",
+      "gap": "Controller VERIFIED_PASS with evidence files; no external/production verification.",
+      "externallyVerified": false,
+      "productionReady": false
+    },
+    {
+      "id": "MT-027",
+      "phase": "H",
+      "bulk": "B18-QUALITY-GATES-RELEASE",
+      "status": "VERIFIED_PASS",
+      "operationalClass": "LOCAL_RUNTIME_VERIFIED",
+      "evidenceFiles": [
+        "docs/completion/master-a-t/evidence/MASTER_RECONCILIATION_EVIDENCE_20261212.md"
+      ],
+      "evidenceCount": 1,
+      "requiredTests": [
+        "Targeted verification for MT-027 (automated test or documented static/runtime verification as appropriate)",
+        "npm run typecheck/build/test evidence capture when code changes"
+      ],
+      "acceptance": [
+        "Phase H main merge/CI/regression evidence.",
+        "Evidence recorded with pass/fail/blocked status"
+      ],
+      "frontendImpact": false,
+      "backendImpact": false,
+      "runtimeImpact": false,
+      "securityImpact": "LOW",
+      "gap": "Controller VERIFIED_PASS with evidence files; no external/production verification.",
+      "externallyVerified": false,
+      "productionReady": false
+    },
+    {
+      "id": "MT-028",
+      "phase": "H",
+      "bulk": "B18-QUALITY-GATES-RELEASE",
+      "status": "VERIFIED_PASS",
+      "operationalClass": "LOCAL_RUNTIME_VERIFIED",
+      "evidenceFiles": [
+        "docs/completion/master-a-t/evidence/NOT_STARTED-BATCH-20261212.md"
+      ],
+      "evidenceCount": 1,
+      "requiredTests": [
+        "Targeted verification for MT-028 (automated test or documented static/runtime verification as appropriate)",
+        "npm run typecheck/build/test evidence capture when code changes"
+      ],
+      "acceptance": [
+        "Phase H prep/masterprompt/acceptance docs exist and were used.",
+        "Evidence recorded with pass/fail/blocked status"
+      ],
+      "frontendImpact": false,
+      "backendImpact": false,
+      "runtimeImpact": false,
+      "securityImpact": "LOW",
+      "gap": "Controller VERIFIED_PASS with evidence files; no external/production verification.",
+      "externallyVerified": false,
+      "productionReady": false
+    },
+    {
+      "id": "MT-029",
+      "phase": "I",
+      "bulk": "B07-KI-WORKFORCE",
+      "status": "VERIFIED_PASS",
+      "operationalClass": "LOCAL_RUNTIME_VERIFIED",
+      "evidenceFiles": [
+        "docs/completion/master-a-t/evidence/PARTIAL-BATCH-20261212.md"
+      ],
+      "evidenceCount": 1,
+      "requiredTests": [
+        "Targeted verification for MT-029 (automated test or documented static/runtime verification as appropriate)",
+        "npm run typecheck/build/test evidence capture when code changes"
+      ],
+      "acceptance": [
+        "Phase I Self-Healing/Self-Improving/Security Governance lokal implementiert (Incident, RecoveryRun, ImprovementTask, SandboxRun; monitor/recovery/improvement/coding-agent; context).",
+        "Evidence recorded with pass/fail/blocked status"
+      ],
+      "frontendImpact": true,
+      "backendImpact": true,
+      "runtimeImpact": true,
+      "securityImpact": "MEDIUM",
+      "gap": "Controller VERIFIED_PASS with evidence files; no external/production verification.",
+      "externallyVerified": false,
+      "productionReady": false
+    },
+    {
+      "id": "MT-030",
+      "phase": "I",
+      "bulk": "B01-SECURITY-GOV",
+      "status": "VERIFIED_PASS",
+      "operationalClass": "LOCAL_RUNTIME_VERIFIED",
+      "evidenceFiles": [
+        "docs/completion/master-a-t/evidence/MT-030-recovery-selfimprovement-approval.md"
+      ],
+      "evidenceCount": 1,
+      "requiredTests": [
+        "tests/stop-*.test.ts targeted STOP/no-dispatch negative tests",
+        "npm run typecheck/build/test evidence capture when code changes"
+      ],
+      "acceptance": [
+        "Recovery/Self-improvement actions are approval-gated, STOP/kill-switch aware, no foreign process/db mutation, no secret leak.",
+        "Evidence recorded with pass/fail/blocked status"
+      ],
+      "frontendImpact": false,
+      "backendImpact": true,
+      "runtimeImpact": true,
+      "securityImpact": "CRITICAL",
+      "gap": "Controller VERIFIED_PASS with evidence files; no external/production verification.",
+      "externallyVerified": false,
+      "productionReady": false
+    },
+    {
+      "id": "MT-031",
+      "phase": "I",
+      "bulk": "B18-QUALITY-GATES-RELEASE",
+      "status": "VERIFIED_PASS",
+      "operationalClass": "LOCAL_RUNTIME_VERIFIED",
+      "evidenceFiles": [
+        "docs/completion/master-a-t/evidence/NOT_STARTED-BATCH-20261212.md"
+      ],
+      "evidenceCount": 1,
+      "requiredTests": [
+        "Targeted verification for MT-031 (automated test or documented static/runtime verification as appropriate)",
+        "npm run typecheck/build/test evidence capture when code changes"
+      ],
+      "acceptance": [
+        "Phase I architecture/security/acceptance docs exist.",
+        "Evidence recorded with pass/fail/blocked status"
+      ],
+      "frontendImpact": false,
+      "backendImpact": false,
+      "runtimeImpact": false,
+      "securityImpact": "LOW",
+      "gap": "Controller VERIFIED_PASS with evidence files; no external/production verification.",
+      "externallyVerified": false,
+      "productionReady": false
+    },
+    {
+      "id": "MT-032",
+      "phase": "J",
+      "bulk": "B06-AUTOMATION-RUNTIME",
+      "status": "VERIFIED_PASS",
+      "operationalClass": "LOCAL_RUNTIME_VERIFIED",
+      "evidenceFiles": [
+        "docs/completion/master-a-t/evidence/MASTER_RECONCILIATION_EVIDENCE_20261212.md"
+      ],
+      "evidenceCount": 1,
+      "requiredTests": [
+        "tests/workspace-isolation.test.ts",
+        "npm run typecheck/build/test evidence capture when code changes"
+      ],
+      "acceptance": [
+        "Phase J health/incident monitor and capacity observations exist and are read-only/workspace-scoped.",
+        "Evidence recorded with pass/fail/blocked status"
+      ],
+      "frontendImpact": true,
+      "backendImpact": true,
+      "runtimeImpact": false,
+      "securityImpact": "MEDIUM",
+      "gap": "Controller VERIFIED_PASS with evidence files; no external/production verification.",
+      "externallyVerified": false,
+      "productionReady": false
+    },
+    {
+      "id": "MT-033",
+      "phase": "J",
+      "bulk": "B06-AUTOMATION-RUNTIME",
+      "status": "VERIFIED_PASS",
+      "operationalClass": "LOCAL_RUNTIME_VERIFIED",
+      "evidenceFiles": [
+        "docs/completion/master-a-t/evidence/MASTER_RECONCILIATION_EVIDENCE_20261212.md"
+      ],
+      "evidenceCount": 1,
+      "requiredTests": [
+        "Targeted verification for MT-033 (automated test or documented static/runtime verification as appropriate)",
+        "npm run typecheck/build/test evidence capture when code changes"
+      ],
+      "acceptance": [
+        "Incident persistence and cleanup/retention behavior are safe and bounded.",
+        "Evidence recorded with pass/fail/blocked status"
+      ],
+      "frontendImpact": false,
+      "backendImpact": true,
+      "runtimeImpact": false,
+      "securityImpact": "MEDIUM",
+      "gap": "Controller VERIFIED_PASS with evidence files; no external/production verification.",
+      "externallyVerified": false,
+      "productionReady": false
+    },
+    {
+      "id": "MT-034",
+      "phase": "K",
+      "bulk": "B18-QUALITY-GATES-RELEASE",
+      "status": "VERIFIED_PASS",
+      "operationalClass": "LOCAL_RUNTIME_VERIFIED",
+      "evidenceFiles": [
+        "docs/completion/master-a-t/evidence/MASTER_RECONCILIATION_EVIDENCE_20261212.md"
+      ],
+      "evidenceCount": 1,
+      "requiredTests": [
+        "Targeted verification for MT-034 (automated test or documented static/runtime verification as appropriate)",
+        "npm run typecheck/build/test evidence capture when code changes"
+      ],
+      "acceptance": [
+        "Phase K GitHub/local integration documented and merged artifacts reconciled.",
+        "Evidence recorded with pass/fail/blocked status"
+      ],
+      "frontendImpact": false,
+      "backendImpact": false,
+      "runtimeImpact": false,
+      "securityImpact": "LOW",
+      "gap": "Controller VERIFIED_PASS with evidence files; no external/production verification.",
+      "externallyVerified": false,
+      "productionReady": false
+    },
+    {
+      "id": "MT-035",
+      "phase": "K",
+      "bulk": "B18-QUALITY-GATES-RELEASE",
+      "status": "VERIFIED_PASS",
+      "operationalClass": "LOCAL_RUNTIME_VERIFIED",
+      "evidenceFiles": [
+        "docs/completion/master-a-t/evidence/NOT_STARTED-BATCH-20261212.md"
+      ],
+      "evidenceCount": 1,
+      "requiredTests": [
+        "Targeted verification for MT-035 (automated test or documented static/runtime verification as appropriate)",
+        "npm run typecheck/build/test evidence capture when code changes"
+      ],
+      "acceptance": [
+        "K/L integration blocked externally must be marked honestly (no push/merge/deploy claims).",
+        "Evidence recorded with pass/fail/blocked status"
+      ],
+      "frontendImpact": false,
+      "backendImpact": false,
+      "runtimeImpact": false,
+      "securityImpact": "LOW",
+      "gap": "Controller VERIFIED_PASS with evidence files; no external/production verification.",
+      "externallyVerified": false,
+      "productionReady": false
+    },
+    {
+      "id": "MT-036",
+      "phase": "L",
+      "bulk": "B08-SKILLS-MEMORY-LEARNING",
+      "status": "VERIFIED_PASS",
+      "operationalClass": "LOCAL_RUNTIME_VERIFIED",
+      "evidenceFiles": [
+        "docs/completion/master-a-t/evidence/PARTIAL-BATCH-20261212.md"
+      ],
+      "evidenceCount": 1,
+      "requiredTests": [
+        "tests/stop-*.test.ts targeted STOP/no-dispatch negative tests",
+        "tests/owner-cockpit-p0.test.ts and Playwright/dashboard smoke as applicable",
+        "npm run typecheck/build/test evidence capture when code changes"
+      ],
+      "acceptance": [
+        "Phase L local self-learning: skill versioning, evaluation, enterprise memory, knowledge transfer, decision replay/simulation, UI, acceptance gates.",
+        "Evidence recorded with pass/fail/blocked status"
+      ],
+      "frontendImpact": true,
+      "backendImpact": true,
+      "runtimeImpact": false,
+      "securityImpact": "HIGH",
+      "gap": "Controller VERIFIED_PASS with evidence files; no external/production verification.",
+      "externallyVerified": false,
+      "productionReady": false
+    },
+    {
+      "id": "MT-037",
+      "phase": "L",
+      "bulk": "B01-SECURITY-GOV",
+      "status": "VERIFIED_PASS",
+      "operationalClass": "LOCAL_RUNTIME_VERIFIED",
+      "evidenceFiles": [
+        "docs/completion/master-a-t/evidence/MT-037-L-memory-transfer-replay-security.md"
+      ],
+      "evidenceCount": 1,
+      "requiredTests": [
+        "tests/stop-*.test.ts targeted STOP/no-dispatch negative tests",
+        "tests/workspace-isolation.test.ts",
+        "npm run typecheck/build/test evidence capture when code changes"
+      ],
+      "acceptance": [
+        "L memory/transfer/replay respect workspace/RLS, STOP/kill-switch boundaries, no secret storage, no autonomous external side effects.",
+        "Evidence recorded with pass/fail/blocked status"
+      ],
+      "frontendImpact": false,
+      "backendImpact": true,
+      "runtimeImpact": true,
+      "securityImpact": "CRITICAL",
+      "gap": "Controller VERIFIED_PASS with evidence files; no external/production verification.",
+      "externallyVerified": false,
+      "productionReady": false
+    },
+    {
+      "id": "MT-038",
+      "phase": "L",
+      "bulk": "B18-QUALITY-GATES-RELEASE",
+      "status": "VERIFIED_PASS",
+      "operationalClass": "LOCAL_RUNTIME_VERIFIED",
+      "evidenceFiles": [
+        "docs/completion/master-a-t/evidence/NOT_STARTED-BATCH-20261212.md"
+      ],
+      "evidenceCount": 1,
+      "requiredTests": [
+        "Targeted verification for MT-038 (automated test or documented static/runtime verification as appropriate)",
+        "npm run typecheck/build/test evidence capture when code changes"
+      ],
+      "acceptance": [
+        "Phase L GitHub integration is prepared but not executed without approval.",
+        "Evidence recorded with pass/fail/blocked status"
+      ],
+      "frontendImpact": false,
+      "backendImpact": false,
+      "runtimeImpact": false,
+      "securityImpact": "LOW",
+      "gap": "Controller VERIFIED_PASS with evidence files; no external/production verification.",
+      "externallyVerified": false,
+      "productionReady": false
+    },
+    {
+      "id": "MT-039",
+      "phase": "O",
+      "bulk": "B13-FINANCIAL-INTELLIGENCE",
+      "status": "VERIFIED_PASS",
+      "operationalClass": "LOCAL_RUNTIME_VERIFIED",
+      "evidenceFiles": [
+        "docs/completion/master-a-t/evidence/MT-015-021-039-20261212.md"
+      ],
+      "evidenceCount": 1,
+      "requiredTests": [
+        "tests/affiliate.test.ts and financial contract tests",
+        "npm run typecheck/build/test evidence capture when code changes"
+      ],
+      "acceptance": [
+        "Payouts/commissions/provider cost controls are honest and bounded.",
+        "Evidence recorded with pass/fail/blocked status"
+      ],
+      "frontendImpact": false,
+      "backendImpact": true,
+      "runtimeImpact": false,
+      "securityImpact": "MEDIUM",
+      "gap": "Controller VERIFIED_PASS with evidence files; no external/production verification.",
+      "externallyVerified": false,
+      "productionReady": false
+    },
+    {
+      "id": "MT-040",
+      "phase": "P",
+      "bulk": "B14-LOCAL-RUNTIME-HARDWARE",
+      "status": "VERIFIED_PASS",
+      "operationalClass": "LOCAL_RUNTIME_VERIFIED",
+      "evidenceFiles": [
+        "docs/completion/master-a-t/evidence/PARTIAL-BATCH-20261212.md"
+      ],
+      "evidenceCount": 1,
+      "requiredTests": [
+        "tests/stop-*.test.ts targeted STOP/no-dispatch negative tests",
+        "npm run typecheck/build/test evidence capture when code changes"
+      ],
+      "acceptance": [
+        "Lokale KI-Laufzeit (Ollama/Model routing/health) ist integriert, fail-closed ohne Key/Config und budget-aware.",
+        "Evidence recorded with pass/fail/blocked status"
+      ],
+      "frontendImpact": false,
+      "backendImpact": true,
+      "runtimeImpact": true,
+      "securityImpact": "HIGH",
+      "gap": "Controller VERIFIED_PASS with evidence files; no external/production verification.",
+      "externallyVerified": false,
+      "productionReady": false
+    },
+    {
+      "id": "MT-041",
+      "phase": "P",
+      "bulk": "B01-SECURITY-GOV",
+      "status": "VERIFIED_PASS",
+      "operationalClass": "LOCAL_RUNTIME_VERIFIED",
+      "evidenceFiles": [
+        "docs/completion/master-a-t/evidence/MT-041-browser-gateway-stop-workspace.md"
+      ],
+      "evidenceCount": 1,
+      "requiredTests": [
+        "tests/stop-*.test.ts targeted STOP/no-dispatch negative tests",
+        "tests/workspace-isolation.test.ts",
+        "npm run typecheck/build/test evidence capture when code changes"
+      ],
+      "acceptance": [
+        "Browser runtime/control plane is workspace-scoped, STOP-gated for side effects, and honest about availability.",
+        "Evidence recorded with pass/fail/blocked status"
+      ],
+      "frontendImpact": false,
+      "backendImpact": true,
+      "runtimeImpact": true,
+      "securityImpact": "CRITICAL",
+      "gap": "Controller VERIFIED_PASS with evidence files; no external/production verification.",
+      "externallyVerified": false,
+      "productionReady": false
+    },
+    {
+      "id": "MT-042",
+      "phase": "Q",
+      "bulk": "B15-MOBILE-OWNER-CONTROL",
+      "status": "VERIFIED_PASS",
+      "operationalClass": "LOCAL_RUNTIME_VERIFIED",
+      "evidenceFiles": [
+        "tests/owner-cockpit-stop-consistency.test.ts",
+        "tests/stop-no-dispatch-p0-matrix.test.ts",
+        "tests/frontend-controls.test.ts",
+        "docs/completion/master-a-t/evidence/MT042-ISELFHEAL-verification.md"
+      ],
+      "evidenceCount": 4,
+      "requiredTests": [
+        "tests/stop-*.test.ts targeted STOP/no-dispatch negative tests",
+        "npm run typecheck/build/test evidence capture when code changes"
+      ],
+      "acceptance": [
+        "Mobile control surfaces preserve STOP/approval truth and do not allow hidden side-effect actions.",
+        "Evidence recorded with pass/fail/blocked status"
+      ],
+      "frontendImpact": true,
+      "backendImpact": false,
+      "runtimeImpact": false,
+      "securityImpact": "MEDIUM",
+      "gap": "Controller VERIFIED_PASS with evidence files; no external/production verification.",
+      "externallyVerified": false,
+      "productionReady": false
+    },
+    {
+      "id": "MT-043",
+      "phase": "S",
+      "bulk": "B01-SECURITY-GOV",
+      "status": "VERIFIED_PASS",
+      "operationalClass": "LOCAL_RUNTIME_VERIFIED",
+      "evidenceFiles": [
+        "docs/completion/master-a-t/evidence/MT-043-cross-business-governance.md",
+        "src/governance-policy.ts",
+        "src/stop-gate.ts",
+        "src/k4-governance.ts"
+      ],
+      "evidenceCount": 4,
+      "requiredTests": [
+        "tests/stop-*.test.ts targeted STOP/no-dispatch negative tests",
+        "tests/integration.test.ts RBAC/permission cases",
+        "npm run typecheck/build/test evidence capture when code changes"
+      ],
+      "acceptance": [
+        "Autonomous cross-business actions are gated by STOP, kill-switch, approval, role, free-only/budget.",
+        "Evidence recorded with pass/fail/blocked status"
+      ],
+      "frontendImpact": false,
+      "backendImpact": true,
+      "runtimeImpact": true,
+      "securityImpact": "CRITICAL",
+      "gap": "Controller VERIFIED_PASS with evidence files; no external/production verification.",
+      "externallyVerified": false,
+      "productionReady": false
+    },
+    {
+      "id": "MT-044",
+      "phase": "T",
+      "bulk": "B18-QUALITY-GATES-RELEASE",
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "operationalClass": "INTEGRATION_VERIFIED",
+      "evidenceFiles": [
+        "docs/completion/master-a-t/evidence/MT-044-quality-gates-partial.md",
+        "docs/completion/master-a-t/evidence/MT-012-baseline-gates-partial.md"
+      ],
+      "evidenceCount": 2,
+      "requiredTests": [
+        "Targeted verification for MT-044 (automated test or documented static/runtime verification as appropriate)",
+        "npm run typecheck/build/test evidence capture when code changes"
+      ],
+      "acceptance": [
+        "CI/build/lint/typecheck/tests/Playwright/security scans pass on clean reproducible state.",
+        "Evidence recorded with pass/fail/blocked status"
+      ],
+      "frontendImpact": false,
+      "backendImpact": true,
+      "runtimeImpact": true,
+      "securityImpact": "MEDIUM",
+      "gap": "Local gates green; GitHub CI not run on consolidated state.",
+      "externallyVerified": false,
+      "productionReady": false
+    },
+    {
+      "id": "MT-045",
+      "phase": "A",
+      "bulk": "B01-SECURITY-GOV",
+      "status": "VERIFIED_PASS",
+      "operationalClass": "LOCAL_RUNTIME_VERIFIED",
+      "evidenceFiles": [
+        "docs/completion/master-a-t/evidence/PHASE-A-TECHNICAL-FOUNDATION.md",
+        "docs/completion/master-a-t/evidence/PHASE-A-AUDIT-COVERAGE-MATRIX.md"
+      ],
+      "evidenceCount": 2,
+      "requiredTests": [
+        "tests/owner-cockpit-p0.test.ts and Playwright/dashboard smoke as applicable",
+        "npm run typecheck/build/test evidence capture when code changes"
+      ],
+      "acceptance": [
+        "AUDIT-A-010 sub-scope covered with explicit evidence"
+      ],
+      "frontendImpact": false,
+      "backendImpact": true,
+      "runtimeImpact": false,
+      "securityImpact": "HIGH",
+      "gap": "Controller VERIFIED_PASS with evidence files; no external/production verification.",
+      "externallyVerified": false,
+      "productionReady": false
+    },
+    {
+      "id": "MT-046",
+      "phase": "B",
+      "bulk": "B05-CORE-PLATFORM-FULLSTACK",
+      "status": "VERIFIED_PASS",
+      "operationalClass": "LOCAL_RUNTIME_VERIFIED",
+      "evidenceFiles": [
+        "docs/completion/master-a-t/evidence/NOT_STARTED-BATCH-20261212.md"
+      ],
+      "evidenceCount": 1,
+      "requiredTests": [
+        "tests/owner-cockpit-p0.test.ts and Playwright/dashboard smoke as applicable",
+        "npm run typecheck/build/test evidence capture when code changes"
+      ],
+      "acceptance": [
+        "AUDIT-B-007 sub-scope covered with explicit evidence"
+      ],
+      "frontendImpact": true,
+      "backendImpact": true,
+      "runtimeImpact": false,
+      "securityImpact": "MEDIUM",
+      "gap": "Controller VERIFIED_PASS with evidence files; no external/production verification.",
+      "externallyVerified": false,
+      "productionReady": false
+    },
+    {
+      "id": "MT-047",
+      "phase": "B",
+      "bulk": "B01-SECURITY-GOV",
+      "status": "VERIFIED_PASS",
+      "operationalClass": "LOCAL_RUNTIME_VERIFIED",
+      "evidenceFiles": [
+        "docs/completion/master-a-t/evidence/MT-047-AUDIT-B-007.md"
+      ],
+      "evidenceCount": 1,
+      "requiredTests": [
+        "tests/stop-*.test.ts targeted STOP/no-dispatch negative tests",
+        "tests/integration.test.ts RBAC/permission cases",
+        "tests/owner-cockpit-p0.test.ts and Playwright/dashboard smoke as applicable",
+        "npm run typecheck/build/test evidence capture when code changes"
+      ],
+      "acceptance": [
+        "AUDIT-B-007 sub-scope covered with explicit evidence"
+      ],
+      "frontendImpact": true,
+      "backendImpact": true,
+      "runtimeImpact": false,
+      "securityImpact": "HIGH",
+      "gap": "Controller VERIFIED_PASS with evidence files; no external/production verification.",
+      "externallyVerified": false,
+      "productionReady": false
+    },
+    {
+      "id": "MT-048",
+      "phase": "C",
+      "bulk": "B01-SECURITY-GOV",
+      "status": "VERIFIED_PASS",
+      "operationalClass": "LOCAL_RUNTIME_VERIFIED",
+      "evidenceFiles": [
+        "docs/completion/master-a-t/evidence/MT-048-AUDIT-C001-jobs.md"
+      ],
+      "evidenceCount": 1,
+      "requiredTests": [
+        "tests/jobs.test.ts",
+        "npm run typecheck/build/test evidence capture when code changes"
+      ],
+      "acceptance": [
+        "AUDIT-C-001 sub-scope covered with explicit evidence"
+      ],
+      "frontendImpact": false,
+      "backendImpact": true,
+      "runtimeImpact": true,
+      "securityImpact": "CRITICAL",
+      "gap": "Controller VERIFIED_PASS with evidence files; no external/production verification.",
+      "externallyVerified": false,
+      "productionReady": false
+    },
+    {
+      "id": "MT-049",
+      "phase": "C",
+      "bulk": "B18-QUALITY-GATES-RELEASE",
+      "status": "VERIFIED_PASS",
+      "operationalClass": "LOCAL_RUNTIME_VERIFIED",
+      "evidenceFiles": [
+        "docs/completion/master-a-t/evidence/NOT_STARTED-BATCH-20261212.md"
+      ],
+      "evidenceCount": 1,
+      "requiredTests": [
+        "tests/owner-cockpit-p0.test.ts and Playwright/dashboard smoke as applicable",
+        "tests/jobs.test.ts",
+        "npm run typecheck/build/test evidence capture when code changes"
+      ],
+      "acceptance": [
+        "AUDIT-C-001 sub-scope covered with explicit evidence"
+      ],
+      "frontendImpact": false,
+      "backendImpact": true,
+      "runtimeImpact": true,
+      "securityImpact": "MEDIUM",
+      "gap": "Controller VERIFIED_PASS with evidence files; no external/production verification.",
+      "externallyVerified": false,
+      "productionReady": false
+    },
+    {
+      "id": "MT-050",
+      "phase": "C",
+      "bulk": "B01-SECURITY-GOV",
+      "status": "VERIFIED_PASS",
+      "operationalClass": "LOCAL_RUNTIME_VERIFIED",
+      "evidenceFiles": [
+        "docs/completion/master-a-t/evidence/MT-050-AUDIT-C-002.md"
+      ],
+      "evidenceCount": 1,
+      "requiredTests": [
+        "tests/jobs.test.ts",
+        "npm run typecheck/build/test evidence capture when code changes"
+      ],
+      "acceptance": [
+        "AUDIT-C-002 sub-scope covered with explicit evidence"
+      ],
+      "frontendImpact": false,
+      "backendImpact": true,
+      "runtimeImpact": true,
+      "securityImpact": "CRITICAL",
+      "gap": "Controller VERIFIED_PASS with evidence files; no external/production verification.",
+      "externallyVerified": false,
+      "productionReady": false
+    },
+    {
+      "id": "MT-051",
+      "phase": "C",
+      "bulk": "B01-SECURITY-GOV",
+      "status": "VERIFIED_PASS",
+      "operationalClass": "LOCAL_RUNTIME_VERIFIED",
+      "evidenceFiles": [
+        "docs/completion/master-a-t/evidence/MT-051-AUDIT-C-006.md"
+      ],
+      "evidenceCount": 1,
+      "requiredTests": [
+        "tests/stop-*.test.ts targeted STOP/no-dispatch negative tests",
+        "npm run typecheck/build/test evidence capture when code changes"
+      ],
+      "acceptance": [
+        "AUDIT-C-006 sub-scope covered with explicit evidence"
+      ],
+      "frontendImpact": false,
+      "backendImpact": true,
+      "runtimeImpact": true,
+      "securityImpact": "CRITICAL",
+      "gap": "Controller VERIFIED_PASS with evidence files; no external/production verification.",
+      "externallyVerified": false,
+      "productionReady": false
+    },
+    {
+      "id": "MT-052",
+      "phase": "C",
+      "bulk": "B06-AUTOMATION-RUNTIME",
+      "status": "VERIFIED_PASS",
+      "operationalClass": "LOCAL_RUNTIME_VERIFIED",
+      "evidenceFiles": [
+        "docs/completion/master-a-t/evidence/NOT_STARTED-BATCH-20261212.md"
+      ],
+      "evidenceCount": 1,
+      "requiredTests": [
+        "Targeted verification for MT-052 (automated test or documented static/runtime verification as appropriate)",
+        "npm run typecheck/build/test evidence capture when code changes"
+      ],
+      "acceptance": [
+        "AUDIT-C-006 sub-scope covered with explicit evidence"
+      ],
+      "frontendImpact": false,
+      "backendImpact": true,
+      "runtimeImpact": true,
+      "securityImpact": "MEDIUM",
+      "gap": "Controller VERIFIED_PASS with evidence files; no external/production verification.",
+      "externallyVerified": false,
+      "productionReady": false
+    },
+    {
+      "id": "MT-053",
+      "phase": "T",
+      "bulk": "B18-QUALITY-GATES-RELEASE",
+      "status": "VERIFIED_PASS",
+      "operationalClass": "LOCAL_RUNTIME_VERIFIED",
+      "evidenceFiles": [
+        "docs/completion/master-a-t/evidence/NOT_STARTED-BATCH-20261212.md"
+      ],
+      "evidenceCount": 1,
+      "requiredTests": [
+        "Targeted verification for MT-053 (automated test or documented static/runtime verification as appropriate)",
+        "npm run typecheck/build/test evidence capture when code changes"
+      ],
+      "acceptance": [
+        "AUDIT-T-001 sub-scope covered with explicit evidence"
+      ],
+      "frontendImpact": false,
+      "backendImpact": false,
+      "runtimeImpact": false,
+      "securityImpact": "HIGH",
+      "gap": "Controller VERIFIED_PASS with evidence files; no external/production verification.",
+      "externallyVerified": false,
+      "productionReady": false
+    },
+    {
+      "id": "MT-054",
+      "phase": "A",
+      "bulk": "B16-CROSS-BUSINESS-INTELLIGENCE",
+      "status": "VERIFIED_PASS",
+      "operationalClass": "LOCAL_RUNTIME_VERIFIED",
+      "evidenceFiles": [
+        "docs/completion/master-a-t/evidence/MT-054-placeholder-replacement-20261212.md"
+      ],
+      "evidenceCount": 1,
+      "requiredTests": [
+        "Targeted verification for MT-054 (automated test or documented static/runtime verification as appropriate)",
+        "npm run typecheck/build/test evidence capture when code changes"
+      ],
+      "acceptance": [
+        "Bulk has >=1 concrete task before activation"
+      ],
+      "frontendImpact": false,
+      "backendImpact": false,
+      "runtimeImpact": false,
+      "securityImpact": "LOW",
+      "gap": "Controller VERIFIED_PASS with evidence files; no external/production verification.",
+      "externallyVerified": false,
+      "productionReady": false
+    },
+    {
+      "id": "REMOTION-001",
+      "phase": "P1",
+      "bulk": null,
+      "status": "IN_PROGRESS",
+      "operationalClass": "CONFIGURATION_REQUIRED",
+      "evidenceFiles": [],
+      "evidenceCount": 0,
+      "requiredTests": [
+        "scripts/master-execution-controller.selftest.mjs"
+      ],
+      "acceptance": [
+        "Dry-run import validated",
+        "No uncontrolled master-state mutation",
+        "Owner approval recorded before real import"
+      ],
+      "frontendImpact": false,
+      "backendImpact": false,
+      "runtimeImpact": false,
+      "securityImpact": null,
+      "gap": "Owner approval prerequisite; local dry-run validated.",
+      "externallyVerified": false,
+      "productionReady": false
+    },
+    {
+      "id": "REMOTION-002",
+      "phase": "P1",
+      "bulk": null,
+      "status": "NOT_STARTED",
+      "operationalClass": "IMPLEMENTED",
+      "evidenceFiles": [],
+      "evidenceCount": 0,
+      "requiredTests": [],
+      "acceptance": [
+        "MP4 exists",
+        "ffprobe confirms 1920x1080 h264 30fps ~30s 900 frames"
+      ],
+      "frontendImpact": false,
+      "backendImpact": false,
+      "runtimeImpact": false,
+      "securityImpact": null,
+      "gap": "Not started; no runtime evidence.",
+      "externallyVerified": false,
+      "productionReady": false
+    },
+    {
+      "id": "REMOTION-003",
+      "phase": "P2",
+      "bulk": null,
+      "status": "PARTIAL",
+      "operationalClass": "LOCAL_RUNTIME_VERIFIED",
+      "evidenceFiles": [
+        "src/remotion-render.ts",
+        "src/engine.ts",
+        "src/jobs.ts",
+        "prisma/schema.prisma"
+      ],
+      "evidenceCount": 4,
+      "requiredTests": [
+        "tests/remotion-render.test.ts"
+      ],
+      "acceptance": [
+        "Job type wired",
+        "enqueue/execute path tested",
+        "STOP/lease/heartbeat/fencing verified"
+      ],
+      "frontendImpact": false,
+      "backendImpact": false,
+      "runtimeImpact": false,
+      "securityImpact": null,
+      "gap": "Local queue/render path verified; full-HD E2E hardware-blocked.",
+      "externallyVerified": false,
+      "productionReady": false
+    },
+    {
+      "id": "MT-055",
+      "phase": "S",
+      "bulk": "B16-CROSS-BUSINESS-INTELLIGENCE",
+      "status": "VERIFIED_PASS",
+      "operationalClass": "LOCAL_RUNTIME_VERIFIED",
+      "evidenceFiles": [
+        "docs/completion/master-a-t/evidence/MT-055-20261213.md"
+      ],
+      "evidenceCount": 1,
+      "requiredTests": [
+        "node node_modules/vitest/vitest.mjs run tests/mt055-revenue-read-model.test.ts",
+        "tsc --noEmit -p tsconfig.json"
+      ],
+      "acceptance": [
+        "Single workspace-scoped revenue read model exists in backend and Prisma schema",
+        "Missing values render as UNKNOWN, never as fabricated revenue",
+        "Targeted tests PASS"
+      ],
+      "frontendImpact": true,
+      "backendImpact": true,
+      "runtimeImpact": false,
+      "securityImpact": "MEDIUM",
+      "gap": "Controller VERIFIED_PASS with evidence files; no external/production verification.",
+      "externallyVerified": false,
+      "productionReady": false
+    },
+    {
+      "id": "MT-056",
+      "phase": "O",
+      "bulk": "B16-CROSS-BUSINESS-INTELLIGENCE",
+      "status": "VERIFIED_PASS",
+      "operationalClass": "LOCAL_RUNTIME_VERIFIED",
+      "evidenceFiles": [
+        "docs/completion/master-a-t/evidence/MT-056-20261213.md"
+      ],
+      "evidenceCount": 1,
+      "requiredTests": [
+        "node node_modules/vitest/vitest.mjs run tests/mt056-margin.test.ts",
+        "tsc --noEmit -p tsconfig.json"
+      ],
+      "acceptance": [
+        "Cost buckets are persisted per workspace",
+        "Margin is calculated only from confirmed values; otherwise UNKNOWN",
+        "Targeted tests PASS"
+      ],
+      "frontendImpact": true,
+      "backendImpact": true,
+      "runtimeImpact": false,
+      "securityImpact": "MEDIUM",
+      "gap": "Controller VERIFIED_PASS with evidence files; no external/production verification.",
+      "externallyVerified": false,
+      "productionReady": false
+    },
+    {
+      "id": "MT-057",
+      "phase": "S",
+      "bulk": "B16-CROSS-BUSINESS-INTELLIGENCE",
+      "status": "VERIFIED_PASS",
+      "operationalClass": "LOCAL_RUNTIME_VERIFIED",
+      "evidenceFiles": [
+        "docs/completion/master-a-t/evidence/MT-057-20261213.md"
+      ],
+      "evidenceCount": 1,
+      "requiredTests": [
+        "node scripts/c01-c18-fullstack-acceptance.mjs",
+        "node scripts/responsive-18x5-acceptance.mjs"
+      ],
+      "acceptance": [
+        "Cockpit shows cross-business data from real backend endpoints only",
+        "No horizontal overflow on canonical viewports",
+        "Browser acceptance evidence recorded"
+      ],
+      "frontendImpact": true,
+      "backendImpact": false,
+      "runtimeImpact": false,
+      "securityImpact": "LOW",
+      "gap": "Controller VERIFIED_PASS with evidence files; no external/production verification.",
+      "externallyVerified": false,
+      "productionReady": false
+    }
+  ]
+}

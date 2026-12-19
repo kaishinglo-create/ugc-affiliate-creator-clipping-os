@@ -1,0 +1,190 @@
+{
+  "generatedAt": "2026-12-13",
+  "providers": [
+    {
+      "name": "OpenCode Go",
+      "purpose": "OPencode Go provider",
+      "access": "API/OAuth (see env)",
+      "envVars": [
+        "OPENCODE_GO_API_KEY"
+      ],
+      "oauth": false,
+      "callbackUrl": "loopback or configured portal",
+      "modelAssignment": "FREE models only where applicable",
+      "connectionCheck": "PREPARED_NOT_RUN",
+      "costStatus": "UNKNOWN",
+      "assignedAgents": [
+        "supervisor",
+        "content-producer"
+      ],
+      "missingOwnerAction": "provide credentials and approve live check"
+    },
+    {
+      "name": "OpenCode Zen",
+      "purpose": "OpenCode Zen provider",
+      "access": "API/OAuth (see env)",
+      "envVars": [
+        "OPENCODE_ZEN_API_KEY"
+      ],
+      "oauth": false,
+      "callbackUrl": "loopback or configured portal",
+      "modelAssignment": "FREE models only where applicable",
+      "connectionCheck": "PREPARED_NOT_RUN",
+      "costStatus": "UNKNOWN",
+      "assignedAgents": [
+        "supervisor",
+        "content-producer"
+      ],
+      "missingOwnerAction": "provide credentials and approve live check"
+    },
+    {
+      "name": "OpenAI",
+      "purpose": "Chat/text",
+      "access": "API/OAuth (see env)",
+      "envVars": [
+        "OPENAI_API_KEY"
+      ],
+      "oauth": false,
+      "callbackUrl": "loopback or configured portal",
+      "modelAssignment": "FREE models only where applicable",
+      "connectionCheck": "PREPARED_NOT_RUN",
+      "costStatus": "UNKNOWN",
+      "assignedAgents": [
+        "supervisor",
+        "content-producer"
+      ],
+      "missingOwnerAction": "provide credentials and approve live check"
+    },
+    {
+      "name": "Anthropic",
+      "purpose": "Claude chat",
+      "access": "API/OAuth (see env)",
+      "envVars": [
+        "ANTHROPIC_API_KEY"
+      ],
+      "oauth": false,
+      "callbackUrl": "loopback or configured portal",
+      "modelAssignment": "FREE models only where applicable",
+      "connectionCheck": "PREPARED_NOT_RUN",
+      "costStatus": "UNKNOWN",
+      "assignedAgents": [
+        "supervisor",
+        "content-producer"
+      ],
+      "missingOwnerAction": "provide credentials and approve live check"
+    },
+    {
+      "name": "AWS",
+      "purpose": "Rendering worker",
+      "access": "API/OAuth (see env)",
+      "envVars": [
+        "AWS_ACCESS_KEY_ID",
+        "AWS_SECRET_ACCESS_KEY"
+      ],
+      "oauth": false,
+      "callbackUrl": "loopback or configured portal",
+      "modelAssignment": "FREE models only where applicable",
+      "connectionCheck": "PREPARED_NOT_RUN",
+      "costStatus": "UNKNOWN",
+      "assignedAgents": [
+        "supervisor",
+        "content-producer"
+      ],
+      "missingOwnerAction": "provide credentials and approve live check"
+    },
+    {
+      "name": "Voice",
+      "purpose": "Simulated voice adapter",
+      "access": "API/OAuth (see env)",
+      "envVars": [
+        "VOICE_PROVIDER_KEY"
+      ],
+      "oauth": false,
+      "callbackUrl": "loopback or configured portal",
+      "modelAssignment": "FREE models only where applicable",
+      "connectionCheck": "PREPARED_NOT_RUN",
+      "costStatus": "UNKNOWN",
+      "assignedAgents": [
+        "supervisor",
+        "content-producer"
+      ],
+      "missingOwnerAction": "provide credentials and approve live check"
+    },
+    {
+      "name": "Avatar",
+      "purpose": "Simulated avatar adapter",
+      "access": "API/OAuth (see env)",
+      "envVars": [
+        "AVATAR_PROVIDER_KEY"
+      ],
+      "oauth": false,
+      "callbackUrl": "loopback or configured portal",
+      "modelAssignment": "FREE models only where applicable",
+      "connectionCheck": "PREPARED_NOT_RUN",
+      "costStatus": "UNKNOWN",
+      "assignedAgents": [
+        "supervisor",
+        "content-producer"
+      ],
+      "missingOwnerAction": "provide credentials and approve live check"
+    },
+    {
+      "name": "YouTube",
+      "purpose": "OAuth discovery/publishing",
+      "access": "API/OAuth (see env)",
+      "envVars": [
+        "YOUTUBE_CLIENT_ID",
+        "YOUTUBE_CLIENT_SECRET"
+      ],
+      "oauth": true,
+      "callbackUrl": "loopback or configured portal",
+      "modelAssignment": "FREE models only where applicable",
+      "connectionCheck": "PREPARED_NOT_RUN",
+      "costStatus": "UNKNOWN",
+      "assignedAgents": [
+        "supervisor",
+        "content-producer"
+      ],
+      "missingOwnerAction": "provide credentials and approve live check"
+    },
+    {
+      "name": "TikTok",
+      "purpose": "OAuth publishing",
+      "access": "API/OAuth (see env)",
+      "envVars": [
+        "TIKTOK_CLIENT_KEY",
+        "TIKTOK_CLIENT_SECRET"
+      ],
+      "oauth": true,
+      "callbackUrl": "loopback or configured portal",
+      "modelAssignment": "FREE models only where applicable",
+      "connectionCheck": "PREPARED_NOT_RUN",
+      "costStatus": "UNKNOWN",
+      "assignedAgents": [
+        "supervisor",
+        "content-producer"
+      ],
+      "missingOwnerAction": "provide credentials and approve live check"
+    },
+    {
+      "name": "Instagram",
+      "purpose": "Meta Graph OAuth",
+      "access": "API/OAuth (see env)",
+      "envVars": [
+        "INSTAGRAM_APP_ID",
+        "INSTAGRAM_APP_SECRET"
+      ],
+      "oauth": true,
+      "callbackUrl": "loopback or configured portal",
+      "modelAssignment": "FREE models only where applicable",
+      "connectionCheck": "PREPARED_NOT_RUN",
+      "costStatus": "UNKNOWN",
+      "assignedAgents": [
+        "supervisor",
+        "content-producer"
+      ],
+      "missingOwnerAction": "provide credentials and approve live check"
+    }
+  ],
+  "note": "No secrets stored; no live connection checks performed."
+}
