@@ -33,6 +33,7 @@ import {
 import { getBrowserGateway, resolveBrowserActorFromBody, validateBrowserUrl } from './browser-gateway.js';
 import { createAgnesVideoServiceFromEnv } from './agnes-video-service.js';
 import { registerSmartSetupRoutes } from './smart-setup/routes.js';
+import { registerKdpRoutes } from './kdp/routes.js';
 import { assertStopClear } from './stop-gate.js';
 import { createClipforgeAdapterFromEnv, clipforgeStatus, ClipforgeAdapter } from './video/clipforge-adapter.js';
 import { listVideoProviders, selectVideoProvider } from './video/provider-router.js';
@@ -366,6 +367,7 @@ app.addHook('onResponse', async (req: any, reply: any) => {
 // Smart Setup 2.0 (isolated integration candidate; read-only catalog/discovery
 // plus workspace-scoped configuration-draft persistence via OperationalPolicy).
 registerSmartSetupRoutes(app, { requireAuthWorkspace, withWorkspaceTransaction });
+registerKdpRoutes(app, { requireAuthWorkspace, withWorkspaceTransaction });
 
 app.post('/api/items', async (req, reply) => {
   const ctx = await requireAuthWorkspace(req, reply);
