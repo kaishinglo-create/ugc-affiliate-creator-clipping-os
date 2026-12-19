@@ -44,9 +44,6 @@ export async function getFinancialReport(workspaceId: string, tx?: any) {
 
     const confirmedRevenueRows = revenues.filter((r) => CONFIRMED.has(String(r.status).toUpperCase()));
     let grossRevenue = 0; let revenueUnknown = false;
-    for (const r of confirmedRevenueRows) {
-      const m = await convert(r.amountCents, r.currency);
-      if (m.state === 'UNKNOWN') revenueUnknown = true; else grossRevenue += m.amountCents ?? 0;
     let paidRevenue = 0; let paidRevenueUnknown = false;
     for (const r of confirmedRevenueRows) {
       const m = await convert(r.amountCents, r.currency);
@@ -68,8 +65,6 @@ export async function getFinancialReport(workspaceId: string, tx?: any) {
       : { amountCents: grossRevenue - refunds, currency: BASE_CURRENCY, state: 'KNOWN' };
 
     let variableCosts = 0; let fixedCosts = 0; let costsUnknown = false;
-    for (const c of costs.filter((x) => CONFIRMED.has(String(x.status).toUpperCase()))) {
-      const m = await convert(c.amountCents, c.currency);
     let paidExpenses = 0; let paidExpensesUnknown = false;
     for (const c of costs.filter((x) => CONFIRMED.has(String(x.status).toUpperCase()))) {
       const m = await convert(c.amountCents, c.currency);
@@ -127,9 +122,6 @@ export async function getFinancialReport(workspaceId: string, tx?: any) {
       workspaceId,
       baseCurrency: BASE_CURRENCY,
       fxRates: fxRows.map((r) => ({ base: r.base, quote: r.quote, rateMicros: Number(r.rateMicros), source: r.source, observedAt: r.observedAt })),
-      revenue: { gross: grossRevenue, refunds, net: netRevenue, confirmed: commission(['confirmed', 'paid']), open: commission(['pending', 'open']) },
-      costs: { variableCents: variableCosts, fixedCents: fixedCosts, laborCents: laborCosts, totalCents: totalCosts },
-      cashflowCents: profit,
       revenue: { gross: grossRevenue, refunds, net: netRevenue, paidCents, confirmed: commission(['confirmed', 'paid']), open: commission(['pending', 'open']) },
       costs: { variableCents: variableCosts, fixedCents: fixedCosts, laborCents: laborCosts, totalCents: totalCosts, paidExpenseCents },
       cashflowCents: cashflow,

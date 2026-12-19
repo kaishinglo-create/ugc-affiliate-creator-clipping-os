@@ -34,9 +34,6 @@ import { getBrowserGateway, resolveBrowserActorFromBody, validateBrowserUrl } fr
 import { createAgnesVideoServiceFromEnv } from './agnes-video-service.js';
 import { registerSmartSetupRoutes } from './smart-setup/routes.js';
 import { assertStopClear } from './stop-gate.js';
-import { getBrowserGateway, validateBrowserUrl } from './browser-gateway.js';
-import { assertStopClear } from './stop-gate.js';
-import { createAgnesVideoServiceFromEnv } from './agnes-video-service.js';
 import { createClipforgeAdapterFromEnv, clipforgeStatus, ClipforgeAdapter } from './video/clipforge-adapter.js';
 import { listVideoProviders, selectVideoProvider } from './video/provider-router.js';
 import { newSpan, trace } from './qa-trace.js';
@@ -332,9 +329,6 @@ async function requireAuthWorkspace(req: any, reply: any) {
   return ctx;
 }
 
-// Smart Setup 2.0 (isolated integration candidate; read-only catalog/discovery
-// plus workspace-scoped configuration-draft persistence via OperationalPolicy).
-registerSmartSetupRoutes(app, { requireAuthWorkspace, withWorkspaceTransaction });
 // AUDIT-B-010: every successful business mutation is recorded once at the
 // request boundary, in addition to any domain-specific audit event the handler
 // already writes. Only method/route/status are persisted; the request body is
@@ -368,6 +362,10 @@ app.addHook('onResponse', async (req: any, reply: any) => {
     // An audit write must never turn a completed request into a failure.
   }
 });
+
+// Smart Setup 2.0 (isolated integration candidate; read-only catalog/discovery
+// plus workspace-scoped configuration-draft persistence via OperationalPolicy).
+registerSmartSetupRoutes(app, { requireAuthWorkspace, withWorkspaceTransaction });
 
 app.post('/api/items', async (req, reply) => {
   const ctx = await requireAuthWorkspace(req, reply);
@@ -1409,7 +1407,6 @@ app.post('/api/financial/adjustment', { config: { rateLimit: { max: 20, timeWind
   if (!b.externalId || !Number.isSafeInteger(b.amountCents) || b.amountCents < 0 || !b.currency || !b.kind) {
     return reply.code(400).send({ error: 'INVALID_INPUT' });
   }
-  const { assertStopClear } = await import('./stop-gate.js');
   try { assertStopClear('financial.adjustment'); } catch (err: any) { return reply.code(409).send({ error: err?.message ?? 'STOP_ACTIVE' }); }
   const { recordAdjustment } = await import('./financial-engine.js');
   try {
@@ -1425,7 +1422,6 @@ app.post('/api/financial/worklog', { config: { rateLimit: { max: 20, timeWindow:
   if (!b.externalId || !Number.isSafeInteger(b.minutesWorked) || b.minutesWorked <= 0 || !Number.isSafeInteger(b.hourlyRateCents) || b.hourlyRateCents < 0) {
     return reply.code(400).send({ error: 'INVALID_INPUT' });
   }
-  const { assertStopClear } = await import('./stop-gate.js');
   try { assertStopClear('financial.worklog'); } catch (err: any) { return reply.code(409).send({ error: err?.message ?? 'STOP_ACTIVE' }); }
   const { recordWorkLog } = await import('./financial-engine.js');
   try {
@@ -1433,8 +1429,6 @@ app.post('/api/financial/worklog', { config: { rateLimit: { max: 20, timeWindow:
     await writeAuditEvent({ workspaceId: ctx.workspaceId, userId: ctx.userId, actor: `user:${ctx.userId}`, type: 'financial.worklog', data: { externalId: b.externalId, minutesWorked: b.minutesWorked } }).catch(() => undefined);
     return reply.code(201).send({ workLog: row });
   }
-  const { recordWorkLog } = await import('./financial-engine.js');
-  try { return reply.code(201).send({ workLog: await recordWorkLog(ctx.workspaceId, b) }); }
   catch (e: any) { return reply.code(409).send({ error: 'DUPLICATE_OR_INVALID', detail: e?.code ?? null }); }
 });
 
@@ -1445,7 +1439,6 @@ app.get('/api/revenue/margin', async (req, reply) => {
   const { getCrossBusinessMargin } = await import('./cross-business-margin.js');
   return { margin: await getCrossBusinessMargin(ctx.workspaceId) };
 });
-
 
 // Business Hub
 app.get('/api/creators', async (req, reply) => {
@@ -4782,24 +4775,6 @@ app.post('/api/orchestrations/:id/tasks/:taskId/approve', async (req, reply) => 
 // Browser gateway and agent shared browser
 const browserGateway = getBrowserGateway();
 
-/**
- * Resolves the browser actor for a REST action (B-15). Human actors are always
- * bound to the authenticated caller; an `actorType: 'agent'` claim is only
- * accepted for a workspace-local, enabled agent whose role holds the specific
- * browser permission. Invalid agent claims answer 403 instead of acting.
- */
-async function browserActorFromBody(
-  ctx: { workspaceId: string; userId: string },
-  body: any,
-  action: string,
-  reply: any,
-): Promise<{ type: 'human' | 'agent'; id: string } | null> {
-  try {
-    return await resolveBrowserActorFromBody(browserGateway, { workspaceId: ctx.workspaceId, userId: ctx.userId, body, action });
-  } catch (err) {
-    reply.code(403).send({ error: (err as Error).message });
-    return null;
-  }
 function isStopGateError(err: unknown): boolean {
   return (err as any)?.code === 'STOP_ACTIVE' || (err as any)?.name === 'StopGateError';
 }
@@ -4818,12 +4793,24 @@ function replyForBrowserError(reply: any, err: unknown): unknown {
   return reply.code(400).send({ error: msg });
 }
 
-function browserActorFromBody(body: any): { type: 'human' | 'agent'; id: string } | null {
-  if (!body || typeof body !== 'object') return null;
-  const type = body.actorType === 'agent' ? 'agent' : 'human';
-  const id = String(body.actorId ?? body.agentId ?? '').trim();
-  if (!id) return null;
-  return { type, id };
+/**
+ * Resolves the browser actor for a REST action (B-15). Human actors are always
+ * bound to the authenticated caller; an `actorType: 'agent'` claim is only
+ * accepted for a workspace-local, enabled agent whose role holds the specific
+ * browser permission. Invalid agent claims answer 403 instead of acting.
+ */
+async function browserActorFromBody(
+  ctx: { workspaceId: string; userId: string },
+  body: any,
+  action: string,
+  reply: any,
+): Promise<{ type: 'human' | 'agent'; id: string } | null> {
+  try {
+    return await resolveBrowserActorFromBody(browserGateway, { workspaceId: ctx.workspaceId, userId: ctx.userId, body, action });
+  } catch (err) {
+    reply.code(403).send({ error: (err as Error).message });
+    return null;
+  }
 }
 
 app.get('/api/browser/status', async (req, reply) => {
@@ -5655,9 +5642,6 @@ app.delete('/api/api-integrations/:provider', { config: { rateLimit: { max: 20, 
   app.post('/api/studio/agnes/tasks', { config: { rateLimit: { max: 10, timeWindow: '1 minute' } } }, async (req, reply) => {
     const ctx = await requireAuthWorkspace(req, reply);
     if (!ctx || !requireOperatorRole(ctx, reply)) return;
-  app.post('/api/studio/agnes/tasks', async (req, reply) => {
-    const ctx = await requireAuthWorkspace(req, reply);
-    if (!ctx) return;
     if (!agnes.isConfigured()) return reply.code(503).send({ error: 'AGNES_NOT_CONFIGURED' });
     try {
       assertStopClear(ctx.workspaceId);
