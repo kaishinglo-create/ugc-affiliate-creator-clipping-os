@@ -1,0 +1,51 @@
+{
+  "generatedAt": "2026-12-19T03:25:46.719915+00:00",
+  "baseline": {
+    "main": "19dd37ed42e1e6adf101832fb0823d3d7d67c649",
+    "canonical": "4b2b39ab0799c652d65db042952a580b4c82a1e6",
+    "backup": "ed0dc0d8b7516cd901db3d11543743d82ff5f4a5"
+  },
+  "exports": [
+    {
+      "cell": "E",
+      "name": "Stashes (12)",
+      "branch": "backup/ugc-stash-recovery-sync-005",
+      "sha": "83b4b8d71f484f6284988e752e17c948d58fbdce",
+      "remoteVerified": true,
+      "files": 24,
+      "status": "EXPORTED_SAFE"
+    }
+  ],
+  "notExported": [
+    {
+      "cell": "A",
+      "name": "Orchestrator dirty overlay (655 files classified)",
+      "status": "NOT_EXPORTED",
+      "reason": "Mixed/UNKNOWN/sensitive risk; requires per-file review + secret scan per packet"
+    },
+    {
+      "cell": "B",
+      "name": "Owner Cockpit main worktree (306 dirty)",
+      "status": "NOT_EXPORTED",
+      "reason": "Dirty overlay in separate worktree; needs isolated classification/scan"
+    },
+    {
+      "cell": "C",
+      "name": "Smart Setup worktrees (9+9 dirty)",
+      "status": "NOT_EXPORTED",
+      "reason": "Separate worktrees; needs classification/scan"
+    },
+    {
+      "cell": "D",
+      "name": "HyperFrames worktrees",
+      "status": "NOT_EXPORTED",
+      "reason": "Multiple worktrees/branches; needs classification/scan"
+    },
+    {
+      "cell": "F",
+      "name": "Other non-backed-up implementation branches",
+      "status": "NOT_EXPORTED",
+      "reason": "Volume/risk; needs branch-by-branch review"
+    }
+  ]
+}
