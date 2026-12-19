@@ -136,7 +136,7 @@ function initials(text) {
 
 function updateProfile() {
   const user = state.user;
-  const workspace = state.workspaces[0];
+  const workspace = state.workspaces.find((w) => w.id === state.workspaceId) || null;
   const name = user ? (user.name || user.email || "Workspace user") : "Not signed in";
   const detail = user
     ? (workspace ? workspace.name + (workspace.role ? " · " + workspace.role : "") : (state.workspaceId ? "Workspace " + state.workspaceId : "No workspace selected"))

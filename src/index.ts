@@ -26,6 +26,7 @@ import {
   normalizeUtm,
   resolvePayoutTransition,
   summarizeAffiliateRevenue,
+  reconcileAffiliatePayouts,
   summarizeAttribution,
   summarizePayouts,
 } from './affiliate.js';
@@ -134,14 +135,19 @@ app.register(rateLimit, { max: 100, timeWindow: '1 minute' });
 // Media uploads accept a raw binary body; register before any route is compiled.
 app.addContentTypeParser('application/octet-stream', { parseAs: 'buffer' }, (_req: any, payload: Buffer, done: any) => done(null, payload));
 
+const SAFE_5XX_ERROR_CODES = new Set(['SESSION_STORE_UNAVAILABLE']);
+
 app.setErrorHandler(async (err, req, reply) => {
   const status = (err as any).statusCode ?? 500;
-  const message = status >= 500 ? 'INTERNAL_ERROR' : redactText((err as Error).message);
+  const rawMessage = redactText((err as Error)?.message ?? '');
+  const message = status >= 500
+    ? (SAFE_5XX_ERROR_CODES.has(rawMessage) ? rawMessage : 'INTERNAL_ERROR')
+    : rawMessage;
   req.log.error({ err: redactError(err), statusCode: status }, 'request failed');
   const errMessage = redactText((err as Error)?.message ?? '');
   if (status < 500 && (errMessage.includes('SESSION_JWT_SECRET') || errMessage.includes('DATABASE_URL'))) {
     try {
-      await writeAuditEvent({ workspaceId: null, userId: null, runId: null, type: 'security_config_error', actor: null, data: { message: errMessage } });
+      await writeAuditEvent({ workspaceId: null, userId: null, runId: null, type: 'security_config_error', actor: null, data: { message: errMessage }, system: true });
     } catch (auditErr) {
       req.log.error({ err: redactError(auditErr) }, 'security config audit failed');
     }
@@ -536,7 +542,7 @@ app.get('/api/analytics/sources', async (req, reply) => {
 
 const AFFILIATE_CLICK_RE = /^[A-Za-z0-9_.:-]{1,128}$/;
 
-function affiliateClickData(workspaceId: string, body: any, key: string | null) {
+function affiliateClickData(workspaceId: string, body: any, key: string | null): (Record<string, string | null> & { workspaceId: string; idempotencyKey: string | null }) | null {
   const utm = normalizeUtm(body.utm ?? body);
   const optionalId = (value: unknown) => {
     if (value === undefined || value === null || String(value).trim() === '') return null;
@@ -576,13 +582,59 @@ app.post('/api/analytics/clicks', async (req, reply) => {
   const key = body.idempotencyKey ? String(body.idempotencyKey).trim().slice(0, 200) : null;
   const data = affiliateClickData(ctx.workspaceId, body, key);
   if (!data) return reply.code(400).send({ error: 'INVALID_INPUT' });
-  if (data.idempotencyKey) {
-    const existing = await withWorkspaceTransaction(ctx.workspaceId, (tx: any) => tx.affiliateClick.findUnique({ where: { workspaceId_idempotencyKey: { workspaceId: ctx.workspaceId, idempotencyKey: String(data.idempotencyKey) } } }));
-    if (existing) { reply.code(200).send({ click: existing, duplicate: true }); return; }
+
+  const conflictsClick = (existing: any): boolean => {
+    const keys = ['contentId','offerId','linkId','postId','campaignId','creatorId','productId','platform','utmSource','utmMedium','utmCampaign','utmContent','utmTerm','referrer'] as const;
+    for (const k of keys) {
+      const incoming = (data as any)[k] ?? null;
+      const prev = (existing as any)[k] ?? null;
+      if (incoming !== prev) return true;
+    }
+    // Same dedupe identity but different external event id is conflicting.
+    if (data.externalEventId && existing.externalEventId && String(existing.externalEventId) !== String(data.externalEventId)) return true;
+    return false;
+  };
+
+  const byKey: any = data.idempotencyKey
+    ? await withWorkspaceTransaction(ctx.workspaceId, (tx: any) => tx.affiliateClick.findUnique({ where: { workspaceId_idempotencyKey: { workspaceId: ctx.workspaceId, idempotencyKey: String(data.idempotencyKey) } } }))
+    : null;
+  const byExt: any = data.externalEventId
+    ? await withWorkspaceTransaction(ctx.workspaceId, (tx: any) => tx.affiliateClick.findFirst({ where: { workspaceId: ctx.workspaceId, externalEventId: String(data.externalEventId) } }))
+    : null;
+  if (byKey && byExt && String(byKey.id) !== String(byExt.id)) {
+    return reply.code(409).send({ error: 'CONFLICTING_CLICK_PAYLOAD', code: 'CONFLICTING_CLICK_PAYLOAD' });
   }
-  const click = await withWorkspaceTransaction(ctx.workspaceId, (tx: any) => tx.affiliateClick.create({ data }));
-  reply.code(201).send({ click, duplicate: false });
-  return;
+  const existing = byKey ?? byExt;
+  if (existing) {
+    if (conflictsClick(existing)) return reply.code(409).send({ error: 'CONFLICTING_CLICK_PAYLOAD', code: 'CONFLICTING_CLICK_PAYLOAD' });
+    reply.code(200).send({ click: existing, duplicate: true }); return;
+  }
+  try {
+    const click = await withWorkspaceTransaction(ctx.workspaceId, (tx: any) => tx.affiliateClick.create({ data }));
+    reply.code(201).send({ click, duplicate: false });
+    return;
+  } catch (error: any) {
+    if (error?.code === 'P2002' && (data.idempotencyKey || data.externalEventId)) {
+      const { byKey, byExt } = await withWorkspaceTransaction(ctx.workspaceId, async (tx: any) => {
+        const byKey = data.idempotencyKey
+          ? await tx.affiliateClick.findUnique({ where: { workspaceId_idempotencyKey: { workspaceId: ctx.workspaceId, idempotencyKey: String(data.idempotencyKey) } } })
+          : null;
+        const byExt = data.externalEventId
+          ? await tx.affiliateClick.findFirst({ where: { workspaceId: ctx.workspaceId, externalEventId: String(data.externalEventId) } })
+          : null;
+        return { byKey, byExt };
+      });
+      if (byKey && byExt && String(byKey.id) !== String(byExt.id)) {
+        return reply.code(409).send({ error: 'CONFLICTING_CLICK_PAYLOAD', code: 'CONFLICTING_CLICK_PAYLOAD' });
+      }
+      const existing = byKey ?? byExt;
+      if (existing) {
+        if (conflictsClick(existing)) return reply.code(409).send({ error: 'CONFLICTING_CLICK_PAYLOAD', code: 'CONFLICTING_CLICK_PAYLOAD' });
+        reply.code(200).send({ click: existing, duplicate: true }); return;
+      }
+    }
+    throw error;
+  }
 });
 
 // Affiliate attribution and payouts. Attribution is always derived from
@@ -634,17 +686,33 @@ app.post('/api/affiliate/conversions', async (req, reply) => {
   }
   const currency = body.currency == null ? null : String(body.currency).trim().toUpperCase().slice(0, 8) || null;
 
-  if (idempotencyKey) {
-    const existing: any = await withWorkspaceTransaction(ctx.workspaceId, (tx: any) =>
-      tx.affiliateConversion.findUnique({ where: { workspaceId_idempotencyKey: { workspaceId: ctx.workspaceId, idempotencyKey } } })
-    );
-    if (existing) {
-      const click = existing.clickId
-        ? await withWorkspaceTransaction(ctx.workspaceId, (tx: any) => tx.affiliateClick.findFirst({ where: { id: String(existing.clickId), workspaceId: ctx.workspaceId } }))
-        : null;
-      reply.code(200).send({ conversion: existing, attribution: affiliateAttribution(click, existing), duplicate: true });
-      return;
-    }
+  const conflictsConversion = (existing: any): boolean => {
+    if (String(existing.clickId ?? '') !== String(clickId ?? '')) return true;
+    if (Number(existing.amountCents) !== amountCents) return true;
+    const existingCommission = existing.commissionCents == null ? null : Number(existing.commissionCents);
+    if (existingCommission !== commissionCents) return true;
+    if ((existing.currency ?? null) !== (currency ?? null)) return true;
+    if (externalEventId && existing.externalEventId && String(existing.externalEventId) !== String(externalEventId)) return true;
+    return false;
+  };
+
+  const byKey: any = idempotencyKey
+    ? await withWorkspaceTransaction(ctx.workspaceId, (tx: any) => tx.affiliateConversion.findUnique({ where: { workspaceId_idempotencyKey: { workspaceId: ctx.workspaceId, idempotencyKey } } }))
+    : null;
+  const byExt: any = externalEventId
+    ? await withWorkspaceTransaction(ctx.workspaceId, (tx: any) => tx.affiliateConversion.findFirst({ where: { workspaceId: ctx.workspaceId, externalEventId } }))
+    : null;
+  if (byKey && byExt && String(byKey.id) !== String(byExt.id)) {
+    return reply.code(409).send({ error: 'CONFLICTING_CONVERSION_PAYLOAD', code: 'CONFLICTING_CONVERSION_PAYLOAD' });
+  }
+  const existing: any = byKey ?? byExt;
+  if (existing) {
+    if (conflictsConversion(existing)) return reply.code(409).send({ error: 'CONFLICTING_CONVERSION_PAYLOAD', code: 'CONFLICTING_CONVERSION_PAYLOAD' });
+    const click = existing.clickId
+      ? await withWorkspaceTransaction(ctx.workspaceId, (tx: any) => tx.affiliateClick.findFirst({ where: { id: String(existing.clickId), workspaceId: ctx.workspaceId } }))
+      : null;
+    reply.code(200).send({ conversion: existing, attribution: affiliateAttribution(click, existing), duplicate: true });
+    return;
   }
 
   try {
@@ -675,12 +743,21 @@ app.post('/api/affiliate/conversions', async (req, reply) => {
     return;
   } catch (error: any) {
     if (error?.code === 'P2002' && (idempotencyKey || externalEventId)) {
-      const existing: any = await withWorkspaceTransaction(ctx.workspaceId, (tx: any) =>
-        idempotencyKey
-          ? tx.affiliateConversion.findUnique({ where: { workspaceId_idempotencyKey: { workspaceId: ctx.workspaceId, idempotencyKey } } })
-          : tx.affiliateConversion.findFirst({ where: { workspaceId: ctx.workspaceId, externalEventId } })
-      );
+      const recovered = await withWorkspaceTransaction(ctx.workspaceId, async (tx: any) => {
+        const byKey: any = idempotencyKey
+          ? await tx.affiliateConversion.findUnique({ where: { workspaceId_idempotencyKey: { workspaceId: ctx.workspaceId, idempotencyKey } } })
+          : null;
+        const byExt: any = externalEventId
+          ? await tx.affiliateConversion.findFirst({ where: { workspaceId: ctx.workspaceId, externalEventId } })
+          : null;
+        return { byKey, byExt };
+      });
+      if (recovered.byKey && recovered.byExt && String(recovered.byKey.id) !== String(recovered.byExt.id)) {
+        return reply.code(409).send({ error: 'CONFLICTING_CONVERSION_PAYLOAD', code: 'CONFLICTING_CONVERSION_PAYLOAD' });
+      }
+      const existing: any = recovered.byKey ?? recovered.byExt;
       if (existing) {
+        if (conflictsConversion(existing)) return reply.code(409).send({ error: 'CONFLICTING_CONVERSION_PAYLOAD', code: 'CONFLICTING_CONVERSION_PAYLOAD' });
         const click = existing.clickId
           ? await withWorkspaceTransaction(ctx.workspaceId, (tx: any) => tx.affiliateClick.findFirst({ where: { id: String(existing.clickId), workspaceId: ctx.workspaceId } }))
           : null;
@@ -722,6 +799,109 @@ app.get('/api/affiliate/attribution', async (req, reply) => {
   return { attribution: summarizeAttribution(clicks, conversions), dataAvailable: clicks.length + conversions.length > 0 };
 });
 
+app.post('/api/affiliate/attribution/evaluate', async (req, reply) => {
+  const ctx = await requireAuthWorkspace(req, reply);
+  if (!ctx || !requireOperatorRole(ctx, reply)) return;
+  const { assertStopClear } = await import('./stop-gate.js');
+  assertStopClear('affiliate_attribution_evaluate');
+  const [clicks, conversions]: [any[], any[]] = await withWorkspaceTransaction(ctx.workspaceId, (tx: any) => Promise.all([
+    tx.affiliateClick.findMany({ where: { workspaceId: ctx.workspaceId } }),
+    tx.affiliateConversion.findMany({ where: { workspaceId: ctx.workspaceId } }),
+  ]));
+  const summary: any = summarizeAttribution(clicks, conversions);
+  const candidates: Array<{ key: string; title: string; evidence: any; priorityScore: number; risk: string; effort: string }> = [];
+  if (summary.unattributedConversions > 0) {
+    candidates.push({
+      key: 'affiliate.unattributed_conversions',
+      title: 'Affiliate: unattributed conversions need click binding',
+      evidence: { key: 'affiliate.unattributed_conversions', metric: 'unattributedConversions', value: summary.unattributedConversions, conversions: summary.conversions, clicks: summary.clicks, verified: true },
+      priorityScore: Math.min(1000, summary.unattributedConversions * 30),
+      risk: 'low',
+      effort: 'small',
+    });
+  }
+  if (summary.unresolvedClickIds > 0) {
+    candidates.push({
+      key: 'affiliate.unresolved_click_ids',
+      title: 'Affiliate: conversions reference missing click IDs',
+      evidence: { key: 'affiliate.unresolved_click_ids', metric: 'unresolvedClickIds', value: summary.unresolvedClickIds, conversions: summary.conversions, verified: true },
+      priorityScore: Math.min(1000, summary.unresolvedClickIds * 40),
+      risk: 'medium',
+      effort: 'small',
+    });
+  }
+  if (summary.approvedCents > 0) {
+    candidates.push({
+      key: 'affiliate.approved_unpaid_backlog',
+      title: 'Affiliate: approved payouts pending settlement',
+      evidence: { key: 'affiliate.approved_unpaid_backlog', metric: 'approvedUnpaidCents', value: summary.approvedCents, paidCents: summary.paidCents, verified: true },
+      priorityScore: Math.min(1000, Math.round(summary.approvedCents / 100)),
+      risk: 'low',
+      effort: 'small',
+    });
+  }
+
+  const created: any[] = await withWorkspaceTransaction(ctx.workspaceId, async (tx: any) => {
+    // Workspace row lock serializes competing evaluations for this workspace.
+    await tx.$queryRaw`SELECT id FROM "Workspace" WHERE id = ${ctx.workspaceId} FOR UPDATE`;
+    const out: any[] = [];
+    for (const c of candidates) {
+      // Stable identity: direct DB filter by evidence.key (no arbitrary limit before identity check).
+      const existing = await tx.improvementTask.findFirst({
+        where: {
+          workspaceId: ctx.workspaceId,
+          status: { in: ['proposed', 'prioritized', 'in_sandbox', 'awaiting_human', 'accepted_for_handoff', 'review_rejected'] },
+          evidence: { path: ['key'], equals: c.key } as any,
+        },
+        orderBy: { createdAt: 'desc' },
+      });
+      if (existing) {
+        const prev = (existing.evidence as any) ?? {};
+        const changed = Number(prev?.value ?? NaN) !== Number(c.evidence?.value ?? NaN)
+          || Number(existing.priorityScore ?? 0) !== Number(c.priorityScore ?? 0);
+        const task = changed
+          ? await tx.improvementTask.update({
+              where: { id: existing.id },
+              data: {
+                evidence: { ...prev, ...c.evidence, lastEvaluatedAt: new Date().toISOString() } as any,
+                priorityScore: c.priorityScore,
+              },
+            })
+          : existing;
+        out.push({ ...task, created: false, updated: changed });
+        continue;
+      }
+      const task = await tx.improvementTask.create({
+        data: {
+          workspaceId: ctx.workspaceId,
+          title: c.title,
+          evidence: { ...c.evidence, lastEvaluatedAt: new Date().toISOString() } as any,
+          priorityScore: c.priorityScore,
+          risk: c.risk,
+          effort: c.effort,
+          status: 'proposed',
+        },
+      });
+      out.push({ ...task, created: true, updated: false });
+    }
+    if (out.some((t: any) => t.created || t.updated)) {
+      await writeAuditEvent({
+        tx, workspaceId: ctx.workspaceId, userId: ctx.userId, runId: null,
+        type: 'affiliate_attribution_evaluated', actor: ctx.userId,
+        data: {
+          created: out.filter((t: any) => t.created).length,
+          updated: out.filter((t: any) => t.updated).length,
+          candidates: candidates.length,
+          summary,
+        },
+      });
+    }
+    return out;
+  });
+
+  return { attribution: summary, tasks: created, dataAvailable: clicks.length + conversions.length > 0 };
+});
+
 app.get('/api/affiliate/payouts', async (req, reply) => {
   const ctx = await requireAuthWorkspace(req, reply);
   if (!ctx) return;
@@ -740,6 +920,69 @@ app.get('/api/affiliate/payouts', async (req, reply) => {
     return { ...conversion, attribution: affiliateAttribution(click, conversion) };
   });
   return { payouts, totals: summarizePayouts(conversions), limit, offset, dataAvailable: conversions.length > 0 };
+});
+
+app.get('/api/affiliate/payouts/reconciliation', async (req, reply) => {
+  const ctx = await requireAuthWorkspace(req, reply);
+  if (!ctx) return;
+  const [clicks, conversions]: [any[], any[]] = await withWorkspaceTransaction(ctx.workspaceId, (tx: any) => Promise.all([
+    tx.affiliateClick.findMany({ where: { workspaceId: ctx.workspaceId } }),
+    tx.affiliateConversion.findMany({ where: { workspaceId: ctx.workspaceId }, orderBy: { convertedAt: 'desc' } }),
+  ]));
+  const reconciliation = reconcileAffiliatePayouts({ clicks, conversions });
+  return { reconciliation };
+});
+
+app.get('/api/affiliate/conversions/:id/evidence', async (req, reply) => {
+  const ctx = await requireAuthWorkspace(req, reply);
+  if (!ctx) return;
+  const id = parseAffiliateId((req.params as any).id);
+  if (!id) return reply.code(400).send({ error: 'INVALID_CONVERSION_ID' });
+  const limitRaw = Number((req.query as any)?.limit ?? 100);
+  const limit = Number.isInteger(limitRaw) && limitRaw >= 1 && limitRaw <= 200 ? limitRaw : 100;
+  const result: any = await withWorkspaceTransaction(ctx.workspaceId, async (tx: any) => {
+    const conversion = await tx.affiliateConversion.findFirst({ where: { id, workspaceId: ctx.workspaceId } });
+    if (!conversion) return null;
+    const click = conversion.clickId
+      ? await tx.affiliateClick.findFirst({ where: { id: String(conversion.clickId), workspaceId: ctx.workspaceId } })
+      : null;
+    const where = {
+      workspaceId: ctx.workspaceId,
+      type: { in: ['affiliate_conversion_recorded', 'affiliate_payout_updated'] },
+      data: { path: ['conversionId'], equals: id },
+    } as any;
+    const totalMatched = await tx.auditEvent.count({ where });
+    const events = await tx.auditEvent.findMany({
+      where,
+      orderBy: { createdAt: 'asc' },
+      take: limit,
+    });
+    return { conversion, click, events, totalMatched };
+  });
+  if (!result) return reply.code(404).send({ error: 'NOT_FOUND' });
+  return {
+    evidence: {
+      conversion: result.conversion,
+      click: result.click,
+      attribution: affiliateAttribution(result.click, result.conversion),
+      payout: {
+        status: result.conversion.status,
+        amountCents: result.conversion.amountCents,
+        commissionCents: result.conversion.commissionCents ?? null,
+        currency: result.conversion.currency ?? null,
+        payoutReference: result.conversion.payoutReference ?? null,
+        paidAt: result.conversion.paidAt ?? null,
+      },
+      auditEvents: result.events,
+      auditEventsMeta: {
+        totalMatched: result.totalMatched,
+        returned: result.events.length,
+        limit,
+        truncated: result.totalMatched > result.events.length,
+      },
+    },
+    dataAvailable: true,
+  };
 });
 
 app.post('/api/affiliate/conversions/:id/payout', async (req, reply) => {
@@ -2386,8 +2629,14 @@ app.post('/api/jobs/:id/complete', async (req, reply) => {
   if (!job) return;
   if (job.type === 'CONTENT_DISCOVERY' && !requireOperatorRole(ctx, reply)) return;
   const { completeJob } = await import('./jobs.js');
-  const updated = await completeJob(id, { leaseId: body.leaseId ?? job.leaseId, workerId: body.workerId ?? job.leaseOwner, workspaceId: ctx.workspaceId });
-  return { job: updated };
+  const { applied, job: updated } = await completeJob(id, { leaseId: body.leaseId ?? job.leaseId, workerId: body.workerId ?? job.leaseOwner, workspaceId: ctx.workspaceId });
+  if (!applied) {
+    await writeAuditEvent({
+      workspaceId: ctx.workspaceId, userId: null, runId: null, type: 'api_job_lease_lost', actor: null,
+      data: { jobId: id, reason: 'LEASE_LOST' },
+    }).catch(() => undefined);
+  }
+  return { job: updated, applied };
 });
 
 app.post('/api/jobs/:id/fail', async (req, reply) => {
@@ -3577,8 +3826,14 @@ app.post('/api/media/jobs/:id/process', async (req, reply) => {
 
     await assertActive();
     await patch({ stage: 'complete', progress: 100 });
-    const completed = await completeJob(id, { leaseId, workerId, workspaceId: ctx.workspaceId });
-    return { job: publicMediaJob(completed ?? await getJob(id, ctx.workspaceId)) };
+    const { applied, job: completed } = await completeJob(id, { leaseId, workerId, workspaceId: ctx.workspaceId });
+    if (!applied) {
+      await writeAuditEvent({
+        workspaceId: ctx.workspaceId, userId: null, runId: null, type: 'api_job_lease_lost', actor: null,
+        data: { jobId: id, reason: 'LEASE_LOST' },
+      }).catch(() => undefined);
+    }
+    return { job: publicMediaJob(completed ?? await getJob(id, ctx.workspaceId)), applied };
   } catch (error) {
     const cancelled = error instanceof MediaJobCancelled || controller.signal.aborted;
     const safe: { code: string; message: string } = cancelled
@@ -4018,6 +4273,40 @@ app.get('/api/phase-g/pipeline/:id', async (req, reply) => {
   const { publicMediaJob } = await import('./media-workspace.js');
   const job = await getJob(String((req.params as any)?.id ?? ''), ctx.workspaceId);
   if (!job || job.type !== 'PHASE_G_PIPELINE') return reply.code(404).send({ error: 'NOT_FOUND' });
+  return { job: publicMediaJob(job) };
+});
+
+app.get('/api/remotion/templates', async (req, reply) => {
+  const ctx = await requireAuthWorkspace(req, reply);
+  if (!ctx) return;
+  const { listRemotionTemplates } = await import('./remotion-templates.js');
+  return { templates: listRemotionTemplates() };
+});
+
+app.post('/api/remotion/render', { config: { rateLimit: { max: 20, timeWindow: '1 minute' } } }, async (req, reply) => {
+  const ctx = await requireAuthWorkspace(req, reply);
+  if (!ctx || !requireOperatorRole(ctx, reply)) return;
+  const { stopGateActive } = await import('./stop-gate.js');
+  if (stopGateActive()) return reply.code(409).send({ error: { code: 'STOP_ACTIVE', message: 'STOP active; remotion render enqueue blocked.' }, code: 'STOP_ACTIVE' });
+  const body = (req.body ?? {}) as any;
+  try {
+    const { enqueueRemotionRender } = await import('./remotion-render.js');
+    const job = await enqueueRemotionRender(ctx.workspaceId, body, body.idempotencyKey);
+    const { publicMediaJob } = await import('./media-workspace.js');
+    return reply.code(202).send({ job: publicMediaJob(job) });
+  } catch (error) {
+    const { mediaErrorBody, mediaErrorStatus } = await import('./media-workspace.js');
+    return reply.code(mediaErrorStatus(error)).send(mediaErrorBody(error));
+  }
+});
+
+app.get('/api/remotion/render/:id', async (req, reply) => {
+  const ctx = await requireAuthWorkspace(req, reply);
+  if (!ctx) return;
+  const { getJob } = await import('./jobs.js');
+  const { publicMediaJob } = await import('./media-workspace.js');
+  const job = await getJob(String((req.params as any)?.id ?? ''), ctx.workspaceId);
+  if (!job || job.type !== 'REMOTION_RENDER') return reply.code(404).send({ error: 'NOT_FOUND' });
   return { job: publicMediaJob(job) };
 });
 
@@ -4780,7 +5069,20 @@ app.get('/api/ai/status', async (req, reply) => {
   const ctx = await requireAuthWorkspace(req, reply);
   if (!ctx) return;
   const { getAIStatus } = await import('./ai/gateway.js');
-  return getAIStatus(ctx.workspaceId);
+  try {
+    return await getAIStatus(ctx.workspaceId);
+  } catch (err: any) {
+    req.log.error({ err: redactError(err) }, 'ai status failed');
+    // Fail closed but do not crash the endpoint: report disabled/unavailable state.
+    return reply.code(200).send({
+      provider: String(process.env.AGENT_AI_PROVIDER ?? 'unknown'),
+      configured: false,
+      mode: 'off',
+      error: 'AI_STATUS_UNAVAILABLE',
+      budget: { limit: 0, used: 0, remaining: 0, window: 'utc_day' },
+      agents: [],
+    });
+  }
 });
 
 app.post('/api/ollama/chat', { config: { rateLimit: { max: 20, timeWindow: '1 minute' } } }, async (req, reply) => {

@@ -1,0 +1,42 @@
+{
+  "$id": "urn:ugc-os:hyperframes:hf.v1:RenderError",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "version": {
+      "type": "string",
+      "const": "hf.v1"
+    },
+    "code": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "message": {
+      "type": "string",
+      "maxLength": 2000
+    },
+    "retryable": {
+      "default": false,
+      "type": "boolean"
+    },
+    "stage": {
+      "type": "string",
+      "maxLength": 128
+    },
+    "details": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string"
+      },
+      "additionalProperties": {}
+    }
+  },
+  "required": [
+    "version",
+    "code",
+    "message",
+    "retryable"
+  ],
+  "additionalProperties": false
+}

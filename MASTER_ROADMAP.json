@@ -441,5 +441,49 @@
       "no duplicate runtime"
     ],
     "implementationAuthorized": false
+  },
+  "currentVerification": {
+    "observedDate": "2026-12-12",
+    "mainSha": "9a8ba39138cd53b878672a7dbe22bbf956b49b46",
+    "ciRun": 48600145932,
+    "ciStatus": "success",
+    "ciScope": [
+      "migration",
+      "check",
+      "lint",
+      "isolated browser acceptance"
+    ],
+    "runtimeStatus": "NOT_VERIFIED",
+    "legacyStatusFields": "historical snapshots; not authoritative for current runtime",
+    "mergedPrs": [
+      124,
+      125,
+      126,
+      127,
+      128,
+      129,
+      130,
+      131,
+      133,
+      134,
+      135,
+      136,
+      137,
+      138,
+      139
+    ],
+    "notMergedPrs": [
+      132
+    ],
+    "plannedDraftPrs": [
+      140
+    ],
+    "nextActions": [
+      "verify actual runtime and authorized service health",
+      "reconcile L acceptance and governance",
+      "verify N.8 N.9 N.10 and O.9 against current code",
+      "review audio draft separately"
+    ],
+    "productionActivation": "FORBIDDEN_WITHOUT_SEPARATE_APPROVAL"
   }
 }

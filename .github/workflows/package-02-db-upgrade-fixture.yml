@@ -1,0 +1,70 @@
+name: Package 02 DB Upgrade Fixture
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'prisma/migrations/**'
+      - 'scripts/verify-historical-upgrade.mjs'
+      - '.github/workflows/package-02-db-upgrade-fixture.yml'
+
+jobs:
+  historical-upgrade-fixture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: postgres
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      # Isolated CI-only Postgres (service container). Required for prisma generate during npm ci postinstall.
+      DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/postgres
+      PG_ADMIN_URL: postgresql://postgres:postgres@127.0.0.1:5432/postgres
+      PG_APP_USER: ugc_os_app
+      PG_APP_PASS: ugc_os_app
+      PGPASSWORD: postgres
+      # Historical upgrade proof: apply migrations up to cutoff, insert synthetic data, then apply remaining.
+      MIGRATION_CUTOFF: 20261204000000_studio_projects
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Install PostgreSQL 16 client (match service version)
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq wget ca-certificates gnupg lsb-release
+          sudo install -d /usr/share/postgresql-common/pgdg
+          wget -qO- https://www.postgresql.org/media/keys/ACCC4CF8.asc | sudo gpg --batch --yes --no-tty --dearmor -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.gpg
+          echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.gpg] http://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" | sudo tee /etc/apt/sources.list.d/pgdg.list
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq postgresql-client-16
+          echo "/usr/lib/postgresql/16/bin" >> "$GITHUB_PATH"
+      - name: Show PostgreSQL client/server versions
+        run: |
+          /usr/lib/postgresql/16/bin/psql --version
+          /usr/lib/postgresql/16/bin/pg_dump --version
+      - name: Prepare app role (non-superuser)
+        run: |
+          /usr/lib/postgresql/16/bin/psql -h 127.0.0.1 -U postgres -d postgres -v ON_ERROR_STOP=1 -c "DO \$\$ BEGIN IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname='ugc_os_app') THEN CREATE ROLE ugc_os_app LOGIN PASSWORD 'ugc_os_app' NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE; END IF; END \$\$;"
+      - name: Provision restricted audit owner
+        run: |
+          /usr/lib/postgresql/16/bin/psql -h 127.0.0.1 -U postgres -d postgres -v ON_ERROR_STOP=1 -c "CREATE ROLE ugc_audit_definer NOLOGIN NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE;"
+      - name: Verify historical migration checksums + temp DB upgrade/restore
+        env:
+          PSQL_BIN: /usr/lib/postgresql/16/bin/psql
+          PG_DUMP_BIN: /usr/lib/postgresql/16/bin/pg_dump
+        run: node scripts/verify-historical-upgrade.mjs
