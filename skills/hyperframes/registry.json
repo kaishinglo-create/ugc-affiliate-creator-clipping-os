@@ -1,0 +1,20 @@
+{
+  "name": "hyperframes-local-skills",
+  "version": "1.0.0",
+  "artifact": {
+    "npm": "hyperframes@0.10.46",
+    "tarballSha256": "7c80e1deef66ee7b73485472641b7e430e9cf6168c66acaddedc51a215a2eb77"
+  },
+  "skills": [
+    "storyboard-scene-planning",
+    "video-composition",
+    "animation",
+    "audio-subtitles",
+    "asset-processing",
+    "quality-check",
+    "render-optimization",
+    "error-diagnosis",
+    "recovery"
+  ],
+  "generatedNote": "lokal, keine Netzwerk-, Secret- oder Cloud-Rechte"
+}

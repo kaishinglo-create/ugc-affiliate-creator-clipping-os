@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema#",
+  "title": "HyperFrames Skill Permissions Schema",
+  "type": "object",
+  "required": ["network", "secrets", "filesystem", "tools", "gsap"],
+  "properties": {
+    "network": {
+      "enum": ["none"],
+      "description": "Network permission - only 'none' is allowed"
+    },
+    "secrets": {
+      "enum": ["none"],
+      "description": "Secrets permission - only 'none' is allowed"
+    },
+    "filesystem": {
+      "type": "object",
+      "required": ["read", "write"],
+      "properties": {
+        "read": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "description": "Glob patterns for readable files"
+          },
+          "description": "Filesystem read permissions"
+        },
+        "write": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "description": "Glob patterns for writable files"
+          },
+          "description": "Filesystem write permissions"
+        }
+      },
+      "description": "Filesystem read/write permissions"
+    },
+    "tools": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "description": "Allowlisted tool names from HyperFrames CLI"
+      },
+      "description": "List of allowed CLI tool names (render/check/lint/snapshot/ffprobe)"
+    },
+    "gsap": {
+      "enum": ["forbidden", "allowed"],
+      "description": "GSAP permission - in this version ALL 'forbidden'"
+    }
+  },
+  "additionalProperties": false
+}

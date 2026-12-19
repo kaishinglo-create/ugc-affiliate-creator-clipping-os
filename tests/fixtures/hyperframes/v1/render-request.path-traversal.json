@@ -1,0 +1,38 @@
+{
+  "version": "hf.v1",
+  "requestId": "request-01",
+  "workspaceId": "workspace-01",
+  "profile": "DRAFT",
+  "output": {
+    "format": "mp4",
+    "fileName": "../outside.mp4"
+  },
+  "releaseIntent": "NOT_RELEASED",
+  "budget": {
+    "version": "hf.v1",
+    "timeoutMs": 60000,
+    "maxCpuSeconds": 60,
+    "maxMemoryBytes": 536870912,
+    "maxPids": 64,
+    "maxOutputBytes": 52428800
+  },
+  "composition": {
+    "version": "hf.v1",
+    "id": "composition-01",
+    "name": "demo",
+    "timeline": {
+      "durationMs": 1000,
+      "fps": 30,
+      "width": 1080,
+      "height": 1920,
+      "scenes": [
+        {
+          "id": "scene-01",
+          "startMs": 0,
+          "endMs": 1000,
+          "layers": []
+        }
+      ]
+    }
+  }
+}

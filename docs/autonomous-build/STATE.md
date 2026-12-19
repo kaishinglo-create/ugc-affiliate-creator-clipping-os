@@ -1580,3 +1580,32 @@ Für sämtliche Frontend-Arbeiten gilt [Owner Cockpit Design](../design/OWNER_CO
 
 ## 2026-12-09 — Agnes staged provider
 Internal single-shot adapter, tests and skill added on feature branch. Not wired to live jobs; ownership, billing enforcement, UI and live verification remain blocked. No phase gate changed.
+
+## 2026-12-15 — Phase 00 Baseline (Integration Freeze Release for development only)
+
+- Owner approval: technical integration PR #159/#160/#161 accepted for further development only. **No production approval.** STOP/Kill-Switch/release/publishing gates remain active.
+- Baseline verified: `origin/main` = `f5025c57ac068ea0a77720d1382e4be44bf04e7d` (PR #161 merge). Main CI run `49647739687` (head f5025c5) = success.
+- Dirty worktree protected: `feature/dashboard-pixel-perfect-reference` untouched.
+- Work isolated on `feature/hf-production-engine` (worktree `/tmp/opencode/hf-prod-engine`).
+
+## 2026-12-15 — HF-01 HyperFrames Security Audit (PASS_WITH_BLOCKERS)
+
+- Audited `hyperframes@0.10.46` (Apache-2.0, heygen-com/hyperframes) read-only; no project install, no upgrades, no cloud use.
+- Evidence: `docs/security/hyperframes/HF01_SECURITY_AUDIT.md`, `hf01-audit.json`, `hyperframes-0.10.46.sbom.cdx.json` (CycloneDX 1.5), `hyperframes-0.10.46.npm-audit.json`, `hyperframes-0.10.46.package-lock.audit.json`.
+- npm audit (isolated lockfile, --ignore-scripts): 0 known vulnerabilities (127 deps total). Not a full NVD/CVE sweep.
+- Risks: Chromium/subprocess execution, browser/ffmpeg download supply chain, cloud/share/API-key surfaces, HTML/JS render runtime, filesystem/output overwrite risk.
+- Blockers before runtime use: no full CVE sweep beyond npm audit; no runtime sandbox proof (HF-02); no pinned local Chromium/ffmpeg provenance in repo; cloud/share/API-key features must be hard-disabled.
+- HF-02 not started (requires HF-02 controls).
+
+## 2026-12-16 — HF-01 Gate Resolution (G1–G8 matrix, draft PR #164)
+
+- Artifact pinned: `hyperframes@0.10.46` (npm tarball sha256 `7c80e1de…a2eb77`, tag `v0.10.46` → commit `3eaf9df`, frozen closure 127 lock entries / 126 unique name@version). Monorepo pin `a8f4367` NOT selected (HIGH-load, excluded).
+- Gate states (machine-readable: `docs/security/hyperframes/gate-matrix.json`): G1 VERIFIED_PASS (artifact selection), G2 VERIFIED_PASS (0/15 vulnerable pins in closure, OSV 126/126 = 0), G3 OWNER_APPROVAL_REQUIRED (closure 127/127 licence-resolved: 113 permissive / 14 weak-LGPL optional / 0 copyleft; open item G3-O1 vendored GSAP Standard License awaits owner decision), G4 VERIFIED_PASS (free-only guard: fixed `render` allowlist, pinned absolute binary, mandatory budget callback, opt-out envs, HTML remote scan, fail-closed manifest/ffprobe, STOP/kill/lease heartbeat), G5 IN_PROGRESS (implementation + unit tests present; E2E runtime probe and real budget wiring open), G6 BLOCKED (direct-CLI 8/9 profiles on Celeron N3350, peak RSS 0.83–1.10 GiB, byte-identical repeat; 1080x1920-30s/parallel/runtime-probe missing), G7 VERIFIED_PASS (OSV refresh 2026-12-16T00:27:01Z = 0/126, npm audit 0, corrected SBOM `hyperframes-0.10.46.sbom.cdx.final.json`), G8 IN_PROGRESS (CI snapshot below).
+- New evidence files: `docs/security/hyperframes/LICENSE.hyperframes-apache.txt` (exact tag mirror, sha256 `4259155fb06f127687ee7b0a8a3682d45132db0f2da26cbc0b7a2d1e796436b8`) and `docs/security/hyperframes/THIRD-PARTY-NOTICES.md` (127 components + GSAP/mediabunny/OFL/Pixabay/Unicode sections).
+- CI snapshot for PR #164 head `4e75eff3d18618bae04bdd276c7d1c62fca4bde9` fetched 2026-12-16T00:57:52Z: `monitoring` pass, `historical-upgrade-fixture` pass, **`check` FAIL** (eslint `no-unused-vars` `'os'` in `scripts/hf-benchmark.mjs:21:8`, run 49687356255). G8 not closed; no "CI green" claimed.
+- HF-02 status corrected to IN PROGRESS (hardened runtime skeleton + guard/sandbox/manifest gates landed on this branch); integration stays blocked until HF-01 gates close. No production activation.
+
+## 2026-12-16 — HF-03 HyperFrames local-only skills (based on 2ded581)
+
+- Added ten local planning/QA skills and an `hf.v1` machine-readable manifest, reusing HF-04 composition, timeline, layer, animation, audio, caption, and quality-report contract names. Each skill declares inputs, outputs, free-only limits, rights/safety boundaries, and a no-network/API/execution boundary. No runtime, rendering, publishing, external API, DB, or production activity was performed.
+- Added `tests/hyperframes-skills.test.ts`. Python 3 structural manifest/document validation and `git diff --check` passed. Reused the existing dependencies through a temporary symlink, verified its target, and removed only that symlink. Focused Vitest passed (1 file, 3 tests); focused TypeScript check of the new test and HF-04 contract passed. Full project typecheck remains blocked by missing generated Prisma client imports and cascading implicit-any errors in existing files; no install, DB use, or client generation was performed. Changes committed locally after focused validation; no full-project typecheck or production acceptance is claimed.

@@ -2759,8 +2759,14 @@ app.post('/api/jobs/:id/complete', async (req, reply) => {
   if (!job) return;
   if (job.type === 'CONTENT_DISCOVERY' && !requireOperatorRole(ctx, reply)) return;
   const { completeJob } = await import('./jobs.js');
-  const updated = await completeJob(id, { leaseId: body.leaseId ?? job.leaseId, workerId: body.workerId ?? job.leaseOwner, workspaceId: ctx.workspaceId });
-  return { job: updated };
+  const { applied, job: updated } = await completeJob(id, { leaseId: body.leaseId ?? job.leaseId, workerId: body.workerId ?? job.leaseOwner, workspaceId: ctx.workspaceId });
+  if (!applied) {
+    await writeAuditEvent({
+      workspaceId: ctx.workspaceId, userId: null, runId: null, type: 'api_job_lease_lost', actor: null,
+      data: { jobId: id, reason: 'LEASE_LOST' },
+    }).catch(() => undefined);
+  }
+  return { job: updated, applied };
 });
 
 app.post('/api/jobs/:id/fail', async (req, reply) => {
@@ -3951,8 +3957,14 @@ app.post('/api/media/jobs/:id/process', async (req, reply) => {
 
     await assertActive();
     await patch({ stage: 'complete', progress: 100 });
-    const completed = await completeJob(id, { leaseId, workerId, workspaceId: ctx.workspaceId });
-    return { job: publicMediaJob(completed ?? await getJob(id, ctx.workspaceId)) };
+    const { applied, job: completed } = await completeJob(id, { leaseId, workerId, workspaceId: ctx.workspaceId });
+    if (!applied) {
+      await writeAuditEvent({
+        workspaceId: ctx.workspaceId, userId: null, runId: null, type: 'api_job_lease_lost', actor: null,
+        data: { jobId: id, reason: 'LEASE_LOST' },
+      }).catch(() => undefined);
+    }
+    return { job: publicMediaJob(completed ?? await getJob(id, ctx.workspaceId)), applied };
   } catch (error) {
     const cancelled = error instanceof MediaJobCancelled || controller.signal.aborted;
     const safe: { code: string; message: string } = cancelled
