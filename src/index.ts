@@ -30,7 +30,9 @@ import {
   summarizeAttribution,
   summarizePayouts,
 } from './affiliate.js';
-import { getBrowserGateway, validateBrowserUrl } from './browser-gateway.js';
+import { getBrowserGateway, resolveBrowserActorFromBody, validateBrowserUrl } from './browser-gateway.js';
+import { createAgnesVideoServiceFromEnv } from './agnes-video-service.js';
+import { assertStopClear } from './stop-gate.js';
 import { newSpan, trace } from './qa-trace.js';
 import {
   listProviders as listApiIntegrations,
@@ -1299,6 +1301,65 @@ app.get('/api/affiliate/revenue', async (req, reply) => {
     dataAvailable: clicks.length + conversions.length > 0,
   };
 });
+
+// MT-055: single workspace-scoped cross-business revenue read model.
+// Missing amounts are reported as UNKNOWN, never as fabricated revenue.
+app.get('/api/revenue/read-model', async (req, reply) => {
+  const ctx = await requireAuthWorkspace(req, reply);
+  if (!ctx) return;
+  const { getCrossBusinessRevenue } = await import('./revenue-read-model.js');
+  return { readModel: await getCrossBusinessRevenue(ctx.workspaceId) };
+});
+
+// Phase 1: full financial engine report and append-only corrections.
+app.get('/api/financial/report', async (req, reply) => {
+  const ctx = await requireAuthWorkspace(req, reply);
+  if (!ctx || !requireOperatorRole(ctx, reply)) return;
+  const { getFinancialReport } = await import('./financial-engine.js');
+  return { report: await getFinancialReport(ctx.workspaceId) };
+});
+app.post('/api/financial/adjustment', { config: { rateLimit: { max: 20, timeWindow: '1 minute' } } }, async (req, reply) => {
+  const ctx = await requireAuthWorkspace(req, reply);
+  if (!ctx || !requireOperatorRole(ctx, reply)) return;
+  const b = (req.body ?? {}) as any;
+  if (!b.externalId || !Number.isSafeInteger(b.amountCents) || b.amountCents < 0 || !b.currency || !b.kind) {
+    return reply.code(400).send({ error: 'INVALID_INPUT' });
+  }
+  const { assertStopClear } = await import('./stop-gate.js');
+  try { assertStopClear('financial.adjustment'); } catch (err: any) { return reply.code(409).send({ error: err?.message ?? 'STOP_ACTIVE' }); }
+  const { recordAdjustment } = await import('./financial-engine.js');
+  try {
+    const row = await recordAdjustment(ctx.workspaceId, b);
+    await writeAuditEvent({ workspaceId: ctx.workspaceId, userId: ctx.userId, actor: `user:${ctx.userId}`, type: 'financial.adjustment', data: { kind: b.kind, amountCents: b.amountCents, externalId: b.externalId } }).catch(() => undefined);
+    return reply.code(201).send({ adjustment: row });
+  } catch (e: any) { return reply.code(409).send({ error: 'DUPLICATE_OR_INVALID', detail: e?.code ?? null }); }
+});
+app.post('/api/financial/worklog', { config: { rateLimit: { max: 20, timeWindow: '1 minute' } } }, async (req, reply) => {
+  const ctx = await requireAuthWorkspace(req, reply);
+  if (!ctx || !requireOperatorRole(ctx, reply)) return;
+  const b = (req.body ?? {}) as any;
+  if (!b.externalId || !Number.isSafeInteger(b.minutesWorked) || b.minutesWorked <= 0 || !Number.isSafeInteger(b.hourlyRateCents) || b.hourlyRateCents < 0) {
+    return reply.code(400).send({ error: 'INVALID_INPUT' });
+  }
+  const { assertStopClear } = await import('./stop-gate.js');
+  try { assertStopClear('financial.worklog'); } catch (err: any) { return reply.code(409).send({ error: err?.message ?? 'STOP_ACTIVE' }); }
+  const { recordWorkLog } = await import('./financial-engine.js');
+  try {
+    const row = await recordWorkLog(ctx.workspaceId, b);
+    await writeAuditEvent({ workspaceId: ctx.workspaceId, userId: ctx.userId, actor: `user:${ctx.userId}`, type: 'financial.worklog', data: { externalId: b.externalId, minutesWorked: b.minutesWorked } }).catch(() => undefined);
+    return reply.code(201).send({ workLog: row });
+  }
+  catch (e: any) { return reply.code(409).send({ error: 'DUPLICATE_OR_INVALID', detail: e?.code ?? null }); }
+});
+
+// MT-056: margin from confirmed revenue/cost values; otherwise UNKNOWN.
+app.get('/api/revenue/margin', async (req, reply) => {
+  const ctx = await requireAuthWorkspace(req, reply);
+  if (!ctx) return;
+  const { getCrossBusinessMargin } = await import('./cross-business-margin.js');
+  return { margin: await getCrossBusinessMargin(ctx.workspaceId) };
+});
+
 
 // Business Hub
 app.get('/api/creators', async (req, reply) => {
@@ -2629,8 +2690,14 @@ app.post('/api/jobs/:id/complete', async (req, reply) => {
   if (!job) return;
   if (job.type === 'CONTENT_DISCOVERY' && !requireOperatorRole(ctx, reply)) return;
   const { completeJob } = await import('./jobs.js');
-  const updated = await completeJob(id, { leaseId: body.leaseId ?? job.leaseId, workerId: body.workerId ?? job.leaseOwner, workspaceId: ctx.workspaceId });
-  return { job: updated };
+  const { applied, job: updated } = await completeJob(id, { leaseId: body.leaseId ?? job.leaseId, workerId: body.workerId ?? job.leaseOwner, workspaceId: ctx.workspaceId });
+  if (!applied) {
+    await writeAuditEvent({
+      workspaceId: ctx.workspaceId, userId: null, runId: null, type: 'api_job_lease_lost', actor: null,
+      data: { jobId: id, reason: 'LEASE_LOST' },
+    }).catch(() => undefined);
+  }
+  return { job: updated, applied };
 });
 
 app.post('/api/jobs/:id/fail', async (req, reply) => {
@@ -3820,8 +3887,14 @@ app.post('/api/media/jobs/:id/process', async (req, reply) => {
 
     await assertActive();
     await patch({ stage: 'complete', progress: 100 });
-    const completed = await completeJob(id, { leaseId, workerId, workspaceId: ctx.workspaceId });
-    return { job: publicMediaJob(completed ?? await getJob(id, ctx.workspaceId)) };
+    const { applied, job: completed } = await completeJob(id, { leaseId, workerId, workspaceId: ctx.workspaceId });
+    if (!applied) {
+      await writeAuditEvent({
+        workspaceId: ctx.workspaceId, userId: null, runId: null, type: 'api_job_lease_lost', actor: null,
+        data: { jobId: id, reason: 'LEASE_LOST' },
+      }).catch(() => undefined);
+    }
+    return { job: publicMediaJob(completed ?? await getJob(id, ctx.workspaceId)), applied };
   } catch (error) {
     const cancelled = error instanceof MediaJobCancelled || controller.signal.aborted;
     const safe: { code: string; message: string } = cancelled
@@ -4610,12 +4683,24 @@ app.post('/api/orchestrations/:id/tasks/:taskId/approve', async (req, reply) => 
 // Browser gateway and agent shared browser
 const browserGateway = getBrowserGateway();
 
-function browserActorFromBody(body: any): { type: 'human' | 'agent'; id: string } | null {
-  if (!body || typeof body !== 'object') return null;
-  const type = body.actorType === 'agent' ? 'agent' : 'human';
-  const id = String(body.actorId ?? body.agentId ?? '').trim();
-  if (!id) return null;
-  return { type, id };
+/**
+ * Resolves the browser actor for a REST action (B-15). Human actors are always
+ * bound to the authenticated caller; an `actorType: 'agent'` claim is only
+ * accepted for a workspace-local, enabled agent whose role holds the specific
+ * browser permission. Invalid agent claims answer 403 instead of acting.
+ */
+async function browserActorFromBody(
+  ctx: { workspaceId: string; userId: string },
+  body: any,
+  action: string,
+  reply: any,
+): Promise<{ type: 'human' | 'agent'; id: string } | null> {
+  try {
+    return await resolveBrowserActorFromBody(browserGateway, { workspaceId: ctx.workspaceId, userId: ctx.userId, body, action });
+  } catch (err) {
+    reply.code(403).send({ error: (err as Error).message });
+    return null;
+  }
 }
 
 app.get('/api/browser/status', async (req, reply) => {
@@ -4663,7 +4748,8 @@ app.post('/api/browser/sessions/:id/navigate', async (req, reply) => {
   const ctx = await requireAuthWorkspace(req, reply);
   if (!ctx) return;
   const body = (req.body ?? {}) as any;
-  const actor = browserActorFromBody(body) ?? { type: 'human', id: ctx.userId };
+  const actor = await browserActorFromBody(ctx, body, 'navigate', reply);
+  if (!actor) return;
   try {
     const session = await browserGateway.navigate(ctx.workspaceId, (req.params as any).id, actor.type, actor.id, String(body.url ?? ''));
     return { session, result: (session as any).result };
@@ -4676,7 +4762,8 @@ app.post('/api/browser/sessions/:id/back', async (req, reply) => {
   const ctx = await requireAuthWorkspace(req, reply);
   if (!ctx) return;
   const body = (req.body ?? {}) as any;
-  const actor = browserActorFromBody(body) ?? { type: 'human', id: ctx.userId };
+  const actor = await browserActorFromBody(ctx, body, 'back', reply);
+  if (!actor) return;
   try {
     const session = await browserGateway.back(ctx.workspaceId, (req.params as any).id, actor.type, actor.id);
     return { session, result: (session as any).result };
@@ -4687,7 +4774,8 @@ app.post('/api/browser/sessions/:id/forward', async (req, reply) => {
   const ctx = await requireAuthWorkspace(req, reply);
   if (!ctx) return;
   const body = (req.body ?? {}) as any;
-  const actor = browserActorFromBody(body) ?? { type: 'human', id: ctx.userId };
+  const actor = await browserActorFromBody(ctx, body, 'forward', reply);
+  if (!actor) return;
   try {
     const session = await browserGateway.forward(ctx.workspaceId, (req.params as any).id, actor.type, actor.id);
     return { session, result: (session as any).result };
@@ -4698,7 +4786,8 @@ app.post('/api/browser/sessions/:id/reload', async (req, reply) => {
   const ctx = await requireAuthWorkspace(req, reply);
   if (!ctx) return;
   const body = (req.body ?? {}) as any;
-  const actor = browserActorFromBody(body) ?? { type: 'human', id: ctx.userId };
+  const actor = await browserActorFromBody(ctx, body, 'reload', reply);
+  if (!actor) return;
   try {
     const session = await browserGateway.reload(ctx.workspaceId, (req.params as any).id, actor.type, actor.id);
     return { session, result: (session as any).result };
@@ -4718,7 +4807,8 @@ app.post('/api/browser/sessions/:id/tabs', async (req, reply) => {
   const ctx = await requireAuthWorkspace(req, reply);
   if (!ctx) return;
   const body = (req.body ?? {}) as any;
-  const actor = browserActorFromBody(body) ?? { type: 'human', id: ctx.userId };
+  const actor = await browserActorFromBody(ctx, body, 'tabs:new', reply);
+  if (!actor) return;
   try {
     const result = await browserGateway.newTab(ctx.workspaceId, (req.params as any).id, actor.type, actor.id, typeof body.url === 'string' ? body.url : undefined);
     return { session: result, tab: (result as any).tab };
@@ -4729,7 +4819,8 @@ app.post('/api/browser/sessions/:id/tabs/:tabId/close', async (req, reply) => {
   const ctx = await requireAuthWorkspace(req, reply);
   if (!ctx) return;
   const body = (req.body ?? {}) as any;
-  const actor = browserActorFromBody(body) ?? { type: 'human', id: ctx.userId };
+  const actor = await browserActorFromBody(ctx, body, 'tabs:close', reply);
+  if (!actor) return;
   try {
     const session = await browserGateway.closeTab(ctx.workspaceId, (req.params as any).id, actor.type, actor.id, (req.params as any).tabId);
     return { session };
@@ -4758,7 +4849,8 @@ app.post('/api/browser/sessions/:id/click', async (req, reply) => {
   const ctx = await requireAuthWorkspace(req, reply);
   if (!ctx) return;
   const body = (req.body ?? {}) as any;
-  const actor = browserActorFromBody(body) ?? { type: 'human', id: ctx.userId };
+  const actor = await browserActorFromBody(ctx, body, 'click', reply);
+  if (!actor) return;
   try {
     const result = await browserGateway.click(ctx.workspaceId, (req.params as any).id, actor.type, actor.id, String(body.selector ?? ''));
     return result;
@@ -4769,7 +4861,8 @@ app.post('/api/browser/sessions/:id/type', async (req, reply) => {
   const ctx = await requireAuthWorkspace(req, reply);
   if (!ctx) return;
   const body = (req.body ?? {}) as any;
-  const actor = browserActorFromBody(body) ?? { type: 'human', id: ctx.userId };
+  const actor = await browserActorFromBody(ctx, body, 'type', reply);
+  if (!actor) return;
   try {
     const result = await browserGateway.type(ctx.workspaceId, (req.params as any).id, actor.type, actor.id, String(body.selector ?? ''), String(body.text ?? ''));
     return result;
@@ -4789,7 +4882,8 @@ app.post('/api/browser/sessions/:id/wait', async (req, reply) => {
   const ctx = await requireAuthWorkspace(req, reply);
   if (!ctx) return;
   const body = (req.body ?? {}) as any;
-  const actor = browserActorFromBody(body) ?? { type: 'human', id: ctx.userId };
+  const actor = await browserActorFromBody(ctx, body, 'wait', reply);
+  if (!actor) return;
   try {
     const result = await browserGateway.wait(ctx.workspaceId, (req.params as any).id, actor.type, actor.id, typeof body.selector === 'string' ? body.selector : undefined, typeof body.ms === 'number' ? body.ms : undefined);
     return result;
@@ -4800,7 +4894,8 @@ app.post('/api/browser/sessions/:id/download', async (req, reply) => {
   const ctx = await requireAuthWorkspace(req, reply);
   if (!ctx) return;
   const body = (req.body ?? {}) as any;
-  const actor = browserActorFromBody(body) ?? { type: 'human', id: ctx.userId };
+  const actor = await browserActorFromBody(ctx, body, 'download', reply);
+  if (!actor) return;
   try {
     const result = await browserGateway.download(ctx.workspaceId, (req.params as any).id, actor.type, actor.id, String(body.url ?? ''));
     return result;
@@ -4881,7 +4976,10 @@ app.post('/api/browser/mcp', async (req, reply) => {
   try {
     let result: unknown;
     const aType = args.actorType === 'agent' ? 'agent' : 'human';
-    const aId = String(args.actorId ?? ctx.userId);
+    // B-16: a human actor is always the authenticated caller; args.actorId is
+    // ignored. Agent actors must validate below (workspace-local, enabled, permission).
+    const requestedAgentId = String(args.agentId ?? args.actorId ?? '').trim();
+    const aId = aType === 'agent' ? requestedAgentId : ctx.userId;
     const permissionMap: Record<string, string> = {
       browser_open: 'session:create',
       browser_navigate: 'navigate',
@@ -4902,7 +5000,7 @@ app.post('/api/browser/mcp', async (req, reply) => {
       browser_release_control: 'control:release',
     };
     if (aType === 'agent') {
-      const agentId = String(args.agentId ?? aId);
+      const agentId = requestedAgentId;
       const agent = await browserGateway.validateAgent(ctx.workspaceId, agentId);
       if (!agent) throw new Error('AGENT_NOT_ALLOWED');
       const perm = permissionMap[tool];
@@ -4980,7 +5078,7 @@ app.post('/api/browser/mcp', async (req, reply) => {
       }
       case 'browser_release_control': {
         if (!sessionId) throw new Error('SESSION_REQUIRED');
-        result = await browserGateway.releaseControl(ctx.workspaceId, sessionId, String(args.actorId ?? ctx.userId));
+        result = await browserGateway.releaseControl(ctx.workspaceId, sessionId, aId);
         break;
       }
       default: throw new Error('UNKNOWN_TOOL');
@@ -5383,6 +5481,195 @@ app.delete('/api/api-integrations/:provider', { config: { rateLimit: { max: 20, 
   if (!result) return reply.code(404).send({ error: 'UNKNOWN_PROVIDER' });
   return { provider: result.key, connection: result.connection };
 });
+
+// AI Video Studio (Agnes adapter foundation; real service optional/configured)
+  const agnes = createAgnesVideoServiceFromEnv(process.env);
+
+  app.get('/api/studio/agnes/status', async (req, reply) => {
+    const ctx = await requireAuthWorkspace(req, reply);
+    if (!ctx) return;
+    return agnes.health();
+  });
+
+  app.get('/api/studio/agnes/tasks', async (req, reply) => {
+    const ctx = await requireAuthWorkspace(req, reply);
+    if (!ctx) return;
+    if (!agnes.isConfigured()) return reply.code(503).send({ error: 'AGNES_NOT_CONFIGURED' });
+    try {
+      const tasks = await agnes.listTasks();
+      return { tasks };
+    } catch (err: any) {
+      return reply.code(502).send({ error: 'AGNES_UPSTREAM_ERROR', detail: redactText(String(err?.message ?? err)) });
+    }
+  });
+
+  app.get('/api/studio/agnes/tasks/:id', async (req, reply) => {
+    const ctx = await requireAuthWorkspace(req, reply);
+    if (!ctx) return;
+    if (!agnes.isConfigured()) return reply.code(503).send({ error: 'AGNES_NOT_CONFIGURED' });
+    try {
+      const task = await agnes.getTask((req.params as any)?.id);
+      return { task };
+    } catch (err: any) {
+      return reply.code(502).send({ error: 'AGNES_UPSTREAM_ERROR', detail: redactText(String(err?.message ?? err)) });
+    }
+  });
+
+  app.post('/api/studio/agnes/tasks', { config: { rateLimit: { max: 10, timeWindow: '1 minute' } } }, async (req, reply) => {
+    const ctx = await requireAuthWorkspace(req, reply);
+    if (!ctx || !requireOperatorRole(ctx, reply)) return;
+    if (!agnes.isConfigured()) return reply.code(503).send({ error: 'AGNES_NOT_CONFIGURED' });
+    try {
+      assertStopClear(ctx.workspaceId);
+    } catch (err: any) {
+      return reply.code(409).send({ error: err?.message ?? 'STOP_ACTIVE' });
+    }
+    const { isKillSwitchActive } = await import('../lib/security.js');
+    const killSwitchActive = await withWorkspaceTransaction(ctx.workspaceId, (tx: any) => isKillSwitchActive(ctx.workspaceId, tx));
+    if (killSwitchActive) return reply.code(409).send({ error: 'KILL_SWITCH_ACTIVE' });
+    try {
+      const task = await agnes.createTask((req.body ?? {}) as any);
+      await writeAuditEvent({
+        workspaceId: ctx.workspaceId,
+        userId: ctx.userId,
+        actor: `user:${ctx.userId}`,
+        type: 'studio.agnes.task.create',
+        data: { entityType: 'agnes_task', entityId: task.id || null, kind: (req.body as any)?.kind ?? null, status: task.status },
+      }).catch(() => {});
+      reply.code(201).send({ task });
+      return;
+    } catch (err: any) {
+      if (err?.name === 'ZodError') return reply.code(400).send({ error: 'INVALID_INPUT', issues: err.issues });
+      return reply.code(502).send({ error: 'AGNES_UPSTREAM_ERROR', detail: redactText(String(err?.message ?? err)) });
+    }
+  });
+
+  // Minimal persistent project state for Agnes studio (workspace-scoped).
+  app.get('/api/studio/agnes/projects', async (req, reply) => {
+    const ctx = await requireAuthWorkspace(req, reply);
+    if (!ctx) return;
+    const projects = await withWorkspaceTransaction(ctx.workspaceId, async (tx) =>
+      (tx as any).videoProject.findMany({ where: { workspaceId: ctx.workspaceId }, orderBy: { updatedAt: 'desc' }, take: 50, include: { _count: { select: { scenes: true, jobs: true } } } }),
+    );
+    return { projects };
+  });
+
+  app.post('/api/studio/agnes/projects', async (req, reply) => {
+    const ctx = await requireAuthWorkspace(req, reply);
+    if (!ctx || !requireOperatorRole(ctx, reply)) return;
+    const body = (req.body ?? {}) as any;
+    const name = String(body.name ?? '').trim().slice(0, 200) || 'Untitled Video Project';
+    const brief = typeof body.brief === 'string' ? body.brief.slice(0, 20000) : null;
+    const project = await withWorkspaceTransaction(ctx.workspaceId, async (tx) =>
+      (tx as any).videoProject.create({ data: { workspaceId: ctx.workspaceId, name, brief, status: 'draft', createdBy: ctx.userId, meta: body.meta ?? null } }),
+    );
+    await writeAuditEvent({ workspaceId: ctx.workspaceId, userId: ctx.userId, actor: `user:${ctx.userId}`, type: 'studio.agnes.project.create', data: { entityType: 'video_project', entityId: project.id } }).catch(() => {});
+    return reply.code(201).send({ project });
+  });
+
+  app.get('/api/studio/agnes/projects/:id', async (req, reply) => {
+    const ctx = await requireAuthWorkspace(req, reply);
+    if (!ctx) return;
+    const id = String((req.params as any)?.id ?? '');
+    const project = await withWorkspaceTransaction(ctx.workspaceId, async (tx) =>
+      (tx as any).videoProject.findFirst({ where: { id, workspaceId: ctx.workspaceId }, include: { scenes: { orderBy: { order: 'asc' } }, jobs: { orderBy: { createdAt: 'desc' }, take: 20 } } }),
+    );
+    if (!project) return reply.code(404).send({ error: 'NOT_FOUND' });
+    return { project };
+  });
+
+  app.put('/api/studio/agnes/projects/:id', async (req, reply) => {
+    const ctx = await requireAuthWorkspace(req, reply);
+    if (!ctx || !requireOperatorRole(ctx, reply)) return;
+    const id = String((req.params as any)?.id ?? '');
+    const body = (req.body ?? {}) as any;
+    const data: any = {};
+    if (typeof body.name === 'string') data.name = body.name.trim().slice(0, 200) || 'Untitled Video Project';
+    if (typeof body.brief === 'string') data.brief = body.brief.slice(0, 20000);
+    if (typeof body.status === 'string') data.status = body.status.slice(0, 40);
+    if (body.meta !== undefined) data.meta = body.meta;
+    const project = await withWorkspaceTransaction(ctx.workspaceId, async (tx) => {
+      const existing = await (tx as any).videoProject.findFirst({ where: { id, workspaceId: ctx.workspaceId } });
+      if (!existing) return null;
+      return (tx as any).videoProject.update({ where: { id }, data });
+    });
+    if (!project) return reply.code(404).send({ error: 'NOT_FOUND' });
+    return { project };
+  });
+
+  // Import a completed Agnes task result into workspace media store (idempotent/deduped).
+  app.post('/api/studio/agnes/tasks/:id/import', { config: { rateLimit: { max: 10, timeWindow: '1 minute' } } }, async (req, reply) => {
+    const ctx = await requireAuthWorkspace(req, reply);
+    if (!ctx || !requireOperatorRole(ctx, reply)) return;
+    if (!agnes.isConfigured()) return reply.code(503).send({ error: 'AGNES_NOT_CONFIGURED' });
+    try { assertStopClear(ctx.workspaceId); } catch (err: any) { return reply.code(409).send({ error: err?.message ?? 'STOP_ACTIVE' }); }
+    const taskId = String((req.params as any)?.id ?? '').trim();
+    if (!taskId) return reply.code(400).send({ error: 'INVALID_INPUT' });
+    try {
+      const task = await agnes.getTask(taskId);
+      const status = String((task as any)?.status ?? '').toLowerCase();
+      // Agnes exposes final video via /api/video/{task_id}; only import when task looks completed.
+      const completed = ['completed', 'done', 'success', 'succeeded', 'finished'].includes(status);
+      if (!completed) {
+        return reply.code(409).send({ error: 'TASK_NOT_COMPLETED', status: (task as any)?.status ?? null });
+      }
+      const baseUrl = (process.env.AGNES_BASE_URL ?? '').trim().replace(/\/$/, '');
+      const resultUrl = `${baseUrl}/api/video/${encodeURIComponent(taskId)}`;
+      const { downloadAgnesResultToWorkspace } = await import('./agnes-media.js');
+      const media = await downloadAgnesResultToWorkspace({ workspaceId: ctx.workspaceId, url: resultUrl, allowedBaseUrl: baseUrl, taskId });
+      const now = new Date().toISOString();
+      const record = await withWorkspaceTransaction(ctx.workspaceId, async (tx) => {
+        const existing = await (tx as any).generationJob.findFirst({
+          where: { workspaceId: ctx.workspaceId, provider: 'agnes', externalId: taskId, status: 'imported' },
+          orderBy: { updatedAt: 'desc' },
+        });
+        if (existing && (existing.output as any)?.sha256 === media.sha256) return { job: existing, deduped: true };
+        const job = await (tx as any).generationJob.create({
+          data: {
+            workspaceId: ctx.workspaceId,
+            provider: 'agnes',
+            kind: String((task as any)?.type ?? (task as any)?.kind ?? 'video'),
+            status: 'imported',
+            externalId: taskId,
+            prompt: typeof (task as any)?.prompt === 'string' ? (task as any).prompt : null,
+            input: { taskId, source: 'agnes' },
+            output: { mediaName: media.name, bytes: media.bytes, contentType: media.contentType, sha256: media.sha256, importedAt: now, agnesStatus: (task as any)?.status ?? null },
+            createdBy: ctx.userId,
+          },
+        });
+        // Best-effort AssetVersion record for existing media library compatibility.
+        try {
+          await (tx as any).assetVersion.create({
+            data: {
+              workspaceId: ctx.workspaceId,
+              title: `Agnes ${taskId}`,
+              version: 1,
+              type: 'video',
+              url: `/api/media/files/${encodeURIComponent(media.name)}`,
+              status: 'ready',
+            },
+          });
+        } catch { /* optional */ }
+        return { job, deduped: false };
+      });
+      await writeAuditEvent({
+        workspaceId: ctx.workspaceId, userId: ctx.userId, actor: `user:${ctx.userId}`,
+        type: 'studio.agnes.task.import',
+        data: { entityType: 'agnes_task', entityId: taskId, mediaName: media.name, sha256: media.sha256, deduped: record.deduped },
+      }).catch(() => {});
+      return {
+        task: { id: taskId, status: (task as any)?.status ?? null },
+        media: { name: media.name, bytes: media.bytes, contentType: media.contentType, sha256: media.sha256, url: `/api/media/files/${encodeURIComponent(media.name)}` },
+        job: record.job,
+        deduped: record.deduped || media.reused,
+      };
+    } catch (err: any) {
+      const msg = redactText(String(err?.message ?? err));
+      if (String(err?.code) === 'AGNES_ORIGIN_NOT_ALLOWED' || String(err?.code) === 'UNSAFE_HOST') return reply.code(400).send({ error: 'UNSAFE_MEDIA_URL' });
+      if (String(err?.message ?? '').startsWith('DOWNLOAD_FAILED_')) return reply.code(502).send({ error: 'AGNES_RESULT_DOWNLOAD_FAILED', detail: msg });
+      return reply.code(502).send({ error: 'AGNES_UPSTREAM_ERROR', detail: msg });
+    }
+  });
 
 export async function buildServer() {
   await app.ready();

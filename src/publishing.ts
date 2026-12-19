@@ -1723,12 +1723,23 @@ export async function settleRealPublishingSuccess(
         },
       });
     }
-    const settled = await completeJob(jobId, {
+    const { applied, job: settledJob } = await completeJob(jobId, {
       workspaceId,
       actor: actor ?? null,
       leaseId: opts.leaseId ?? job.leaseId ?? null,
       workerId: opts.workerId ?? job.leaseOwner ?? actor ?? null,
-    }, tx) as any;
+    }, tx);
+    if (!applied) {
+      await writeAuditEvent({
+        workspaceId, userId: null, runId: null, type: 'publishing_job_lease_lost', actor: actor,
+        data: { jobId, reason: 'LEASE_LOST' },
+        tx,
+      }).catch(() => undefined);
+      return {
+        statusCode: 409,
+        body: { job: null, result: { ok: false, error: 'LEASE_LOST' } },
+      };
+    }
     await writeAuditEvent({
       workspaceId,
       userId: actor ?? null,
@@ -1746,7 +1757,7 @@ export async function settleRealPublishingSuccess(
     return {
       statusCode: 200,
       body: {
-        job: publicJob(settled),
+        job: publicJob(settledJob),
         result: { ok: true, externalId, url, publishedAt },
       },
     };

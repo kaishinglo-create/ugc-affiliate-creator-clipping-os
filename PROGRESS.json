@@ -147,9 +147,9 @@
   },
   "nextPhaseStatus": "prepared_not_started",
   "nextPhasePreparation": "PHASE_I_PREPARATION.md",
-  "mainSha": "a159c83bf8d772ce391ffeb4bf2185f6807fd859",
-  "localMainSha": "a159c83bf8d772ce391ffeb4bf2185f6807fd859",
-  "remoteMainSha": "a159c83bf8d772ce391ffeb4bf2185f6807fd859",
+  "mainSha": "f5025c57ac068ea0a77720d1382e4be44bf04e7d",
+  "localMainSha": "f5025c57ac068ea0a77720d1382e4be44bf04e7d",
+  "remoteMainSha": "f5025c57ac068ea0a77720d1382e4be44bf04e7d",
   "mergeCommit": "5c4104595d0e23e1fefbd3bc352f532e855d712f",
   "pr": {
     "number": 33,
@@ -386,5 +386,85 @@
       "external live verification",
       "branch protection / PR #80"
     ]
+  },
+  "postIntegrationFreeze": {
+    "date": "2026-12-15",
+    "ownerApproval": "technical integration PR #159/#160/#161 accepted for further development only; no production approval; STOP/Kill-Switch/release/publishing gates remain active",
+    "baseline": {
+      "originMain": "f5025c57ac068ea0a77720d1382e4be44bf04e7d",
+      "mainCiRun": 49647739687,
+      "mainCiConclusion": "success",
+      "dirtyWorktreeProtected": "feature/dashboard-pixel-perfect-reference (untouched)",
+      "workBranch": "feature/hf-production-engine"
+    },
+    "hf01": {
+      "status": "IN_PROGRESS_GATES",
+      "package": "hyperframes@0.10.46",
+      "artifact": {
+        "tarballSha256": "7c80e1deef66ee7b73485472641b7e430e9cf6168c66acaddedc51a215a2eb77",
+        "tag": "v0.10.46",
+        "targetCommit": "3eaf9df9fe76660a16ca1715b683817d8ee8c83e",
+        "closureCount": 127
+      },
+      "evidence": [
+        "docs/security/hyperframes/gate-matrix.json",
+        "docs/security/hyperframes/G1-ARTIFACT-SELECTION.md",
+        "docs/security/hyperframes/G2-CVE-REMEDIATION.md",
+        "docs/security/hyperframes/G3-LICENSE-INVENTORY.md",
+        "docs/security/hyperframes/G3-GSAP-DECISION-PACKET.md",
+        "docs/security/hyperframes/G45-IMPLEMENTATION-REVIEW.md",
+        "docs/security/hyperframes/G6-BENCHMARK.md",
+        "docs/security/hyperframes/G7-SECURITY-REFRESH.md",
+        "docs/security/hyperframes/LICENSE.hyperframes-apache.txt",
+        "docs/security/hyperframes/THIRD-PARTY-NOTICES.md",
+        "docs/security/hyperframes/HF01_SECURITY_AUDIT.md",
+        "docs/security/hyperframes/hf01-audit.json",
+        "docs/security/hyperframes/hyperframes-0.10.46.sbom.cdx.json",
+        "docs/security/hyperframes/hyperframes-0.10.46.sbom.cdx.final.json",
+        "docs/security/hyperframes/hyperframes-0.10.46.npm-audit.json",
+        "docs/security/hyperframes/hyperframes-0.10.46.package-lock.audit.json"
+      ],
+      "gateMatrix": "docs/security/hyperframes/gate-matrix.json",
+      "gates": {
+        "G1": "VERIFIED_PASS",
+        "G2": "VERIFIED_PASS",
+        "G3": "OWNER_APPROVAL_REQUIRED",
+        "G4": "VERIFIED_PASS",
+        "G5": "IN_PROGRESS",
+        "G6": "BLOCKED",
+        "G7": "VERIFIED_PASS",
+        "G8": "IN_PROGRESS"
+      },
+      "pullRequest": {
+        "number": 164,
+        "state": "OPEN",
+        "draft": true,
+        "headRefOid": "4e75eff3d18618bae04bdd276c7d1c62fca4bde9",
+        "ciAtFetchUtc": "2026-12-16T00:57:52Z",
+        "ciCheck": "FAIL (eslint no-unused-vars 'os' in scripts/hf-benchmark.mjs:21:8, run 49687356255)",
+        "ciMonitoring": "pass",
+        "ciHistoricalUpgradeFixture": "pass"
+      },
+      "npmAuditVulnerabilities": {
+        "info": 0,
+        "low": 0,
+        "moderate": 0,
+        "high": 0,
+        "critical": 0,
+        "total": 0
+      },
+      "blockers": [
+        "G3-O1 vendored GSAP Standard License: owner decision pending (OWNER_APPROVAL_REQUIRED); no approval claimed",
+        "G6: 1080x1920-30s, parallel test and E2E runtime probe not measured (runtime probe blocked by MODULE_NOT_FOUND 'zod')",
+        "G5: caller budget stub in src/hyperframes-render.ts still always-true until real budget decision is wired",
+        "G8: CI check failed on 4e75eff at fetch time; G8 closes only after green CI on the final push",
+        "Monorepo pin a8f4367 closure excluded (HIGH-load, not the selected artifact)",
+        "No integration/production activation while any gate is open"
+      ]
+    },
+    "hf02": {
+      "status": "IN_PROGRESS",
+      "dependsOn": "HF-01 gate closure (G3 owner decision, G5/G6 open items, G8 green CI)"
+    }
   }
 }

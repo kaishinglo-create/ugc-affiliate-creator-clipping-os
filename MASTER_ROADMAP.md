@@ -282,3 +282,11 @@ Für sämtliche Frontend-Arbeiten gilt [Owner Cockpit Design](docs/design/OWNER_
 ## Roadmap-Ergänzung 2026-12-08
 
 Kanonische Detailplanung: [MASTER_ROADMAP_POST_K.md](MASTER_ROADMAP_POST_K.md), Abschnitt Owner Cockpit und Unified Task & Action Layer. P0 (L/Q): finale Cockpit-Abnahme; P1 (L/S): gemeinsame Task-/Action-Projektion und kontrollierte Zerlegung; P2 (Q/S/M/N): Exception-to-Action und versionierte Kampagnenvorlagen; P3 (Q/S): optionaler ClickUp-Adapter. T umfasst die Abnahme. Keine parallele Runtime; keine Änderung bestehender Freigaben. Status PLANNED / NOT_VERIFIED, P0 lokal gemeldet.
+
+## Post-Integration-Freeze (2026-12-15, development only)
+
+- Baseline: `origin/main` `f5025c57ac068ea0a77720d1382e4be44bf04e7d` (PR #159/#160/#161 merged). Main CI 49647739687 green.
+- Owner approval: further development only; no production approval. STOP/Kill-Switch/release/publishing gates active.
+- HF-01 HyperFrames Security Audit / Gate Resolution (2026-12-16): **IN PROGRESS — G1/G2/G4/G7 VERIFIED_PASS, G3 OWNER_APPROVAL_REQUIRED (GSAP O1 offen), G5 IN_PROGRESS, G6 BLOCKED (8/9 direkt gemessen), G8 IN_PROGRESS**. Artefakt gepinnt: `hyperframes@0.10.46` (Tarball sha256 `7c80e1de…a2eb77`, Tag `v0.10.46` → `3eaf9df`, Closure 127). Maschinenlesbare Matrix: `docs/security/hyperframes/gate-matrix.json`; Lizenz-Spiegel `LICENSE.hyperframes-apache.txt` + `THIRD-PARTY-NOTICES.md`. Evidence: `docs/security/hyperframes/`. Draft PR #164 (CI auf `4e75eff` zum Abrufzeitpunkt: `check` FAIL, `monitoring`/`historical-upgrade-fixture` pass). Keine Integration ohne offene Gates, keine Produktionsfreigabe.
+- HF-02 Isolated Rendering Runtime: **IN PROGRESS** auf `feature/hf-production-engine` (harter Runtime-Skelett-Start + Free-only-Guard + Sandbox-/Manifest-/FFprobe-Gates, Commits `HF-02.*` in PR #164) — E2E-Runtime-Render-Probe und echter Budget-Anschluss offen (G5/G6); Integration weiterhin durch HF-01-Gates blockiert.
+- Next sequence after HF-02 gates: Remotion shared adapter architecture -> Agnes full video job -> API Anything real search job -> ClipForge render/store -> UGC shared production engine -> 4 full video productions with quality checks.

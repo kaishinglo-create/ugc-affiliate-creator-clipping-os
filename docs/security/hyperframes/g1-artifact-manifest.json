@@ -1,0 +1,257 @@
+{
+  "task_id": "HF01-G1",
+  "cell": "G1",
+  "gate": "HF-01 Security Gate Resolution — G1 Artifact Selection",
+  "generated_at_utc": "2026-12-15T22:09:41Z",
+  "check_window_utc": "2026-12-15T22:05:25Z/2026-12-15T22:09:41Z",
+  "worktree": {
+    "path": "/tmp/opencode/hf-prod-engine",
+    "branch": "feature/hf-production-engine",
+    "head_at_start": "c92f3531b654b932df0fd776ae77c004d5689de8",
+    "note": "Nur die zwei in diesem Manifest/Report genannten Dateien wurden fuer G1 erstellt. Kein Commit, keine Installation, keine Ausfuehrung von HyperFrames. Tmp-Artefakte ausschliesslich unter /tmp/opencode/hf01-g1-tmp/."
+  },
+  "decision": {
+    "selected_artifact_kind": "npm-tarball",
+    "selected": "hyperframes@0.10.46 (npm registry tarball, identisch zum Git-Tag v0.10.46 Ziel-Commit)",
+    "not_selected": [
+      "Git-Tag v0.10.46 als direktes Installationsartefakt (nur Provenienzanker + LICENSE-Quelle; lightweight Tag, Quell-Build waere Monorepo/bun)",
+      "Audit-Pin a8f4367677039bba860f8a01b99f10af356b3a24 (kein npm-Release; 12 Commits nach Tag; nur per Quell-Build mit Monorepo-Closure nutzbar)"
+    ],
+    "newer_release_at_check": null,
+    "newer_release_check": {
+      "npm_latest_at_check": "0.10.46",
+      "github_latest_release_at_check": "v0.10.46",
+      "conclusion": "Zum Pruefzeitpunkt existiert keine neuere Version; kein Versionswechsel noetig oder begruendet."
+    },
+    "floating_pins_forbidden": [
+      "latest / dist-tag statt exakter Version",
+      "^0.10.46, >= oder andere Ranges ohne eingefrorenes Lockfile (resolved-Versionen driften, z.B. puppeteer-core ^25.10.0 -> 25.19.0 im Audit-Lock)",
+      "npx hyperframes ohne exakte Version",
+      "git main / Branch-HEAD",
+      "Tag-Name v0.10.46 allein (lightweight Tag ist verschiebbar; immer Ziel-Commit-SHA mitpinnen)",
+      "@hyperframes/cli als npm-Name (existiert nicht auf npm, E404; CLI ist unscoped `hyperframes`)"
+    ]
+  },
+  "npm": {
+    "name": "hyperframes",
+    "version": "0.10.46",
+    "tarball_url": "https://registry.npmjs.org/hyperframes/-/hyperframes-0.10.46.tgz",
+    "shasum_sha1": "dd6a84bf4c988c1f5613cae6ae75ce7e6a0c1398",
+    "integrity_sha512": "sha512-MckyJzFvTk4r31/O9+Uq3+yNmQAzLgqvEFimCzM8C/SnCeM3lNn29l5Xgt/aMj4Cwa0pUjfi4kV4tp9bU9xTuw==",
+    "sha256_tgz_self_computed": "7c80e1deef66ee7b73485472641b7e430e9cf6168c66acaddedc51a215a2eb77",
+    "tarball_bytes": 9177719,
+    "unpacked_size_bytes": 28088506,
+    "file_count": 818,
+    "dist_file_count": 814,
+    "root_files": ["package/package.json", "package/README.md", "package/bin/hyperframes.mjs", "package/bin/hyperframes-localize-fonts.mjs"],
+    "root_license_file_in_tarball": false,
+    "license_field": "Apache-2.0",
+    "engines_node": ">=22.19.0",
+    "bin": {
+      "hyperframes": "bin/hyperframes.mjs",
+      "hyperframes-localize-fonts": "bin/hyperframes-localize-fonts.mjs"
+    },
+    "published_at_utc": "2026-12-15T11:23:53.160Z",
+    "dist_tags_at_check": {
+      "latest": "0.10.46",
+      "alpha": "0.10.11-alpha.2",
+      "desktop": "0.8.53-desktop.0",
+      "hdr": "0.8.190-hdr.2"
+    },
+    "provenance": {
+      "publisher": "GitHub Actions (npm trusted publishing, OIDC)",
+      "trusted_publisher_oidc_config_id": "02d1fd6e-aed1-47c8-8ada-42dc1077ea45",
+      "registry_signatures_keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U",
+      "attestations_url": "https://registry.npmjs.org/-/npm/v1/attestations/hyperframes@0.10.46",
+      "attestation_predicate_types_observed": [
+        "https://slsa.dev/provenance/v1",
+        "https://github.com/npm/attestation/tree/main/specs/publish/v0.1"
+      ],
+      "npm_view_from": "file:/home/runner/work/_temp/release-bundle/npm/hyperframes-0.10.46.tgz",
+      "boundary": "Attestations/Sigstore-Bundle registriert vorhanden (read-only abgerufen); Sigstore-Kette in G1 nicht unabhaengig kryptografisch verifiziert. Router der Vertrauenskette: Registry-integrity/shasum/sha256 + Tag-Aequivalenz (siehe git)."
+    },
+    "install_scripts_in_package_json": [],
+    "install_scripts_note": "Im Tarball-package.json existieren keine preinstall/install/postinstall/prepare-Scripts (Schluessel nur: test, dev, build*, typecheck, gen:*, pin:chrome, bench:startup). --ignore-scripts bricht daher keine hyperframes-eigenen Hooks; Restrisiko esbuild-postinstall siehe closure.hasInstallScript."
+  },
+  "git": {
+    "repository": "heygen-com/hyperframes",
+    "tag": "v0.10.46",
+    "tag_type": "lightweight (git/ref/tags/v0.10.46 -> object.type=commit; kein Tag-Objekt)",
+    "commit": "3eaf9df9fe76660a16ca1715b683817d8ee8c83e",
+    "tree": "c7e4a26bd794104caa6609d793fac7bec43116b5",
+    "commit_date_utc": "2026-12-15T10:20:55Z",
+    "commit_message_first_line": "chore: release v0.10.46 (#10286)",
+    "release_published_at_utc": "2026-12-15T11:08:02Z",
+    "github_verification": {
+      "verified": true,
+      "reason": "valid",
+      "boundary": "GitHub-API-Aussage; Signaturschluessel in G1 nicht unabhaengig gegen Key-Liste geprueft."
+    },
+    "equivalence_to_npm_tarball": {
+      "packages_cli_package_json_tag_vs_tarball": "identisch ausser name (@hyperframes/cli im Monorepo vs hyperframes publiziert); version/dependencies/optionalDependencies/engines/license/scripts gleich (per JSON-Vergleich belegt)",
+      "packages_cli_package_json_tag_vs_pin": "identisch (die 12 Pin-Commits aendern dieses Manifest nicht)"
+    }
+  },
+  "audit_pin_not_selected": {
+    "commit": "a8f4367677039bba860f8a01b99f10af356b3a24",
+    "tree": "449c3e69904d7770043d4a232d05c7c16a21784e",
+    "commit_date_utc": "2026-12-15T21:14:52Z",
+    "ahead_vs_tag_commit": 12,
+    "files_changed_vs_tag": 49,
+    "non_test_source_files_vs_tag": [
+      "CONTRIBUTING.md",
+      "packages/cli/src/templates/remote.ts",
+      "packages/core/src/runtime/adapters/seek-dispatch.ts",
+      "packages/core/src/runtime/init.ts",
+      "packages/core/src/runtime/mediaProxy.ts"
+    ],
+    "all_other_changed_files_are_tests": true,
+    "has_npm_release": false,
+    "note": "Die 3 fix(core)-Commits (#10301, #10298, #10314) sind Seek-/Preview-Verhaltensfixes, keine belegten Security-Fixes. Wer sie braucht, muss sie per Quell-Build gezielt einfuehren; npm 0.10.46 enthaelt sie nicht."
+  },
+  "license": {
+    "spdx_id": "Apache-2.0",
+    "source": "Root-LICENSE im Git-Repo (Tag und Pin identisch)",
+    "git_blob_sha1": "ae06b37e1c5116ccfaa615ac25ec1aabf5658d8c",
+    "sha256": "4259155fb06f127687ee7b0a8a3682d45132db0f2da26cbc0b7a2d1e796436b8",
+    "bytes": 10763,
+    "identical_at_tag_and_pin": true,
+    "in_npm_tarball": false,
+    "mirror_required": "Root-LICENSE-Volltext muss bei Provisionierung explizit mitgefuehrt/gemirrored werden (Hash oben); Verlass auf Tarball-/package.json-Lizenzfeld allein genuegt nicht."
+  },
+  "closure": {
+    "lockfile_path": "docs/security/hyperframes/hyperframes-0.10.46.package-lock.audit.json",
+    "lockfile_sha256": "e73dd530dd437da15bf519c89d6dcdfa2e39408badc966756fa4efc3c01d085b",
+    "lockfile_bytes": 63238,
+    "lockfile_version": 3,
+    "entries_excluding_root": 127,
+    "entries_including_root_dummy": 128,
+    "unique_name_version_incl_hyperframes": 126,
+    "regular_entries": 69,
+    "optional_entries": 58,
+    "dev_entries": 0,
+    "count_note": "HF01_SECURITY_AUDIT.md nennt 70 prod; Nachzaehlung Lock+SBOM ergibt 69 regular + 58 optional = 127 (SBOM audit:optional False=69/True=58). Massgeblich ist die Nachzaehlung zu den gehashten Dateien.",
+    "optional_breakdown": {
+      "esbuild_platform_packages": 26,
+      "sharp_related_incl_sharp_itself": 27,
+      "other_transitive_optional": ["@emnapi/runtime", "@img/colour", "detect-libc", "semver", "tslib"],
+      "note": "Plattformfilterung greppt bei einer linux-x64-Provisionierung automatisch nur passende @esbuild/*- und @img/*-Varianten; die 127 Lock-Eintraege sind die eingefrorene Obermenge, nicht die installspezifische Teilmenge."
+    },
+    "has_install_script_entries": ["node_modules/esbuild"],
+    "direct_dependencies_range_and_resolved_in_audit_lock": {
+      "@hono/node-server": {"range": "^2.1.6", "resolved": "2.1.13"},
+      "@puppeteer/browsers": {"range": "^3.2.2", "resolved": "3.3.3"},
+      "acorn": {"range": "^8.17.0", "resolved": "8.19.2"},
+      "adm-zip": {"range": "^0.6.1", "resolved": "0.6.1"},
+      "citty": {"range": "^0.2.1", "resolved": "0.2.2"},
+      "compare-versions": {"range": "^6.1.1", "resolved": "6.1.1"},
+      "css-tree": {"range": "^3.2.1", "resolved": "3.2.1"},
+      "debug": {"range": "^4.4.0", "resolved": "4.4.3"},
+      "esbuild": {"range": "^0.28.2", "resolved": "0.28.2"},
+      "fontkit": {"range": "^2.0.4", "resolved": "2.0.4"},
+      "giget": {"range": "^3.2.0", "resolved": "3.3.2"},
+      "hono": {"range": "^4.13.16", "resolved": "4.13.27"},
+      "ignore": {"range": "^5.3.2", "resolved": "5.3.2"},
+      "open": {"range": "^10.0.0", "resolved": "10.2.0"},
+      "postcss": {"range": "^8.5.8", "resolved": "8.5.35"},
+      "puppeteer-core": {"range": "^25.10.0", "resolved": "25.19.0"},
+      "undici": {"range": "8.13.0", "resolved": "8.13.0"},
+      "yauzl": {"range": "^3.4.0", "resolved": "3.4.0"}
+    },
+    "optional_direct": {"sharp": {"range": "^0.35.5", "resolved": "0.35.6"}},
+    "sharp_runtime_beleg": "Dist-Code (Tarball, nur gelesen): loadSharp(...) lazy fuer 'media-use pictures' und 'contact sheets' mit Fallback null bzw. loadOrInstall; d.h. sharp ist optionaler Feature-Pfad, kein belegter harter Render-Pfad. Fehlendes sharp kann Laufzeit-Install ausloesen -> HYPERFRAMES_NO_OPTIONAL_INSTALL=1 in Provisionierung/Runtime-Guard setzen (Env im Dist belegt). Ob Render ohne sharp vollstaendig laeuft, ist ohne Lauf[-Annahme fuer G2/G3-Provisionierung]; pauschales --omit=optional ist NICHT empfohlen, weil es auch das passende @esbuild/linux-x64-Binary mitweglassen wuerde.",
+    "sbom_path": "docs/security/hyperframes/hyperframes-0.10.46.sbom.cdx.json",
+    "sbom_sha256": "68dc8163ae967d8a3a2763bf1359f0d495c13859280272a7041c31a6edc9de85",
+    "sbom_components": 127,
+    "npm_audit_feature_file": {
+      "path": "docs/security/hyperframes/hyperframes-0.10.46.npm-audit.json",
+      "sha256": "469e57a3dca5b0b7859db68543e611ff9378be4df2d69554c6e71b5bae8d90fe",
+      "vulnerabilities_total": 0,
+      "boundary": "npm audit ist kein vollstaendiger OSV/NVD-Scan; OSV-Refresh der 127er-Closure ist G2/G7, nicht G1."
+    },
+    "monorepo_bun_lock_not_in_closure_examples": ["ws@8.22.1 (bun.lock) vs ws@8.23.2 (npm-Closure via puppeteer-core ^8.23.0)", "tar@7.5.22 nested unter onnxruntime-node (Monorepo) — in npm-Closure abwesend", "onnxruntime-node, puppeteer (voll), @google/genai, vite, react — in npm-Closure abwesend"]
+  },
+  "monorepo_pin_delta_zahlenbasiert": {
+    "monorepo_unique_name_version_total": 1021,
+    "monorepo_internal_at_hyperframes": 16,
+    "monorepo_external_unique": 1005,
+    "cli_closure_unique_name_version_incl_hyperframes": 126,
+    "exact_name_version_intersection_tag_bun_lock_vs_cli_lock": 73,
+    "cli_only_exact_versions": 53,
+    "monorepo_only_exact_versions": 932,
+    "method": "bun.lock am Tag (272429 Bytes, sha256 70af6a21da71e676effbc6b711779618f9237f9541b1a647cc50647d4578e040 in G1 selbst heruntergeladen/nur gelesen) per Regex auf Resolierungen name@version geparst (1005 unique — deckt sich mit Cell B); gegen unique name@version der Audit-Lock geexact-verglichen. Versionsungleiche Paare zaehlen als nicht-identisch, deshalb ist 932 eine exakte-Versions-Differenz, keine reine Namensdifferenz.",
+    "what_monorepo_additionally_carries": "Studio-Frontend (React/Codemirror/Dockview/Tailwind/Vite), @hyperframes/aws-lambda (AWS-SDK, CDK-Peers, @sparticuz/chromium, ffmpeg-static), @hyperframes/gcp-cloud-run (Google-Cloud-SDKs), sdk-playground, volle puppeteer-Pakete, Dev-Tooling (tsup/tsx/vitest/typescript/lefthook/knip/fallow/commitlint), 22x @fontsource/* in packages/core-devDeps, onnxruntime-node (+nested tar@7.5.22), @google/genai u.a. (Cell B, portiert). Fuer die lokale npm-CLI-Render-Runtime nicht erforderlich, weil das Tarball die Workspace-Pakete bereits gebuendelt enthaelt (kein @hyperframes/* in dependencies).",
+    "portierte_belege": [
+      "docs/security/hyperframes/hf01-pin-audit-20261215/cell-b-sbom-cve.md (§1-§3: bun.lock 1106 Eintraege, 1021 unique, 1090/1090 extern mit sha512; §2 je Paket deps)",
+      "docs/security/hyperframes/hf01-pin-audit-20261215/cell-a-upstream-license.md (§6.1 Baumumfang Tag 13451 / Pin 13452 Eintraege)"
+    ]
+  },
+  "binaries_reference": {
+    "local_observed_in_this_environment": {
+      "node": {"version": "v22.23.5", "path": "/home/kaishinglo/.local/node/bin/node", "note": "UGC-Ziel >=22.23.4 <23; Upstream >=22.19.0 ohne Obergrenze. RuntimeVersion-Check im Tarball-Dist verlangt >=22.19 (undici 8)."},
+      "npm": {"version": "10.9.9"},
+      "ffmpeg": {"version": "7.1.5-0+deb13u1", "path": "/usr/bin/ffmpeg"},
+      "ffprobe": {"version": "7.1.5-0+deb13u1", "path": "/usr/bin/ffprobe"},
+      "chromium": {"version": "156.0.8078.79", "path": "/usr/bin/chromium"},
+      "arch": "x86_64",
+      "cpus": 2,
+      "memory": "6.4GiB",
+      "status": "Referenzwerte dieser Maschine, KEINE UGC-Garantie und keine Provisionierungsfreigabe."
+    },
+    "upstream_pins_at_tag": {
+      "dockerfile_render_path": "packages/cli/src/docker/Dockerfile.render (am Tag gelesen)",
+      "chrome_headless_shell": "158.0.8127.107 (via @puppeteer/browsers install, amd64; im Tarball-Dist chunk-5CD5ICZL.js gleicher Pin-String belegt)",
+      "ffmpeg": {
+        "build": "ffmpeg-n8.0.1-66-g27b8d1a017 (BtbN-GPL-Build)",
+        "release_base": "https://github.com/BtbN/FFmpeg-Builds/releases/download/autobuild-2026-02-28-12-59",
+        "sha256_amd64_tar_xz": "26d2ecd0cefba99f9d1ea92252a3a4f743a58df4c1c3cf9f8bbaaa40b1fca5b0",
+        "sha256_arm64_tar_xz": "d72cc324cb65dd92a9ffe699cc95ccbacfef4def8d3ad9fe2b5164a6a71b9595"
+      },
+      "docker_env": ["PUPPETEER_SKIP_CHROMIUM_DOWNLOAD=true", "PUPPETEER_EXECUTABLE_PATH=/usr/bin/chromium"],
+      "readme_requirement": "Node.js 22.19+ and FFmpeg (README am Tag, Z.129)"
+    },
+    "gaps_vs_local_system": "System-Chromium 156 != gepinnter chrome-headless-shell 158.0.8127.107; System-FFmpeg 7.1.5 (Debian) != BtbN-n8.0.1-Docker-Pin. Fuer den BeginFrame-Renderpfad ist der verifizierte Headless-Shell-Pin der belegte Sollzustand; System-Chromium ist hoechstens Screenshot-Fallback [Annahme aus Cell C]. Provisionierungsentscheidung (Docker-Pins vs validierte System-Binaries mit Versions-Evidence) gehoert zu G2/G3, nicht in G1 stillschweigend."
+  },
+  "runtime_env_vars_belegt": [
+    "HYPERFRAMES_BROWSER_PATH",
+    "PRODUCER_HEADLESS_SHELL_PATH",
+    "PUPPETEER_EXECUTABLE_PATH",
+    "HYPERFRAMES_FFMPEG_PATH",
+    "HYPERFRAMES_FFPROBE_PATH",
+    "HYPERFRAMES_CHROME_SANDBOX",
+    "HYPERFRAMES_NO_TELEMETRY (+ DO_NOT_TRACK)",
+    "HYPERFRAMES_NO_OPTIONAL_INSTALL",
+    "HYPERFRAMES_NO_UPDATE_CHECK",
+    "HYPERFRAMES_NO_AUTO_INSTALL"
+  ],
+  "runtime_env_vars_source": "Greps im entpackten Tarball-Dist (nur gelesen, nichts ausgefuehrt) + Cell C am Pin (chromeHostCeiling Env-Reihenfolge). Fuer G4/Free-only-Guard zu verdrahten, in G1 nur als Pin-Referenz festgehalten.",
+  "provisioning_instruction_for_later_cell": {
+    "executed_in_g1": false,
+    "steps": [
+      "1. Isoliertes Provisionierungsverzeichnis ausserhalb des UGC-Repo-Baums anlegen (kein npm install im UGC-Repo, kein global).",
+      "2. Tarball gegen sha256 7c80e1de... + integrity/shasum aus diesem Manifest verifizieren (Download nur von der gepinnten registry.npmjs.org-URL oben).",
+      "3. package.json mit exakt \"hyperframes\": \"0.10.46\" (kein ^) schreiben und docs/security/hyperframes/hyperframes-0.10.46.package-lock.audit.json (sha256 e73dd530...) als package-lock.json kopieren. Root-Name hf-audit im Audit-Lock gegen npm-ci-Sync pruefen; falls npm ci den Root-Namen ablehnt, ausschliesslich Root-Felder name/version anpassen, neue Lock-sha256 als Deviation protokollieren und alle resolved/integrity-Paare gegen Audit-Lock diffen (muessen identisch bleiben).",
+      "4. npm ci --ignore-scripts --no-audit --no-fund ausfuehren (hyperframes selbst hat keine Install-Scripts). Anschliessend esbuild-Binary-Smoke (nur Version ausgeben) als Provisionierungsnachweis: schlaegt er fehl, ausschliesslich esbuilds Postinstall freigeben und begruenden — kein pauschales Script-Allow.",
+      "5. Root-LICENSE (sha256 4259155f..., 10763 Bytes) gemirrored neben das Artefakt legen; Tarball enthaelt keine LICENSE-Datei.",
+      "6. Runtime-Guard-Env setzen: HYPERFRAMES_NO_TELEMETRY=1, DO_NOT_TRACK=1, HYPERFRAMES_NO_UPDATE_CHECK=1, HYPERFRAMES_NO_AUTO_INSTALL=1, HYPERFRAMES_NO_OPTIONAL_INSTALL=1; Browser/ffmpeg/ffprobe per HYPERFRAMES_BROWSER_PATH/PRODUCER_HEADLESS_SHELL_PATH/PUPPETEER_EXECUTABLE_PATH bzw. HYPERFRAMES_FFMPEG_PATH/HYPERFRAMES_FFPROBE_PATH auf die provisionierten, versionierten Binaries zeigen (kein browser-ensure-Download zur Laufzeit).",
+      "7. Evidence: Installationsbefehl, Exit-Code, Lock-sha256 nachher, Binary-Versionen und gemirrored LICENSE-sha256 ablegen. Kein floating Update."
+    ],
+    "forbidden": ["npm install hyperframes (ohne Version)", "npm install hyperframes@latest", "npx hyperframes", "git-Install von main/Tag ohne SHA", "Install im UGC-Repo oder global", "--ignore-scripts-Ausnahme fuer alle Pakete"]
+  },
+  "reproducibility_boundary": {
+    "belegt": "Tarball-Bytes sind ueber sha256/sha512/shasum fixierbar und wurden in G1 selbst nachgerechnet (alle drei Registry-Werte matchen die heruntergeladene Datei). Die transitive Closure ist ueber die integritaetsbelegten Lock-Eintraege (127/127 non-root mit integrity) fixierbar.",
+    "nicht_belegt": "Bit-identische Neuerzeugung des npm-Tarballs aus dem Git-Tag ist NICHT belegt und von G1 nicht behauptet: Das Tarball entsteht in GitHub Actions aus einem Release-Bundle (bun/tsup-Builds: build:fonts, tsup, build:runtime, build:copy mit Workspace-Bundling). Gleiche Quelle != garantiert gleiche Bytes; gepinnt wird das verhashte Release-Artefakt, nicht ein simulierter Rebuild."
+  },
+  "verdict": {
+    "cell": "G1",
+    "status": "VERIFIED_PASS",
+    "meaning": "Artefaktentscheidung + Pin-Koordinaten sind belegt und reproduzierbar festgeschrieben. Kein G1-interner Blocker.",
+    "does_not_claim": [
+      "G2 (CVE/OSV-Refresh der 127er-Closure, ws/tar-Triage im npm-Vokabular)",
+      "G3 (Dritt-Lizenzinventur, LICENSE-Mirroring, GSAP/Registry-Blocks, Binary-Herkunft)",
+      "G4 (Free-only-Guard/Telemetrie-Enforcement)",
+      "G6 (Hardware-Benchmark auf Zielgeraet)",
+      "Lauffaehigkeit/Render-Korrektheit (nichts wurde installiert oder ausgefuehrt)"
+    ]
+  }
+}
