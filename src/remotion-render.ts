@@ -5,15 +5,9 @@
  * queue. It does NOT replace FFmpeg/Phase-G/Agnes/ClipForge; it produces a
  * rendered media artifact that can later be registered into the media library.
  *
- * Safety: STOP/kill-switch before side effects, workspace-scoped paths, no
+ * Safety: STOP/kill-switch before and during side effects, workspace-scoped paths, no
  * arbitrary shell/JS execution from user input, validated payload, lease
  * fencing + heartbeat, idempotent job creation.
- */
-import { spawn } from 'node:child_process';
-import fs from 'node:fs';
- * Safety: STOP/kill-switch before and during side effects, workspace-scoped
- * paths, no arbitrary shell/JS execution from user input, validated payload,
- * lease fencing + heartbeat, idempotent job creation.
  */
 import { spawn, type ChildProcess } from 'node:child_process';
 import { createHash, randomUUID } from 'node:crypto';
@@ -131,8 +125,6 @@ interface RenderResult {
   durationSeconds?: number;
   error?: string;
   sha256?: string;
-  durationSeconds?: number;
-  error?: string;
   mediaSourceId?: string;
 }
 
@@ -191,16 +183,6 @@ function assertRequiredProps(payload: RemotionRenderPayload): void {
   }
 }
 
-export async function runRemotionRender(
-  workspaceId: string,
-  payload: RemotionRenderPayload,
-): Promise<RenderResult> {
-  assertStop('remotion_render.before_start');
-  assertRequiredProps(payload);
-  const root = projectRoot(payload);
-  const plan = buildRemotionRenderPlan(payload);
-  const outAbs = workspaceMediaPath(workspaceId, plan.outputPath);
-  fs.mkdirSync(path.dirname(outAbs), { recursive: true });
 async function assertLeaseValid(workspaceId: string, jobId: string, workerId: string, leaseId: string): Promise<boolean> {
   return withWorkspaceTransaction(workspaceId, async (tx: any) => {
     const rows: { id: string }[] = await tx.$queryRaw`
@@ -312,7 +294,6 @@ export async function runRemotionRender(
     cliBin,
     'render',
     payload.compositionId,
-    outAbs,
     // Root cause fix: inputProps must actually reach Remotion. Without
     // --props every composition renders its built-in placeholder text.
     tmpAbs,
@@ -333,14 +314,6 @@ export async function runRemotionRender(
     cliArgs.push(`--frames=${payload.frameRange.start}-${payload.frameRange.end}`);
   }
 
-  const r = await runProcess(process.execPath, cliArgs, { cwd: root, timeoutMs: payload.timeoutMs });
-  if (r.code !== 0) {
-    return { ok: false, error: `REMOTION_RENDER_FAILED:${r.code ?? 'null'}:${r.stderr.slice(-500)}` };
-  }
-  if (!fs.existsSync(outAbs)) return { ok: false, error: 'REMOTION_RENDER_NO_OUTPUT' };
-  const st = fs.statSync(outAbs);
-  const durationSeconds = await ffprobeDurationSeconds(outAbs);
-  return { ok: true, outputPath: outAbs, bytes: st.size, durationSeconds: durationSeconds ?? undefined };
   const r = await runMonitoredProcess(process.execPath, cliArgs, {
     cwd: root,
     timeoutMs: payload.timeoutMs,
@@ -454,15 +427,6 @@ export async function executeRemotionRenderJob(
   (timer as any).unref?.();
 
   try {
-    await writeAuditEvent({ workspaceId, userId: null, runId: null, type: 'remotion_render_started', actor: workerId, data: { jobId: job.id, compositionId: parsed.data.compositionId, profile: parsed.data.profile } }).catch(() => undefined);
-    const result = await runRemotionRender(workspaceId, parsed.data);
-    if (!result.ok) {
-      const updated = await failJob(job.id, { error: result.error ?? 'REMOTION_RENDER_FAILED', retryable: false }, lease);
-      await withWorkspaceTransaction(workspaceId, (tx: any) => writeAuditEvent({
-        workspaceId, userId: null, runId: null, type: 'remotion_render_failed', actor: workerId, data: { jobId: job.id, error: result.error ?? null }, tx,
-      })).catch(() => undefined);
-      return { outcome: updated?.status === 'RETRY_WAIT' ? 'retry' : 'failed', error: result.error };
-  try {
     await writeAuditEvent({ workspaceId, userId: null, runId: null, type: 'remotion_render_started', actor: workerId, data: { jobId: job.id, compositionId: parsed.data.compositionId, profile: parsed.data.profile } });
   } catch {
     // audit must not fake success; but start is best recorded before side effect
@@ -502,7 +466,6 @@ export async function executeRemotionRenderJob(
           outputPath: result.outputPath ?? null,
           bytes: result.bytes ?? null,
           durationSeconds: result.durationSeconds ?? null,
-          sha256: result.sha256 ?? null,
           durationSeconds: result.durationSeconds ?? null,
           mediaSourceId: result.mediaSourceId ?? null,
           releaseStatus: 'NOT_RELEASED',
@@ -512,7 +475,6 @@ export async function executeRemotionRenderJob(
       await completeJob(job.id, lease, tx);
       await writeAuditEvent({
         workspaceId, userId: null, runId: null, type: 'remotion_render_completed', actor: workerId,
-        data: { jobId: job.id, outputPath: result.outputPath ?? null, bytes: result.bytes ?? null, durationSeconds: result.durationSeconds ?? null },
         data: { jobId: job.id, outputPath: result.outputPath ?? null, bytes: result.bytes ?? null, sha256: result.sha256 ?? null, durationSeconds: result.durationSeconds ?? null, mediaSourceId: result.mediaSourceId ?? null },
         tx,
       });
@@ -528,13 +490,5 @@ export async function executeRemotionRenderJob(
     return { outcome: updated?.status === 'RETRY_WAIT' ? 'retry' : 'failed', error: message };
   } finally {
     clearInterval(timer);
-    try {
-      await withWorkspaceTransaction(workspaceId, (tx: any) => writeAuditEvent({
-        workspaceId, userId: null, runId: null, type: 'remotion_render_failed', actor: workerId, data: { jobId: job.id, error: message }, tx,
-      }));
-    } catch {
-      // preserve original error
-    }
-    return { outcome: updated?.status === 'RETRY_WAIT' ? 'retry' : 'failed', error: message };
   }
 }
