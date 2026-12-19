@@ -1,0 +1,23 @@
+{
+  "generatedAt": "2026-12-19",
+  "environment": {
+    "nodeModulesPresent": false,
+    "ramAvailable": "~901Mi",
+    "diskFree": "11G",
+    "dbTargetGuardRun": false
+  },
+  "checks": [
+    {"name":"git conflict markers scan","command":"grep -rlE '^(<<<<<<<|=======|>>>>>>>)' ...","exitCode":0,"result":"PASS (no markers)"},
+    {"name":"secret scan staged diff","command":"grep pattern on staged diff","exitCode":0,"result":"PASS (no matches)"},
+    {"name":"node --check role-matrix-browser-acceptance.mjs","command":"node --check scripts/role-matrix-browser-acceptance.mjs","exitCode":0,"result":"PASS"},
+    {"name":"node --check responsive-18x5-acceptance.mjs","command":"node --check scripts/responsive-18x5-acceptance.mjs","exitCode":0,"result":"PASS"},
+    {"name":"node --check owner-cockpit-visual-acceptance.mjs","command":"node --check scripts/owner-cockpit-visual-acceptance.mjs","exitCode":0,"result":"PASS"},
+    {"name":"node --check phase-g-frontend-acceptance.mjs","command":"node --check scripts/phase-g-frontend-acceptance.mjs","exitCode":0,"result":"PASS"}
+  ],
+  "notRun": [
+    {"name":"typecheck","reason":"node_modules not present in integration worktree; no dependency install authorized"},
+    {"name":"build","reason":"node_modules not present; RAM constrained"},
+    {"name":"vitest","reason":"node_modules not present"},
+    {"name":"prisma validate/migrate status","reason":"no DB migration/execution in SYNC-011; schema 3-way merge deferred"}
+  ]
+}
