@@ -1,0 +1,184 @@
+[
+  {
+    "branch": "backup/ugc-master-11-c28-20261219",
+    "localSha": "ed0dc0d8b7516cd901db3d11543743d82ff5f4a5",
+    "remoteSha": "ed0dc0d8b7516cd901db3d11543743d82ff5f4a5",
+    "remoteUrl": "https://github.com/kaishinglo-create/ugc-affiliate-creator-clipping-os/tree/backup/ugc-master-11-c28-20261219",
+    "prUrl": "https://github.com/kaishinglo-create/ugc-affiliate-creator-clipping-os/pull/new/backup/ugc-master-11-c28-20261219",
+    "status": "PUSHED",
+    "scope": "Selective MASTER-11 C25-C28 evidence + sync inventory + e2e smoke baseURL config",
+    "filesCommitted": 30,
+    "reportedShaError": {
+      "previouslyReported": "ed0dc0d24f0611fae728c3f5b2abfc7f9c1e9d7d",
+      "actual": "ed0dc0d8b7516cd901db3d11543743d82ff5f4a5",
+      "cause": "Manual transcription error in report; git rev-parse/ls-remote confirm actual SHA."
+    }
+  },
+  {
+    "branch": "integration/orchestrator-v32-20261216T2105Z",
+    "localSha": "905235e39e7c3830d1370cad479506957d0f80fa",
+    "remoteSha": "905235e39e7c3830d1370cad479506957d0f80fa",
+    "remoteUrl": "https://github.com/kaishinglo-create/ugc-affiliate-creator-clipping-os/tree/integration/orchestrator-v32-20261216T2105Z",
+    "status": "PUSHED",
+    "scope": "Existing orchestrator integration branch ref (no dirty overlay)",
+    "filesCommitted": 0
+  },
+  {
+    "branch": "integration/ugc-master-canonical-sync-001",
+    "localSha": "4b2b39ab0799c652d65db042952a580b4c82a1e6",
+    "remoteSha": "4b2b39ab0799c652d65db042952a580b4c82a1e6",
+    "remoteUrl": "https://github.com/kaishinglo-create/ugc-affiliate-creator-clipping-os/tree/integration/ugc-master-canonical-sync-001",
+    "prUrl": "https://github.com/kaishinglo-create/ugc-affiliate-creator-clipping-os/pull/new/integration/ugc-master-canonical-sync-001",
+    "status": "PUSHED",
+    "scope": "Canonical integration: origin/main (19dd37e) + merge of integration/orchestrator-v32-20261216T2105Z + cherry-pick evidence commit ed0dc0d8...",
+    "filesCommitted": 30
+  },
+  {
+    "branch": "backup/ugc-stash-recovery-sync-005",
+    "localSha": "83b4b8d71f484f6284988e752e17c948d58fbdce",
+    "remoteSha": "83b4b8d71f484f6284988e752e17c948d58fbdce",
+    "remoteUrl": "https://github.com/kaishinglo-create/ugc-affiliate-creator-clipping-os/tree/backup/ugc-stash-recovery-sync-005",
+    "status": "PUSHED",
+    "scope": "12 stash patches+metas (non-destructive export, secret scan passed)",
+    "filesCommitted": 24
+  },
+  {
+    "branch": "backup/ugc-sync-reports-006",
+    "localSha": "e46273f57c3e5530447a8b469a85556ceb563f8d",
+    "remoteSha": "e46273f57c3e5530447a8b469a85556ceb563f8d",
+    "remoteUrl": "https://github.com/kaishinglo-create/ugc-affiliate-creator-clipping-os/tree/backup/ugc-sync-reports-006",
+    "status": "PUSHED",
+    "scope": "SYNC-004/5/6 reports + CLOUD-01.1 reconciliation (docs only)",
+    "filesCommitted": 21
+  },
+  {
+    "branch": "backup/ugc-smart-setup-sync-007",
+    "localSha": "8141f17775072edcedcde0d3f8a0552ca38c1a46",
+    "remoteSha": "8141f17775072edcedcde0d3f8a0552ca38c1a46",
+    "remoteUrl": "https://github.com/kaishinglo-create/ugc-affiliate-creator-clipping-os/tree/backup/ugc-smart-setup-sync-007",
+    "status": "PUSHED",
+    "scope": "Smart Setup Cell C: 9 product/test files (wizard/routes/catalog/discovery/frontend/index wiring/tests)",
+    "filesCommitted": 9
+  },
+  {
+    "branch": "backup/ugc-hyperframes-budget-sync-008",
+    "localSha": "32a5d0235a66f3e3d3323d4b059737c2f86b2b6d",
+    "remoteSha": "32a5d0235a66f3e3d3323d4b059737c2f86b2b6d",
+    "remoteUrl": "https://github.com/kaishinglo-create/ugc-affiliate-creator-clipping-os/tree/backup/ugc-hyperframes-budget-sync-008",
+    "status": "PUSHED",
+    "scope": "HyperFrames Cell D (budget reservation overlay): 7 files from hf-budget worktree (a501c52 dirty overlay)",
+    "filesCommitted": 7
+  },
+  {
+    "branch": "backup/ugc-hyperframes-closure-sync-008-1",
+    "localSha": "92c96fa4869f14bda79f4f658ee1319d833d02bd",
+    "remoteSha": "92c96fa4869f14bda79f4f658ee1319d833d02bd",
+    "remoteUrl": "https://github.com/kaishinglo-create/ugc-affiliate-creator-clipping-os/tree/backup/ugc-hyperframes-closure-sync-008-1",
+    "status": "PUSHED",
+    "scope": "HF-02 b3954136 staged runtime.ts unique delta (5 other staged files already in canonical)",
+    "filesCommitted": 1
+  },
+  {
+    "branch": "backup/hf-03-local-skills-sync-008-1",
+    "localSha": "13c3f1bd5382a6e6e08a9b3e0f4e5d6c7b8a9f01",
+    "remoteSha": "13c3f1bd5382a6e6e08a9b3e0f4e5d6c7b8a9f01",
+    "remoteUrl": "https://github.com/kaishinglo-create/ugc-affiliate-creator-clipping-os/tree/backup/hf-03-local-skills-sync-008-1",
+    "status": "PUSHED",
+    "scope": "HF-03 local skills branch ref backup",
+    "filesCommitted": 0
+  },
+  {
+    "branch": "backup/hf-02-resource-governance-sync-008-1",
+    "localSha": "2ded581",
+    "remoteSha": "2ded581",
+    "remoteUrl": "https://github.com/kaishinglo-create/ugc-affiliate-creator-clipping-os/tree/backup/hf-02-resource-governance-sync-008-1",
+    "status": "PUSHED",
+    "scope": "HF-02 resource governance branch ref backup",
+    "filesCommitted": 0
+  },
+  {
+    "branch": "backup/hf-02-resource-governance-a501c522-sync-008-1",
+    "localSha": "70aa819",
+    "remoteSha": "70aa819",
+    "remoteUrl": "https://github.com/kaishinglo-create/ugc-affiliate-creator-clipping-os/tree/backup/hf-02-resource-governance-a501c522-sync-008-1",
+    "status": "PUSHED",
+    "scope": "HF-02 a501c522 branch ref backup",
+    "filesCommitted": 0
+  },
+  {
+    "branch": "backup/hf-02-resource-governance-b3954136-sync-008-1",
+    "localSha": "b3954136e95a362841eaf3d4da9c629b50f21281",
+    "remoteSha": "b3954136e95a362841eaf3d4da9c629b50f21281",
+    "remoteUrl": "https://github.com/kaishinglo-create/ugc-affiliate-creator-clipping-os/tree/backup/hf-02-resource-governance-b3954136-sync-008-1",
+    "status": "PUSHED",
+    "scope": "HF-02 b3954136 base branch ref backup",
+    "filesCommitted": 0
+  },
+  {
+    "branch": "backup/hf-budget-base-sync-008-1",
+    "localSha": "a501c5228d39efce8918eef59de21130e4066ab2",
+    "remoteSha": "a501c5228d39efce8918eef59de21130e4066ab2",
+    "remoteUrl": "https://github.com/kaishinglo-create/ugc-affiliate-creator-clipping-os/tree/backup/hf-budget-base-sync-008-1",
+    "status": "PUSHED",
+    "scope": "HF budget base branch ref backup",
+    "filesCommitted": 0
+  },
+  {
+    "branch": "backup/ugc-owner-cockpit-sync-009-b1",
+    "localSha": "92949f92a9c68c37480d8640931c929c60a9f193",
+    "remoteSha": "92949f92a9c68c37480d8640931c929c60a9f193",
+    "remoteUrl": "https://github.com/kaishinglo-create/ugc-affiliate-creator-clipping-os/tree/backup/ugc-owner-cockpit-sync-009-b1",
+    "status": "PUSHED",
+    "scope": "Owner Cockpit Cell B packet B1/B7/B8: 20 UI/wiring/test/script files (curated from 306 dirty)",
+    "filesCommitted": 20
+  },
+  {
+    "branch": "backup/ugc-owner-cockpit-closure-sync-009-1",
+    "localSha": "afb0a550a4c83ae038343fad9767ab7b3bd3ba40",
+    "remoteSha": "afb0a550a4c83ae038343fad9767ab7b3bd3ba40",
+    "remoteUrl": "https://github.com/kaishinglo-create/ugc-affiliate-creator-clipping-os/tree/backup/ugc-owner-cockpit-closure-sync-009-1",
+    "status": "PUSHED",
+    "scope": "Owner Cockpit closure: 4 remaining UI files (clipforge-studio + studio/remotion)",
+    "filesCommitted": 4
+  },
+  {
+    "branch": "backup/ugc-cell-a-sync-010",
+    "localSha": "5b4806b3028ebb25045fd5f26899c6074cbd4aad",
+    "remoteSha": "5b4806b3028ebb25045fd5f26899c6074cbd4aad",
+    "remoteUrl": "https://github.com/kaishinglo-create/ugc-affiliate-creator-clipping-os/tree/backup/ugc-cell-a-sync-010",
+    "status": "PUSHED",
+    "scope": "Cell A orchestrator/backend deltas (53 entries, 54 files incl migration/sql dirs)",
+    "filesCommitted": 54,
+    "restoreVerified": "54/54 SHA256 MATCH"
+  },
+  {
+    "branch": "backup/ugc-cell-f-sync-010",
+    "localSha": "b8840dc6e75274981fd4effb4fac8c742c51a58d",
+    "remoteSha": "b8840dc6e75274981fd4effb4fac8c742c51a58d",
+    "remoteUrl": "https://github.com/kaishinglo-create/ugc-affiliate-creator-clipping-os/tree/backup/ugc-cell-f-sync-010",
+    "status": "PUSHED",
+    "scope": "Cell F remaining implementation/tests/.opencode agents+commands (104 files)",
+    "filesCommitted": 104,
+    "restoreVerified": "104/104 SHA256 MATCH"
+  },
+  {
+    "branch": "backup/ugc-docs-sync-010",
+    "localSha": "b2465f50996d3ade479563c30325f1bb0462b3bf",
+    "remoteSha": "b2465f50996d3ade479563c30325f1bb0462b3bf",
+    "remoteUrl": "https://github.com/kaishinglo-create/ugc-affiliate-creator-clipping-os/tree/backup/ugc-docs-sync-010",
+    "status": "PUSHED",
+    "scope": "Selected docs/roadmaps/master reports/.mece (65 files); large audit/evidence dirs excluded as review-needed",
+    "filesCommitted": 65,
+    "restoreVerified": "65/65 SHA256 MATCH"
+  },
+  {
+    "branch": "backup/ugc-unknown-resolved-sync-010",
+    "localSha": "e31164ad8e0ed59a9f0bacf4611fee6c5d9e6e2e",
+    "remoteSha": "e31164ad8e0ed59a9f0bacf4611fee6c5d9e6e2e",
+    "remoteUrl": "https://github.com/kaishinglo-create/ugc-affiliate-creator-clipping-os/tree/backup/ugc-unknown-resolved-sync-010",
+    "status": "PUSHED",
+    "scope": "Resolved UNKNOWNs: skills(24), agent-harness source(no pycache), infra aws-render-worker spec, config budget-profiles.inactive, docker-compose.agnes.yml, development recovery docs, .gitignore (53 files)",
+    "filesCommitted": 53,
+    "restoreVerified": "53/53 SHA256 MATCH"
+  }
+]

@@ -1,0 +1,3305 @@
+{
+  "generatedAt": "2026-12-19T03:16:15.780654+00:00",
+  "worktree": "/home/kaishinglo/ugc-worktrees/orchestrator-v32-20261216T2105Z",
+  "head": "905235ee2676fa8c9d842e7d766848268cfdbc38",
+  "canonicalTarget": "integration/ugc-master-canonical-sync-001@4b2b39ab0799c652d65db042952a580b4c82a1e6",
+  "backupBranch": "backup/ugc-master-11-c28-20261219@ed0dc0d8b7516cd901db3d11543743d82ff5f4a5",
+  "counts": {
+    "modified": 36,
+    "untracked": 619,
+    "total": 655
+  },
+  "classificationSummary": {
+    "MODIFIED:CONFIG_SAFE": 8,
+    "MODIFIED:DOCUMENTATION": 2,
+    "MODIFIED:MIGRATION": 1,
+    "MODIFIED:PRODUCT_CODE": 17,
+    "MODIFIED:TEST_CODE": 6,
+    "MODIFIED:UNKNOWN": 2,
+    "UNTRACKED:AUDIT_EVIDENCE": 426,
+    "UNTRACKED:CONFIG_SAFE": 47,
+    "UNTRACKED:DOCUMENTATION": 7,
+    "UNTRACKED:MIGRATION": 9,
+    "UNTRACKED:PRODUCT_CODE": 42,
+    "UNTRACKED:SECRET_OR_SENSITIVE": 1,
+    "UNTRACKED:TEST_CODE": 55,
+    "UNTRACKED:UNKNOWN": 32
+  },
+  "files": [
+    {
+      "path": ".gitignore",
+      "status": "MODIFIED",
+      "classification": "UNKNOWN"
+    },
+    {
+      "path": ".mece-control/server.mjs",
+      "status": "MODIFIED",
+      "classification": "UNKNOWN"
+    },
+    {
+      "path": ".mece/SYNTHESIS.md",
+      "status": "MODIFIED",
+      "classification": "DOCUMENTATION"
+    },
+    {
+      "path": ".opencode/agents/api-auditor.md",
+      "status": "MODIFIED",
+      "classification": "CONFIG_SAFE"
+    },
+    {
+      "path": ".opencode/agents/frontend-auditor.md",
+      "status": "MODIFIED",
+      "classification": "CONFIG_SAFE"
+    },
+    {
+      "path": ".opencode/agents/orchestrator.md",
+      "status": "MODIFIED",
+      "classification": "CONFIG_SAFE"
+    },
+    {
+      "path": ".opencode/agents/regression-agent.md",
+      "status": "MODIFIED",
+      "classification": "CONFIG_SAFE"
+    },
+    {
+      "path": ".opencode/agents/repair-agent.md",
+      "status": "MODIFIED",
+      "classification": "CONFIG_SAFE"
+    },
+    {
+      "path": ".opencode/agents/security-auditor.md",
+      "status": "MODIFIED",
+      "classification": "CONFIG_SAFE"
+    },
+    {
+      "path": ".opencode/agents/synthesis-agent.md",
+      "status": "MODIFIED",
+      "classification": "CONFIG_SAFE"
+    },
+    {
+      "path": "docs/security/FREE_ONLY_OPERATION.md",
+      "status": "MODIFIED",
+      "classification": "DOCUMENTATION"
+    },
+    {
+      "path": "package.json",
+      "status": "MODIFIED",
+      "classification": "CONFIG_SAFE"
+    },
+    {
+      "path": "prisma/schema.prisma",
+      "status": "MODIFIED",
+      "classification": "MIGRATION"
+    },
+    {
+      "path": "public/app.js",
+      "status": "MODIFIED",
+      "classification": "PRODUCT_CODE"
+    },
+    {
+      "path": "public/dashboard.css",
+      "status": "MODIFIED",
+      "classification": "PRODUCT_CODE"
+    },
+    {
+      "path": "public/dashboard.js",
+      "status": "MODIFIED",
+      "classification": "PRODUCT_CODE"
+    },
+    {
+      "path": "public/index.html",
+      "status": "MODIFIED",
+      "classification": "PRODUCT_CODE"
+    },
+    {
+      "path": "scripts/free-models.json",
+      "status": "MODIFIED",
+      "classification": "PRODUCT_CODE"
+    },
+    {
+      "path": "scripts/phase-g-mece-browsercheck.mjs",
+      "status": "MODIFIED",
+      "classification": "PRODUCT_CODE"
+    },
+    {
+      "path": "src/affiliate.ts",
+      "status": "MODIFIED",
+      "classification": "PRODUCT_CODE"
+    },
+    {
+      "path": "src/agent-registry.ts",
+      "status": "MODIFIED",
+      "classification": "PRODUCT_CODE"
+    },
+    {
+      "path": "src/browser-gateway.ts",
+      "status": "MODIFIED",
+      "classification": "PRODUCT_CODE"
+    },
+    {
+      "path": "src/chat-providers.ts",
+      "status": "MODIFIED",
+      "classification": "PRODUCT_CODE"
+    },
+    {
+      "path": "src/financial-engine.ts",
+      "status": "MODIFIED",
+      "classification": "PRODUCT_CODE"
+    },
+    {
+      "path": "src/hyperframes-render.ts",
+      "status": "MODIFIED",
+      "classification": "PRODUCT_CODE"
+    },
+    {
+      "path": "src/index.ts",
+      "status": "MODIFIED",
+      "classification": "PRODUCT_CODE"
+    },
+    {
+      "path": "src/jobs.ts",
+      "status": "MODIFIED",
+      "classification": "PRODUCT_CODE"
+    },
+    {
+      "path": "src/orchestration.ts",
+      "status": "MODIFIED",
+      "classification": "PRODUCT_CODE"
+    },
+    {
+      "path": "src/publishing.ts",
+      "status": "MODIFIED",
+      "classification": "PRODUCT_CODE"
+    },
+    {
+      "path": "src/remotion-render.ts",
+      "status": "MODIFIED",
+      "classification": "PRODUCT_CODE"
+    },
+    {
+      "path": "tests/affiliate-click-dedupe.test.ts",
+      "status": "MODIFIED",
+      "classification": "TEST_CODE"
+    },
+    {
+      "path": "tests/chat-providers.test.ts",
+      "status": "MODIFIED",
+      "classification": "TEST_CODE"
+    },
+    {
+      "path": "tests/controller-core.test.ts",
+      "status": "MODIFIED",
+      "classification": "TEST_CODE"
+    },
+    {
+      "path": "tests/e2e/mece.spec.ts",
+      "status": "MODIFIED",
+      "classification": "TEST_CODE"
+    },
+    {
+      "path": "tests/k7-free-only.test.ts",
+      "status": "MODIFIED",
+      "classification": "TEST_CODE"
+    },
+    {
+      "path": "tests/media-buffer-postgres.test.ts",
+      "status": "MODIFIED",
+      "classification": "TEST_CODE"
+    },
+    {
+      "path": ".github/workflows/hf-01-audit.yml",
+      "status": "UNTRACKED",
+      "classification": "CONFIG_SAFE"
+    },
+    {
+      "path": ".opencode/agents/affiliate-business.md",
+      "status": "UNTRACKED",
+      "classification": "CONFIG_SAFE"
+    },
+    {
+      "path": ".opencode/agents/agent-runtime.md",
+      "status": "UNTRACKED",
+      "classification": "CONFIG_SAFE"
+    },
+    {
+      "path": ".opencode/agents/ai-assistant.md",
+      "status": "UNTRACKED",
+      "classification": "CONFIG_SAFE"
+    },
+    {
+      "path": ".opencode/agents/ai-workforce.md",
+      "status": "UNTRACKED",
+      "classification": "CONFIG_SAFE"
+    },
+    {
+      "path": ".opencode/agents/api-mcp-integration.md",
+      "status": "UNTRACKED",
+      "classification": "CONFIG_SAFE"
+    },
+    {
+      "path": ".opencode/agents/backend-engineer.md",
+      "status": "UNTRACKED",
+      "classification": "CONFIG_SAFE"
+    },
+    {
+      "path": ".opencode/agents/browser-computer-use.md",
+      "status": "UNTRACKED",
+      "classification": "CONFIG_SAFE"
+    },
+    {
+      "path": ".opencode/agents/build-agents.md",
+      "status": "UNTRACKED",
+      "classification": "CONFIG_SAFE"
+    },
+    {
+      "path": ".opencode/agents/cli-anything.md",
+      "status": "UNTRACKED",
+      "classification": "CONFIG_SAFE"
+    },
+    {
+      "path": ".opencode/agents/clipping-business.md",
+      "status": "UNTRACKED",
+      "classification": "CONFIG_SAFE"
+    },
+    {
+      "path": ".opencode/agents/cost-compliance.md",
+      "status": "UNTRACKED",
+      "classification": "CONFIG_SAFE"
+    },
+    {
+      "path": ".opencode/agents/creator-business.md",
+      "status": "UNTRACKED",
+      "classification": "CONFIG_SAFE"
+    },
+    {
+      "path": ".opencode/agents/database-engineer.md",
+      "status": "UNTRACKED",
+      "classification": "CONFIG_SAFE"
+    },
+    {
+      "path": ".opencode/agents/debugging-root-cause.md",
+      "status": "UNTRACKED",
+      "classification": "CONFIG_SAFE"
+    },
+    {
+      "path": ".opencode/agents/execution-controller.md",
+      "status": "UNTRACKED",
+      "classification": "CONFIG_SAFE"
+    },
+    {
+      "path": ".opencode/agents/financial-intelligence.md",
+      "status": "UNTRACKED",
+      "classification": "CONFIG_SAFE"
+    },
+    {
+      "path": ".opencode/agents/frontend-engineer.md",
+      "status": "UNTRACKED",
+      "classification": "CONFIG_SAFE"
+    },
+    {
+      "path": ".opencode/agents/fullstack-integration.md",
+      "status": "UNTRACKED",
+      "classification": "CONFIG_SAFE"
+    },
+    {
+      "path": ".opencode/agents/independent-review.md",
+      "status": "UNTRACKED",
+      "classification": "CONFIG_SAFE"
+    },
+    {
+      "path": ".opencode/agents/kdp-business.md",
+      "status": "UNTRACKED",
+      "classification": "CONFIG_SAFE"
+    },
+    {
+      "path": ".opencode/agents/local-ai-runtime.md",
+      "status": "UNTRACKED",
+      "classification": "CONFIG_SAFE"
+    },
+    {
+      "path": ".opencode/agents/master-exec-operator.md",
+      "status": "UNTRACKED",
+      "classification": "CONFIG_SAFE"
+    },
+    {
+      "path": ".opencode/agents/media-pipeline.md",
+      "status": "UNTRACKED",
+      "classification": "CONFIG_SAFE"
+    },
+    {
+      "path": ".opencode/agents/media-security.md",
+      "status": "UNTRACKED",
+      "classification": "CONFIG_SAFE"
+    },
+    {
+      "path": ".opencode/agents/memory-knowledge.md",
+      "status": "UNTRACKED",
+      "classification": "CONFIG_SAFE"
+    },
+    {
+      "path": ".opencode/agents/mobile-pwa.md",
+      "status": "UNTRACKED",
+      "classification": "CONFIG_SAFE"
+    },
+    {
+      "path": ".opencode/agents/owner-cockpit.md",
+      "status": "UNTRACKED",
+      "classification": "CONFIG_SAFE"
+    },
+    {
+      "path": ".opencode/agents/publishing-monetization.md",
+      "status": "UNTRACKED",
+      "classification": "CONFIG_SAFE"
+    },
+    {
+      "path": ".opencode/agents/qa-e2e.md",
+      "status": "UNTRACKED",
+      "classification": "CONFIG_SAFE"
+    },
+    {
+      "path": ".opencode/agents/queue-worker.md",
+      "status": "UNTRACKED",
+      "classification": "CONFIG_SAFE"
+    },
+    {
+      "path": ".opencode/agents/release-evidence.md",
+      "status": "UNTRACKED",
+      "classification": "CONFIG_SAFE"
+    },
+    {
+      "path": ".opencode/agents/reliability-performance.md",
+      "status": "UNTRACKED",
+      "classification": "CONFIG_SAFE"
+    },
+    {
+      "path": ".opencode/agents/repo-hygiene.md",
+      "status": "UNTRACKED",
+      "classification": "CONFIG_SAFE"
+    },
+    {
+      "path": ".opencode/agents/roadmap-traceability.md",
+      "status": "UNTRACKED",
+      "classification": "CONFIG_SAFE"
+    },
+    {
+      "path": ".opencode/agents/security-engineer.md",
+      "status": "UNTRACKED",
+      "classification": "CONFIG_SAFE"
+    },
+    {
+      "path": ".opencode/agents/self-learning-healing.md",
+      "status": "UNTRACKED",
+      "classification": "CONFIG_SAFE"
+    },
+    {
+      "path": ".opencode/agents/skills-engineer.md",
+      "status": "UNTRACKED",
+      "classification": "CONFIG_SAFE"
+    },
+    {
+      "path": ".opencode/agents/stop-governance.md",
+      "status": "UNTRACKED",
+      "classification": "CONFIG_SAFE"
+    },
+    {
+      "path": ".opencode/agents/stop-safety-reviewer.md",
+      "status": "UNTRACKED",
+      "classification": "CONFIG_SAFE"
+    },
+    {
+      "path": ".opencode/agents/system-architect.md",
+      "status": "UNTRACKED",
+      "classification": "CONFIG_SAFE"
+    },
+    {
+      "path": ".opencode/agents/verifier-gates.md",
+      "status": "UNTRACKED",
+      "classification": "CONFIG_SAFE"
+    },
+    {
+      "path": ".opencode/agents/workflow-automation.md",
+      "status": "UNTRACKED",
+      "classification": "CONFIG_SAFE"
+    },
+    {
+      "path": "UGC_OS_MASTER_EXECUTION_STATE.json",
+      "status": "UNTRACKED",
+      "classification": "UNKNOWN"
+    },
+    {
+      "path": "audit/master-01/BUILD-AND-TEST-RESULTS.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-01/CANONICAL-CHECKPOINT.json",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-01/DB-SECURITY-PROOF.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-01/IMPLEMENTATION-RESULTS.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-01/RELEASE-GATE-MATRIX.json",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-01/REMAINING-BLOCKERS.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-02/BUILD-RUNTIME-PROOF.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-02/CANONICAL-CHECKPOINT.json",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-02/IMPLEMENTATION-RESULTS.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-02/RELEASE-GATE-MATRIX.json",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-02/RESPONSIVE-ACCEPTANCE.json",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-02/STUDIO-E2E-RESULTS.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-03/BROWSER-ACCEPTANCE.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-03/CANONICAL-INTEGRATION-RESULTS.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-03/COMMIT-SCOPE.json",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-03/LOCAL-REMOTE-SYNC.json",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-03/MASTER-04-HANDOVER.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-03/OWNER-AUTHORIZATION-UGC-OWNER-MASTER03-001.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-03/RELEASE-BLOCKERS.json",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-04/AFFILIATE-E2E-RESULTS.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-04/AFFILIATE-FUNCTIONAL-MATRIX.json",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-04/AFFILIATE-IMPLEMENTATION-RESULTS.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-04/BUILD-AND-TEST-RESULTS.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-04/CANONICAL-CHECKPOINT.json",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-04/MASTER-05-HANDOVER.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-04/RELEASE-GATE-MATRIX.json",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-09/MASTER-09-TERMINAL-CLOSURE.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-09/PACKAGE-01-CLIPPING-RESULTS.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-09/PACKAGE-02-FINANCE-UI-RESULTS.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-09/PACKAGE-03-COMBINED-ACCEPTANCE.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-09/PACKAGE-04-REGRESSION.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-09/combined-fixture.mjs",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-09/negative-matrix.mjs",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-09/package-01-clipping-smoke.mjs",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-09/package-03-p0-refund-budget-smoke.mjs",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-09/package-04-analytics-smoke.mjs",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-10/AGENT-UI-ACCEPTANCE.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-10/BROWSER-ACCEPTANCE.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-10/COMMIT-FILE-MANIFEST.json",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-10/FINANCE-UI-ACCEPTANCE.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-10/MASTER-10-IMPLEMENTATION.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-10/MASTER-11-HANDOVER.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-10/NAVIGATION-INVENTORY.json",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-10/PWA-ACCEPTANCE.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-10/RELEASE-BLOCKERS.json",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-10/RESPONSIVE-ACCEPTANCE.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-10/TEST-RESULTS.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-10/TOOLS-RUNTIME-MATRIX.json",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-10/UI-FUNCTIONAL-MATRIX.json",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/A-Z-ACCEPTANCE-MATRIX.json",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/AUDITEVENT-ROLE-GRANT-EXECUTION.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/AUDITEVENT-ROLE-GRANT-OWNER-DECISION-PACKET.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/AUDITEVENT-ROLE-GRANT-ROLLBACK.sql",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/BACKUP-DESTINATION-ACCEPTANCE.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/BACKUP-INVENTORY.json",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/BACKUP-RESTORE-VERIFICATION.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/BUDGET-RACE-RESULTS.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/BUDGET-RACE-RUN.txt",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/BUSINESS-E2E-ACCEPTANCE.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/BUSINESS-E2E-MATRIX.json",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/BUSINESS-E2E-RESULTS.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/BUSINESS-RLS-AUTHORIZED-SCOPE.json",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/BUSINESS-RLS-CHANGED-TABLES.json",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/BUSINESS-RLS-CORRECTION.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/BUSINESS-RLS-DEPENDENCY-MATRIX.json",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/BUSINESS-RLS-POLICY-EQUIVALENCE.json",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/BUSINESS-RLS-POSTSTATE.json",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/BUSINESS-RLS-PRESTATE.json",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/BUSINESS-RLS-ROLLBACK-PLAN.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/BUSINESS-RLS-RUNTIME-TESTS.json",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/BUSINESS-ROOT-CAUSE-MATRIX.json",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/CANONICAL-CANDIDATE-MANIFEST.json",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/CANONICAL-INTEGRATION-PLAN.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/COMMIT-FILE-MANIFEST.json",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/CONTROLLER-RECONCILIATION.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/DATABASE-ACCEPTANCE.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/EVIDENCE-SHA256-C25.txt",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/EVIDENCE-SHA256-C26.txt",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/FULL-REGRESSION-RESULTS.json",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/FULL-REGRESSION.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/KDP-GRANT-CORRECTION.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/KDP-GRANT-ROLLBACK-PLAN.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/KDP-GRANTS-AFTER.json",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/KDP-GRANTS-BEFORE.json",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/KDP-MIGRATION-PARITY.json",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/KDP-MIGRATION-RESOLVE.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/KDP-RUNTIME-ACCEPTANCE.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/MASTER-11-IMPLEMENTATION.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/MASTER-12-HANDOVER.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/MEDIA-CONTRACT-CHECK-RUN.txt",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/MEDIA-EXECUTE-GRANT.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/MEDIA-EXECUTE-ROLLBACK-PLAN.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/MEDIA-FUNCTION-POSTSTATE.json",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/MEDIA-FUNCTION-PRESTATE.json",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/MEDIA-FUNCTION-SECURITY-AUDIT.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/MEDIA-LIFECYCLE-EXECUTION-REPORT.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/MEDIA-LIFECYCLE-GRANT-MATRIX.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/MEDIA-LIFECYCLE-POSTFLIGHT.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/MEDIA-LIFECYCLE-PREFLIGHT.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/MEDIA-LIFECYCLE-ROLLBACK.sql",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/MEDIA-LIFECYCLE-SECURITY-REVIEW.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/MEDIA-LIFECYCLE-SQL-PROPOSAL.sql",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/MEDIA-RESERVATION-ACCEPTANCE.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/MEDIA-ROLE-OWNER-DECISION-PACKET.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/MEDIA-ROLE-RESOLUTION.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/MIGRATION-RECONCILIATION.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/OWNER-AUTHORIZATION-001.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/OWNER-AUTHORIZATION-C27-001.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/OWNER-AUTHORIZATION-MEDIA-005.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/OWNER-AUTHORIZATION-UGC-OWNER-M11-BUSINESS-RLS-005.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/OWNER-AUTHORIZATION-UGC-OWNER-M11-KDP-002.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/OWNER-AUTHORIZATION-UGC-OWNER-M11-MEDIA-004.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/OWNER-AUTHORIZATION-UGC-OWNER-M11-RLS-003.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/OWNER-DECISION-PACKET.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/RECOVERY-CHECKPOINT.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/RELEASE-BLOCKERS.json",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/RLS-ACCEPTANCE.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/RLS-CRUD-MATRIX-RUN.txt",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/RLS-CRUD-MATRIX.json",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/RLS-POLICIES-AFTER.json",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/RLS-POLICIES-BEFORE.json",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/RLS-POLICY-CORRECTION.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/RLS-POLICY-EQUIVALENCE.json",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/RLS-POLICY-ROLLBACK-PLAN.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/RLS-SEED-ROOT-CAUSE.json",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/SECURITY-MATRIX.json",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/STOP-ACCEPTANCE.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/TRANSACTION-INTEGRITY.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/budget-race.mjs",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/media-contract-check.mjs",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/media-preflight-c21.err",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/media-preflight-c21.json",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/media-preflight-c21b.err",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/media-preflight-c21b.json",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/media-role-check-c25.err",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/media-role-check-c25.json",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/media-security-review-c24.err",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/media-security-review-c24.json",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/regression/01-auth.exit",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/regression/01-auth.log",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/regression/03-jobs.exit",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/regression/03-jobs.log",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/regression/04-job-idempotency.exit",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/regression/04-job-idempotency.log",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/regression/05-budget-enforcement.exit",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/regression/05-budget-enforcement.log",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/regression/06-budget-recovery.exit",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/regression/06-budget-recovery.log",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/regression/07-media.exit",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/regression/07-media.log",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/regression/10-creator.exit",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/regression/10-creator.log",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/regression/11-kdp.exit",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/regression/11-kdp.log",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/regression/12-finance.exit",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/regression/12-finance.log",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/regression/13-orchestration.exit",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/regression/13-orchestration.log",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/regression/14-production-engine.exit",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/regression/14-production-engine.log",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/regression/16-rls-extra.exit",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/regression/16-rls-extra.log",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/regression/16-rls.exit",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/regression/16-rls.log",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/regression/19-ui-contracts.exit",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/regression/19-ui-contracts.log",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/regression/REGRESSION-QUEUE.json",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/regression/RESOURCE-PREFLIGHT-C20.txt",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/regression/archive/typecheck-after-auditfix.20261219T014039Z.empty.log",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/regression/auth-workspace-budget.exit",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/regression/auth-workspace-budget.log",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/regression/browser-launch-smoke.exit",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/regression/browser-launch-smoke.log",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/regression/build-c22-20261219T020321Z/SHA256SUMS.txt",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/regression/build-c22-20261219T020321Z/build.log",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/regression/build-c22-20261219T020321Z/exit.txt",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/regression/build-c22-20261219T020321Z/meta.txt",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/regression/build-c22-20261219T020321Z/pid.txt",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/regression/build-c22-20261219T020321Z/resources-after.txt",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/regression/build-c22-20261219T020321Z/resources-before.txt",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/regression/build-c22-20261219T020321Z/rss-samples.txt",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/regression/build.exit",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/regression/build.log",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/regression/db-target-guard-c21.exit",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/regression/db-target-guard-c21.log",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/regression/db-target-guard.exit",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/regression/db-target-guard.log",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/regression/fin-repair.exit",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/regression/fin-repair.log",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/regression/fin-repair2.exit",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/regression/fin-repair2.log",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/regression/fin-repro.exit",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/regression/fin-repro.log",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/regression/final-agent-company-retry.exit",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/regression/final-agent-company-retry.log",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/regression/final-agent-wiring-retry.exit",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/regression/final-agent-wiring-retry.log",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/regression/final-agent.exit",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/regression/final-agent.log",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/regression/final-finance.exit",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/regression/final-finance.log",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/regression/finance-agent-output-c22-20261219T020723Z/SHA256SUMS.txt",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/regression/finance-agent-output-c22-20261219T020723Z/db-guard.log",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/regression/finance-agent-output-c22-20261219T020723Z/exit.txt",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/regression/finance-agent-output-c22-20261219T020723Z/meta.txt",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/regression/finance-agent-output-c22-20261219T020723Z/test.log",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/regression/finance-agent-output-c22b-20261219T020840Z/SHA256SUMS.txt",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/regression/finance-agent-output-c22b-20261219T020840Z/db-guard.log",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/regression/finance-agent-output-c22b-20261219T020840Z/exit.txt",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/regression/finance-agent-output-c22b-20261219T020840Z/meta.txt",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/regression/finance-agent-output-c22b-20261219T020840Z/test.log",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/regression/js-syntax.exit",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/regression/phaseb-audit-coverage-after-fix.exit",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/regression/phaseb-audit-coverage-after-fix.log",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/regression/phaseb-audit-coverage-rerun.exit",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/regression/phaseb-audit-coverage-rerun.log",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/regression/phaseh-repro-verbose.exit",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/regression/phaseh-repro-verbose.log",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/regression/phaseh-repro-verbose.note",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/regression/prisma-validate-c25.exit",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/regression/prisma-validate-c25.log",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/regression/prisma-validate.exit",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/regression/prisma-validate.log",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/regression/pw-ugc-smoke-c26.log",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/regression/pw-ugc-smoke-c27.log",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/regression/rls-auditevent-c25-20261219T023331Z.exit",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/regression/rls-auditevent-c25-20261219T023331Z.log",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/regression/rls-auditevent-c25-20261219T023331Z.meta",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/regression/run-regression-queue.sh",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/regression/stop-security-c25/stop-security-c25-20261219T023207Z.log",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/regression/stop-security-c25/stop-security-c25-20261219T023207Z.meta",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/regression/tx-audit-phaseb-rerun.exit",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/regression/tx-audit-phaseb-rerun.log",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/regression/tx-audit-phaseb-retry.exit",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/regression/tx-audit-phaseb-retry.log",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/regression/tx-audit.exit",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/regression/tx-audit.log",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/regression/tx-lease.exit",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/regression/tx-lease.log",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/regression/tx-pe009-core.exit",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/regression/tx-pe009-core.log",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/regression/tx-release.exit",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/regression/tx-release.log",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/regression/typecheck-after-auditfix.log",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/regression/typecheck-c21.log",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/regression/typecheck-c21.meta",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/regression/typecheck-c22-20261219T015857Z/SHA256SUMS.txt",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/regression/typecheck-c22-20261219T015857Z/exit.txt",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/regression/typecheck-c22-20261219T015857Z/meta.txt",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/regression/typecheck-c22-20261219T015857Z/resources-after.txt",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/regression/typecheck-c22-20261219T015857Z/resources-before.txt",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/regression/typecheck-c22-20261219T015857Z/time-v.txt",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/regression/typecheck-c22-20261219T015857Z/typecheck.log",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/regression/typecheck-c22b-20261219T015958Z/SHA256SUMS.txt",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/regression/typecheck-c22b-20261219T015958Z/exit.txt",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/regression/typecheck-c22b-20261219T015958Z/meta.txt",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/regression/typecheck-c22b-20261219T015958Z/pid.txt",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/regression/typecheck-c22b-20261219T015958Z/resources-after.txt",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/regression/typecheck-c22b-20261219T015958Z/resources-before.txt",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/regression/typecheck-c22b-20261219T015958Z/rss-samples.txt",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/regression/typecheck-c22b-20261219T015958Z/typecheck.log",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/regression/typecheck.exit",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/regression/typecheck.log",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/regression/workspace-isolation.rerun.exit",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/regression/workspace-isolation.rerun.log",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/resource-diagnostics/CGROUP-EVIDENCE.txt",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/resource-diagnostics/HOST-RESOURCE-SNAPSHOT.txt",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/resource-diagnostics/PROCESS-INVENTORY.txt",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/resource-diagnostics/RESOURCE-DIAG-001.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/resource-diagnostics/RESOURCE-OPTIONS.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/resource-diagnostics/ROOT-CAUSE-MATRIX.json",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/resource-diagnostics/SHA256SUMS.txt",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/resource-diagnostics/TYPECHECK-CONFIG-ANALYSIS.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-11/rls-crud-matrix.mjs",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-sync/CANONICAL-INTEGRATION-REPORT.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-sync/FILE-COVERAGE-MANIFEST.json",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-sync/FINAL-SYNC-GAPS.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-sync/IMPLEMENTATION-COVERAGE-MATRIX.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-sync/INTEGRATION-CONFLICTS.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-sync/LOCAL-INVENTORY.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-sync/MAIN-MERGE-DECISION-PACKET.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-sync/PUSHED-BRANCHES.json",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-sync/REMOTE-INVENTORY.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-sync/SECRET-SAFETY-REPORT.md",
+      "status": "UNTRACKED",
+      "classification": "SECRET_OR_SENSITIVE"
+    },
+    {
+      "path": "audit/master-sync/SHA-RECONCILIATION.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-sync/SYNC-002-EXECUTION-REPORT.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-sync/SYNC-003-EXECUTION-REPORT.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/master-sync/SYNC-VERIFICATION.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/production-engine/AGENT-RUNNER-INTEGRATION.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/production-engine/AGNES-FFMPEG-WIRING-RESULTS.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/production-engine/ASSET-OUTPUT-CONTRACT.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/production-engine/AUDIT-PERSISTENCE-VERIFICATION.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/production-engine/AUDIT-RLS-ROOT-CAUSE.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/production-engine/BUDGET-GATE-RESULTS.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/production-engine/BUDGET-LIFECYCLE-RECOVERY.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/production-engine/BUDGET-RESERVATION-HARDENING.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/production-engine/BUILD-AND-TEST-RESULTS.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/production-engine/CLIPFORGE-REFERENCE-TESTS.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/production-engine/CLIPFORGE-WIRING-RESULTS.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/production-engine/CONTROLLER-REMAINING-GATES.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/production-engine/CONTROLLER-TASK-MAPPING.json",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/production-engine/DB-TRANSACTION-INTEGRITY.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/production-engine/ENGINE-CAPABILITY-MATRIX.json",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/production-engine/HYPERFRAMES-REFERENCE-TESTS.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/production-engine/HYPERFRAMES-WIRING-RESULTS.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/production-engine/MEDIA-PIPELINE-WIRING.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/production-engine/PE005-TEST-RESULTS.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/production-engine/PE006-TEST-RESULTS.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/production-engine/PE007-TEST-RESULTS.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/production-engine/PE008-TEST-RESULTS.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/production-engine/PE009-REMAINING-BLOCKERS.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/production-engine/PE009-TEST-RESULTS.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/production-engine/PE009B-DB-VERIFICATION.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/production-engine/PE009B-RELEASE-GATE-MATRIX.json",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/production-engine/PE009C-DB-VERIFICATION.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/production-engine/PE009C-RELEASE-GATE-MATRIX.json",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/production-engine/PE009D-DB-CONCURRENCY-RESULTS.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/production-engine/PE009D-RELEASE-GATE-MATRIX.json",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/production-engine/PE009D-TEST-RESULTS.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/production-engine/PE009E-AUDIT-DURABILITY.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/production-engine/PE009E-CONCURRENCY-PROOF.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/production-engine/PE009E-FINAL-GATE-MATRIX.json",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/production-engine/PE009E-RESOURCE-PROOF.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/production-engine/PE009E-ROLE-SECURITY.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/production-engine/PE009E-TEST-RESULTS.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/production-engine/REFERENCE-PATH-RESULTS.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/production-engine/REFERENCE-PATH-TESTS.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/production-engine/REMAINING-BLOCKERS.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/production-engine/RESERVATION-JOB-MAPPING.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/production-engine/RESOURCE-CONTRACT-RESULTS.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/production-engine/RESOURCE-RESERVATION-RESULTS.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/production-engine/RLS-VERIFICATION-MATRIX.json",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/production-engine/STUDIO-FUNCTIONAL-MATRIX.json",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/production-engine/STUDIO-RESPONSIVE-RESULTS.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/production-engine/TESTDB-BOOTSTRAP-RESULTS.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/production-engine/UNIFIED-STUDIO-IMPLEMENTATION.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/production-engine/WIRING-RESULTS.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/second-production/COMMIT-FILE-MANIFEST.json",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/second-production/DELTA.json",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/second-production/FINAL-ACCEPTANCE.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/second-production/IMPLEMENTATION-RESULTS.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/v38/A-Z-IMPLEMENTATION-MATRIX.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/v38/BRANCH-RECONCILIATION-MATRIX.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/v38/CANONICAL-INTEGRATION-PLAN.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/v38/CONTROLLER-MIGRATION-PLAN.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/v38/DB-SECURITY-VERIFICATION.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/v38/FINAL-INTEGRATION-READINESS.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/v38/FOUR-BUSINESS-AREA-STATUS.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/v38/HARDWARE-ACCEPTANCE-QUEUE.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/v38/MASTER-REMAINING-WORK.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/v38/MT044-GATE-MATRIX.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/v38/OWNER-APPROVAL-PACKET.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/v38/P0-CLOSURE-MATRIX.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/v38/PRODUCTION-ENGINE-MATRIX.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/v38/REMAINING-DEVELOPMENT-BACKLOG.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/v38/RESOURCE-BLOCKERS.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/v38/UI-COMPLETION-MATRIX.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/v38/UNIQUE-IMPLEMENTATION-MATRIX.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/v38/WAVE03B-REGRESSION-MATRIX.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/v38/wave01/FINDINGS.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/v38/wave01/POSTFIX-EVIDENCE.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/v38/wave01/WAVE02-EVIDENCE.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/v38/wave01/browser-gateway-stop-batch.out",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/v38/wave03-stop-race-isolated.out",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/v38/wave03/FINDINGS.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/v38/wave03/POSTFIX-EVIDENCE.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/v39/BUSINESS-COMPLETION-BACKLOG.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/v39/CONTROLLER-MIGRATION-PACKET.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/v39/FILE-LEVEL-INTEGRATION-MATRIX.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/v39/HF-INTEGRATION-PACKET.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/v39/INTEGRATION-MASTER-PLAN.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/v39/INTEGRATION-TEST-PLAN.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/v39/OWNER-COCKPIT-INTEGRATION-PACKET.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/v39/OWNER-INTEGRATION-APPROVAL.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/v39/PRODUCTION-ENGINE-CONSOLIDATION.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/v39/SECOND-PRODUCTION-DELTA-MATRIX.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/v39/SECURITY-BASELINE-MANIFEST.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/v39/v38-security-baseline.diff",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/v39/v38-security-baseline.sha256",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/v402/ARTIFACT-PROVENANCE-MANIFEST.json",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/v402/FILE-LEVEL-INTEGRATION-RESULTS.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/v402/INTEGRATION-CLOSURE-REPORT.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/v402/REGRESSION-RESULTS.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/v402/REMAINING-BLOCKERS.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/v402/V41-SECURITY-EXECUTION-PACKET.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/v402/recovered-v39/BUSINESS-COMPLETION-BACKLOG.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/v402/recovered-v39/CONTROLLER-MIGRATION-PACKET.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/v402/recovered-v39/FILE-LEVEL-INTEGRATION-MATRIX.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/v402/recovered-v39/HF-INTEGRATION-PACKET.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/v402/recovered-v39/INTEGRATION-MASTER-PLAN.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/v402/recovered-v39/INTEGRATION-TEST-PLAN.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/v402/recovered-v39/OWNER-COCKPIT-INTEGRATION-PACKET.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/v402/recovered-v39/OWNER-INTEGRATION-APPROVAL.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/v402/recovered-v39/PRODUCTION-ENGINE-CONSOLIDATION.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/v402/recovered-v39/SECOND-PRODUCTION-DELTA-MATRIX.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/v402/recovered-v39/SECURITY-BASELINE-MANIFEST.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/v402/recovered-v39/v38-security-baseline.diff",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/v402/recovered-v39/v38-security-baseline.sha256",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/v403/CANONICAL-SOURCE-MANIFEST.json",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/v403/COMMIT-PROVENANCE-MANIFEST.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/v403/LOCAL-GITHUB-SYNC-REPORT.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/v403/REMAINING-WORK.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/v403/REMOTE-CI-STATUS.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/v403/SECURITY-REGRESSION-RESULTS.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/v403/diff-stat.txt",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/v403/git-status.txt",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/v403/refs.txt",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/v403/sha256-manifest.json",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/v403/staged-stat.txt",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/v404/COMMIT-PROVENANCE-MANIFEST.json",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/v404/FINAL-INTEGRATION-REPORT.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/v404/LOCAL-GITHUB-SYNC-REPORT.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/v404/OWNER-COCKPIT-INTEGRATION-RESULTS.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/v404/REMAINING-BLOCKERS.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/v404/SECOND-PRODUCTION-INTEGRATION-RESULTS.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/v404/SECURITY-REGRESSION-RESULTS.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/v404/V41-EXECUTION-PACKET.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/v405/COMMIT-PROVENANCE-MANIFEST.json",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/v405/INTEGRATION-EXECUTION-REPORT.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/v405/LOCAL-GITHUB-SYNC-REPORT.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/v405/OWNER-AUTHORIZATION-RECORD.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/v405/REMAINING-BLOCKERS.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/v405/SECURITY-REGRESSION-RESULTS.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/v405/V41-EXECUTION-PACKET.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/v406/GOVERNANCE-BLOCKERS.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/v406/IMPLEMENTATION-RESULTS.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "audit/v406/TEST-RESULTS.md",
+      "status": "UNTRACKED",
+      "classification": "AUDIT_EVIDENCE"
+    },
+    {
+      "path": "config/budget-profiles.inactive.json",
+      "status": "UNTRACKED",
+      "classification": "CONFIG_SAFE"
+    },
+    {
+      "path": "docs/CANONICAL-BRANCH-POLICY.md",
+      "status": "UNTRACKED",
+      "classification": "DOCUMENTATION"
+    },
+    {
+      "path": "docs/CANONICAL-DEVELOPMENT-WORKFLOW.md",
+      "status": "UNTRACKED",
+      "classification": "DOCUMENTATION"
+    },
+    {
+      "path": "docs/completion/master-a-t/MASTER_OWNER_DECISIONS.json",
+      "status": "UNTRACKED",
+      "classification": "DOCUMENTATION"
+    },
+    {
+      "path": "docs/completion/master-a-t/MASTER_SECURITY_BOUNDARY_REPORT.json",
+      "status": "UNTRACKED",
+      "classification": "DOCUMENTATION"
+    },
+    {
+      "path": "docs/completion/master-a-t/MASTER_SECURITY_BOUNDARY_REPORT.md",
+      "status": "UNTRACKED",
+      "classification": "DOCUMENTATION"
+    },
+    {
+      "path": "docs/planning/WORKFORCE_MODEL_POLICY.md",
+      "status": "UNTRACKED",
+      "classification": "DOCUMENTATION"
+    },
+    {
+      "path": "infra/aws-render-worker/worker-spec.json",
+      "status": "UNTRACKED",
+      "classification": "UNKNOWN"
+    },
+    {
+      "path": "my-video/README.md",
+      "status": "UNTRACKED",
+      "classification": "DOCUMENTATION"
+    },
+    {
+      "path": "my-video/package-lock.json",
+      "status": "UNTRACKED",
+      "classification": "CONFIG_SAFE"
+    },
+    {
+      "path": "my-video/package.json",
+      "status": "UNTRACKED",
+      "classification": "CONFIG_SAFE"
+    },
+    {
+      "path": "my-video/remotion.config.ts",
+      "status": "UNTRACKED",
+      "classification": "UNKNOWN"
+    },
+    {
+      "path": "my-video/src/Composition.tsx",
+      "status": "UNTRACKED",
+      "classification": "UNKNOWN"
+    },
+    {
+      "path": "my-video/src/NewComposition.tsx",
+      "status": "UNTRACKED",
+      "classification": "UNKNOWN"
+    },
+    {
+      "path": "my-video/src/Root.tsx",
+      "status": "UNTRACKED",
+      "classification": "UNKNOWN"
+    },
+    {
+      "path": "my-video/src/UgcOsTrailer.tsx",
+      "status": "UNTRACKED",
+      "classification": "UNKNOWN"
+    },
+    {
+      "path": "my-video/src/index.ts",
+      "status": "UNTRACKED",
+      "classification": "UNKNOWN"
+    },
+    {
+      "path": "my-video/src/templates/AffiliateProductShowcase.tsx",
+      "status": "UNTRACKED",
+      "classification": "UNKNOWN"
+    },
+    {
+      "path": "my-video/src/templates/AnimatedIntro.tsx",
+      "status": "UNTRACKED",
+      "classification": "UNKNOWN"
+    },
+    {
+      "path": "my-video/src/templates/AnimatedOutro.tsx",
+      "status": "UNTRACKED",
+      "classification": "UNKNOWN"
+    },
+    {
+      "path": "my-video/src/templates/BeforeAfter.tsx",
+      "status": "UNTRACKED",
+      "classification": "UNKNOWN"
+    },
+    {
+      "path": "my-video/src/templates/BookTrailer.tsx",
+      "status": "UNTRACKED",
+      "classification": "UNKNOWN"
+    },
+    {
+      "path": "my-video/src/templates/CampaignRecap.tsx",
+      "status": "UNTRACKED",
+      "classification": "UNKNOWN"
+    },
+    {
+      "path": "my-video/src/templates/ClippingHighlight.tsx",
+      "status": "UNTRACKED",
+      "classification": "UNKNOWN"
+    },
+    {
+      "path": "my-video/src/templates/CtaVideo.tsx",
+      "status": "UNTRACKED",
+      "classification": "UNKNOWN"
+    },
+    {
+      "path": "my-video/src/templates/DashboardShowcase.tsx",
+      "status": "UNTRACKED",
+      "classification": "UNKNOWN"
+    },
+    {
+      "path": "my-video/src/templates/DataVisualization.tsx",
+      "status": "UNTRACKED",
+      "classification": "UNKNOWN"
+    },
+    {
+      "path": "my-video/src/templates/FacelessVideo.tsx",
+      "status": "UNTRACKED",
+      "classification": "UNKNOWN"
+    },
+    {
+      "path": "my-video/src/templates/FeatureExplainer.tsx",
+      "status": "UNTRACKED",
+      "classification": "UNKNOWN"
+    },
+    {
+      "path": "my-video/src/templates/InstagramReel.tsx",
+      "status": "UNTRACKED",
+      "classification": "UNKNOWN"
+    },
+    {
+      "path": "my-video/src/templates/ProductComparison.tsx",
+      "status": "UNTRACKED",
+      "classification": "UNKNOWN"
+    },
+    {
+      "path": "my-video/src/templates/ProductPriceOverlay.tsx",
+      "status": "UNTRACKED",
+      "classification": "UNKNOWN"
+    },
+    {
+      "path": "my-video/src/templates/ProductShowcase.tsx",
+      "status": "UNTRACKED",
+      "classification": "UNKNOWN"
+    },
+    {
+      "path": "my-video/src/templates/SocialProof.tsx",
+      "status": "UNTRACKED",
+      "classification": "UNKNOWN"
+    },
+    {
+      "path": "my-video/src/templates/SubtitleOverlay.tsx",
+      "status": "UNTRACKED",
+      "classification": "UNKNOWN"
+    },
+    {
+      "path": "my-video/src/templates/TikTokProductShort.tsx",
+      "status": "UNTRACKED",
+      "classification": "UNKNOWN"
+    },
+    {
+      "path": "my-video/src/templates/UgcOsProductShowcase.tsx",
+      "status": "UNTRACKED",
+      "classification": "UNKNOWN"
+    },
+    {
+      "path": "my-video/src/templates/UgcProductAd.tsx",
+      "status": "UNTRACKED",
+      "classification": "UNKNOWN"
+    },
+    {
+      "path": "my-video/src/templates/YouTubeShort.tsx",
+      "status": "UNTRACKED",
+      "classification": "UNKNOWN"
+    },
+    {
+      "path": "my-video/src/templates/shared.tsx",
+      "status": "UNTRACKED",
+      "classification": "UNKNOWN"
+    },
+    {
+      "path": "my-video/tsconfig.json",
+      "status": "UNTRACKED",
+      "classification": "CONFIG_SAFE"
+    },
+    {
+      "path": "node_modules",
+      "status": "UNTRACKED",
+      "classification": "UNKNOWN"
+    },
+    {
+      "path": "prisma/migrations/20261217200000_product_research_fields/migration.sql",
+      "status": "UNTRACKED",
+      "classification": "MIGRATION"
+    },
+    {
+      "path": "prisma/migrations/20261217203000_affiliate_program_management/migration.sql",
+      "status": "UNTRACKED",
+      "classification": "MIGRATION"
+    },
+    {
+      "path": "prisma/migrations/20261217210000_campaign_creatives/migration.sql",
+      "status": "UNTRACKED",
+      "classification": "MIGRATION"
+    },
+    {
+      "path": "prisma/migrations/20261218120000_affiliate_program_creative_rls/migration.sql",
+      "status": "UNTRACKED",
+      "classification": "MIGRATION"
+    },
+    {
+      "path": "prisma/migrations/20261218130000_clip_candidate/migration.sql",
+      "status": "UNTRACKED",
+      "classification": "MIGRATION"
+    },
+    {
+      "path": "prisma/migrations/20261218140000_creator_revenue_core/migration.sql",
+      "status": "UNTRACKED",
+      "classification": "MIGRATION"
+    },
+    {
+      "path": "prisma/migrations/20261218150000_creator_revenue_closure/migration.sql",
+      "status": "UNTRACKED",
+      "classification": "MIGRATION"
+    },
+    {
+      "path": "prisma/migrations/20261218160000_creator_analytics_snapshot/migration.sql",
+      "status": "UNTRACKED",
+      "classification": "MIGRATION"
+    },
+    {
+      "path": "prisma/migrations/20261218170000_kdp_core/migration.sql",
+      "status": "UNTRACKED",
+      "classification": "MIGRATION"
+    },
+    {
+      "path": "public/clipforge-studio.css",
+      "status": "UNTRACKED",
+      "classification": "PRODUCT_CODE"
+    },
+    {
+      "path": "public/clipforge-studio.html",
+      "status": "UNTRACKED",
+      "classification": "PRODUCT_CODE"
+    },
+    {
+      "path": "public/clipforge-studio.js",
+      "status": "UNTRACKED",
+      "classification": "PRODUCT_CODE"
+    },
+    {
+      "path": "public/icons/icon-192.svg",
+      "status": "UNTRACKED",
+      "classification": "PRODUCT_CODE"
+    },
+    {
+      "path": "public/icons/icon-512.svg",
+      "status": "UNTRACKED",
+      "classification": "PRODUCT_CODE"
+    },
+    {
+      "path": "public/manifest.webmanifest",
+      "status": "UNTRACKED",
+      "classification": "PRODUCT_CODE"
+    },
+    {
+      "path": "public/studio/index.html",
+      "status": "UNTRACKED",
+      "classification": "PRODUCT_CODE"
+    },
+    {
+      "path": "public/studio/remotion/index.html",
+      "status": "UNTRACKED",
+      "classification": "PRODUCT_CODE"
+    },
+    {
+      "path": "public/sw.js",
+      "status": "UNTRACKED",
+      "classification": "PRODUCT_CODE"
+    },
+    {
+      "path": "scripts/agent-workflow-dryrun.mjs",
+      "status": "UNTRACKED",
+      "classification": "PRODUCT_CODE"
+    },
+    {
+      "path": "scripts/audit/d01-wiring-matrix.mjs",
+      "status": "UNTRACKED",
+      "classification": "PRODUCT_CODE"
+    },
+    {
+      "path": "scripts/audit/security-boundary-report.mjs",
+      "status": "UNTRACKED",
+      "classification": "PRODUCT_CODE"
+    },
+    {
+      "path": "scripts/autonomous-runner.mjs",
+      "status": "UNTRACKED",
+      "classification": "PRODUCT_CODE"
+    },
+    {
+      "path": "scripts/business-workforce-dryrun.ts",
+      "status": "UNTRACKED",
+      "classification": "PRODUCT_CODE"
+    },
+    {
+      "path": "scripts/c01-c18-fullstack-acceptance.mjs",
+      "status": "UNTRACKED",
+      "classification": "PRODUCT_CODE"
+    },
+    {
+      "path": "scripts/canonical-preflight.sh",
+      "status": "UNTRACKED",
+      "classification": "PRODUCT_CODE"
+    },
+    {
+      "path": "scripts/content-production-batch.ts",
+      "status": "UNTRACKED",
+      "classification": "PRODUCT_CODE"
+    },
+    {
+      "path": "scripts/hyperframes/audit-inventory.mjs",
+      "status": "UNTRACKED",
+      "classification": "PRODUCT_CODE"
+    },
+    {
+      "path": "scripts/hyperframes/audit-supply-chain.sh",
+      "status": "UNTRACKED",
+      "classification": "PRODUCT_CODE"
+    },
+    {
+      "path": "scripts/master-execution-controller.mjs",
+      "status": "UNTRACKED",
+      "classification": "PRODUCT_CODE"
+    },
+    {
+      "path": "scripts/master-execution-controller.selftest.mjs",
+      "status": "UNTRACKED",
+      "classification": "PRODUCT_CODE"
+    },
+    {
+      "path": "scripts/quality-gate-2.mjs",
+      "status": "UNTRACKED",
+      "classification": "PRODUCT_CODE"
+    },
+    {
+      "path": "scripts/remotion-small-render.ts",
+      "status": "UNTRACKED",
+      "classification": "PRODUCT_CODE"
+    },
+    {
+      "path": "scripts/render-asset-test.ts",
+      "status": "UNTRACKED",
+      "classification": "PRODUCT_CODE"
+    },
+    {
+      "path": "scripts/render-props-test.ts",
+      "status": "UNTRACKED",
+      "classification": "PRODUCT_CODE"
+    },
+    {
+      "path": "scripts/render-resource-matrix.ts",
+      "status": "UNTRACKED",
+      "classification": "PRODUCT_CODE"
+    },
+    {
+      "path": "scripts/render-third-variant.ts",
+      "status": "UNTRACKED",
+      "classification": "PRODUCT_CODE"
+    },
+    {
+      "path": "scripts/responsive-18x5-acceptance.mjs",
+      "status": "UNTRACKED",
+      "classification": "PRODUCT_CODE"
+    },
+    {
+      "path": "scripts/role-matrix-browser-acceptance.mjs",
+      "status": "UNTRACKED",
+      "classification": "PRODUCT_CODE"
+    },
+    {
+      "path": "scripts/segmented-render.ts",
+      "status": "UNTRACKED",
+      "classification": "PRODUCT_CODE"
+    },
+    {
+      "path": "scripts/test-batch-runner.mjs",
+      "status": "UNTRACKED",
+      "classification": "PRODUCT_CODE"
+    },
+    {
+      "path": "scripts/validate-master-execution-state.mjs",
+      "status": "UNTRACKED",
+      "classification": "PRODUCT_CODE"
+    },
+    {
+      "path": "scripts/verify-canonical-sync.sh",
+      "status": "UNTRACKED",
+      "classification": "PRODUCT_CODE"
+    },
+    {
+      "path": "scripts/verify-test-db-target.mjs",
+      "status": "UNTRACKED",
+      "classification": "PRODUCT_CODE"
+    },
+    {
+      "path": "scripts/video-production-test.ts",
+      "status": "UNTRACKED",
+      "classification": "PRODUCT_CODE"
+    },
+    {
+      "path": "src/audio-mux.ts",
+      "status": "UNTRACKED",
+      "classification": "PRODUCT_CODE"
+    },
+    {
+      "path": "src/autonomous-runner-state.ts",
+      "status": "UNTRACKED",
+      "classification": "PRODUCT_CODE"
+    },
+    {
+      "path": "src/budget-enforcement.ts",
+      "status": "UNTRACKED",
+      "classification": "PRODUCT_CODE"
+    },
+    {
+      "path": "src/clipping-studio.ts",
+      "status": "UNTRACKED",
+      "classification": "PRODUCT_CODE"
+    },
+    {
+      "path": "src/remotion-adapters.ts",
+      "status": "UNTRACKED",
+      "classification": "PRODUCT_CODE"
+    },
+    {
+      "path": "src/video/clipforge-adapter.ts",
+      "status": "UNTRACKED",
+      "classification": "PRODUCT_CODE"
+    },
+    {
+      "path": "src/video/provider-router.ts",
+      "status": "UNTRACKED",
+      "classification": "PRODUCT_CODE"
+    },
+    {
+      "path": "tests/affiliate-master04-hardening.test.ts",
+      "status": "UNTRACKED",
+      "classification": "TEST_CODE"
+    },
+    {
+      "path": "tests/agent-workflow-dryrun.test.ts",
+      "status": "UNTRACKED",
+      "classification": "TEST_CODE"
+    },
+    {
+      "path": "tests/agnes-ffmpeg-capability.test.ts",
+      "status": "UNTRACKED",
+      "classification": "TEST_CODE"
+    },
+    {
+      "path": "tests/agnes-video-service.test.ts",
+      "status": "UNTRACKED",
+      "classification": "TEST_CODE"
+    },
+    {
+      "path": "tests/audio-pipeline.test.ts",
+      "status": "UNTRACKED",
+      "classification": "TEST_CODE"
+    },
+    {
+      "path": "tests/autonomous-runner.test.ts",
+      "status": "UNTRACKED",
+      "classification": "TEST_CODE"
+    },
+    {
+      "path": "tests/b002-core-entity-contracts.test.ts",
+      "status": "UNTRACKED",
+      "classification": "TEST_CODE"
+    },
+    {
+      "path": "tests/b004-affiliate-click-contracts.test.ts",
+      "status": "UNTRACKED",
+      "classification": "TEST_CODE"
+    },
+    {
+      "path": "tests/browser-gateway-control-isolation.test.ts",
+      "status": "UNTRACKED",
+      "classification": "TEST_CODE"
+    },
+    {
+      "path": "tests/browser-gateway-stop-routes.test.ts",
+      "status": "UNTRACKED",
+      "classification": "TEST_CODE"
+    },
+    {
+      "path": "tests/browser-gateway-stop.test.ts",
+      "status": "UNTRACKED",
+      "classification": "TEST_CODE"
+    },
+    {
+      "path": "tests/budget-dispatch-gate.test.ts",
+      "status": "UNTRACKED",
+      "classification": "TEST_CODE"
+    },
+    {
+      "path": "tests/budget-enforcement.test.ts",
+      "status": "UNTRACKED",
+      "classification": "TEST_CODE"
+    },
+    {
+      "path": "tests/budget-profiles.test.ts",
+      "status": "UNTRACKED",
+      "classification": "TEST_CODE"
+    },
+    {
+      "path": "tests/budget-recovery.test.ts",
+      "status": "UNTRACKED",
+      "classification": "TEST_CODE"
+    },
+    {
+      "path": "tests/c01-c18-contract.test.ts",
+      "status": "UNTRACKED",
+      "classification": "TEST_CODE"
+    },
+    {
+      "path": "tests/clipforge-adapter.test.ts",
+      "status": "UNTRACKED",
+      "classification": "TEST_CODE"
+    },
+    {
+      "path": "tests/clipping-studio-master05.test.ts",
+      "status": "UNTRACKED",
+      "classification": "TEST_CODE"
+    },
+    {
+      "path": "tests/config.test.ts",
+      "status": "UNTRACKED",
+      "classification": "TEST_CODE"
+    },
+    {
+      "path": "tests/creator-revenue-closure-master06.test.ts",
+      "status": "UNTRACKED",
+      "classification": "TEST_CODE"
+    },
+    {
+      "path": "tests/creator-revenue-final-master06.test.ts",
+      "status": "UNTRACKED",
+      "classification": "TEST_CODE"
+    },
+    {
+      "path": "tests/creator-revenue-master06.test.ts",
+      "status": "UNTRACKED",
+      "classification": "TEST_CODE"
+    },
+    {
+      "path": "tests/d01-wiring-matrix.test.ts",
+      "status": "UNTRACKED",
+      "classification": "TEST_CODE"
+    },
+    {
+      "path": "tests/e2e/ugc-smoke.spec.ts",
+      "status": "UNTRACKED",
+      "classification": "TEST_CODE"
+    },
+    {
+      "path": "tests/financial-engine.test.ts",
+      "status": "UNTRACKED",
+      "classification": "TEST_CODE"
+    },
+    {
+      "path": "tests/financial-hardening.test.ts",
+      "status": "UNTRACKED",
+      "classification": "TEST_CODE"
+    },
+    {
+      "path": "tests/health-readiness-404.test.ts",
+      "status": "UNTRACKED",
+      "classification": "TEST_CODE"
+    },
+    {
+      "path": "tests/integration.test.ts",
+      "status": "UNTRACKED",
+      "classification": "TEST_CODE"
+    },
+    {
+      "path": "tests/kdp-master07.test.ts",
+      "status": "UNTRACKED",
+      "classification": "TEST_CODE"
+    },
+    {
+      "path": "tests/master11-finance-agent-output.test.ts",
+      "status": "UNTRACKED",
+      "classification": "TEST_CODE"
+    },
+    {
+      "path": "tests/media-route-stop-guards.test.ts",
+      "status": "UNTRACKED",
+      "classification": "TEST_CODE"
+    },
+    {
+      "path": "tests/missing-skills.test.ts",
+      "status": "UNTRACKED",
+      "classification": "TEST_CODE"
+    },
+    {
+      "path": "tests/mt055-revenue-read-model.test.ts",
+      "status": "UNTRACKED",
+      "classification": "TEST_CODE"
+    },
+    {
+      "path": "tests/mt056-margin.test.ts",
+      "status": "UNTRACKED",
+      "classification": "TEST_CODE"
+    },
+    {
+      "path": "tests/orchestration-master08.test.ts",
+      "status": "UNTRACKED",
+      "classification": "TEST_CODE"
+    },
+    {
+      "path": "tests/owner-cockpit-group-contract.test.ts",
+      "status": "UNTRACKED",
+      "classification": "TEST_CODE"
+    },
+    {
+      "path": "tests/pe009c-db-proof.test.ts",
+      "status": "UNTRACKED",
+      "classification": "TEST_CODE"
+    },
+    {
+      "path": "tests/pe009d-rls-runtime-negative.test.ts",
+      "status": "UNTRACKED",
+      "classification": "TEST_CODE"
+    },
+    {
+      "path": "tests/pe009e-db-concurrency.test.ts",
+      "status": "UNTRACKED",
+      "classification": "TEST_CODE"
+    },
+    {
+      "path": "tests/pe010-master-concurrency.test.ts",
+      "status": "UNTRACKED",
+      "classification": "TEST_CODE"
+    },
+    {
+      "path": "tests/phase-b-audit-coverage.test.ts",
+      "status": "UNTRACKED",
+      "classification": "TEST_CODE"
+    },
+    {
+      "path": "tests/remotion-adapters.test.ts",
+      "status": "UNTRACKED",
+      "classification": "TEST_CODE"
+    },
+    {
+      "path": "tests/remotion-props-acceptance.test.ts",
+      "status": "UNTRACKED",
+      "classification": "TEST_CODE"
+    },
+    {
+      "path": "tests/remotion-reference-path.test.ts",
+      "status": "UNTRACKED",
+      "classification": "TEST_CODE"
+    },
+    {
+      "path": "tests/remotion-render.test.ts",
+      "status": "UNTRACKED",
+      "classification": "TEST_CODE"
+    },
+    {
+      "path": "tests/remotion-studio-ui.test.ts",
+      "status": "UNTRACKED",
+      "classification": "TEST_CODE"
+    },
+    {
+      "path": "tests/remotion-templates.test.ts",
+      "status": "UNTRACKED",
+      "classification": "TEST_CODE"
+    },
+    {
+      "path": "tests/responsive-18x5-contract.test.ts",
+      "status": "UNTRACKED",
+      "classification": "TEST_CODE"
+    },
+    {
+      "path": "tests/role-matrix-contract.test.ts",
+      "status": "UNTRACKED",
+      "classification": "TEST_CODE"
+    },
+    {
+      "path": "tests/security-boundary-report.test.ts",
+      "status": "UNTRACKED",
+      "classification": "TEST_CODE"
+    },
+    {
+      "path": "tests/stop-gate-failclosed.test.ts",
+      "status": "UNTRACKED",
+      "classification": "TEST_CODE"
+    },
+    {
+      "path": "tests/stop-no-dispatch-families.test.ts",
+      "status": "UNTRACKED",
+      "classification": "TEST_CODE"
+    },
+    {
+      "path": "tests/stop-no-dispatch-p0-matrix.test.ts",
+      "status": "UNTRACKED",
+      "classification": "TEST_CODE"
+    },
+    {
+      "path": "tests/stop-race-retry-scheduler.test.ts",
+      "status": "UNTRACKED",
+      "classification": "TEST_CODE"
+    },
+    {
+      "path": "tests/video-provider-router.test.ts",
+      "status": "UNTRACKED",
+      "classification": "TEST_CODE"
+    }
+  ]
+}

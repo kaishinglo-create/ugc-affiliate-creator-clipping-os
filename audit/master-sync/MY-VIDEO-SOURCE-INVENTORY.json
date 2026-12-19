@@ -1,0 +1,3062 @@
+[
+  {
+    "path": "my-video/.gitignore",
+    "size": 110,
+    "ext": "",
+    "class": "OTHER_SOURCE",
+    "sha256": "aec949d1fbf80687da7f6059290d2f7d0515f759903f774075f7957ca71667da",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.prettierrc",
+    "size": 66,
+    "ext": "",
+    "class": "OTHER_SOURCE",
+    "sha256": "10e86224d2f90945fbe57db21ac109bdb0ce9b5d7470e7b78fa5f8b6d49a1afd",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/README.md",
+    "size": 1138,
+    "ext": ".md",
+    "class": "DOC",
+    "sha256": "cf37158f12dff533b34b437686ec3d05beca19c9151de1ecd36230a1e7cbfda0",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/eslint.config.mjs",
+    "size": 79,
+    "ext": ".mjs",
+    "class": "SOURCE_CODE",
+    "sha256": "7f2ca640409fd597965bedf929073b9a74f143643e1711150c4cac3b6ec5c80d",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/package.json",
+    "size": 1000,
+    "ext": ".json",
+    "class": "CONFIG",
+    "sha256": "c539729d44372df8f23b6dd6f9e7afd4f58d55185b802b8c4798942f2bcbeb74",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/remotion.config.ts",
+    "size": 478,
+    "ext": ".ts",
+    "class": "SOURCE_CODE",
+    "sha256": "a67abdf340c7aede2ae0f139f9693b76685310fd5242344cc74c9c9495d1e505",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/tsconfig.json",
+    "size": 368,
+    "ext": ".json",
+    "class": "CONFIG",
+    "sha256": "489837d423350d31ca911cd860b20eb21263fb701e165794358264f3d49d2cde",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/package-lock.json",
+    "size": 356322,
+    "ext": ".json",
+    "class": "CONFIG",
+    "sha256": "26f62a0cfde31b6de7ef255cc49aec82bfbfdca5b4c6f40b38568b96ad3c2733",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/skills-lock.json",
+    "size": 3491,
+    "ext": ".json",
+    "class": "CONFIG",
+    "sha256": "d971d3b56351e8086303f3232478341ae71ef87a31e6da4b102a1d4f7be07e87",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/render-poc.mjs",
+    "size": 1448,
+    "ext": ".mjs",
+    "class": "SOURCE_CODE",
+    "sha256": "9c5ae60eeb5640362d7a026ede808176048ec92cbc525522f3c2349b66a63ac1",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/src/Composition.tsx",
+    "size": 4815,
+    "ext": ".tsx",
+    "class": "SOURCE_CODE",
+    "sha256": "f54404443ecc009c241d77ad09dd620ac7684d57cbae662d9aa7aaf92f1b671d",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/src/Root.tsx",
+    "size": 4863,
+    "ext": ".tsx",
+    "class": "SOURCE_CODE",
+    "sha256": "069e73644ef851c682ef0232c760f4261d3a771652ef9a6ff2133fdf3cd1282d",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/src/index.ts",
+    "size": 109,
+    "ext": ".ts",
+    "class": "SOURCE_CODE",
+    "sha256": "957e481dd33a29b4a55ae0e95dbf763b7e48c37c427ca4bd1275faf34bc07a74",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/src/NewComposition.tsx",
+    "size": 93,
+    "ext": ".tsx",
+    "class": "SOURCE_CODE",
+    "sha256": "2a8b1a0ef5ecebc4aeab8bf1abffd176a7cbfa8d9fe0fa81b678fa69d76612c7",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/src/UgcOsTrailer.tsx",
+    "size": 18706,
+    "ext": ".tsx",
+    "class": "SOURCE_CODE",
+    "sha256": "123e1e8fdce7ba7dfd62aa6e8de4e757e42bc7dd45f81c19f82e796973d11347",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/src/templates/AnimatedIntro.tsx",
+    "size": 1062,
+    "ext": ".tsx",
+    "class": "SOURCE_CODE",
+    "sha256": "45412fd63efa93fc3a7a8ec170ffa44c2e94e4544fbda5a76a009d6fec317d91",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/src/templates/CtaVideo.tsx",
+    "size": 1182,
+    "ext": ".tsx",
+    "class": "SOURCE_CODE",
+    "sha256": "047eaaaa31f25648154107957fd7da30a745b88b2684f6d2bd1387b81fbf5a2f",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/src/templates/shared.tsx",
+    "size": 1254,
+    "ext": ".tsx",
+    "class": "SOURCE_CODE",
+    "sha256": "52bf999b66c90f71735ccaf14f15885186b22d66d74bf250ca376e199a536352",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/src/templates/AnimatedOutro.tsx",
+    "size": 1003,
+    "ext": ".tsx",
+    "class": "SOURCE_CODE",
+    "sha256": "861b947d9c3c0d98b23c962d0ab6a619d761185f9ab2e22fa12b249c04c3b7e5",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/src/templates/ProductShowcase.tsx",
+    "size": 1636,
+    "ext": ".tsx",
+    "class": "SOURCE_CODE",
+    "sha256": "8508a4d0ab29b05c24d981139de3cb455f019ac20ddfb2da34731e8a7af9f557",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/src/templates/ProductComparison.tsx",
+    "size": 1238,
+    "ext": ".tsx",
+    "class": "SOURCE_CODE",
+    "sha256": "73c7444b7e3e826c09046121ba6d99e1468a9522fd9df1c518419c4f17cee49d",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/src/templates/BeforeAfter.tsx",
+    "size": 1222,
+    "ext": ".tsx",
+    "class": "SOURCE_CODE",
+    "sha256": "3cb1831a2c1064b86eeb02dd9c49d38ddc442992ee9bc00cd90010a75c461280",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/src/templates/BookTrailer.tsx",
+    "size": 1263,
+    "ext": ".tsx",
+    "class": "SOURCE_CODE",
+    "sha256": "e71f5b7ca2b15da7c22f3d1f42a2298e0d716a4fc51957b23a846a9df8d54804",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/src/templates/DataVisualization.tsx",
+    "size": 1273,
+    "ext": ".tsx",
+    "class": "SOURCE_CODE",
+    "sha256": "298fe660333cb7099590a5692ffdfc3f822da16253a6ff137426e2b972116509",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/src/templates/DashboardShowcase.tsx",
+    "size": 1091,
+    "ext": ".tsx",
+    "class": "SOURCE_CODE",
+    "sha256": "743e763e5cc5b8f96fb1da87d5cefa8f34c5d0791aeaa97ab55f480e670c7931",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/src/templates/FeatureExplainer.tsx",
+    "size": 1255,
+    "ext": ".tsx",
+    "class": "SOURCE_CODE",
+    "sha256": "59b9b3d2fa666d46c09743c840fb00f04182a82320d070ae5c1307e59964fc67",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/src/templates/CampaignRecap.tsx",
+    "size": 1254,
+    "ext": ".tsx",
+    "class": "SOURCE_CODE",
+    "sha256": "47ec6b89fe278913e7c0b9b9152b090468908228c8c2e201419128bb8631f73b",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/src/templates/SocialProof.tsx",
+    "size": 1097,
+    "ext": ".tsx",
+    "class": "SOURCE_CODE",
+    "sha256": "1face77a81d85379822627cce069ea714c597c7043387dd3ad3db9618a1f9d4f",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/src/templates/UgcProductAd.tsx",
+    "size": 1807,
+    "ext": ".tsx",
+    "class": "SOURCE_CODE",
+    "sha256": "0b0478b31cf09e926640817da0168b1170c8810c608c9ae1cebdbfde8d26f269",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/src/templates/TikTokProductShort.tsx",
+    "size": 1262,
+    "ext": ".tsx",
+    "class": "SOURCE_CODE",
+    "sha256": "5d134310654e9e973ef9ac936ad77f681e2303ca81b21d70a776306c7d98d451",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/src/templates/InstagramReel.tsx",
+    "size": 347,
+    "ext": ".tsx",
+    "class": "SOURCE_CODE",
+    "sha256": "dc51af68b8c354bacc858b81810b28bb0f71a3858760c83c405d04e74cc776bc",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/src/templates/YouTubeShort.tsx",
+    "size": 342,
+    "ext": ".tsx",
+    "class": "SOURCE_CODE",
+    "sha256": "7160eac2dbe06b1345f7423d0621aa1903749c9d96bd5481ad0e9579b7e72024",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/src/templates/FacelessVideo.tsx",
+    "size": 969,
+    "ext": ".tsx",
+    "class": "SOURCE_CODE",
+    "sha256": "8a41bc33d95a496decfd3dbb1c210314004529e6a6cf1f6634a58cb47f227bb8",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/src/templates/SubtitleOverlay.tsx",
+    "size": 820,
+    "ext": ".tsx",
+    "class": "SOURCE_CODE",
+    "sha256": "d0c7221a4f49741c0ec4d12e8487894de86f2bac6eb3858e82980143c0e36fd6",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/src/templates/ClippingHighlight.tsx",
+    "size": 967,
+    "ext": ".tsx",
+    "class": "SOURCE_CODE",
+    "sha256": "2994d4aa560a9566d1cd049d32fa34110198d0b9f6ab7b7c16d995951e724952",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/src/templates/ProductPriceOverlay.tsx",
+    "size": 1157,
+    "ext": ".tsx",
+    "class": "SOURCE_CODE",
+    "sha256": "853d950f55a9a128853a7cf6670786226d3b67703d57d86aefa0eef710d231a7",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/src/templates/AffiliateProductShowcase.tsx",
+    "size": 289,
+    "ext": ".tsx",
+    "class": "SOURCE_CODE",
+    "sha256": "8347ede5ba2f9161af931c534ea8a337d01b4566ad5e68c730d1b64f6a736011",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/src/templates/UgcOsProductShowcase.tsx",
+    "size": 3515,
+    "ext": ".tsx",
+    "class": "SOURCE_CODE",
+    "sha256": "11cb8138f87377d6b262328474bfff98f7901dce6056fd64a3cccf911f9b219e",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/public/owner-cockpit-command-center.png",
+    "size": 2520151,
+    "ext": ".png",
+    "class": "ASSET_MEDIA",
+    "sha256": "cd6549091633b09d2f85c13ca539de9942086f060a6cc137ea9efa082ea51954",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/public/owner-cockpit-detail-views.png",
+    "size": 2998605,
+    "ext": ".png",
+    "class": "ASSET_MEDIA",
+    "sha256": "1ea985832dc41a7397670f3509ca98edcc87f24140ee32d20308538a6da0ef0f",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/public/assets/test-product.png",
+    "size": 1031,
+    "ext": ".png",
+    "class": "ASSET_MEDIA",
+    "sha256": "9b504abf0392b2ea8fb008d91d277257a9bbc384a180623e1adc92ed28867090",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/public/assets/test-voice.aac",
+    "size": 9304,
+    "ext": ".aac",
+    "class": "OTHER_SOURCE",
+    "sha256": "bbe9f8d4fa54d1b5ead151428d7b223d0b7029ed233d41d953fc9187dd004e97",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/public/assets/showcase/owner-cockpit.png",
+    "size": 453949,
+    "ext": ".png",
+    "class": "ASSET_MEDIA",
+    "sha256": "a33d4565d81089dbf3dfaee3c7ec4b33073cc280467521ad9f0918a838906ae6",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/public/assets/showcase/agents.png",
+    "size": 821877,
+    "ext": ".png",
+    "class": "ASSET_MEDIA",
+    "sha256": "64977362fce3be04a5bb74b4fd4c9478e7cd759ea395f79bf6ab0a4160f74dcd",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/public/assets/showcase/business.png",
+    "size": 333160,
+    "ext": ".png",
+    "class": "ASSET_MEDIA",
+    "sha256": "0ab18c05fe90e8a3c5ee4c6661c3139ba4e1d252b7ec5cab97936f2055c8859a",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/public/assets/showcase/financial.png",
+    "size": 470974,
+    "ext": ".png",
+    "class": "ASSET_MEDIA",
+    "sha256": "bd5cee8cf616768f0e1a8ba72df9267ca7980f542350997501c1c47a814a3a82",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/public/assets/showcase/content-production.png",
+    "size": 455237,
+    "ext": ".png",
+    "class": "ASSET_MEDIA",
+    "sha256": "3449d37f753a586d2dbe36ec07d2a238774fc25846914feccd742fa2e1b17fd8",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/public/assets/showcase/workflow.png",
+    "size": 327245,
+    "ext": ".png",
+    "class": "ASSET_MEDIA",
+    "sha256": "50a86ac0700bf764407ef7a963cfec0ee9ea035a8a1e4de05b08a596c2a3e24a",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-best-practices/SKILL.md",
+    "size": 4787,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "e5ca100fe59e22be63a8504c6dbf7952d5cce8fba4c6fa3eb3e105b3f31c6765",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-best-practices/agents/openai.yaml",
+    "size": 311,
+    "ext": ".yaml",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "752b402c013ba6f02bd827a7cc56d19e8facb159b52e2e3cecaf2d0229fdefb3",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-best-practices/assets/remotion-icon.svg",
+    "size": 1303,
+    "ext": ".svg",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "5007669bd0555b0f4565b4e7176fa191310ab0039b2ed09d867a9270f5b0ce58",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-best-practices/remotion-captions/display-captions.md",
+    "size": 4738,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "be6ef79b29164119083960875a9e7a2f40f7424163964f5bcd9996af6b8a9f3c",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-best-practices/remotion-captions/import-srt-captions.md",
+    "size": 2231,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "e328b6845babd08ed2a747f82c59796fd1d7b85140c8eb4d36e41639779473ad",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-best-practices/remotion-captions/REFERENCE.md",
+    "size": 1153,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "70006204d32c260eb7d7f25810d74d6166571921186648a3cf0ad4d4df3a5583",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-best-practices/remotion-captions/transcribe-captions.md",
+    "size": 6646,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "1556f582a9447e8d80eeadea1f42d44159e70cd5a73486f1b2c3e280de0490d3",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-best-practices/remotion-captions/agents/openai.yaml",
+    "size": 305,
+    "ext": ".yaml",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "3b39a48bd00251cf124e80090fe1b792b73020bee858c5d48b5629256cc5f045",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-best-practices/remotion-captions/assets/remotion-icon.svg",
+    "size": 1303,
+    "ext": ".svg",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "5007669bd0555b0f4565b4e7176fa191310ab0039b2ed09d867a9270f5b0ce58",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-best-practices/remotion-create/REFERENCE.md",
+    "size": 3023,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "baf9f56d943cffdd77c499b05dd70e8e1338ec7456b40978ded715770253b7c0",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-best-practices/remotion-create/tailwind.md",
+    "size": 386,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "3ef07d3225d212af6a5076e62797a04d22d394434dcdbe2c050dab0d92806f36",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-best-practices/remotion-create/video-layout.md",
+    "size": 498,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "7ad94c22e3ad87671292ebb9b22f234c544d6c7fed13f8cb112b84b0f7077d4c",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-best-practices/remotion-create/agents/openai.yaml",
+    "size": 310,
+    "ext": ".yaml",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "ff3b357b492da1791c672e18ae401a23c31bd1e6f1fa6f98c5efabbb3124bd9c",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-best-practices/remotion-create/assets/remotion-icon.svg",
+    "size": 1303,
+    "ext": ".svg",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "5007669bd0555b0f4565b4e7176fa191310ab0039b2ed09d867a9270f5b0ce58",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-best-practices/remotion-docs/REFERENCE.md",
+    "size": 1355,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "e5a95808b9fb458bb7482f2183580373cf4a3533a47e0647f0cb0cc5713c7ad0",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-best-practices/remotion-docs/agents/openai.yaml",
+    "size": 307,
+    "ext": ".yaml",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "ab02cb3008e6fc0702d7a601bfdd2f332e1224fda3c37de0265c24311c00d456",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-best-practices/remotion-docs/assets/remotion-icon.svg",
+    "size": 1303,
+    "ext": ".svg",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "5007669bd0555b0f4565b4e7176fa191310ab0039b2ed09d867a9270f5b0ce58",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-best-practices/remotion-elements/REFERENCE.md",
+    "size": 5466,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "aac04beb06cd803775d8f7ae9a17c5ea303179e1a80bcc50ad8e3eb177371457",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-best-practices/remotion-elements/agents/openai.yaml",
+    "size": 289,
+    "ext": ".yaml",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "773b99dcbee346d76ecb7ad4bc4430b67e69879e5e01d65a70ab951332dca20d",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-best-practices/remotion-elements/assets/remotion-icon.svg",
+    "size": 1303,
+    "ext": ".svg",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "5007669bd0555b0f4565b4e7176fa191310ab0039b2ed09d867a9270f5b0ce58",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-best-practices/remotion-interactivity/inline-effects.md",
+    "size": 993,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "e2204691164855f195ffefc88706785089153a1e97dae06781841575892a30a6",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-best-practices/remotion-interactivity/REFERENCE.md",
+    "size": 14500,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "c3f586d89ea451d7d2f30350701c441405ab05866067e41268b1a5291b541d56",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-best-practices/remotion-interactivity/timeline-structure.md",
+    "size": 7016,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "e75a122d41f51f2f049a3c4c69653f3fd4bbd3e5540ffc117e16291ed1d30dfa",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-best-practices/remotion-interactivity/agents/openai.yaml",
+    "size": 320,
+    "ext": ".yaml",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "84cd86b0b10e1f8b5be97bbd46677d5f618304303d922f1016ce0ea6a015d4b9",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-best-practices/remotion-interactivity/assets/remotion-icon.svg",
+    "size": 1303,
+    "ext": ".svg",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "5007669bd0555b0f4565b4e7176fa191310ab0039b2ed09d867a9270f5b0ce58",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-best-practices/remotion-license/REFERENCE.md",
+    "size": 2713,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "40c4c9216507f302fd6571013355df625d9a3fa7f16465f8679be45ee24af41c",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-best-practices/remotion-license/agents/openai.yaml",
+    "size": 325,
+    "ext": ".yaml",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "76cdd809ef2d254d683038df9471755803d799a5d521e6b718b4b7956b61795d",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-best-practices/remotion-license/assets/remotion-icon.svg",
+    "size": 1303,
+    "ext": ".svg",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "5007669bd0555b0f4565b4e7176fa191310ab0039b2ed09d867a9270f5b0ce58",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-best-practices/remotion-maps/REFERENCE.md",
+    "size": 1030,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "6bf7b8825c81f86c73dee4bcfefd35b75eddf3a81cd40ab10067d9da115572d0",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-best-practices/remotion-maps/agents/openai.yaml",
+    "size": 293,
+    "ext": ".yaml",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "9c6c75daec6eabd78cf6fbc7169be3f7dde934df1316e41df6658052056b29ee",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-best-practices/remotion-maps/assets/remotion-icon.svg",
+    "size": 1303,
+    "ext": ".svg",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "5007669bd0555b0f4565b4e7176fa191310ab0039b2ed09d867a9270f5b0ce58",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-best-practices/remotion-maps/techniques/cesium/TECHNIQUE.md",
+    "size": 4044,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "352fe575545f72929e398ed5af0e701d30124281059f2dbb4eb4da34e492ca18",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-best-practices/remotion-maps/techniques/cesium/assets/cesium-path.json",
+    "size": 12329,
+    "ext": ".json",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "329621928df19d115f93c472a0b7ddbd2463cad502a10722d3c23579a7441d44",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-best-practices/remotion-maps/techniques/cesium/assets/CesiumFlythrough.tsx",
+    "size": 8376,
+    "ext": ".tsx",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "b4945c2c632cc9052d95af0629b0fedff2277ae1dce9dbff3246b0cf72d92899",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-best-practices/remotion-maps/techniques/cesium/assets/city-path.json",
+    "size": 223,
+    "ext": ".json",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "3bb420736d196f726b856420b319e21a8d7fc24bca7e626d67e8b00b0544e630",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-best-practices/remotion-maps/techniques/cesium/assets/example-Root.tsx",
+    "size": 923,
+    "ext": ".tsx",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "51c2df109015adc992b66b62f1ffc9801ad13f3dc47e4290de40cbe1b8e7809e",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-best-practices/remotion-maps/techniques/cesium/assets/flight-path.ts",
+    "size": 1268,
+    "ext": ".ts",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "140f7cb81f42045616e75f9074922de4a16ee543cabd82d67577bc78950d4f25",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-best-practices/remotion-maps/techniques/cesium/assets/sample-river.geojson",
+    "size": 6409,
+    "ext": ".geojson",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "2c9f6dd35ac4aed56580078046941235ed7e1a5d432a6549dbf7fea4e8d1e9be",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-best-practices/remotion-maps/techniques/cesium/references/3d-data-sources.md",
+    "size": 1622,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "8bb1b1a4bb1236c9b1be4db165be7c6f860db3374bff0ace300bc6b48b7a5ab4",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-best-practices/remotion-maps/techniques/cesium/references/3d-flyover-architecture.md",
+    "size": 7954,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "ef5e639352effffb6ae80764c5bfd885ef8e1697a6d5bc932c622df12fa03459",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-best-practices/remotion-maps/techniques/cesium/references/3d-troubleshooting.md",
+    "size": 6741,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "c803fe443f5bab1a50408f1f6aa6aded7913577eaefcb586b320c5a96c391bf2",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-best-practices/remotion-maps/techniques/cesium/scripts/prep-cesium-path.mjs",
+    "size": 5561,
+    "ext": ".mjs",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "6dbb4d1ae3f5fef9f3f6eb23e2a6d58622750714bb847b088ff58a3533839463",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-best-practices/remotion-maps/techniques/mapbox/TECHNIQUE.md",
+    "size": 12993,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "5fa90cc6c61bfe649eaa5fb48558d688afbf17bb26043f766651b93b77f652da",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-best-practices/remotion-maps/techniques/maplibre/TECHNIQUE.md",
+    "size": 13855,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "671d666481e73209fc6dac09fff75cecaecc967c57900c57613dad6034b8e6aa",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-best-practices/remotion-maps/techniques/maptiler/TECHNIQUE.md",
+    "size": 3603,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "adb461c94c0102c9490316f144559071c43bcbad3fcf427aba3015c76d252634",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-best-practices/remotion-maps/techniques/maptiler/assets/MapTilerVectorElement.ts",
+    "size": 1535,
+    "ext": ".ts",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "25bb02194ef5f9e565f086814fe5c5f9123f5751b18e5171c7acd7f8e818c8d9",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-best-practices/remotion-maps/techniques/maptiler/references/map-data-sources.md",
+    "size": 4697,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "6e7c7e7666087287ce40398fb4d319816bf928a05fea6a4ed939347be04e32ca",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-best-practices/remotion-maps/techniques/maptiler/references/render-stability.md",
+    "size": 3639,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "96650329df3a870743b6255123e93dba866a37eb1ab1d07c8275efff0d4dead9",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-best-practices/remotion-maps/techniques/static-map/TECHNIQUE.md",
+    "size": 1151,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "1d2b15f2e09cbb2b2ba0d5a6ec54ecf619b6696acced0b7bec7e010fbe1f1f03",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-best-practices/remotion-markup/3d.md",
+    "size": 2292,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "42cef6d68fb4a266ab495d35df0c60e03672b0d85c043f9b567f6aa7ff00dd0d",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-best-practices/remotion-markup/arabic-text.md",
+    "size": 4540,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "e062dc1e589275d98dd21d32ab08211cd85c2111b36a6fb522203a2ad1347922",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-best-practices/remotion-markup/audio-visualization.md",
+    "size": 4892,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "0f4043de86639b6390e5ab888eaa66a24a10a8bd540f1443327cb88107eae1e9",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-best-practices/remotion-markup/audio.md",
+    "size": 4638,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "99013f3935bd96e8e9372583e1a2a39ff1f45160388eb412ea3c565d653a78d5",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-best-practices/remotion-markup/calculate-metadata.md",
+    "size": 3498,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "711743642a475970dcadddb71805939dd6ee8f348825818cc8897b6a01e1eef0",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-best-practices/remotion-markup/color-correction.md",
+    "size": 7456,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "387bcf3bfd109d4e836fb13070d4732b2e516314746abd1991e2293e84a3d779",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-best-practices/remotion-markup/compositions.md",
+    "size": 5134,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "2b09427165c8708510153c83add50c0f03992bf968962bfd5e3c373860d3853c",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-best-practices/remotion-markup/connected-compositions.md",
+    "size": 3511,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "b3319698a63a9ecadb266d29820cdca51a35c090214bd9c25c72e9ce4d6d3a8e",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-best-practices/remotion-markup/cropping.md",
+    "size": 1324,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "e775c020c44261ceb11e8aec83233b8d0dcc00517e512d30eb88fe955d6b64cd",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-best-practices/remotion-markup/effects.md",
+    "size": 11446,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "b209d5c5403f920b766e2f22d2292a87e4a34d309b58678cfa2479dcc2db5322",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-best-practices/remotion-markup/embedding-videos.md",
+    "size": 3725,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "3b0484bc92cd1d54fd6c9a54bc75c4f837054c90bb35e5e8959701d320c6a551",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-best-practices/remotion-markup/ffmpeg.md",
+    "size": 1112,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "1d83085dfb63724f374acc5f01967f6c18f3aa7df62146438262a4061a839770",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-best-practices/remotion-markup/gifs.md",
+    "size": 3783,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "91e17126f7f0d57efdbdbaf34e0c234f874bd6aa66ec7854b80f17b0e32c3b22",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-best-practices/remotion-markup/google-fonts.md",
+    "size": 1714,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "fff29cf692ccab0cda263cd85255cf634dbb4d1d2d99e8372b01d9fedbd6cbfd",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-best-practices/remotion-markup/html-in-canvas.md",
+    "size": 2664,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "28a0a7a794d67b105f7c2311eb02eca99d8c607f2e74b954319adc770a35ea1e",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-best-practices/remotion-markup/images.md",
+    "size": 1568,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "0e6c2af8ad73483ebbc761237f230c8c0db1bd9db6b60d01d48a24b8a4059284",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-best-practices/remotion-markup/light-leaks.md",
+    "size": 3148,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "531514d4740c5a1a3798782300db69ebfe8f61191fc7852960bc5bdf5b82200b",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-best-practices/remotion-markup/local-fonts.md",
+    "size": 2570,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "d6725b548cc81c2d977a9ef27defa0992670ae533fe45baa6cbea7ef64efb7f9",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-best-practices/remotion-markup/lottie.md",
+    "size": 1806,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "666268c8151d91042162f9efe3f02fe8c62b4c45053614eb1a9325c169428826",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-best-practices/remotion-markup/measuring-dom-nodes.md",
+    "size": 995,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "a677b976eaf1cbc3cdd29cf29a3fd546c557b9a31e6b1fd70e473fde7e828733",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-best-practices/remotion-markup/measuring-text.md",
+    "size": 2801,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "4bed81d1ea818db3975f878152dc24ecbc17e163117dcab10761dc8690c33f0c",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-best-practices/remotion-markup/motion-blur.md",
+    "size": 4128,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "40791d4e59e6bb2f4f46da1e8fd7b29def211333688f852351f9a881ac7d20c9",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-best-practices/remotion-markup/multi-scene-video.md",
+    "size": 1035,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "9d4abe6b0c22e86f378871b34539ed15f4f16d3d8814fafefbc672bd8d3ce3cf",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-best-practices/remotion-markup/parameters.md",
+    "size": 2544,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "efe6f4565519d2d33112d500c69a1794794c3eba981d8b559a700a4fe3f9f7ec",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-best-practices/remotion-markup/REFERENCE.md",
+    "size": 13766,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "b8d9678223d1e3d9375c0f8910e28197dfa82fa66829cf0eaa3d0c9c69978246",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-best-practices/remotion-markup/sequencing.md",
+    "size": 1293,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "59f2349b125314188506cca8ea8d1386db0fa5031594569577bf1b4a555696c8",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-best-practices/remotion-markup/sfx.md",
+    "size": 1823,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "1f72e2d8858505ae2d31fa89231432714f8bc34c36164d3c0cc43a290b3f826a",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-best-practices/remotion-markup/silence-detection.md",
+    "size": 2593,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "7e777b141e339ade03bbdc1d002390e849781ebd3059183f60e1b24a91210f14",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-best-practices/remotion-markup/text-highlights.md",
+    "size": 1851,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "70773952286e1aec2ba02f2f54d2d776dad7799d87744df03b0c75637ebfb21f",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-best-practices/remotion-markup/timing-props.md",
+    "size": 3368,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "9401cb2bb5754af3c4868cb4e5c02a98f19bfcf7d8e74802377be8c9686894ba",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-best-practices/remotion-markup/timing.md",
+    "size": 3315,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "48047e758b96aea519916479ede62b832bf51f982924978e091c37f569ab4bac",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-best-practices/remotion-markup/transitions.md",
+    "size": 9139,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "2234c4f2f38288f0232b852527820c0484e586509cfb7857e86735456e482c2b",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-best-practices/remotion-markup/video-editing.md",
+    "size": 5739,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "527fe9398283713bf0897d32368d92f6033227e4e13a355f439870b14d707210",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-best-practices/remotion-markup/video-matting.md",
+    "size": 3385,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "b90d95debe27ab99b1d678d0236c2cabf5a4e19865cdab2dd0b6f27349e00415",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-best-practices/remotion-markup/agents/openai.yaml",
+    "size": 310,
+    "ext": ".yaml",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "79e440561b613adf930f61b9f2ececc3284dfd92d06c4c282b73b461ffd16cb6",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-best-practices/remotion-markup/assets/remotion-icon.svg",
+    "size": 1303,
+    "ext": ".svg",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "5007669bd0555b0f4565b4e7176fa191310ab0039b2ed09d867a9270f5b0ce58",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-best-practices/remotion-markup/remotion-maps/REFERENCE.md",
+    "size": 1030,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "6bf7b8825c81f86c73dee4bcfefd35b75eddf3a81cd40ab10067d9da115572d0",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-best-practices/remotion-markup/remotion-maps/agents/openai.yaml",
+    "size": 293,
+    "ext": ".yaml",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "9c6c75daec6eabd78cf6fbc7169be3f7dde934df1316e41df6658052056b29ee",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-best-practices/remotion-markup/remotion-maps/assets/remotion-icon.svg",
+    "size": 1303,
+    "ext": ".svg",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "5007669bd0555b0f4565b4e7176fa191310ab0039b2ed09d867a9270f5b0ce58",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-best-practices/remotion-markup/remotion-maps/techniques/cesium/TECHNIQUE.md",
+    "size": 4044,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "352fe575545f72929e398ed5af0e701d30124281059f2dbb4eb4da34e492ca18",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-best-practices/remotion-markup/remotion-maps/techniques/cesium/assets/cesium-path.json",
+    "size": 12329,
+    "ext": ".json",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "329621928df19d115f93c472a0b7ddbd2463cad502a10722d3c23579a7441d44",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-best-practices/remotion-markup/remotion-maps/techniques/cesium/assets/CesiumFlythrough.tsx",
+    "size": 8376,
+    "ext": ".tsx",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "b4945c2c632cc9052d95af0629b0fedff2277ae1dce9dbff3246b0cf72d92899",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-best-practices/remotion-markup/remotion-maps/techniques/cesium/assets/city-path.json",
+    "size": 223,
+    "ext": ".json",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "3bb420736d196f726b856420b319e21a8d7fc24bca7e626d67e8b00b0544e630",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-best-practices/remotion-markup/remotion-maps/techniques/cesium/assets/example-Root.tsx",
+    "size": 923,
+    "ext": ".tsx",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "51c2df109015adc992b66b62f1ffc9801ad13f3dc47e4290de40cbe1b8e7809e",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-best-practices/remotion-markup/remotion-maps/techniques/cesium/assets/flight-path.ts",
+    "size": 1268,
+    "ext": ".ts",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "140f7cb81f42045616e75f9074922de4a16ee543cabd82d67577bc78950d4f25",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-best-practices/remotion-markup/remotion-maps/techniques/cesium/assets/sample-river.geojson",
+    "size": 6409,
+    "ext": ".geojson",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "2c9f6dd35ac4aed56580078046941235ed7e1a5d432a6549dbf7fea4e8d1e9be",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-best-practices/remotion-markup/remotion-maps/techniques/cesium/references/3d-data-sources.md",
+    "size": 1622,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "8bb1b1a4bb1236c9b1be4db165be7c6f860db3374bff0ace300bc6b48b7a5ab4",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-best-practices/remotion-markup/remotion-maps/techniques/cesium/references/3d-flyover-architecture.md",
+    "size": 7954,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "ef5e639352effffb6ae80764c5bfd885ef8e1697a6d5bc932c622df12fa03459",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-best-practices/remotion-markup/remotion-maps/techniques/cesium/references/3d-troubleshooting.md",
+    "size": 6741,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "c803fe443f5bab1a50408f1f6aa6aded7913577eaefcb586b320c5a96c391bf2",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-best-practices/remotion-markup/remotion-maps/techniques/cesium/scripts/prep-cesium-path.mjs",
+    "size": 5561,
+    "ext": ".mjs",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "6dbb4d1ae3f5fef9f3f6eb23e2a6d58622750714bb847b088ff58a3533839463",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-best-practices/remotion-markup/remotion-maps/techniques/mapbox/TECHNIQUE.md",
+    "size": 12993,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "5fa90cc6c61bfe649eaa5fb48558d688afbf17bb26043f766651b93b77f652da",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-best-practices/remotion-markup/remotion-maps/techniques/maplibre/TECHNIQUE.md",
+    "size": 13855,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "671d666481e73209fc6dac09fff75cecaecc967c57900c57613dad6034b8e6aa",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-best-practices/remotion-markup/remotion-maps/techniques/maptiler/TECHNIQUE.md",
+    "size": 3603,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "adb461c94c0102c9490316f144559071c43bcbad3fcf427aba3015c76d252634",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-best-practices/remotion-markup/remotion-maps/techniques/maptiler/assets/MapTilerVectorElement.ts",
+    "size": 1535,
+    "ext": ".ts",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "25bb02194ef5f9e565f086814fe5c5f9123f5751b18e5171c7acd7f8e818c8d9",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-best-practices/remotion-markup/remotion-maps/techniques/maptiler/references/map-data-sources.md",
+    "size": 4697,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "6e7c7e7666087287ce40398fb4d319816bf928a05fea6a4ed939347be04e32ca",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-best-practices/remotion-markup/remotion-maps/techniques/maptiler/references/render-stability.md",
+    "size": 3639,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "96650329df3a870743b6255123e93dba866a37eb1ab1d07c8275efff0d4dead9",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-best-practices/remotion-markup/remotion-maps/techniques/static-map/TECHNIQUE.md",
+    "size": 1138,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "6fcb61a66084f4037a2fa0deb988500dd18e4ae7fa3c6923fb1142c1e521e9be",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-best-practices/remotion-multimedia/get-audio-duration.md",
+    "size": 1507,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "53b2e2ff232cae14ff9c0f7bb3ddf95c6137f7f1804cdaf50f7fe742befe0fd0",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-best-practices/remotion-multimedia/get-video-dimensions.md",
+    "size": 1797,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "9d4cd07f11ce8fabda258b4d826e7c9b3d6827e87ee036a2c4c8a7a5aca7db76",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-best-practices/remotion-multimedia/get-video-duration.md",
+    "size": 1469,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "6df955602cf7fb591ecb3f529fa9740d26ec1a4893a816aa08ea9b780379a8a0",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-best-practices/remotion-multimedia/REFERENCE.md",
+    "size": 705,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "64d988e0ae63e897ae3c128ee82b9c65a26f2d220b6fd75a0e624b243772f659",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-best-practices/remotion-multimedia/agents/openai.yaml",
+    "size": 317,
+    "ext": ".yaml",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "74e07a383bbf02808320ede199873d00a5fc976cb99d407056456b9abdfb0cb7",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-best-practices/remotion-multimedia/assets/remotion-icon.svg",
+    "size": 1303,
+    "ext": ".svg",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "5007669bd0555b0f4565b4e7176fa191310ab0039b2ed09d867a9270f5b0ce58",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-best-practices/remotion-render/opentimeline.md",
+    "size": 19794,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "7789018b51381f0f0ad188937b681fa8b414d71ae9ae6f2fd4f6a4ab51e0f9a6",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-best-practices/remotion-render/REFERENCE.md",
+    "size": 3014,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "b249065de939e21abdc93b7c632591eb569ef58f7a76f9c4b3eacf9ff20a0470",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-best-practices/remotion-render/transparent-videos.md",
+    "size": 2267,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "394ccda476e084522d544471fee92d7c65672e2cbaf2201a785c3dd5c74f31a4",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-best-practices/remotion-render/agents/openai.yaml",
+    "size": 286,
+    "ext": ".yaml",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "386699c32fdc63840ce7ff7412953831095dc4cdf60368648378c32895281290",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-best-practices/remotion-render/assets/remotion-icon.svg",
+    "size": 1303,
+    "ext": ".svg",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "5007669bd0555b0f4565b4e7176fa191310ab0039b2ed09d867a9270f5b0ce58",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-best-practices/remotion-saas/framework.md",
+    "size": 908,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "5e35ca3306ac15ad1df189789642cefbc62c59f4929372ffc10a67165d7b04b5",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-best-practices/remotion-saas/player.md",
+    "size": 942,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "cc2f2944f1158d6ff1ddfc421a6a790f99ae86f54bbe0f0b18ef8bc7485e1b05",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-best-practices/remotion-saas/REFERENCE.md",
+    "size": 1053,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "b18b1896ae306d2fc79e26d2343f6805ab0dd2bfdb53f6a8a1315da136a1b356",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-best-practices/remotion-saas/rendering.md",
+    "size": 4247,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "bdc43fc571887f1200b062ac7d132623fd7e559a3246c5790e8a9481f759b70f",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-best-practices/remotion-saas/agents/openai.yaml",
+    "size": 283,
+    "ext": ".yaml",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "66be5403b3d10194c99e886372bbc1f4bdb2994fe560278bc7a39b4fbe7753a2",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-best-practices/remotion-saas/assets/remotion-icon.svg",
+    "size": 1303,
+    "ext": ".svg",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "5007669bd0555b0f4565b4e7176fa191310ab0039b2ed09d867a9270f5b0ce58",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-best-practices/remotion-studio/REFERENCE.md",
+    "size": 1537,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "6ba810ec7d438aaecad904275b2c3c516a09b1547604017b43ac9563578951a4",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-best-practices/remotion-studio/agents/openai.yaml",
+    "size": 237,
+    "ext": ".yaml",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "43afba3c8088614ece62949e33a7c8350092e76436bad87ad41e1a1ccaebea5d",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-best-practices/remotion-studio/assets/remotion-icon.svg",
+    "size": 1303,
+    "ext": ".svg",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "5007669bd0555b0f4565b4e7176fa191310ab0039b2ed09d867a9270f5b0ce58",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-best-practices/remotion-upgrade/REFERENCE.md",
+    "size": 1965,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "a2b98c0fd13e989347c2c0c82b8fbef8b6fa7a0d772bd1b60e732700d6547d25",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-best-practices/remotion-upgrade/agents/openai.yaml",
+    "size": 282,
+    "ext": ".yaml",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "3f3bc995d3531cfb5a714fd8f951954e118909b749217cc8418a235326d003cb",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-best-practices/remotion-upgrade/assets/remotion-icon.svg",
+    "size": 1303,
+    "ext": ".svg",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "5007669bd0555b0f4565b4e7176fa191310ab0039b2ed09d867a9270f5b0ce58",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-captions/display-captions.md",
+    "size": 4751,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "721c459a75f0a06f5e5361d4afb47a49a23e60b33a0add11d227a80c78264615",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-captions/import-srt-captions.md",
+    "size": 2231,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "e328b6845babd08ed2a747f82c59796fd1d7b85140c8eb4d36e41639779473ad",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-captions/SKILL.md",
+    "size": 1172,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "04b16789eeb6e74418af19b2381ee5aa76f115a914a5f38458c211e4b089b245",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-captions/transcribe-captions.md",
+    "size": 6646,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "1556f582a9447e8d80eeadea1f42d44159e70cd5a73486f1b2c3e280de0490d3",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-captions/agents/openai.yaml",
+    "size": 305,
+    "ext": ".yaml",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "3b39a48bd00251cf124e80090fe1b792b73020bee858c5d48b5629256cc5f045",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-captions/assets/remotion-icon.svg",
+    "size": 1303,
+    "ext": ".svg",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "5007669bd0555b0f4565b4e7176fa191310ab0039b2ed09d867a9270f5b0ce58",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-create/SKILL.md",
+    "size": 3073,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "7ddacd4f6b3e8d20403d70fab6cf71993c4a57ea00a97f84c719d518577ae4c3",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-create/tailwind.md",
+    "size": 386,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "3ef07d3225d212af6a5076e62797a04d22d394434dcdbe2c050dab0d92806f36",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-create/video-layout.md",
+    "size": 498,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "7ad94c22e3ad87671292ebb9b22f234c544d6c7fed13f8cb112b84b0f7077d4c",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-create/agents/openai.yaml",
+    "size": 310,
+    "ext": ".yaml",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "ff3b357b492da1791c672e18ae401a23c31bd1e6f1fa6f98c5efabbb3124bd9c",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-create/assets/remotion-icon.svg",
+    "size": 1303,
+    "ext": ".svg",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "5007669bd0555b0f4565b4e7176fa191310ab0039b2ed09d867a9270f5b0ce58",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-docs/SKILL.md",
+    "size": 1374,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "a6b5e4d744e2a90fa7c923b95e32f6e601d0b30d41f99b4c58c8ba08765a9e99",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-docs/agents/openai.yaml",
+    "size": 307,
+    "ext": ".yaml",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "ab02cb3008e6fc0702d7a601bfdd2f332e1224fda3c37de0265c24311c00d456",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-docs/assets/remotion-icon.svg",
+    "size": 1303,
+    "ext": ".svg",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "5007669bd0555b0f4565b4e7176fa191310ab0039b2ed09d867a9270f5b0ce58",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-elements/SKILL.md",
+    "size": 5439,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "ec841ae440444be35b6b27a3bb85fc36bc44adaa8c4978a1090391459e862ba2",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-elements/agents/openai.yaml",
+    "size": 289,
+    "ext": ".yaml",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "773b99dcbee346d76ecb7ad4bc4430b67e69879e5e01d65a70ab951332dca20d",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-elements/assets/remotion-icon.svg",
+    "size": 1303,
+    "ext": ".svg",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "5007669bd0555b0f4565b4e7176fa191310ab0039b2ed09d867a9270f5b0ce58",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-interactivity/inline-effects.md",
+    "size": 993,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "e2204691164855f195ffefc88706785089153a1e97dae06781841575892a30a6",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-interactivity/SKILL.md",
+    "size": 14539,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "97796fd64a2aadba421f93cca89fd9d4a60296b76ae34bba9eb4026b5d32e6c7",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-interactivity/timeline-structure.md",
+    "size": 7042,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "fbf839f9f4c4d6b3713a1b87ea8ca9b85294512e7210d667fb952bc4a39a2f59",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-interactivity/agents/openai.yaml",
+    "size": 320,
+    "ext": ".yaml",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "84cd86b0b10e1f8b5be97bbd46677d5f618304303d922f1016ce0ea6a015d4b9",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-interactivity/assets/remotion-icon.svg",
+    "size": 1303,
+    "ext": ".svg",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "5007669bd0555b0f4565b4e7176fa191310ab0039b2ed09d867a9270f5b0ce58",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-license/SKILL.md",
+    "size": 2713,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "40c4c9216507f302fd6571013355df625d9a3fa7f16465f8679be45ee24af41c",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-license/agents/openai.yaml",
+    "size": 325,
+    "ext": ".yaml",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "76cdd809ef2d254d683038df9471755803d799a5d521e6b718b4b7956b61795d",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-license/assets/remotion-icon.svg",
+    "size": 1303,
+    "ext": ".svg",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "5007669bd0555b0f4565b4e7176fa191310ab0039b2ed09d867a9270f5b0ce58",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-maps/SKILL.md",
+    "size": 1030,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "6bf7b8825c81f86c73dee4bcfefd35b75eddf3a81cd40ab10067d9da115572d0",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-maps/agents/openai.yaml",
+    "size": 293,
+    "ext": ".yaml",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "9c6c75daec6eabd78cf6fbc7169be3f7dde934df1316e41df6658052056b29ee",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-maps/assets/remotion-icon.svg",
+    "size": 1303,
+    "ext": ".svg",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "5007669bd0555b0f4565b4e7176fa191310ab0039b2ed09d867a9270f5b0ce58",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-maps/techniques/cesium/TECHNIQUE.md",
+    "size": 4044,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "352fe575545f72929e398ed5af0e701d30124281059f2dbb4eb4da34e492ca18",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-maps/techniques/cesium/assets/cesium-path.json",
+    "size": 12329,
+    "ext": ".json",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "329621928df19d115f93c472a0b7ddbd2463cad502a10722d3c23579a7441d44",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-maps/techniques/cesium/assets/CesiumFlythrough.tsx",
+    "size": 8376,
+    "ext": ".tsx",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "b4945c2c632cc9052d95af0629b0fedff2277ae1dce9dbff3246b0cf72d92899",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-maps/techniques/cesium/assets/city-path.json",
+    "size": 223,
+    "ext": ".json",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "3bb420736d196f726b856420b319e21a8d7fc24bca7e626d67e8b00b0544e630",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-maps/techniques/cesium/assets/example-Root.tsx",
+    "size": 923,
+    "ext": ".tsx",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "51c2df109015adc992b66b62f1ffc9801ad13f3dc47e4290de40cbe1b8e7809e",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-maps/techniques/cesium/assets/flight-path.ts",
+    "size": 1268,
+    "ext": ".ts",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "140f7cb81f42045616e75f9074922de4a16ee543cabd82d67577bc78950d4f25",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-maps/techniques/cesium/assets/sample-river.geojson",
+    "size": 6409,
+    "ext": ".geojson",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "2c9f6dd35ac4aed56580078046941235ed7e1a5d432a6549dbf7fea4e8d1e9be",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-maps/techniques/cesium/references/3d-data-sources.md",
+    "size": 1622,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "8bb1b1a4bb1236c9b1be4db165be7c6f860db3374bff0ace300bc6b48b7a5ab4",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-maps/techniques/cesium/references/3d-flyover-architecture.md",
+    "size": 7954,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "ef5e639352effffb6ae80764c5bfd885ef8e1697a6d5bc932c622df12fa03459",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-maps/techniques/cesium/references/3d-troubleshooting.md",
+    "size": 6741,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "c803fe443f5bab1a50408f1f6aa6aded7913577eaefcb586b320c5a96c391bf2",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-maps/techniques/cesium/scripts/prep-cesium-path.mjs",
+    "size": 5561,
+    "ext": ".mjs",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "6dbb4d1ae3f5fef9f3f6eb23e2a6d58622750714bb847b088ff58a3533839463",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-maps/techniques/mapbox/TECHNIQUE.md",
+    "size": 12993,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "5fa90cc6c61bfe649eaa5fb48558d688afbf17bb26043f766651b93b77f652da",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-maps/techniques/maplibre/TECHNIQUE.md",
+    "size": 13855,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "671d666481e73209fc6dac09fff75cecaecc967c57900c57613dad6034b8e6aa",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-maps/techniques/maptiler/TECHNIQUE.md",
+    "size": 3603,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "adb461c94c0102c9490316f144559071c43bcbad3fcf427aba3015c76d252634",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-maps/techniques/maptiler/assets/MapTilerVectorElement.ts",
+    "size": 1535,
+    "ext": ".ts",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "25bb02194ef5f9e565f086814fe5c5f9123f5751b18e5171c7acd7f8e818c8d9",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-maps/techniques/maptiler/references/map-data-sources.md",
+    "size": 4697,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "6e7c7e7666087287ce40398fb4d319816bf928a05fea6a4ed939347be04e32ca",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-maps/techniques/maptiler/references/render-stability.md",
+    "size": 3639,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "96650329df3a870743b6255123e93dba866a37eb1ab1d07c8275efff0d4dead9",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-maps/techniques/static-map/TECHNIQUE.md",
+    "size": 1121,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "a5a1359b696dfd71acd800787eff58f1f359c8a31da14181e2c6c3430905a0c7",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-markup/3d.md",
+    "size": 2292,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "42cef6d68fb4a266ab495d35df0c60e03672b0d85c043f9b567f6aa7ff00dd0d",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-markup/arabic-text.md",
+    "size": 4540,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "e062dc1e589275d98dd21d32ab08211cd85c2111b36a6fb522203a2ad1347922",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-markup/audio-visualization.md",
+    "size": 4892,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "0f4043de86639b6390e5ab888eaa66a24a10a8bd540f1443327cb88107eae1e9",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-markup/audio.md",
+    "size": 4651,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "e4cab9365c92c54dcd281977b9fe7c73dd4c73e96cc08507f07db0312bba6283",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-markup/calculate-metadata.md",
+    "size": 3537,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "17bae84913ade56d44feb0f591676818df97c9e2c6fddd506640cf8b2a23699c",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-markup/color-correction.md",
+    "size": 7456,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "387bcf3bfd109d4e836fb13070d4732b2e516314746abd1991e2293e84a3d779",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-markup/compositions.md",
+    "size": 5147,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "e6d310773b12ea424ba79bfc35fa0db8a26d981aae9fa3a227a18e9d111620f7",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-markup/connected-compositions.md",
+    "size": 3524,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "437404e8081255252712a613020238c3159f3534b85232784159bae85e45fe34",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-markup/cropping.md",
+    "size": 1315,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "6be2030e3c441876a80f6ea7b5d0c4623accc7a587f04ae43d39834909e87bf7",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-markup/effects.md",
+    "size": 11446,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "b209d5c5403f920b766e2f22d2292a87e4a34d309b58678cfa2479dcc2db5322",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-markup/embedding-videos.md",
+    "size": 3725,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "3b0484bc92cd1d54fd6c9a54bc75c4f837054c90bb35e5e8959701d320c6a551",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-markup/ffmpeg.md",
+    "size": 1112,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "1d83085dfb63724f374acc5f01967f6c18f3aa7df62146438262a4061a839770",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-markup/gifs.md",
+    "size": 3783,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "91e17126f7f0d57efdbdbaf34e0c234f874bd6aa66ec7854b80f17b0e32c3b22",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-markup/google-fonts.md",
+    "size": 1714,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "fff29cf692ccab0cda263cd85255cf634dbb4d1d2d99e8372b01d9fedbd6cbfd",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-markup/html-in-canvas.md",
+    "size": 2664,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "28a0a7a794d67b105f7c2311eb02eca99d8c607f2e74b954319adc770a35ea1e",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-markup/images.md",
+    "size": 1568,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "0e6c2af8ad73483ebbc761237f230c8c0db1bd9db6b60d01d48a24b8a4059284",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-markup/light-leaks.md",
+    "size": 3148,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "531514d4740c5a1a3798782300db69ebfe8f61191fc7852960bc5bdf5b82200b",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-markup/local-fonts.md",
+    "size": 2570,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "d6725b548cc81c2d977a9ef27defa0992670ae533fe45baa6cbea7ef64efb7f9",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-markup/lottie.md",
+    "size": 1806,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "666268c8151d91042162f9efe3f02fe8c62b4c45053614eb1a9325c169428826",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-markup/measuring-dom-nodes.md",
+    "size": 995,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "a677b976eaf1cbc3cdd29cf29a3fd546c557b9a31e6b1fd70e473fde7e828733",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-markup/measuring-text.md",
+    "size": 2801,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "4bed81d1ea818db3975f878152dc24ecbc17e163117dcab10761dc8690c33f0c",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-markup/motion-blur.md",
+    "size": 4128,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "40791d4e59e6bb2f4f46da1e8fd7b29def211333688f852351f9a881ac7d20c9",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-markup/multi-scene-video.md",
+    "size": 1048,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "d541157e26dc0a1a7b81a4f3b3a90d15aa82a6eb6b9f30d515e8d7c2fa72566e",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-markup/parameters.md",
+    "size": 2544,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "efe6f4565519d2d33112d500c69a1794794c3eba981d8b559a700a4fe3f9f7ec",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-markup/sequencing.md",
+    "size": 1306,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "c788808b48a8cd753f2e8f5d3d7bb9539f259a923d3d0e7bbc4426d119532204",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-markup/sfx.md",
+    "size": 1823,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "1f72e2d8858505ae2d31fa89231432714f8bc34c36164d3c0cc43a290b3f826a",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-markup/silence-detection.md",
+    "size": 2593,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "7e777b141e339ade03bbdc1d002390e849781ebd3059183f60e1b24a91210f14",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-markup/SKILL.md",
+    "size": 13762,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "3e492254e6114d954faf14d65e08e86088f7bf29952241fbfff84543e32ae67d",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-markup/text-highlights.md",
+    "size": 1842,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "01a4e2b82be0ae2fc584d7c38504124cee666abc20fdb27d32bf67a67ab6517f",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-markup/timing-props.md",
+    "size": 3304,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "8b0cbb2fcc1a83bef9eba89f225038628dd00dd77e4ed748591c24e3e7191ced",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-markup/timing.md",
+    "size": 3315,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "48047e758b96aea519916479ede62b832bf51f982924978e091c37f569ab4bac",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-markup/transitions.md",
+    "size": 9152,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "06f8dbc2d5d0d040ee44c1a789d8722be0f66589789bf8fbb996806eee351181",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-markup/video-editing.md",
+    "size": 5743,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "40f760a251b771be3096ce6d19bcde00c1459d96199bc97dac9cb17cf1f51171",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-markup/video-matting.md",
+    "size": 3385,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "b90d95debe27ab99b1d678d0236c2cabf5a4e19865cdab2dd0b6f27349e00415",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-markup/agents/openai.yaml",
+    "size": 310,
+    "ext": ".yaml",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "79e440561b613adf930f61b9f2ececc3284dfd92d06c4c282b73b461ffd16cb6",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-markup/assets/remotion-icon.svg",
+    "size": 1303,
+    "ext": ".svg",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "5007669bd0555b0f4565b4e7176fa191310ab0039b2ed09d867a9270f5b0ce58",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-markup/remotion-maps/REFERENCE.md",
+    "size": 1030,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "6bf7b8825c81f86c73dee4bcfefd35b75eddf3a81cd40ab10067d9da115572d0",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-markup/remotion-maps/agents/openai.yaml",
+    "size": 293,
+    "ext": ".yaml",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "9c6c75daec6eabd78cf6fbc7169be3f7dde934df1316e41df6658052056b29ee",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-markup/remotion-maps/assets/remotion-icon.svg",
+    "size": 1303,
+    "ext": ".svg",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "5007669bd0555b0f4565b4e7176fa191310ab0039b2ed09d867a9270f5b0ce58",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-markup/remotion-maps/techniques/cesium/TECHNIQUE.md",
+    "size": 4044,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "352fe575545f72929e398ed5af0e701d30124281059f2dbb4eb4da34e492ca18",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-markup/remotion-maps/techniques/cesium/assets/cesium-path.json",
+    "size": 12329,
+    "ext": ".json",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "329621928df19d115f93c472a0b7ddbd2463cad502a10722d3c23579a7441d44",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-markup/remotion-maps/techniques/cesium/assets/CesiumFlythrough.tsx",
+    "size": 8376,
+    "ext": ".tsx",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "b4945c2c632cc9052d95af0629b0fedff2277ae1dce9dbff3246b0cf72d92899",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-markup/remotion-maps/techniques/cesium/assets/city-path.json",
+    "size": 223,
+    "ext": ".json",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "3bb420736d196f726b856420b319e21a8d7fc24bca7e626d67e8b00b0544e630",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-markup/remotion-maps/techniques/cesium/assets/example-Root.tsx",
+    "size": 923,
+    "ext": ".tsx",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "51c2df109015adc992b66b62f1ffc9801ad13f3dc47e4290de40cbe1b8e7809e",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-markup/remotion-maps/techniques/cesium/assets/flight-path.ts",
+    "size": 1268,
+    "ext": ".ts",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "140f7cb81f42045616e75f9074922de4a16ee543cabd82d67577bc78950d4f25",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-markup/remotion-maps/techniques/cesium/assets/sample-river.geojson",
+    "size": 6409,
+    "ext": ".geojson",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "2c9f6dd35ac4aed56580078046941235ed7e1a5d432a6549dbf7fea4e8d1e9be",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-markup/remotion-maps/techniques/cesium/references/3d-data-sources.md",
+    "size": 1622,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "8bb1b1a4bb1236c9b1be4db165be7c6f860db3374bff0ace300bc6b48b7a5ab4",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-markup/remotion-maps/techniques/cesium/references/3d-flyover-architecture.md",
+    "size": 7954,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "ef5e639352effffb6ae80764c5bfd885ef8e1697a6d5bc932c622df12fa03459",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-markup/remotion-maps/techniques/cesium/references/3d-troubleshooting.md",
+    "size": 6741,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "c803fe443f5bab1a50408f1f6aa6aded7913577eaefcb586b320c5a96c391bf2",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-markup/remotion-maps/techniques/cesium/scripts/prep-cesium-path.mjs",
+    "size": 5561,
+    "ext": ".mjs",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "6dbb4d1ae3f5fef9f3f6eb23e2a6d58622750714bb847b088ff58a3533839463",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-markup/remotion-maps/techniques/mapbox/TECHNIQUE.md",
+    "size": 12993,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "5fa90cc6c61bfe649eaa5fb48558d688afbf17bb26043f766651b93b77f652da",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-markup/remotion-maps/techniques/maplibre/TECHNIQUE.md",
+    "size": 13855,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "671d666481e73209fc6dac09fff75cecaecc967c57900c57613dad6034b8e6aa",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-markup/remotion-maps/techniques/maptiler/TECHNIQUE.md",
+    "size": 3603,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "adb461c94c0102c9490316f144559071c43bcbad3fcf427aba3015c76d252634",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-markup/remotion-maps/techniques/maptiler/assets/MapTilerVectorElement.ts",
+    "size": 1535,
+    "ext": ".ts",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "25bb02194ef5f9e565f086814fe5c5f9123f5751b18e5171c7acd7f8e818c8d9",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-markup/remotion-maps/techniques/maptiler/references/map-data-sources.md",
+    "size": 4697,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "6e7c7e7666087287ce40398fb4d319816bf928a05fea6a4ed939347be04e32ca",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-markup/remotion-maps/techniques/maptiler/references/render-stability.md",
+    "size": 3639,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "96650329df3a870743b6255123e93dba866a37eb1ab1d07c8275efff0d4dead9",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-markup/remotion-maps/techniques/static-map/TECHNIQUE.md",
+    "size": 1116,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "b6b289bd0ffad643a048f618efd43695f696f14a1e9a392b815a9cd42ea53947",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-multimedia/get-audio-duration.md",
+    "size": 1507,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "53b2e2ff232cae14ff9c0f7bb3ddf95c6137f7f1804cdaf50f7fe742befe0fd0",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-multimedia/get-video-dimensions.md",
+    "size": 1797,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "9d4cd07f11ce8fabda258b4d826e7c9b3d6827e87ee036a2c4c8a7a5aca7db76",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-multimedia/get-video-duration.md",
+    "size": 1469,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "6df955602cf7fb591ecb3f529fa9740d26ec1a4893a816aa08ea9b780379a8a0",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-multimedia/SKILL.md",
+    "size": 705,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "64d988e0ae63e897ae3c128ee82b9c65a26f2d220b6fd75a0e624b243772f659",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-multimedia/agents/openai.yaml",
+    "size": 317,
+    "ext": ".yaml",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "74e07a383bbf02808320ede199873d00a5fc976cb99d407056456b9abdfb0cb7",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-multimedia/assets/remotion-icon.svg",
+    "size": 1303,
+    "ext": ".svg",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "5007669bd0555b0f4565b4e7176fa191310ab0039b2ed09d867a9270f5b0ce58",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-render/opentimeline.md",
+    "size": 19794,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "7789018b51381f0f0ad188937b681fa8b414d71ae9ae6f2fd4f6a4ab51e0f9a6",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-render/SKILL.md",
+    "size": 3005,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "22ebba4643e55a3b7712304ba8588e21dbd659c674a2c0af29f122d80b3fd7ef",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-render/transparent-videos.md",
+    "size": 2267,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "394ccda476e084522d544471fee92d7c65672e2cbaf2201a785c3dd5c74f31a4",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-render/agents/openai.yaml",
+    "size": 286,
+    "ext": ".yaml",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "386699c32fdc63840ce7ff7412953831095dc4cdf60368648378c32895281290",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-render/assets/remotion-icon.svg",
+    "size": 1303,
+    "ext": ".svg",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "5007669bd0555b0f4565b4e7176fa191310ab0039b2ed09d867a9270f5b0ce58",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-saas/framework.md",
+    "size": 908,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "5e35ca3306ac15ad1df189789642cefbc62c59f4929372ffc10a67165d7b04b5",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-saas/player.md",
+    "size": 942,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "cc2f2944f1158d6ff1ddfc421a6a790f99ae86f54bbe0f0b18ef8bc7485e1b05",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-saas/rendering.md",
+    "size": 4238,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "84f6b55171ec901619ecaa3b15c610f82477a2ee9f3a59ac25e3d98606fdd46d",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-saas/SKILL.md",
+    "size": 1053,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "b18b1896ae306d2fc79e26d2343f6805ab0dd2bfdb53f6a8a1315da136a1b356",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-saas/agents/openai.yaml",
+    "size": 283,
+    "ext": ".yaml",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "66be5403b3d10194c99e886372bbc1f4bdb2994fe560278bc7a39b4fbe7753a2",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-saas/assets/remotion-icon.svg",
+    "size": 1303,
+    "ext": ".svg",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "5007669bd0555b0f4565b4e7176fa191310ab0039b2ed09d867a9270f5b0ce58",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-studio/SKILL.md",
+    "size": 1537,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "6ba810ec7d438aaecad904275b2c3c516a09b1547604017b43ac9563578951a4",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-studio/agents/openai.yaml",
+    "size": 237,
+    "ext": ".yaml",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "43afba3c8088614ece62949e33a7c8350092e76436bad87ad41e1a1ccaebea5d",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-studio/assets/remotion-icon.svg",
+    "size": 1303,
+    "ext": ".svg",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "5007669bd0555b0f4565b4e7176fa191310ab0039b2ed09d867a9270f5b0ce58",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-upgrade/SKILL.md",
+    "size": 1965,
+    "ext": ".md",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "a2b98c0fd13e989347c2c0c82b8fbef8b6fa7a0d772bd1b60e732700d6547d25",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-upgrade/agents/openai.yaml",
+    "size": 282,
+    "ext": ".yaml",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "3f3bc995d3531cfb5a714fd8f951954e118909b749217cc8418a235326d003cb",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/.agents/skills/remotion-upgrade/assets/remotion-icon.svg",
+    "size": 1303,
+    "ext": ".svg",
+    "class": "SKILL_DOC_ASSET",
+    "sha256": "5007669bd0555b0f4565b4e7176fa191310ab0039b2ed09d867a9270f5b0ce58",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/out/morning.png",
+    "size": 16389,
+    "ext": ".png",
+    "class": "ASSET_MEDIA",
+    "sha256": "53edaa9151bd7b5772e9351a776c1506ec872759affc3edb98acaa862164c9d2",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/out/ugc-os-trailer-frame0.png",
+    "size": 314400,
+    "ext": ".png",
+    "class": "ASSET_MEDIA",
+    "sha256": "459ee122be0424eb269c880cbbafac59719ed43011f366e49147a9fd44046744",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  },
+  {
+    "path": "my-video/out/smoke-5f-320x180.mp4",
+    "size": 4077,
+    "ext": ".mp4",
+    "class": "ASSET_MEDIA",
+    "sha256": "adb8befc2bd310d06c55d2ce07bfc6da0b226a54b5112780311c8d127926884d",
+    "staged": true,
+    "excludeFromRemote": "PENDING_OWNER_DECISION",
+    "note": ""
+  }
+]
