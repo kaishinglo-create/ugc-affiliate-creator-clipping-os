@@ -1,0 +1,11 @@
+{
+  "generatedAt": "2026-12-14",
+  "audioInSecondProduction": false,
+  "reason": "No verified local German TTS available; piper/espeak-ng/espeak/festival absent",
+  "localTTSOptions": [
+    {"name": "espeak-ng", "status": "NOT_INSTALLED", "package": "espeak-ng 1.52.0+dfsg-5", "license": "GPLv3", "installCommand": "sudo apt-get install -y espeak-ng", "approvalRequired": true},
+    {"name": "piper", "status": "NOT_INSTALLED", "license": "MIT code, model licenses vary", "approvalRequired": true},
+    {"name": "music-cli", "status": "NOT_INSTALLED", "codeLicense": "MIT", "modelWeightsLicense": "UNVERIFIED", "paidCloudAdapter": "GMI Cloud (blocked)", "approvalRequired": true}
+  ],
+  "decision": "Audio component BLOCKED for commercial use; no paid API used; no unverified model used."
+}

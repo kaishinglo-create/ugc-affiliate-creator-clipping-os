@@ -5,9 +5,9 @@
  * queue. It does NOT replace FFmpeg/Phase-G/Agnes/ClipForge; it produces a
  * rendered media artifact that can later be registered into the media library.
  *
- * Safety: STOP/kill-switch before and during side effects, workspace-scoped
- * paths, no arbitrary shell/JS execution from user input, validated payload,
- * lease fencing + heartbeat, idempotent job creation.
+ * Safety: STOP/kill-switch before and during side effects, workspace-scoped paths, no
+ * arbitrary shell/JS execution from user input, validated payload, lease
+ * fencing + heartbeat, idempotent job creation.
  */
 import { spawn, type ChildProcess } from 'node:child_process';
 import { createHash, randomUUID } from 'node:crypto';
@@ -74,6 +74,7 @@ function projectRoot(payload: RemotionRenderPayload): string {
 export function buildRemotionRenderPlan(payload: RemotionRenderPayload) {
   const profile = RENDER_PROFILES[payload.profile];
   const outFile = `${payload.outputName}.mp4`;
+  const outputPath = workspaceMediaPathSafe(payload.outputName);
   return {
     compositionId: payload.compositionId,
     outputFile: outFile,
@@ -81,11 +82,14 @@ export function buildRemotionRenderPlan(payload: RemotionRenderPayload) {
     frameRange: payload.frameRange ?? null,
     codec: 'h264' as const,
     imageFormat: 'jpeg' as const,
+    outputPath,
   };
 }
 
 /** Workspace output path (media-safe). Exported for tests. */
 export function workspaceMediaPathSafe(outputName: string): string {
+  // workspaceMediaPath enforces containment; we pass a filename only.
+  // Caller provides workspaceId at execution time; here we only validate name.
   if (!SAFE_NAME.test(outputName)) throw Object.assign(new Error('INVALID_OUTPUT_NAME'), { statusCode: 400 });
   return `${outputName}.mp4`;
 }
@@ -118,9 +122,9 @@ interface RenderResult {
   ok: boolean;
   outputPath?: string;
   bytes?: number;
-  sha256?: string;
   durationSeconds?: number;
   error?: string;
+  sha256?: string;
   mediaSourceId?: string;
 }
 
@@ -290,6 +294,8 @@ export async function runRemotionRender(
     cliBin,
     'render',
     payload.compositionId,
+    // Root cause fix: inputProps must actually reach Remotion. Without
+    // --props every composition renders its built-in placeholder text.
     tmpAbs,
     `--props=${JSON.stringify(payload.inputProps ?? {})}`,
     '--codec=h264',
@@ -298,6 +304,8 @@ export async function runRemotionRender(
     '--concurrency=1',
     '--image-format=jpeg',
     '--log=error',
+    // Honour the selected render profile; without these overrides Remotion uses
+    // the composition's native resolution (typically 1920x1080) for every profile.
     `--width=${plan.profile.width}`,
     `--height=${plan.profile.height}`,
     `--fps=${plan.profile.fps}`,
@@ -400,6 +408,7 @@ export async function executeRemotionRenderJob(
     `;
     return rows.length === 1;
   };
+  if (stopGateActive()) return { outcome: 'skipped' as const, error: 'STOP_ACTIVE' };
   try {
     await assertCanExecute(workspaceId);
   } catch (e: any) {
@@ -411,6 +420,11 @@ export async function executeRemotionRenderJob(
     return 'ok';
   });
   if (blocked !== 'ok') return { outcome: 'skipped' as const };
+
+  const timer = setInterval(() => {
+    void heartbeatJob(job.id, job.leaseId, workerId, { workspaceId, extendMs: leaseTtlMs }).catch(() => undefined);
+  }, Math.max(1_000, Math.floor(leaseTtlMs / 3)));
+  (timer as any).unref?.();
 
   try {
     await writeAuditEvent({ workspaceId, userId: null, runId: null, type: 'remotion_render_started', actor: workerId, data: { jobId: job.id, compositionId: parsed.data.compositionId, profile: parsed.data.profile } });
@@ -478,13 +492,11 @@ export async function executeRemotionRenderJob(
   } catch (err) {
     const message = err instanceof Error ? err.message.slice(0, 500) : 'REMOTION_RENDER_EXCEPTION';
     const updated = await failJob(job.id, { error: message, retryable: false }, lease).catch(() => null);
-    try {
-      await withWorkspaceTransaction(workspaceId, (tx: any) => writeAuditEvent({
-        workspaceId, userId: null, runId: null, type: 'remotion_render_failed', actor: workerId, data: { jobId: job.id, error: message }, tx,
-      }));
-    } catch {
-      // preserve original error
-    }
+    await withWorkspaceTransaction(workspaceId, (tx: any) => writeAuditEvent({
+      workspaceId, userId: null, runId: null, type: 'remotion_render_failed', actor: workerId, data: { jobId: job.id, error: message }, tx,
+    })).catch(() => undefined);
     return { outcome: updated?.status === 'RETRY_WAIT' ? 'retry' : 'failed', error: message };
+  } finally {
+    clearInterval(timer);
   }
 }

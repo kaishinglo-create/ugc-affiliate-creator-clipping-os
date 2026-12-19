@@ -86,11 +86,19 @@ jobs:
       - run: npm run check
 
       - run: npm run lint
+      - name: Install locked local Remotion project dependencies
+        run: |
+          if test -L my-video/node_modules; then unlink my-video/node_modules; fi
+          npm --prefix my-video ci
       - name: Install browser test dependencies
         id: browser_setup
         run: |
           npm --prefix browser-runtime-host ci
           node browser-runtime-host/node_modules/playwright/cli.js install --with-deps chromium
+          echo "REMOTION_BROWSER_EXECUTABLE=$(node -p "require('./browser-runtime-host/node_modules/playwright').chromium.executablePath()")" >> "$GITHUB_ENV"
+      - run: npm run check
+
+      - run: npm run lint
       - name: Isolated browser acceptance
         run: npm run test:e2e
 

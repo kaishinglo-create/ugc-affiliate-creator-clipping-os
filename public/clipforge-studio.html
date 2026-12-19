@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ClipForge Studio · UGC OS</title>
+  <link rel="icon" href="/favicon.ico" />
+  <link rel="stylesheet" href="/clipforge-studio.css" />
+</head>
+<body>
+  <div class="app" id="app">
+    <aside class="left" id="leftPanel">
+      <div class="brand">
+        <div class="brand-mark">UGC</div>
+        <div>
+          <div class="brand-title">ClipForge Studio</div>
+          <div class="brand-sub">Affiliate Agency Creator OS</div>
+        </div>
+      </div>
+      <nav class="nav">
+        <button class="nav-item active" data-view="project">New Project</button>
+        <button class="nav-item" data-view="product">Product Import</button>
+        <button class="nav-item" data-view="script">AI Script Generator</button>
+        <button class="nav-item" data-view="storyboard">Storyboard</button>
+        <button class="nav-item" data-view="assets">Media Assets</button>
+        <button class="nav-item" data-view="models">Model Selection</button>
+        <button class="nav-item" data-view="references">Product References</button>
+        <button class="nav-item" data-view="characters">Character & Presenter</button>
+        <button class="nav-item" data-view="templates">Templates</button>
+        <button class="nav-item" data-view="voiceover">Voiceover</button>
+        <button class="nav-item" data-view="audio">Audio</button>
+        <button class="nav-item" data-view="captions">Captions</button>
+        <button class="nav-item" data-view="export">Export Settings</button>
+      </nav>
+      <div class="left-foot">
+        <a class="ghost-link" href="/">← Zurück zum Dashboard</a>
+        <div class="mini-note" id="workspaceNote">Workspace: wird geprüft…</div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <div class="eyebrow">Premium Dark AI Command Center</div>
+          <h1>ClipForge Studio</h1>
+          <div class="sub" id="topSub">Produkt-zu-Video-Produktion, verbunden mit UGC OS. Keine Fake-Aktionen.</div>
+        </div>
+        <div class="topbar-right">
+          <div class="status-pill" id="stopPill"><span class="dot warn"></span><span id="stopText">STOP: unbekannt</span></div>
+          <div class="status-pill" id="clipforgePill"><span class="dot gray"></span><span id="clipforgeText">ClipForge: prüfe…</span></div>
+          <div class="status-pill" id="agnesPill"><span class="dot gray"></span><span id="agnesText">Agnes: prüfe…</span></div>
+          <button class="btn secondary" id="btnRefresh">Aktualisieren</button>
+          <button class="btn" id="btnFullscreen">Fullscreen</button>
+        </div>
+      </header>
+
+      <section class="kpis">
+        <div class="kpi"><div class="kpi-label">ClipForge Service</div><div class="kpi-value" id="kpiClipforge">—</div><div class="kpi-meta" id="kpiClipforgeMeta">Separater Service / HTTP-Adapter</div></div>
+        <div class="kpi"><div class="kpi-label">Agnes Engine</div><div class="kpi-value" id="kpiAgnes">—</div><div class="kpi-meta" id="kpiAgnesMeta">Bestehender Provider</div></div>
+        <div class="kpi"><div class="kpi-label">Projekte</div><div class="kpi-value" id="kpiProjects">—</div><div class="kpi-meta">ClipForge Projects (live wenn konfiguriert)</div></div>
+        <div class="kpi"><div class="kpi-label">Engine-Auswahl</div><div class="kpi-value" id="kpiEngine">Auto</div><div class="kpi-meta" id="kpiEngineMeta">Regelbasiert, prüfbar</div></div>
+      </section>
+
+      <section class="workspace">
+        <div class="center">
+          <div class="panel canvas-panel">
+            <div class="panel-head">
+              <div>
+                <div class="panel-title" id="canvasTitle">Produktions-Canvas</div>
+                <div class="panel-sub" id="canvasSub">Wähle links ein Werkzeug. Echte Aktionen laufen nur über konfigurierte Services.</div>
+              </div>
+              <div class="panel-actions">
+                <select id="engineSelect" class="select">
+                  <option value="auto">Auto Select</option>
+                  <option value="clipforge">ClipForge</option>
+                  <option value="agnes">Agnes</option>
+                </select>
+                <button class="btn secondary" id="btnSaveLocal">Entwurf lokal merken</button>
+              </div>
+            </div>
+
+            <div class="canvas-grid">
+              <div class="preview card">
+                <div class="card-title">Video Preview</div>
+                <div class="preview-box" id="previewBox">
+                  <div class="preview-empty">
+                    <div class="preview-icon">▶</div>
+                    <div>Kein gerendertes Video geladen.</div>
+                    <div class="muted">Vorschau zeigt echte Projekt-/Kompositionsdaten, sobald ClipForge konfiguriert ist.</div>
+                  </div>
+                </div>
+                <div class="preview-meta" id="previewMeta">Status: kein Asset geladen</div>
+              </div>
+
+              <div class="card view-card">
+                <div class="card-title" id="viewTitle">New Project</div>
+                <div id="viewBody"></div>
+              </div>
+            </div>
+
+            <div class="card storyboard-card">
+              <div class="card-title-row">
+                <div class="card-title">Storyboard / Szenen</div>
+                <div class="muted" id="storyboardMeta">Keine Projektdaten geladen</div>
+              </div>
+              <div class="storyboard-grid" id="storyboardGrid">
+                <div class="scene empty">Szene 1<br><span class="muted">Script/Storyboard über ClipForge laden</span></div>
+                <div class="scene empty">Szene 2<br><span class="muted">Produktbezug / Hook</span></div>
+                <div class="scene empty">Szene 3<br><span class="muted">CTA / Offer</span></div>
+                <div class="scene empty">Szene 4<br><span class="muted">Variante / Export</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <aside class="right">
+          <div class="panel">
+            <div class="panel-head"><div><div class="panel-title">Agent Control Center</div><div class="panel-sub">Reale Systemzustände, keine simulierten Agenten.</div></div></div>
+            <div class="agent-list">
+              <div class="agent"><span class="dot green"></span><div><div class="agent-name">Creative Agent</div><div class="muted">Strategie/Briefing über UGC OS</div></div></div>
+              <div class="agent"><span class="dot blue"></span><div><div class="agent-name">Script Agent</div><div class="muted">ClipForge Script-Endpoint (wenn konfiguriert)</div></div></div>
+              <div class="agent"><span class="dot purple"></span><div><div class="agent-name">ClipForge Production Agent</div><div class="muted">HTTP/MCP Adapter, separater Service</div></div></div>
+              <div class="agent"><span class="dot cyan"></span><div><div class="agent-name">Agnes Generation Agent</div><div class="muted">Bestehender Agnes-Adapter</div></div></div>
+              <div class="agent"><span class="dot orange"></span><div><div class="agent-name">Quality Control Agent</div><div class="muted">ClipForge QC/Gate (wenn verfügbar)</div></div></div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head"><div><div class="panel-title">Provider / Routing</div><div class="panel-sub">Explizite Regeln.</div></div></div>
+            <div id="providerList" class="provider-list muted">Lade Provider…</div>
+            <button class="btn secondary full" id="btnRouteCheck">Routing prüfen</button>
+            <pre class="codebox" id="routeResult">Noch keine Prüfung.</pre>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head"><div><div class="panel-title">Live / Jobs</div><div class="panel-sub">Proxy/Status aus echten APIs.</div></div></div>
+            <div id="jobsBox" class="jobs-box muted">Keine Jobdaten geladen.</div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head"><div><div class="panel-title">Diagnostik</div><div class="panel-sub">Letzte API-Antwort.</div></div></div>
+            <pre class="codebox" id="diagBox">Bereit.</pre>
+          </div>
+        </aside>
+      </section>
+
+      <section class="timeline panel">
+        <div class="panel-head">
+          <div><div class="panel-title">Professionelle Video-Timeline</div><div class="panel-sub">UI-Grundlage; Bearbeitung wird an ClipForge-Projekt/Render gekoppelt, sobald konfiguriert.</div></div>
+          <div class="timeline-controls">
+            <button class="btn secondary small" id="btnPlay">Play/Pause</button>
+            <button class="btn secondary small" id="btnZoomIn">Zoom +</button>
+            <button class="btn secondary small" id="btnZoomOut">Zoom -</button>
+            <span class="muted" id="timecode">00:00:00</span>
+          </div>
+        </div>
+        <div class="timeline-ruler" id="timelineRuler"></div>
+        <div class="tracks" id="tracks">
+          <div class="track"><div class="track-label">Video 1</div><div class="track-lane"><div class="clip purple" style="left:2%;width:28%">Hook</div><div class="clip blue" style="left:31%;width:30%">Produkt</div><div class="clip cyan" style="left:62%;width:18%">CTA</div></div></div>
+          <div class="track"><div class="track-label">Audio / VO</div><div class="track-lane"><div class="clip green" style="left:2%;width:78%">Voiceover (Platzhalter)</div></div></div>
+          <div class="track"><div class="track-label">Captions</div><div class="track-lane"><div class="clip orange" style="left:2%;width:78%">Untertitel (Platzhalter)</div></div></div>
+          <div class="track"><div class="track-label">Overlay</div><div class="track-lane"><div class="clip pink" style="left:31%;width:18%">price-drop</div><div class="clip pink" style="left:62%;width:18%">cta-pill</div></div></div>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script src="/clipforge-studio.js"></script>
+</body>
+</html>

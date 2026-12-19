@@ -7,7 +7,8 @@ import { join } from 'node:path';
 const base = 'http://127.0.0.1:3000';
 const out = process.env.P0_EVIDENCE_DIR || '/tmp/owner-cockpit-evidence';
 await mkdir(out, { recursive: true });
-const browser = await chromium.launch({ headless: true });
+const executablePath = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH || undefined;
+const browser = await chromium.launch({ headless: true, args: ['--no-sandbox'], ...(executablePath ? { executablePath } : {}) });
 const results = [];
 try {
   for (const [width, height] of [[1440,900],[1920,1080],[768,1024],[390,844]]) {
@@ -27,7 +28,8 @@ try {
         await page.locator('#signup-form input[name="'+name+'"]').fill(value);
       }
       await page.locator('#signup-form button[type="submit"]').click();
-      await page.locator('#page .heading h1').first().waitFor({timeout:20000});
+      // The command center renders KPI cards rather than a legacy .heading h1.
+      await page.locator('.owner-kpis').first().waitFor({state:'visible',timeout:20000});
       stage = 'isolated STOP fixture';
       if (process.env.NODE_ENV !== 'test' || process.env.GITHUB_ACTIONS !== 'true') throw new Error('Isolated CI required');
       const workspaceId = await page.evaluate(() => localStorage.getItem('ugc_workspaceId'));
@@ -57,9 +59,10 @@ try {
       await page.waitForFunction(() => document.getElementById('owner-stop')?.textContent === 'STOP: AKTIV');
       stage = 'cockpit screenshot and metrics';
       await page.screenshot({ path: join(out,width+'-cockpit.png'), fullPage:true });
-      const legacyClosed = await page.locator('.owner-legacy').evaluate(el => !el.open);
-      const quickLinks = await page.locator('.owner-quick button[data-view]').count();
-      const groups = await page.locator('details.owner-group').count();
+      const legacyClosed = await page.locator('details.owner-group.owner-group-legacy').evaluate(el => !el.open);
+      const quickLinks = await page.locator('.quick-actions button[data-view]').count();
+      const groups = await page.locator('details.owner-group:not(.owner-group-legacy)').count();
+      const legacyGroups = await page.locator('details.owner-group.owner-group-legacy').count();
       const kpis = await page.locator('.owner-kpis .stat').count();
       const businesses = await page.locator('.owner-business > *').count();
       const overflowDetails = await page.evaluate(() => ({
@@ -74,15 +77,21 @@ try {
       const overflow = overflowDetails.documentWidth > overflowDetails.viewportWidth;
       if (overflow) console.log('P0 mobile overflow diagnostics: '+JSON.stringify(overflowDetails));
       stage = 'assistant opening';
+      const assistant = page.locator('#owner-assistant');
+      // Desktop (>=1200) may auto-open the assistant by design; normalize to closed before testing toggle.
+      if (await assistant.isVisible()) {
+        await page.locator('#owner-assistant-toggle').click();
+        await assistant.waitFor({ state: 'hidden' });
+      }
       await page.locator('#owner-assistant-toggle').click();
-      await page.locator('#owner-assistant').waitFor();
-      const assistantLinks = await page.locator('#owner-assistant button[data-view]').count();
+      await assistant.waitFor({ state: 'visible' });
+      const assistantLinks = await page.locator('#owner-assistant button[data-assistant-prompt]').count();
       const assistantOverflow = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth);
       await page.screenshot({ path: join(out,width+'-assistant.png'), fullPage:true });
       await page.locator('#owner-assistant-toggle').click();
       stage = 'assistant closing';
-      const closed = await page.locator('#owner-assistant').isHidden();
-      results.push({width,height,groups,kpis,businesses,overflow,errors,closed,legacyClosed,quickLinks,assistantLinks,assistantOverflow,pass:groups===6&&kpis===4&&businesses===4&&!overflow&&!errors&&closed&&legacyClosed&&quickLinks===4&&assistantLinks===4&&!assistantOverflow});
+      const closed = await assistant.isHidden();
+      results.push({width,height,groups,legacyGroups,kpis,businesses,overflow,errors,closed,legacyClosed,quickLinks,assistantLinks,assistantOverflow,pass:groups===6&&legacyGroups===1&&kpis===4&&businesses===4&&!overflow&&!errors&&closed&&legacyClosed&&quickLinks===6&&assistantLinks===5&&!assistantOverflow});
     } catch (error) {
       results.push({width,height,pass:false,stage,reason:error?.name === 'TimeoutError' ? 'Browser or STOP assertion timed out' : 'Browser or safety assertion failed',errors});
     } finally {

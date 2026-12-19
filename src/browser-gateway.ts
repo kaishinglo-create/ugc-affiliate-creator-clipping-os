@@ -3,6 +3,7 @@ import { withWorkspaceTransaction } from '../lib/db.js';
 import { lookup } from 'node:dns';
 import { isIP } from 'node:net';
 import { StopGateError, stopGateActive } from './stop-gate.js';
+import { assertStopClear } from './stop-gate.js';
 
 export type BrowserControllerState =
   | 'HUMAN_CONTROL'
@@ -544,6 +545,7 @@ export class BrowserGateway {
   }
 
   async createSession(workspaceId: string, ownerUserId: string, initialUrl?: string): Promise<BrowserSession> {
+    assertStopClear('browser.createSession');
     const now = nowIso();
     const session: BrowserSession = {
       id: crypto.randomUUID(),
@@ -564,6 +566,7 @@ export class BrowserGateway {
       disconnected: false,
     };
     const url = initialUrl ? await validateBrowserUrl(initialUrl) : undefined;
+    assertStopClear('browser.createSession');
     const status = await this.runtime.status();
     if (status.available) {
       try {
@@ -593,6 +596,20 @@ export class BrowserGateway {
           try { await this.runtime.closeSession({ runtimeSessionId: session.runtimeSessionId }); } catch { /* best effort */ }
         }
         throw error;
+      assertStopClear('browser.createSession');
+      const res = await this.runtime.createSession({ sessionId: session.id, workspaceId, url });
+      session.runtimeSessionId = res.runtimeSessionId;
+      if (url) {
+        assertStopClear('browser.createSession');
+        const nav = await this.runtime.navigate({ runtimeSessionId: session.runtimeSessionId, tabId: session.activeTabId || 'tab-1', url });
+        if (!session.activeTabId) session.activeTabId = 'tab-1';
+        session.tabs = [{ id: session.activeTabId, url: nav.url, title: nav.title, createdAt: now }];
+        session.url = nav.url;
+      } else {
+        const tabs = await this.runtime.tabs({ runtimeSessionId: session.runtimeSessionId });
+        session.tabs = tabs.tabs.map((tab) => ({ id: tab.id, url: tab.url, title: tab.title, createdAt: now }));
+        session.activeTabId = session.tabs[0]?.id ?? '';
+        session.url = session.tabs[0]?.url ?? '';
       }
     } else {
       session.disconnected = true;
@@ -616,6 +633,7 @@ export class BrowserGateway {
   }
 
   async closeSession(workspaceId: string, sessionId: string, actorId: string): Promise<boolean> {
+    // Close is containment/cleanup; allowed during STOP.
     const session = this.getSession(workspaceId, sessionId);
     if (!session) return false;
     if (session.runtimeSessionId) {
@@ -659,6 +677,7 @@ export class BrowserGateway {
   }
 
   async requestControl(workspaceId: string, sessionId: string, agentId: string): Promise<BrowserSession> {
+    assertStopClear('browser.control.request');
     const session = this.getSession(workspaceId, sessionId);
     if (!session) throw new Error('SESSION_NOT_FOUND');
     const agent: any = await withWorkspaceTransaction(workspaceId, (tx: any) => tx.agentDefinition.findUnique({ where: { id: agentId } }));
@@ -673,6 +692,7 @@ export class BrowserGateway {
   }
 
   async approveControl(workspaceId: string, sessionId: string, humanUserId: string, agentId: string, durationMs = 30000): Promise<BrowserSession> {
+    assertStopClear('browser.control.approve');
     const session = this.getSession(workspaceId, sessionId);
     if (!session) throw new Error('SESSION_NOT_FOUND');
     if (session.pendingControlAgentId !== agentId || session.controllerState !== 'AGENT_REQUESTED') throw new Error('NO_PENDING_CONTROL_REQUEST');
@@ -688,6 +708,7 @@ export class BrowserGateway {
   }
 
   async releaseControl(workspaceId: string, sessionId: string, actorId: string): Promise<BrowserSession> {
+    // Release is a containment action; allowed during STOP to return control to human.
     const session = this.getSession(workspaceId, sessionId);
     if (!session) throw new Error('SESSION_NOT_FOUND');
     session.controllerState = 'HUMAN_CONTROL';
@@ -702,6 +723,7 @@ export class BrowserGateway {
   }
 
   async takeover(workspaceId: string, sessionId: string, humanUserId: string): Promise<BrowserSession> {
+    // Human takeover is a safety action; allowed during STOP.
     const session = this.getSession(workspaceId, sessionId);
     if (!session) throw new Error('SESSION_NOT_FOUND');
     const previousActor = session.controllerActorId;
@@ -719,6 +741,7 @@ export class BrowserGateway {
   }
 
   async navigate(workspaceId: string, sessionId: string, actorType: 'human' | 'agent', actorId: string, url: string): Promise<BrowserSession & { result: { url: string; title: string } }> {
+    assertStopClear('browser.navigate');
     const session = this.getSession(workspaceId, sessionId);
     if (!session) throw new Error('SESSION_NOT_FOUND');
     const normalized = await validateBrowserUrl(url);
@@ -729,6 +752,8 @@ export class BrowserGateway {
     // Post-redirect/JS-navigation URL from the browser must not point at a
     // private/metadata literal target (B-07 lite check).
     assertSafeRuntimeUrl(result.url);
+    assertStopClear('browser.navigate');
+    const result = await this.runtime.navigate({ runtimeSessionId: session.runtimeSessionId, tabId: session.activeTabId, url: normalized });
     session.url = result.url;
     session.tabs = session.tabs.map((tab) => tab.id === session.activeTabId ? { ...tab, url: result.url, title: result.title } : tab);
     session.updatedAt = nowIso();
@@ -737,36 +762,50 @@ export class BrowserGateway {
   }
 
   async back(workspaceId: string, sessionId: string, actorType: 'human' | 'agent', actorId: string) {
+    assertStopClear('browser.back');
     const session = this.getRequired(workspaceId, sessionId);
     this.assertController(session, actorType, actorId);
     const runtimeSessionId = await this.withRuntime(session);
     const result = await this.dispatch('browser.back', (signal) => this.runtime.back({ runtimeSessionId, tabId: session.activeTabId, signal }));
     this.updateTab(session, result); await this.audit(workspaceId, session, actorId, 'browser_back', { url: result.url });
+    assertStopClear('browser.back');
+    const result = await this.runtime.back({ runtimeSessionId, tabId: session.activeTabId });
+    this.updateTab(session, result); await this.audit(workspaceId, session, actorId, 'browser_back', {});
     return { ...session, result };
   }
 
   async forward(workspaceId: string, sessionId: string, actorType: 'human' | 'agent', actorId: string) {
+    assertStopClear('browser.forward');
     const session = this.getRequired(workspaceId, sessionId);
     this.assertController(session, actorType, actorId);
     const runtimeSessionId = await this.withRuntime(session);
     const result = await this.dispatch('browser.forward', (signal) => this.runtime.forward({ runtimeSessionId, tabId: session.activeTabId, signal }));
     this.updateTab(session, result); await this.audit(workspaceId, session, actorId, 'browser_forward', { url: result.url });
+    assertStopClear('browser.forward');
+    const result = await this.runtime.forward({ runtimeSessionId, tabId: session.activeTabId });
+    this.updateTab(session, result); await this.audit(workspaceId, session, actorId, 'browser_forward', {});
     return { ...session, result };
   }
 
   async reload(workspaceId: string, sessionId: string, actorType: 'human' | 'agent', actorId: string) {
+    assertStopClear('browser.reload');
     const session = this.getRequired(workspaceId, sessionId);
     this.assertController(session, actorType, actorId);
     const runtimeSessionId = await this.withRuntime(session);
     const result = await this.dispatch('browser.reload', (signal) => this.runtime.reload({ runtimeSessionId, tabId: session.activeTabId, signal }));
     this.updateTab(session, result); await this.audit(workspaceId, session, actorId, 'browser_reload', { url: result.url });
+    assertStopClear('browser.reload');
+    const result = await this.runtime.reload({ runtimeSessionId, tabId: session.activeTabId });
+    this.updateTab(session, result); await this.audit(workspaceId, session, actorId, 'browser_reload', {});
     return { ...session, result };
   }
 
   async tabs(workspaceId: string, sessionId: string) {
+    assertStopClear('browser.tabs');
     const session = this.getRequired(workspaceId, sessionId);
     const runtimeSessionId = session.runtimeSessionId;
     if (runtimeSessionId) {
+      assertStopClear('browser.tabs');
       const result = await this.runtime.tabs({ runtimeSessionId });
       for (const tab of result.tabs) assertSafeRuntimeUrl(tab.url);
       session.tabs = result.tabs.map((tab) => ({ id: tab.id, url: tab.url, title: tab.title, createdAt: nowIso() }));
@@ -778,6 +817,7 @@ export class BrowserGateway {
   }
 
   async activateTab(workspaceId: string, sessionId: string, tabId: string): Promise<BrowserSession> {
+    assertStopClear('browser.activateTab');
     const session = this.getRequired(workspaceId, sessionId);
     if (!session.tabs.some((tab) => tab.id === tabId)) throw new Error('TAB_NOT_FOUND');
     session.activeTabId = tabId;
@@ -788,12 +828,15 @@ export class BrowserGateway {
   }
 
   async newTab(workspaceId: string, sessionId: string, actorType: 'human' | 'agent', actorId: string, url?: string) {
+    assertStopClear('browser.newTab');
     const session = this.getRequired(workspaceId, sessionId);
     this.assertController(session, actorType, actorId);
     const runtimeSessionId = await this.withRuntime(session);
     const normalized = url ? await validateBrowserUrl(url) : undefined;
     const result = await this.dispatch('browser.newTab', (signal) => this.runtime.newTab({ runtimeSessionId, url: normalized, signal }));
     assertSafeRuntimeUrl(result.tab.url);
+    assertStopClear('browser.newTab');
+    const result = await this.runtime.newTab({ runtimeSessionId, url: normalized });
     const tab = { id: result.tab.id, url: result.tab.url, title: result.tab.title, createdAt: nowIso() };
     session.tabs.push(tab);
     session.activeTabId = tab.id;
@@ -804,9 +847,11 @@ export class BrowserGateway {
   }
 
   async closeTab(workspaceId: string, sessionId: string, actorType: 'human' | 'agent', actorId: string, tabId: string) {
+    assertStopClear('browser.closeTab');
     const session = this.getRequired(workspaceId, sessionId);
     this.assertController(session, actorType, actorId);
     const runtimeSessionId = await this.withRuntime(session);
+    assertStopClear('browser.closeTab');
     await this.runtime.closeTab({ runtimeSessionId, tabId });
     session.tabs = session.tabs.filter((tab) => tab.id !== tabId);
     if (session.activeTabId === tabId) session.activeTabId = session.tabs[0]?.id ?? '';
@@ -817,50 +862,67 @@ export class BrowserGateway {
   }
 
   async read(workspaceId: string, sessionId: string) {
+    assertStopClear('browser.read');
     const session = this.getRequired(workspaceId, sessionId);
     const runtimeSessionId = await this.withRuntime(session);
     const result = await this.runtime.read({ runtimeSessionId, tabId: session.activeTabId });
     assertSafeRuntimeUrl(result?.url ?? '');
     return result;
+    assertStopClear('browser.read');
+    return this.runtime.read({ runtimeSessionId, tabId: session.activeTabId });
   }
 
   async click(workspaceId: string, sessionId: string, actorType: 'human' | 'agent', actorId: string, selector: string) {
+    assertStopClear('browser.click');
     const session = this.getRequired(workspaceId, sessionId);
     this.assertController(session, actorType, actorId);
     const runtimeSessionId = await this.withRuntime(session);
     const result = await this.dispatch('browser.click', (signal) => this.runtime.click({ runtimeSessionId, tabId: session.activeTabId, selector, signal }));
+    assertStopClear('browser.click');
+    const result = await this.runtime.click({ runtimeSessionId, tabId: session.activeTabId, selector });
     await this.audit(workspaceId, session, actorId, 'browser_click', { selector });
     return result;
   }
 
   async type(workspaceId: string, sessionId: string, actorType: 'human' | 'agent', actorId: string, selector: string, text: string) {
+    assertStopClear('browser.type');
     const session = this.getRequired(workspaceId, sessionId);
     this.assertController(session, actorType, actorId);
     const runtimeSessionId = await this.withRuntime(session);
     const result = await this.dispatch('browser.type', (signal) => this.runtime.type({ runtimeSessionId, tabId: session.activeTabId, selector, text, signal }));
+    assertStopClear('browser.type');
+    const result = await this.runtime.type({ runtimeSessionId, tabId: session.activeTabId, selector, text });
     await this.audit(workspaceId, session, actorId, 'browser_type', { selector, length: text.length });
     return result;
   }
 
   async screenshot(workspaceId: string, sessionId: string) {
+    assertStopClear('browser.screenshot');
     const session = this.getRequired(workspaceId, sessionId);
     const runtimeSessionId = await this.withRuntime(session);
+    assertStopClear('browser.screenshot');
     return this.runtime.screenshot({ runtimeSessionId, tabId: session.activeTabId });
   }
 
   async wait(workspaceId: string, sessionId: string, actorType: 'human' | 'agent', actorId: string, selector?: string, ms?: number) {
+    assertStopClear('browser.wait');
     const session = this.getRequired(workspaceId, sessionId);
     this.assertController(session, actorType, actorId);
     const runtimeSessionId = await this.withRuntime(session);
     return this.dispatch('browser.wait', (signal) => this.runtime.wait({ runtimeSessionId, tabId: session.activeTabId, selector, ms, signal }));
+    assertStopClear('browser.wait');
+    return this.runtime.wait({ runtimeSessionId, tabId: session.activeTabId, selector, ms });
   }
 
   async download(workspaceId: string, sessionId: string, actorType: 'human' | 'agent', actorId: string, url: string) {
+    assertStopClear('browser.download');
     const session = this.getRequired(workspaceId, sessionId);
     this.assertController(session, actorType, actorId);
     const runtimeSessionId = await this.withRuntime(session);
     const normalized = await validateBrowserUrl(url);
     const result = await this.dispatch('browser.download', (signal) => this.runtime.download({ runtimeSessionId, tabId: session.activeTabId, url: normalized, signal }));
+    assertStopClear('browser.download');
+    const result = await this.runtime.download({ runtimeSessionId, tabId: session.activeTabId, url: normalized });
     await this.audit(workspaceId, session, actorId, 'browser_download', { url: normalized });
     return result;
   }
