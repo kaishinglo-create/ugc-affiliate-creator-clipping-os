@@ -32,6 +32,7 @@ import {
 } from './affiliate.js';
 import { getBrowserGateway, resolveBrowserActorFromBody, validateBrowserUrl } from './browser-gateway.js';
 import { createAgnesVideoServiceFromEnv } from './agnes-video-service.js';
+import { registerSmartSetupRoutes } from './smart-setup/routes.js';
 import { assertStopClear } from './stop-gate.js';
 import { newSpan, trace } from './qa-trace.js';
 import {
@@ -321,6 +322,10 @@ async function requireAuthWorkspace(req: any, reply: any) {
   if (!membership) { reply.code(403).send({ error: 'NOT_A_WORKSPACE_MEMBER' }); return null; }
   return { userId: session.userId, workspaceId, role: membership.role };
 }
+
+// Smart Setup 2.0 (isolated integration candidate; read-only catalog/discovery
+// plus workspace-scoped configuration-draft persistence via OperationalPolicy).
+registerSmartSetupRoutes(app, { requireAuthWorkspace, withWorkspaceTransaction });
 
 app.post('/api/items', async (req, reply) => {
   const ctx = await requireAuthWorkspace(req, reply);
@@ -5692,7 +5697,8 @@ process.on('SIGINT', () => { void shutdown(); });
 
 async function main() {
   const port = config.port;
-  await app.listen({ port, host: '0.0.0.0' });
+  // HOST override enables loopback-only test binds (default unchanged: 0.0.0.0).
+  await app.listen({ port, host: process.env.HOST?.trim() || '0.0.0.0' });
   // Autonomous execution: claim and run due work in the background.
   // Set AUTOMATION_ENGINE=off to run an API-only process.
   if (process.env.AUTOMATION_ENGINE !== 'off') {

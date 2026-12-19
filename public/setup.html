@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smart Setup 2.0 — UGC OS</title>
+<meta name="description" content="Smart Setup 2.0: geführte Einrichtung als Konfigurationsentwurf. Keine Freigabe, keine Aktivierung, keine Live-Aktionen.">
+<link rel="stylesheet" href="/setup.css">
+</head>
+<body>
+<header class="ss-header">
+  <div class="ss-header-main">
+    <div class="ss-brand"><span class="ss-mark" aria-hidden="true">✦</span><strong>Smart Setup 2.0</strong></div>
+    <a class="ss-back" href="/">&larr; Owner Cockpit</a>
+  </div>
+  <div class="ss-header-status">
+    <span id="stop-chip" class="stop-chip" data-testid="stop-chip" data-stop="unknown">STOP: UNBEKANNT</span>
+    <span id="workspace-label" class="ws-label" data-testid="workspace-label">Workspace: unbekannt</span>
+    <button id="save-progress" class="btn btn-primary" type="button" data-testid="save-progress" data-action="save">Fortschritt speichern</button>
+  </div>
+</header>
+
+<div class="ss-layout">
+  <aside class="ss-steps-wrap">
+    <nav aria-label="Smart Setup Schritte">
+      <ol class="ss-steps" id="step-nav">
+        <li><button type="button" class="step-btn" id="nav-welcome" data-testid="nav-welcome" data-action="nav" data-target-view="welcome"><span class="step-num">01</span><span>Willkommen</span></button></li>
+        <li><button type="button" class="step-btn" id="nav-system-hardware" data-testid="nav-system-hardware" data-action="nav" data-target-view="system-hardware"><span class="step-num">02</span><span>System &amp; Hardware</span></button></li>
+        <li><button type="button" class="step-btn" id="nav-owner-profile" data-testid="nav-owner-profile" data-action="nav" data-target-view="owner-profile"><span class="step-num">03</span><span>Owner-Profil</span></button></li>
+        <li><button type="button" class="step-btn" id="nav-business-areas" data-testid="nav-business-areas" data-action="nav" data-target-view="business-areas"><span class="step-num">04</span><span>Gesch&auml;ftsbereiche</span></button></li>
+        <li><button type="button" class="step-btn" id="nav-accounts-apis" data-testid="nav-accounts-apis" data-action="nav" data-target-view="accounts-apis"><span class="step-num">05</span><span>Konten &amp; APIs</span></button></li>
+        <li><button type="button" class="step-btn" id="nav-production-tools" data-testid="nav-production-tools" data-action="nav" data-target-view="production-tools"><span class="step-num">06</span><span>Production &amp; Tools Center</span></button></li>
+        <li><button type="button" class="step-btn" id="nav-browser-mcp" data-testid="nav-browser-mcp" data-action="nav" data-target-view="browser-mcp"><span class="step-num">07</span><span>Browser &amp; MCP</span></button></li>
+        <li><button type="button" class="step-btn" id="nav-agents-skills" data-testid="nav-agents-skills" data-action="nav" data-target-view="agents-skills"><span class="step-num">08</span><span>Agenten &amp; Skills</span></button></li>
+        <li><button type="button" class="step-btn" id="nav-security-check" data-testid="nav-security-check" data-action="nav" data-target-view="security-check"><span class="step-num">09</span><span>Sicherheitspr&uuml;fung</span></button></li>
+        <li><button type="button" class="step-btn" id="nav-setup-center" data-testid="nav-setup-center" data-action="nav" data-target-view="setup-center"><span class="step-num">10</span><span>Permanentes Setup Center</span></button></li>
+        <li><button type="button" class="step-btn" id="nav-assistant" data-testid="nav-assistant" data-action="nav" data-target-view="assistant"><span class="step-num">11</span><span>Intelligent Setup Assistant</span></button></li>
+      </ol>
+    </nav>
+  </aside>
+
+  <div class="ss-content">
+    <div class="progress-block" aria-label="Entwurfsfortschritt">
+      <div class="progress-track"><div id="progress-fill" class="progress-fill" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div></div>
+      <p id="progress-label" class="progress-label" data-testid="progress-label">Konfigurationsentwurf &mdash; keine Freigabe/Aktivierung</p>
+      <p id="save-status" class="save-status" role="status" aria-live="polite"></p>
+    </div>
+
+    <div id="loading-panel" class="panel loading-panel" data-testid="loading-panel" hidden>
+      <p><strong>Lade &hellip;</strong></p>
+      <p class="muted">Smart Setup wird geladen. Die Schrittnavigation ist w&auml;hrend des Ladens deaktiviert.</p>
+    </div>
+
+    <div id="auth-panel" class="panel auth-panel" data-testid="auth-panel" hidden>
+      <h2>Anmeldung / Workspace erforderlich</h2>
+      <p>Bitte im Owner Cockpit anmelden und einen Workspace w&auml;hlen. Smart Setup liest alle Daten nur mit deiner bestehenden Sitzung und dem gew&auml;hlten Workspace.</p>
+      <p><a class="btn btn-primary ss-inline-link" href="/">Zum Owner Cockpit</a></p>
+    </div>
+
+    <div id="error-panel" class="panel error-panel" data-testid="error-panel" hidden>
+      <h2>Fehler beim Laden</h2>
+      <p id="error-text" class="error-text"></p>
+      <p><button type="button" class="btn" data-action="retry-load" data-testid="retry-load">Erneut versuchen</button></p>
+    </div>
+
+    <main id="view-root" class="view-root" data-testid="view-root" aria-live="polite">
+      <noscript><p>Smart Setup ben&ouml;tigt JavaScript, um die Ansichten zu laden.</p></noscript>
+    </main>
+
+    <footer class="ss-footer">
+      <p>Konfigurationsentwurf eines Workspaces &mdash; keine Freigabe, keine Aktivierung, keine Live-Aktionen in dieser Phase. In diesem Setup werden keine Zugangsdaten gespeichert.</p>
+    </footer>
+  </div>
+</div>
+
+<script src="/setup.js" defer></script>
+</body>
+</html>
