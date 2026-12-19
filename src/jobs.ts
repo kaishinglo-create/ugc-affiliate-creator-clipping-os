@@ -4,6 +4,7 @@ import { writeAuditEvent } from '../lib/audit.js';
 import { isKillSwitchActive } from '../lib/security.js';
 import { newSpan, trace } from './qa-trace.js';
 import { stopGateActive } from './stop-gate.js';
+import { releaseHyperframesBudgetTx, reserveHyperframesBudgetTx } from './hyperframes-budget-reservations.js';
 
 export const DEFAULT_JOB_MAX_ATTEMPTS = 3;
 export const DEFAULT_JOB_LEASE_TTL_MS = 30_000;
@@ -364,8 +365,11 @@ export async function claimJob(workspaceId: string, workerId: string, opts: Clai
 export async function claimDueJobs(workspaceId: string, workerId: string, opts: ClaimJobsOptions = {}): Promise<any[]> {
   // STOP blocks every new claim. Settlement, heartbeat, cancellation and
   // crash recovery remain available so already-running work can shut down safely.
-  if (stopGateActive()) return [];
   const now = toNow(opts.now);
+  if (stopGateActive()) {
+    await withWorkspaceTransaction(workspaceId, tx => recoverWorkspaceExpiredJobs(tx, workspaceId, now));
+    return [];
+  }
   const limit = Math.max(1, Math.min(100, Number(opts.limit ?? 1) || 1));
   const leaseTtlMs = Math.max(1, Number(opts.leaseTtlMs ?? DEFAULT_JOB_LEASE_TTL_MS) || DEFAULT_JOB_LEASE_TTL_MS);
 
@@ -384,7 +388,7 @@ export async function claimDueJobs(workspaceId: string, workerId: string, opts: 
     // Second, immediate check closes the window between the first gate and
     // the write that takes ownership of a job.
     if (stopGateActive()) return [];
-    return tx.$queryRaw`
+    const claimed = await tx.$queryRaw<any[]>`
       UPDATE "Job" AS j
       SET status = 'RUNNING'::"JobStatus",
           "startedAt" = COALESCE(j."startedAt", ${now}),
@@ -416,6 +420,56 @@ export async function claimDueJobs(workspaceId: string, workerId: string, opts: 
       )
       RETURNING j.*;
     `;
+    const accepted: any[] = [];
+    for (const job of claimed) {
+      if (job.type !== 'HYPERFRAMES_RENDER') {
+        accepted.push(job);
+        continue;
+      }
+      let reservation: Awaited<ReturnType<typeof reserveHyperframesBudgetTx>>;
+      try {
+        reservation = await reserveHyperframesBudgetTx(tx, workspaceId, job.id, Number(job.attempts), job.payload);
+      } catch (error) {
+        if (error instanceof Error && error.message === 'HYPERFRAMES_BUDGET_INPUT_INVALID') {
+          await tx.job.updateMany({
+            where: { id: job.id, workspaceId, status: 'RUNNING', leaseId, leaseOwner: workerId },
+            data: {
+              status: 'FAILED',
+              lastError: 'HYPERFRAMES_BUDGET_INPUT_INVALID',
+              finishedAt: now,
+              leaseId: null,
+              leaseOwner: null,
+              leaseExpiresAt: null,
+              heartbeatAt: null,
+              timeoutAt: null,
+              updatedAt: now,
+            },
+          });
+          continue;
+        }
+        throw error;
+      }
+      if (reservation.allowed) {
+        accepted.push(job);
+        continue;
+      }
+      // Quota exhaustion is a wait condition, not a render attempt. Undo this
+      // claim in the same transaction so attempts and leases remain truthful.
+      await tx.job.updateMany({
+        where: { id: job.id, workspaceId, status: 'RUNNING', leaseId, leaseOwner: workerId },
+        data: {
+          status: 'QUEUED',
+          attempts: Math.max(0, Number(job.attempts) - 1),
+          leaseId: null,
+          leaseOwner: null,
+          leaseExpiresAt: null,
+          heartbeatAt: null,
+          timeoutAt: null,
+          updatedAt: now,
+        },
+      });
+    }
+    return accepted;
   });
 
   return Array.isArray(rows) ? rows.map(normalizeLeaseResult) : [];
@@ -431,6 +485,21 @@ export async function recoverExpiredJobs(workspaceId: string, opts?: { now?: Dat
 }
 
 async function recoverWorkspaceExpiredJobs(tx: any, workspaceId: string, now: Date): Promise<void> {
+  const expired = await tx.$queryRaw<Array<{ id: string; attempts: number; type: string }>>`
+    SELECT id, attempts, type::text AS type FROM "Job"
+    WHERE "workspaceId" = ${workspaceId}
+      AND status = 'RUNNING'::"JobStatus"
+      AND (
+        ("leaseExpiresAt" IS NOT NULL AND "leaseExpiresAt" < ${now})
+        OR ("timeoutAt" IS NOT NULL AND "timeoutAt" < ${now})
+      )
+    FOR UPDATE
+  `;
+  for (const job of expired) {
+    if (job.type === 'HYPERFRAMES_RENDER' && Number(job.attempts) > 0) {
+      await releaseHyperframesBudgetTx(tx, workspaceId, job.id, Number(job.attempts));
+    }
+  }
   await tx.$executeRaw`
     UPDATE "Job"
     SET status = CASE WHEN attempts >= "maxAttempts" THEN 'DEAD_LETTER'::"JobStatus" ELSE 'RETRY_WAIT'::"JobStatus" END,
@@ -647,16 +716,20 @@ export async function failJob(jobId: string, input: FailJobInput | string = {}, 
       if (workerId) fencedWhere.leaseOwner = workerId;
     }
     if (job.status === 'RUNNING') fencedWhere.leaseExpiresAt = { gt: now };
-    const terminalUpdate: any = await withJobTransaction(transaction, job.workspaceId, (tx) =>
-      tx.job.updateMany({
+    const terminalUpdate: any = await withJobTransaction(transaction, job.workspaceId, async (tx) => {
+      const update = await tx.job.updateMany({
         where: fencedWhere,
         data: {
           ...base,
           status: targetStatus,
           finishedAt: now,
         },
-      })
-    );
+      });
+      if (update.count === 1 && job.type === 'HYPERFRAMES_RENDER' && attempts > 0) {
+        await releaseHyperframesBudgetTx(tx, job.workspaceId, job.id, attempts);
+      }
+      return update;
+    });
     if (terminalUpdate.count !== 1) {
       return withJobTransaction(transaction, job.workspaceId, (tx) => tx.job.findUnique({ where: { id: jobId } }));
     }
@@ -676,8 +749,8 @@ export async function failJob(jobId: string, input: FailJobInput | string = {}, 
     if (workerId) retryWhere.leaseOwner = workerId;
   }
   if (job.status === 'RUNNING') retryWhere.leaseExpiresAt = { gt: now };
-  const retryUpdate: any = await withJobTransaction(transaction, job.workspaceId, (tx) =>
-    tx.job.updateMany({
+  const retryUpdate: any = await withJobTransaction(transaction, job.workspaceId, async (tx) => {
+    const update = await tx.job.updateMany({
       where: retryWhere,
       data: {
         ...base,
@@ -685,8 +758,12 @@ export async function failJob(jobId: string, input: FailJobInput | string = {}, 
         runAt,
         finishedAt: null,
       },
-    })
-  );
+    });
+    if (update.count === 1 && job.type === 'HYPERFRAMES_RENDER' && attempts > 0) {
+      await releaseHyperframesBudgetTx(tx, job.workspaceId, job.id, attempts);
+    }
+    return update;
+  });
   if (retryUpdate.count !== 1) {
     return withJobTransaction(transaction, job.workspaceId, (tx) => tx.job.findUnique({ where: { id: jobId } }));
   }
@@ -715,8 +792,8 @@ export async function cancelJob(jobId: string, opts: JobActionOptions, transacti
     cancelWhere.leaseId = opts.leaseId;
     if (opts.workerId) cancelWhere.leaseOwner = opts.workerId;
   }
-  const cancelUpdate: any = await withJobTransaction(transaction, job.workspaceId, (tx) =>
-    tx.job.updateMany({
+  const cancelUpdate: any = await withJobTransaction(transaction, job.workspaceId, async (tx) => {
+    const update = await tx.job.updateMany({
       where: cancelWhere,
       data: {
         status: 'CANCELLED',
@@ -728,8 +805,12 @@ export async function cancelJob(jobId: string, opts: JobActionOptions, transacti
         lastError: opts.reason ? sanitizeJobError(opts.reason) : job.lastError,
         updatedAt: new Date(),
       },
-    })
-  );
+    });
+    if (update.count === 1 && job.type === 'HYPERFRAMES_RENDER' && job.attempts > 0) {
+      await releaseHyperframesBudgetTx(tx, job.workspaceId, job.id, job.attempts);
+    }
+    return update;
+  });
   if (cancelUpdate.count !== 1) {
     return withJobTransaction(transaction, job.workspaceId, (tx) => tx.job.findUnique({ where: { id: jobId } }));
   }

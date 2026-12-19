@@ -66,6 +66,7 @@ model Workspace {
   agents               AgentDefinition[]
   agentTasks           AgentTask[]
   jobs                 Job[]
+  renderBudgetReservations RenderBudgetReservation[]
   discoveryCandidates  DiscoveryCandidate[]
   discoverySchedules   DiscoverySchedule[]
   contentPosts         ContentPost[]
@@ -1532,4 +1533,22 @@ model FxRate {
 
   @@unique([workspaceId, base, quote])
   @@index([workspaceId, observedAt])
+}
+
+model RenderBudgetReservation {
+  id                 String   @id @default(cuid())
+  workspaceId        String
+  idempotencyKey     String
+  reservedCpuMs      Int
+  reservedMemBytes   BigInt
+  reservedDiskBytes  BigInt
+  status             String   @default("RESERVED")
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+  settledAt          DateTime?
+  workspace          Workspace @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+
+  @@unique([workspaceId, idempotencyKey])
+  @@index([workspaceId, status, createdAt])
+  @@index([workspaceId, status, settledAt])
 }

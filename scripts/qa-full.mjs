@@ -30,6 +30,7 @@ const STALL_MS = positiveEnv('QA_FULL_STALL_MS', 180_000);
 const SAMPLE_MS = positiveEnv('QA_FULL_SAMPLE_MS', 2_000);
 const TEST_ARGS = ['node_modules/vitest/vitest.mjs', 'run', '--maxWorkers=1'];
 const QA_ROLE = 'ugc_os_app';
+const QA_MIGRATOR = 'ugc_migrator';
 const QA_DB = 'ugc_os_qa';
 
 const paths = {
@@ -148,7 +149,7 @@ function psqlAdmin(args, sql, env) {
     '-h', '127.0.0.1',
     '-p', args.port,
     '-U', 'qa_admin',
-    '-d', 'postgres',
+    '-d', args.database ?? 'postgres',
     '-w', '-v', 'ON_ERROR_STOP=1', '-Atq',
   ], { env, input: sql });
 }
@@ -224,12 +225,24 @@ async function prepareDatabase() {
   }
   if (!await tcpReachable('127.0.0.1', port, 500)) throw new Error('QA PostgreSQL did not become reachable');
 
+  const migrationPassword = randomUUID();
   const setupSql = `
     CREATE ROLE ${QA_ROLE} LOGIN PASSWORD ${sqlLiteral(password)} NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS;
-    CREATE DATABASE ${QA_DB} OWNER ${QA_ROLE};
+    CREATE ROLE ${QA_MIGRATOR} LOGIN PASSWORD ${sqlLiteral(migrationPassword)} NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS;
+    CREATE ROLE ugc_audit_definer NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS;
+    CREATE DATABASE ${QA_DB} OWNER ${QA_MIGRATOR};
   `;
   const setup = psqlAdmin({ port }, setupSql, { ...process.env, PGPASSWORD: '' });
   if (setup.status !== 0) throw new Error(`QA role/database setup failed: ${setup.stderr || setup.status}`);
+
+  const privileges = psqlAdmin({ port, database: QA_DB }, `
+    GRANT USAGE ON SCHEMA public TO ${QA_ROLE};
+    GRANT CREATE ON SCHEMA public TO ugc_audit_definer;
+    ALTER DEFAULT PRIVILEGES FOR ROLE ${QA_MIGRATOR} IN SCHEMA public GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO ${QA_ROLE};
+    ALTER DEFAULT PRIVILEGES FOR ROLE ${QA_MIGRATOR} IN SCHEMA public GRANT USAGE, SELECT ON SEQUENCES TO ${QA_ROLE};
+    GRANT ugc_audit_definer TO ${QA_MIGRATOR} WITH ADMIN FALSE, INHERIT FALSE, SET TRUE;
+  `, { ...process.env, PGPASSWORD: '' });
+  if (privileges.status !== 0) throw new Error('QA role privileges setup failed');
 
   const qaUrl = new URL('postgresql://');
   qaUrl.protocol = 'postgresql:';
@@ -257,20 +270,32 @@ async function prepareDatabase() {
   const env = {
     ...process.env,
     DATABASE_URL: qaUrl.toString(),
+    MIGRATION_DATABASE_URL: '',
     AUTOMATION_ENGINE: 'off',
     MECE_TEST_CONTROL_PORT: '3132',
     MECE_TEST_OPENCODE_PORT: '4098',
     QA_TRACE_FILE: process.env.QA_TRACE_FILE || paths.trace,
   };
 
+  const migrationUrl = new URL(qaUrl);
+  migrationUrl.username = QA_MIGRATOR;
+  migrationUrl.password = migrationPassword;
   const migration = spawnSync(process.execPath, ['node_modules/prisma/build/index.js', 'migrate', 'deploy'], {
-    cwd: ROOT, env, encoding: 'utf8',
+    cwd: ROOT, env: { ...env, DATABASE_URL: migrationUrl.toString(), MIGRATION_DATABASE_URL: migrationUrl.toString() }, encoding: 'utf8',
   });
   writeFileSync(paths.migration, `${migration.stdout ?? ''}${migration.stderr ?? ''}`);
   report.database.migrated = migration.status === 0;
   if (!report.database.migrated) {
     throw new Error(`migrate deploy failed: ${safeText(migration.stderr || migration.stdout || migration.status)}`);
   }
+
+  const runtimeGrants = psqlAdmin({ port, database: QA_DB }, `
+    SELECT format('GRANT EXECUTE ON FUNCTION %s TO ${QA_ROLE}', p.oid::regprocedure)
+    FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace
+    WHERE n.nspname='public' AND p.proname='reserve_media_buffer'
+    \\gexec
+  `, { ...process.env, PGPASSWORD: '' });
+  if (runtimeGrants.status !== 0) throw new Error('QA runtime grants failed');
 
   const count = runSync(pgPath('psql'), [
     '-h', '127.0.0.1', '-p', String(port), '-U', QA_ROLE, '-d', QA_DB,
