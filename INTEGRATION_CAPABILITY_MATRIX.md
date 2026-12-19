@@ -124,3 +124,8 @@ kostenpflichtigen Provider.
 | ClickUp | PLANNED / OPTIONAL | P3; kein nachgewiesener Adapter, Live-Zugang nicht verifiziert |
 
 Kanonische Abnahme: MASTER_ROADMAP_POST_K.md. Keine neuen Laufzeit- oder Live-Testnachweise.
+
+## Audit Reconciliation 2026-12-12
+- Lokaler Audit: `docs/audit/FULL_SYSTEM_AUDIT_2026-12-12/`.
+- Diese Matrix bleibt als Capability-Planungsstand erhalten; aktuelle Runtime-Verifikation ist für Remotion/Agnes/ClipForge/Playwright teilweise offen (siehe Audit-Reports 06-09).
+- Neu belegt: Remotion 16/16 Targettests PASS; Typecheck-Regression in `src/remotion-adapters.ts` (priority) blockiert aktuellen lokalen Gate.
