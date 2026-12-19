@@ -1,11 +1,10 @@
-# FINAL REMAINING BLOCKERS (SYNC-012)
+# FINAL REMAINING BLOCKERS (SYNC-013)
 
-1. **Browser-gateway STOP tests failing (P0)** — reproduced locally; StopGateError thrown correctly but test harness shows unhandled rejections/failures (eager promise creation pattern). CI logs 50453188793/50452893137 not fetched. No code fix applied without evidence.
-2. **No node_modules in integration worktree** — symlink to orchestrator used for local run (same lockfile). `npm ci`/install not authorized.
-3. **Typecheck/build/full regression/Owner Cockpit Acceptance not run** — dependency/runtime/RAM constraints; not faked.
-4. **28 Cell-A file disposition matrix** — 011 merge reconciled backend; full per-file SHA256/3-way matrix not generated this pass.
-5. **Smart Setup / HyperFrames targeted verification** — not run.
-6. **O1/O2 DB execution path (MediaReservation migration / AuditEvent grants)** — blocked.
-7. **RB-08 2TB device** — not present.
-8. **T-PROD/RB-09** — owner gate.
-9. **MASTER-11/12** — unchanged.
+1. 28-file disposition matrix not fully generated (CELL D) — 011 merge reconciled backend; per-file SHA256/3-way evidence still needed.
+2. Full typecheck/build/lint/regression/Owner Cockpit Acceptance not run (RAM/deps constraint).
+3. Smart Setup integration only additive link restored; full isolated-candidate parity/contract verification not rerun.
+4. O1/O2 DB execution path (MediaReservation migration / AuditEvent grants) — blocked.
+5. RB-08 2TB device — not present.
+6. T-PROD/RB-09 — owner gate.
+7. CI run 50452893137 logs not fully extracted.
+8. MASTER-11/12 unchanged.
