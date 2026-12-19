@@ -283,16 +283,10 @@ Für sämtliche Frontend-Arbeiten gilt [Owner Cockpit Design](docs/design/OWNER_
 
 Kanonische Detailplanung: [MASTER_ROADMAP_POST_K.md](MASTER_ROADMAP_POST_K.md), Abschnitt Owner Cockpit und Unified Task & Action Layer. P0 (L/Q): finale Cockpit-Abnahme; P1 (L/S): gemeinsame Task-/Action-Projektion und kontrollierte Zerlegung; P2 (Q/S/M/N): Exception-to-Action und versionierte Kampagnenvorlagen; P3 (Q/S): optionaler ClickUp-Adapter. T umfasst die Abnahme. Keine parallele Runtime; keine Änderung bestehender Freigaben. Status PLANNED / NOT_VERIFIED, P0 lokal gemeldet.
 
-## Audit-Reconciliation 2026-12-12 (lokaler Full Audit)
-- Evidence-first Audit: `docs/audit/FULL_SYSTEM_AUDIT_2026-12-12/`.
-- Aktueller Arbeitsstand ist lokal dirty auf `feature/dashboard-pixel-perfect-reference` (HEAD 5e8f8a4, PR #126 merge base) und nicht als production-ready verifiziert.
-- Bestätigt: Remotion-Targettests 16/16 PASS; Controller validate ok (133 Tasks).
-- Blocker: Typecheck FAIL (remotion-adapters `priority`) und Extended browser acceptance FAIL (GH Run 48412379280).
-- Historische Phase-A–F/G/H/L Claims bleiben als Historie erhalten; aktueller Status siehe Audit-Matrix.
+## Post-Integration-Freeze (2026-12-15, development only)
 
-## Second Production Quality Upgrade (2026-12-14, lokal)
-- N: UgcOsProductShowcase portrait composition improved (larger screenshots, subtitles, chips, brand glow, safe zones). IMPLEMENTED / locally VERIFIED.
-- N: Quality Gate 2.0 (decode, black/freeze, metadata, artifact checks) IMPLEMENTED / locally VERIFIED.
-- P: Segmented adaptive rendering with resume and PRODUCTION_PORTRAIT 1080x1920 profile IMPLEMENTED / locally VERIFIED (30s/900 frames).
-- L/S: 8-role business workflow dry-run remains SIMULATED_NO_MODEL_CONNECTION.
-- T: PRODUCTION_QUALITY_VERIFIED NOT set — external provider/TTS/rights review and owner approval outstanding.
+- Baseline: `origin/main` `f5025c57ac068ea0a77720d1382e4be44bf04e7d` (PR #159/#160/#161 merged). Main CI 49647739687 green.
+- Owner approval: further development only; no production approval. STOP/Kill-Switch/release/publishing gates active.
+- HF-01 HyperFrames Security Audit / Gate Resolution (2026-12-16): **IN PROGRESS — G1/G2/G4/G7 VERIFIED_PASS, G3 OWNER_APPROVAL_REQUIRED (GSAP O1 offen), G5 IN_PROGRESS, G6 BLOCKED (8/9 direkt gemessen), G8 IN_PROGRESS**. Artefakt gepinnt: `hyperframes@0.10.46` (Tarball sha256 `7c80e1de…a2eb77`, Tag `v0.10.46` → `3eaf9df`, Closure 127). Maschinenlesbare Matrix: `docs/security/hyperframes/gate-matrix.json`; Lizenz-Spiegel `LICENSE.hyperframes-apache.txt` + `THIRD-PARTY-NOTICES.md`. Evidence: `docs/security/hyperframes/`. Draft PR #164 (CI auf `4e75eff` zum Abrufzeitpunkt: `check` FAIL, `monitoring`/`historical-upgrade-fixture` pass). Keine Integration ohne offene Gates, keine Produktionsfreigabe.
+- HF-02 Isolated Rendering Runtime: **IN PROGRESS** auf `feature/hf-production-engine` (harter Runtime-Skelett-Start + Free-only-Guard + Sandbox-/Manifest-/FFprobe-Gates, Commits `HF-02.*` in PR #164) — E2E-Runtime-Render-Probe und echter Budget-Anschluss offen (G5/G6); Integration weiterhin durch HF-01-Gates blockiert.
+- Next sequence after HF-02 gates: Remotion shared adapter architecture -> Agnes full video job -> API Anything real search job -> ClipForge render/store -> UGC shared production engine -> 4 full video productions with quality checks.

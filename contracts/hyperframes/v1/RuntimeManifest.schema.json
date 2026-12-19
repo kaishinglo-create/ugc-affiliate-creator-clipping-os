@@ -1,0 +1,106 @@
+{
+  "$id": "urn:ugc-os:hyperframes:hf.v1:RuntimeManifest",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "manifestVersion": {
+      "type": "number",
+      "const": 1
+    },
+    "policy": {
+      "type": "object",
+      "properties": {
+        "networkIsolationRequired": {
+          "type": "boolean"
+        },
+        "sandboxRequired": {
+          "type": "boolean"
+        },
+        "pinnedBinariesRequired": {
+          "type": "boolean"
+        },
+        "failClosed": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "networkIsolationRequired",
+        "sandboxRequired",
+        "pinnedBinariesRequired",
+        "failClosed"
+      ],
+      "additionalProperties": {}
+    },
+    "binaries": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "version": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sha256": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "source": {
+            "type": "string",
+            "minLength": 1
+          },
+          "license": {
+            "type": "string",
+            "minLength": 1
+          },
+          "approved": {
+            "type": "boolean"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "VERIFIED_LOCAL",
+              "VERIFIED_APPROVED",
+              "MISSING_BLOCKED",
+              "UNVERIFIED_BLOCKED"
+            ]
+          }
+        },
+        "required": [
+          "path",
+          "version",
+          "sha256",
+          "source",
+          "status"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "manifestVersion",
+    "policy",
+    "binaries"
+  ],
+  "additionalProperties": false
+}

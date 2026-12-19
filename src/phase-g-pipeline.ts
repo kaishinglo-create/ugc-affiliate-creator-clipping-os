@@ -190,7 +190,15 @@ export async function executePhaseGPipelineJob(
         where: { id: job.id, workspaceId },
         data: { payload: { ...((fresh?.payload ?? {}) as Record<string, unknown>), stage: 'complete', progress: 100, result } },
       });
-      await completeJob(job.id, lease, tx);
+      const { applied } = await completeJob(job.id, lease, tx);
+      if (!applied) {
+        await writeAuditEvent({
+          workspaceId, type: 'phase_g_pipeline_lease_lost', actor: workerId,
+          data: { jobId: job.id, reason: 'LEASE_LOST' },
+          tx,
+        }).catch(() => undefined);
+        return { outcome: 'failed' as const };
+      }
       await writeAuditEvent({
         workspaceId,
         type: 'phase_g_pipeline_completed',

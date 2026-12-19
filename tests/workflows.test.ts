@@ -52,7 +52,7 @@ describe('workflows', () => {
     const run2 = await app.inject({ method: 'POST', url: `/api/workflows/${def.json().workflow.id}/run`, headers: { cookie, 'x-workspace-id': ws }, payload: { input: { hello: 'block2' } } });
     expect(run2.json().run.status).toBe('cancelled');
     expect(run2.json().run.error).toBe('KILL_SWITCH_ACTIVE');
-    const events = await prisma.auditEvent.findMany({ where: { type: 'workflow_run_blocked' }, orderBy: { createdAt: 'desc' }, take: 10 });
+    const events = await withWorkspaceTransaction<Array<{ id: string }>>(ws, (tx: any) => tx.auditEvent.findMany({ where: { type: 'workflow_run_blocked', workspaceId: ws }, orderBy: { createdAt: 'desc' }, take: 10 }));
     expect(events.length).toBeGreaterThan(0);
     const de = await app.inject({ method: 'POST', url: '/api/security/kill-switch/deactivate', headers: { cookie, 'x-workspace-id': ws } });
     expect(de.statusCode).toBe(200);

@@ -105,3 +105,45 @@ button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible,s
 .owner-decision-count span{color:var(--muted);font-size:12px}
 .owner-kpis .stat-label{display:flex;align-items:center;justify-content:space-between;gap:6px}
 .owner-kpis .symbol{flex-shrink:0}
+
+/* Owner reference 2026-12-09: compact desktop rhythm, responsive without clipping. */
+@media(min-width:1101px){
+  .sidebar{width:clamp(210px,14.1vw,248px);padding:18px 12px}
+  .topbar{height:55px;padding:0 18px}
+  .owner-system{padding:7px 18px;gap:10px}
+  .page{padding:12px 14px}
+  .owner-command{gap:10px}
+  .owner-command .owner-kpis{gap:10px}
+  .owner-command .owner-kpis .stat{min-height:96px;padding:10px 12px}
+  .owner-command-row,.owner-command-row:last-child{gap:10px}
+  .owner-command .panel{padding:12px}
+  .owner-command .panel h2{font-size:14px;margin-bottom:9px}
+  .owner-chart-empty{min-height:112px;margin:8px 0;gap:6px;padding:10px}
+  .owner-assistant{width:clamp(250px,18vw,300px);max-width:none;padding:12px}
+  .owner-assistant-intro{margin:10px 0;padding:12px}
+  .owner-assistant .btn{margin:6px 0}
+  .owner-command .owner-quick>div>.btn{flex:1 1 120px}
+}
+@media(min-width:1500px){
+  .owner-command .owner-business{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+  .owner-command .owner-business>*{padding:9px;min-height:92px;font-size:11px}
+}
+.owner-command .owner-business>*{overflow-wrap:anywhere}
+.owner-command .owner-chart-empty small{line-height:1.4}
+.owner-assistant-head>div{min-width:0}
+.owner-assistant-head h2{overflow-wrap:anywhere}
+.owner-command .owner-quick .btn{min-height:36px}
+@media(max-width:768px){
+  .owner-system{font-size:11px}
+  .owner-command .owner-kpis .stat{min-height:100px;padding:10px}
+  .owner-command .owner-business>*{min-width:0}
+  .owner-mobile button{font-size:11px;overflow-wrap:anywhere}
+}
+
+/* Three independent operational panels; keep mobile reading order. */
+.owner-command .owner-team-row{grid-template-columns:repeat(3,minmax(0,1fr))}
+.owner-team-row .panel{display:flex;flex-direction:column;align-items:flex-start}
+.owner-team-row .panel .btn{margin-top:auto}
+.owner-assistant-head .owner-assistant-close{margin-left:auto;flex-shrink:0}
+@media(max-width:1100px){.owner-command .owner-team-row{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:768px){.owner-command .owner-team-row{grid-template-columns:minmax(0,1fr)}}
