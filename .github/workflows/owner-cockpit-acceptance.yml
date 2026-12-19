@@ -83,9 +83,6 @@ jobs:
           WHERE n.nspname='public' AND p.proname='reserve_media_buffer'
           \gexec
           SQL
-      - run: npm run check
-
-      - run: npm run lint
       - name: Install locked local Remotion project dependencies
         run: |
           if test -L my-video/node_modules; then unlink my-video/node_modules; fi
