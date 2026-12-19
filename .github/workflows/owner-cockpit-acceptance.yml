@@ -33,6 +33,7 @@ jobs:
           --health-retries 10
     env:
       DATABASE_URL: postgresql://ugc_os_app:ugc_os_app@127.0.0.1:5432/ugc_os_ci
+      MIGRATION_DATABASE_URL: postgresql://ugc_migrator:ugc_migrator@127.0.0.1:5432/ugc_os_ci
       SESSION_JWT_SECRET: ci-only-secret-that-is-at-least-thirty-two-characters-long
       NODE_ENV: test
       AUTOMATION_ENGINE: 'off'
@@ -54,14 +55,34 @@ jobs:
         run: npm --prefix pilots/api-anything ci
       - name: Install OpenCode CLI
         run: npm install -g opencode-ai
-      - name: Provision non-superuser app role
+      - name: Provision distinct migration/runtime/audit roles
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client ffmpeg
           export PGPASSWORD=pgpass
-          psql -h 127.0.0.1 -U postgres -d postgres -v ON_ERROR_STOP=1 -c "CREATE USER ugc_os_app WITH PASSWORD 'ugc_os_app' NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE;"
-          psql -h 127.0.0.1 -U postgres -d postgres -v ON_ERROR_STOP=1 -c "CREATE DATABASE ugc_os_ci OWNER ugc_os_app;"
+          psql -h 127.0.0.1 -U postgres -d postgres -v ON_ERROR_STOP=1 <<'SQL'
+          CREATE ROLE ugc_migrator LOGIN PASSWORD 'ugc_migrator' NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE;
+          CREATE ROLE ugc_os_app LOGIN PASSWORD 'ugc_os_app' NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE;
+          CREATE ROLE ugc_audit_definer NOLOGIN NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE;
+          SQL
+          psql -h 127.0.0.1 -U postgres -d postgres -v ON_ERROR_STOP=1 -c "CREATE DATABASE ugc_os_ci OWNER ugc_migrator;"
+          psql -h 127.0.0.1 -U postgres -d ugc_os_ci -v ON_ERROR_STOP=1 <<'SQL'
+          GRANT USAGE ON SCHEMA public TO ugc_os_app;
+          GRANT CREATE ON SCHEMA public TO ugc_audit_definer;
+          ALTER DEFAULT PRIVILEGES FOR ROLE ugc_migrator IN SCHEMA public GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO ugc_os_app;
+          ALTER DEFAULT PRIVILEGES FOR ROLE ugc_migrator IN SCHEMA public GRANT USAGE, SELECT ON SEQUENCES TO ugc_os_app;
+          GRANT ugc_audit_definer TO ugc_migrator WITH ADMIN FALSE, INHERIT FALSE, SET TRUE;
+          SQL
       - run: npm ci
-      - run: npm run db:migrate:deploy
+      - name: Apply migrations as owner, not application
+        run: DATABASE_URL="$MIGRATION_DATABASE_URL" npm run db:migrate:deploy
+      - name: Grant existing media reservation function to runtime
+        run: |
+          PGPASSWORD=pgpass psql -h 127.0.0.1 -U postgres -d ugc_os_ci -v ON_ERROR_STOP=1 <<'SQL'
+          SELECT format('GRANT EXECUTE ON FUNCTION %s TO ugc_os_app', p.oid::regprocedure)
+          FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace
+          WHERE n.nspname='public' AND p.proname='reserve_media_buffer'
+          \gexec
+          SQL
       - run: npm run check
 
       - run: npm run lint
