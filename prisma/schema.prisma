@@ -274,6 +274,7 @@ enum JobType {
   CONTENT_DISCOVERY
   PHASE_G_PIPELINE
   REMOTION_RENDER
+  HYPERFRAMES_RENDER
 }
 
 model WorkflowDefinition {

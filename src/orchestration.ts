@@ -525,8 +525,8 @@ async function processOrchestrationJob(workspaceId: string, runId: string, jobId
 
     trace('agent_task.end', { span: agentSpan, runId, taskId: String(task.id), durationMs: Date.now() - agentStarted, ok: true });
     await withRunLease(lease, async (tx) => {
-      const job = await completeJob(jobId, { leaseId, workerId, workspaceId }, tx);
-      if (job?.status !== 'SUCCEEDED') throw new Error('ORCHESTRATION_JOB_LEASE_LOST');
+      const { applied, job } = await completeJob(jobId, { leaseId, workerId, workspaceId }, tx);
+      if (!applied || job?.status !== 'SUCCEEDED') throw new Error('ORCHESTRATION_JOB_LEASE_LOST');
       await tx.orchestrationTask.update({ where: { id: task.id }, data: { status: 'succeeded', output, finishedAt: now(), actualUnits: Number(task.estimatedUnits ?? 1) } });
       await writeAuditEvent({ workspaceId, runId: null, type: 'orchestration_task_succeeded', actor: null, data: { jobId, taskId: task.id, department: task.departmentKey } , tx });
     });

@@ -1,0 +1,49 @@
+{
+  "id": "storyboard-scene-planning",
+  "version": "1.0.0",
+  "title": "Storyboard Scene Planning",
+  "description": "Plan scenes, durations, and tracks for a HyperFrames video project. Generates the scene layout and track structure based on narrative flow and timing requirements.",
+  "entrypoint": "SKILL.md",
+  "permissions": {
+    "network": "none",
+    "secrets": "none",
+    "filesystem": {
+      "read": ["workspace/**"],
+      "write": ["workspace/scenes/**"]
+    },
+    "tools": [],
+    "gsap": "forbidden"
+  },
+  "budget": {
+    "maxSteps": 5,
+    "maxWallSeconds": 30,
+    "maxFilesRead": 3,
+    "maxFilesWritten": 2,
+    "maxOutputBytes": 1048576
+  },
+  "inputs": [
+    {
+      "name": "narrativeSummary",
+      "type": "string"
+    },
+    {
+      "name": "targetDuration",
+      "type": "number"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "sceneLayout",
+      "type": "object"
+    },
+    {
+      "name": "trackStructure",
+      "type": "object"
+    }
+  ],
+  "engines": ["hyperframes"],
+  "limitations": [
+    "Planning only - no media execution",
+    "Text-based scene description only"
+  ]
+}
