@@ -1,3 +1,5 @@
+BEGIN;
+
 -- Durable, workspace-scoped reservations for HyperFrames render attempts.
 -- Limits are intentionally conservative and enforced by the serialized RPC:
 -- 60 render-time minutes per UTC day (timeout is the CPU-budget proxy), 4 GiB
@@ -201,10 +203,6 @@ BEGIN
 END;
 $function$;
 
-ALTER FUNCTION public.reserve_hyperframes_render_budget(TEXT, TEXT, INTEGER, BIGINT, BIGINT) OWNER TO ugc_audit_definer;
-ALTER FUNCTION public.settle_hyperframes_render_budget(TEXT, TEXT, BIGINT) OWNER TO ugc_audit_definer;
-ALTER FUNCTION public.release_hyperframes_render_budget(TEXT, TEXT) OWNER TO ugc_audit_definer;
-ALTER FUNCTION public.hyperframes_render_budget_reservation_status(TEXT, TEXT) OWNER TO ugc_audit_definer;
 
 REVOKE ALL ON FUNCTION public.reserve_hyperframes_render_budget(TEXT, TEXT, INTEGER, BIGINT, BIGINT) FROM PUBLIC;
 REVOKE ALL ON FUNCTION public.settle_hyperframes_render_budget(TEXT, TEXT, BIGINT) FROM PUBLIC;
@@ -214,3 +212,14 @@ GRANT EXECUTE ON FUNCTION public.reserve_hyperframes_render_budget(TEXT, TEXT, I
 GRANT EXECUTE ON FUNCTION public.settle_hyperframes_render_budget(TEXT, TEXT, BIGINT) TO ugc_os_app;
 GRANT EXECUTE ON FUNCTION public.release_hyperframes_render_budget(TEXT, TEXT) TO ugc_os_app;
 GRANT EXECUTE ON FUNCTION public.hyperframes_render_budget_reservation_status(TEXT, TEXT) TO ugc_os_app;
+
+-- PostgreSQL requires CREATE on the containing schema for the new function owner.
+-- Grant it only within this transaction, after restricting runtime execution.
+GRANT CREATE ON SCHEMA public TO ugc_audit_definer;
+ALTER FUNCTION public.reserve_hyperframes_render_budget(TEXT, TEXT, INTEGER, BIGINT, BIGINT) OWNER TO ugc_audit_definer;
+ALTER FUNCTION public.settle_hyperframes_render_budget(TEXT, TEXT, BIGINT) OWNER TO ugc_audit_definer;
+ALTER FUNCTION public.release_hyperframes_render_budget(TEXT, TEXT) OWNER TO ugc_audit_definer;
+ALTER FUNCTION public.hyperframes_render_budget_reservation_status(TEXT, TEXT) OWNER TO ugc_audit_definer;
+REVOKE CREATE ON SCHEMA public FROM ugc_audit_definer;
+
+COMMIT;
