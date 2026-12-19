@@ -1,0 +1,1396 @@
+{
+  "generatedAt": "2026-12-09T20:44:47.485379+01:00",
+  "historicalRequirements": 78,
+  "childRequirements": 47,
+  "proposedScopeRequirements": 6,
+  "requirements": [
+    {
+      "requirementId": "AUDIT-A-001",
+      "phase": "A",
+      "statusCurrent": "VERIFIED_COMPLETE",
+      "statusHistorical": "VERIFIED_COMPLETE",
+      "scopeOrigin": "HISTORICAL",
+      "hasChildren": false,
+      "childRequirementIds": []
+    },
+    {
+      "requirementId": "AUDIT-A-002",
+      "phase": "A",
+      "statusCurrent": "PARTIAL",
+      "statusHistorical": "PARTIAL",
+      "scopeOrigin": "HISTORICAL",
+      "hasChildren": false,
+      "childRequirementIds": []
+    },
+    {
+      "requirementId": "AUDIT-A-003",
+      "phase": "A",
+      "statusCurrent": "IMPLEMENTED_UNVERIFIED",
+      "statusHistorical": "IMPLEMENTED_UNVERIFIED",
+      "scopeOrigin": "HISTORICAL",
+      "hasChildren": false,
+      "childRequirementIds": []
+    },
+    {
+      "requirementId": "AUDIT-A-004",
+      "phase": "A",
+      "statusCurrent": "PARTIAL",
+      "statusHistorical": "PARTIAL",
+      "scopeOrigin": "HISTORICAL",
+      "hasChildren": false,
+      "childRequirementIds": []
+    },
+    {
+      "requirementId": "AUDIT-A-005",
+      "phase": "A",
+      "statusCurrent": "VERIFIED_COMPLETE",
+      "statusHistorical": "VERIFIED_COMPLETE",
+      "scopeOrigin": "HISTORICAL",
+      "hasChildren": false,
+      "childRequirementIds": []
+    },
+    {
+      "requirementId": "AUDIT-A-006",
+      "phase": "A",
+      "statusCurrent": "IMPLEMENTED_UNVERIFIED",
+      "statusHistorical": "IMPLEMENTED_UNVERIFIED",
+      "scopeOrigin": "HISTORICAL",
+      "hasChildren": false,
+      "childRequirementIds": []
+    },
+    {
+      "requirementId": "AUDIT-A-007",
+      "phase": "A",
+      "statusCurrent": "VERIFIED_COMPLETE",
+      "statusHistorical": "VERIFIED_COMPLETE",
+      "scopeOrigin": "HISTORICAL",
+      "hasChildren": false,
+      "childRequirementIds": []
+    },
+    {
+      "requirementId": "AUDIT-A-008",
+      "phase": "A",
+      "statusCurrent": "PARTIAL",
+      "statusHistorical": "PARTIAL",
+      "scopeOrigin": "HISTORICAL",
+      "hasChildren": false,
+      "childRequirementIds": []
+    },
+    {
+      "requirementId": "AUDIT-A-009",
+      "phase": "A",
+      "statusCurrent": "PARTIAL",
+      "statusHistorical": "PARTIAL",
+      "scopeOrigin": "HISTORICAL",
+      "hasChildren": false,
+      "childRequirementIds": []
+    },
+    {
+      "requirementId": "AUDIT-A-010",
+      "phase": "A",
+      "statusCurrent": "PARTIAL",
+      "statusHistorical": "PARTIAL",
+      "scopeOrigin": "HISTORICAL",
+      "hasChildren": false,
+      "childRequirementIds": []
+    },
+    {
+      "requirementId": "AUDIT-A-011",
+      "phase": "A",
+      "statusCurrent": "PARTIAL",
+      "statusHistorical": "PARTIAL",
+      "scopeOrigin": "HISTORICAL",
+      "hasChildren": false,
+      "childRequirementIds": []
+    },
+    {
+      "requirementId": "AUDIT-A-012",
+      "phase": "A",
+      "statusCurrent": "PARTIAL",
+      "statusHistorical": "PARTIAL",
+      "scopeOrigin": "HISTORICAL",
+      "hasChildren": false,
+      "childRequirementIds": []
+    },
+    {
+      "requirementId": "AUDIT-B-001",
+      "phase": "B",
+      "statusCurrent": "PARTIAL",
+      "statusHistorical": "PARTIAL",
+      "scopeOrigin": "HISTORICAL",
+      "hasChildren": false,
+      "childRequirementIds": []
+    },
+    {
+      "requirementId": "AUDIT-B-002",
+      "phase": "B",
+      "statusCurrent": "IMPLEMENTED_UNVERIFIED",
+      "statusHistorical": "IMPLEMENTED_UNVERIFIED",
+      "scopeOrigin": "HISTORICAL",
+      "hasChildren": false,
+      "childRequirementIds": []
+    },
+    {
+      "requirementId": "AUDIT-B-003",
+      "phase": "B",
+      "statusCurrent": "IMPLEMENTED_UNVERIFIED",
+      "statusHistorical": "IMPLEMENTED_UNVERIFIED",
+      "scopeOrigin": "HISTORICAL",
+      "hasChildren": false,
+      "childRequirementIds": []
+    },
+    {
+      "requirementId": "AUDIT-B-004",
+      "phase": "B",
+      "statusCurrent": "IMPLEMENTED_UNVERIFIED",
+      "statusHistorical": "IMPLEMENTED_UNVERIFIED",
+      "scopeOrigin": "HISTORICAL",
+      "hasChildren": false,
+      "childRequirementIds": []
+    },
+    {
+      "requirementId": "AUDIT-B-005",
+      "phase": "B",
+      "statusCurrent": "PARTIAL",
+      "statusHistorical": "PARTIAL",
+      "scopeOrigin": "HISTORICAL",
+      "hasChildren": false,
+      "childRequirementIds": []
+    },
+    {
+      "requirementId": "AUDIT-B-006",
+      "phase": "B",
+      "statusCurrent": "PARTIAL",
+      "statusHistorical": "PARTIAL",
+      "scopeOrigin": "HISTORICAL",
+      "hasChildren": false,
+      "childRequirementIds": []
+    },
+    {
+      "requirementId": "AUDIT-B-007",
+      "phase": "B",
+      "statusCurrent": "PARTIAL",
+      "statusHistorical": "PARTIAL",
+      "scopeOrigin": "HISTORICAL",
+      "hasChildren": false,
+      "childRequirementIds": []
+    },
+    {
+      "requirementId": "AUDIT-B-008",
+      "phase": "B",
+      "statusCurrent": "PARTIAL",
+      "statusHistorical": "BROKEN",
+      "scopeOrigin": "HISTORICAL",
+      "hasChildren": false,
+      "childRequirementIds": []
+    },
+    {
+      "requirementId": "AUDIT-B-009",
+      "phase": "B",
+      "statusCurrent": "PARTIAL",
+      "statusHistorical": "PARTIAL",
+      "scopeOrigin": "HISTORICAL",
+      "hasChildren": false,
+      "childRequirementIds": []
+    },
+    {
+      "requirementId": "AUDIT-B-010",
+      "phase": "B",
+      "statusCurrent": "PARTIAL",
+      "statusHistorical": "PARTIAL",
+      "scopeOrigin": "HISTORICAL",
+      "hasChildren": false,
+      "childRequirementIds": []
+    },
+    {
+      "requirementId": "AUDIT-C-001",
+      "phase": "C",
+      "statusCurrent": "IMPLEMENTED_UNVERIFIED",
+      "statusHistorical": "IMPLEMENTED_UNVERIFIED",
+      "scopeOrigin": "HISTORICAL",
+      "hasChildren": false,
+      "childRequirementIds": []
+    },
+    {
+      "requirementId": "AUDIT-C-002",
+      "phase": "C",
+      "statusCurrent": "IMPLEMENTED_UNVERIFIED",
+      "statusHistorical": "IMPLEMENTED_UNVERIFIED",
+      "scopeOrigin": "HISTORICAL",
+      "hasChildren": false,
+      "childRequirementIds": []
+    },
+    {
+      "requirementId": "AUDIT-C-003",
+      "phase": "C",
+      "statusCurrent": "PARTIAL",
+      "statusHistorical": "BROKEN",
+      "scopeOrigin": "HISTORICAL",
+      "hasChildren": false,
+      "childRequirementIds": []
+    },
+    {
+      "requirementId": "AUDIT-C-004",
+      "phase": "C",
+      "statusCurrent": "IMPLEMENTED_UNVERIFIED",
+      "statusHistorical": "IMPLEMENTED_UNVERIFIED",
+      "scopeOrigin": "HISTORICAL",
+      "hasChildren": false,
+      "childRequirementIds": []
+    },
+    {
+      "requirementId": "AUDIT-C-005",
+      "phase": "C",
+      "statusCurrent": "IMPLEMENTED_UNVERIFIED",
+      "statusHistorical": "IMPLEMENTED_UNVERIFIED",
+      "scopeOrigin": "HISTORICAL",
+      "hasChildren": false,
+      "childRequirementIds": []
+    },
+    {
+      "requirementId": "AUDIT-C-006",
+      "phase": "C",
+      "statusCurrent": "PARTIAL",
+      "statusHistorical": "PARTIAL",
+      "scopeOrigin": "HISTORICAL",
+      "hasChildren": false,
+      "childRequirementIds": []
+    },
+    {
+      "requirementId": "AUDIT-C-007",
+      "phase": "C",
+      "statusCurrent": "PARTIAL",
+      "statusHistorical": "BROKEN",
+      "scopeOrigin": "HISTORICAL",
+      "hasChildren": false,
+      "childRequirementIds": []
+    },
+    {
+      "requirementId": "AUDIT-C-008",
+      "phase": "C",
+      "statusCurrent": "PARTIAL",
+      "statusHistorical": "PARTIAL",
+      "scopeOrigin": "HISTORICAL",
+      "hasChildren": false,
+      "childRequirementIds": []
+    },
+    {
+      "requirementId": "AUDIT-C-009",
+      "phase": "C",
+      "statusCurrent": "IMPLEMENTED_UNVERIFIED",
+      "statusHistorical": "IMPLEMENTED_UNVERIFIED",
+      "scopeOrigin": "HISTORICAL",
+      "hasChildren": false,
+      "childRequirementIds": []
+    },
+    {
+      "requirementId": "AUDIT-D-001",
+      "phase": "D",
+      "statusCurrent": "VERIFIED_COMPLETE",
+      "statusHistorical": "VERIFIED_COMPLETE",
+      "scopeOrigin": "HISTORICAL",
+      "hasChildren": false,
+      "childRequirementIds": []
+    },
+    {
+      "requirementId": "AUDIT-D-002",
+      "phase": "D",
+      "statusCurrent": "IMPLEMENTED_UNVERIFIED",
+      "statusHistorical": "IMPLEMENTED_UNVERIFIED",
+      "scopeOrigin": "HISTORICAL",
+      "hasChildren": false,
+      "childRequirementIds": []
+    },
+    {
+      "requirementId": "AUDIT-D-003",
+      "phase": "D",
+      "statusCurrent": "PARTIAL",
+      "statusHistorical": "PARTIAL",
+      "scopeOrigin": "HISTORICAL",
+      "hasChildren": false,
+      "childRequirementIds": []
+    },
+    {
+      "requirementId": "AUDIT-D-004",
+      "phase": "D",
+      "statusCurrent": "PARTIAL",
+      "statusHistorical": "PARTIAL",
+      "scopeOrigin": "HISTORICAL",
+      "hasChildren": false,
+      "childRequirementIds": []
+    },
+    {
+      "requirementId": "AUDIT-D-005",
+      "phase": "D",
+      "statusCurrent": "PARTIAL",
+      "statusHistorical": "PARTIAL",
+      "scopeOrigin": "HISTORICAL",
+      "hasChildren": false,
+      "childRequirementIds": []
+    },
+    {
+      "requirementId": "AUDIT-D-006",
+      "phase": "D",
+      "statusCurrent": "PARTIAL",
+      "statusHistorical": "PARTIAL",
+      "scopeOrigin": "HISTORICAL",
+      "hasChildren": false,
+      "childRequirementIds": []
+    },
+    {
+      "requirementId": "AUDIT-D-007",
+      "phase": "D",
+      "statusCurrent": "IMPLEMENTED_UNVERIFIED",
+      "statusHistorical": "IMPLEMENTED_UNVERIFIED",
+      "scopeOrigin": "HISTORICAL",
+      "hasChildren": false,
+      "childRequirementIds": []
+    },
+    {
+      "requirementId": "AUDIT-E-001",
+      "phase": "E",
+      "statusCurrent": "PARTIAL",
+      "statusHistorical": "PARTIAL",
+      "scopeOrigin": "HISTORICAL",
+      "hasChildren": false,
+      "childRequirementIds": []
+    },
+    {
+      "requirementId": "AUDIT-E-002",
+      "phase": "E",
+      "statusCurrent": "IMPLEMENTED_UNVERIFIED",
+      "statusHistorical": "IMPLEMENTED_UNVERIFIED",
+      "scopeOrigin": "HISTORICAL",
+      "hasChildren": false,
+      "childRequirementIds": []
+    },
+    {
+      "requirementId": "AUDIT-E-003",
+      "phase": "E",
+      "statusCurrent": "PARTIAL",
+      "statusHistorical": "PARTIAL",
+      "scopeOrigin": "HISTORICAL",
+      "hasChildren": false,
+      "childRequirementIds": []
+    },
+    {
+      "requirementId": "AUDIT-E-004",
+      "phase": "E",
+      "statusCurrent": "VERIFIED_COMPLETE",
+      "statusHistorical": "VERIFIED_COMPLETE",
+      "scopeOrigin": "HISTORICAL",
+      "hasChildren": false,
+      "childRequirementIds": []
+    },
+    {
+      "requirementId": "AUDIT-F-001",
+      "phase": "F",
+      "statusCurrent": "PARTIAL",
+      "statusHistorical": "PARTIAL",
+      "scopeOrigin": "HISTORICAL",
+      "hasChildren": false,
+      "childRequirementIds": []
+    },
+    {
+      "requirementId": "AUDIT-F-002",
+      "phase": "F",
+      "statusCurrent": "VERIFIED_COMPLETE",
+      "statusHistorical": "VERIFIED_COMPLETE",
+      "scopeOrigin": "HISTORICAL",
+      "hasChildren": false,
+      "childRequirementIds": []
+    },
+    {
+      "requirementId": "AUDIT-F-003",
+      "phase": "F",
+      "statusCurrent": "IMPLEMENTED_UNVERIFIED",
+      "statusHistorical": "IMPLEMENTED_UNVERIFIED",
+      "scopeOrigin": "HISTORICAL",
+      "hasChildren": false,
+      "childRequirementIds": []
+    },
+    {
+      "requirementId": "AUDIT-F-004",
+      "phase": "F",
+      "statusCurrent": "PARTIAL",
+      "statusHistorical": "PARTIAL",
+      "scopeOrigin": "HISTORICAL",
+      "hasChildren": false,
+      "childRequirementIds": []
+    },
+    {
+      "requirementId": "AUDIT-F-005",
+      "phase": "F",
+      "statusCurrent": "PARTIAL",
+      "statusHistorical": "PARTIAL",
+      "scopeOrigin": "HISTORICAL",
+      "hasChildren": false,
+      "childRequirementIds": []
+    },
+    {
+      "requirementId": "AUDIT-G-001",
+      "phase": "G",
+      "statusCurrent": "PARTIAL",
+      "statusHistorical": "PARTIAL",
+      "scopeOrigin": "HISTORICAL",
+      "hasChildren": true,
+      "childRequirementIds": [
+        "AUDIT-G-001-C01",
+        "AUDIT-G-001-C02",
+        "AUDIT-G-001-C03",
+        "AUDIT-G-001-C04",
+        "AUDIT-G-001-C05"
+      ]
+    },
+    {
+      "requirementId": "AUDIT-G-002",
+      "phase": "G",
+      "statusCurrent": "PARTIAL",
+      "statusHistorical": "PARTIAL",
+      "scopeOrigin": "HISTORICAL",
+      "hasChildren": false,
+      "childRequirementIds": []
+    },
+    {
+      "requirementId": "AUDIT-G-003",
+      "phase": "G",
+      "statusCurrent": "IMPLEMENTED_UNVERIFIED",
+      "statusHistorical": "IMPLEMENTED_UNVERIFIED",
+      "scopeOrigin": "HISTORICAL",
+      "hasChildren": false,
+      "childRequirementIds": []
+    },
+    {
+      "requirementId": "AUDIT-H-001",
+      "phase": "H",
+      "statusCurrent": "PARTIAL",
+      "statusHistorical": "PARTIAL",
+      "scopeOrigin": "HISTORICAL",
+      "hasChildren": true,
+      "childRequirementIds": [
+        "AUDIT-H-001-C01",
+        "AUDIT-H-001-C02",
+        "AUDIT-H-001-C03",
+        "AUDIT-H-001-C04",
+        "AUDIT-H-001-C05"
+      ]
+    },
+    {
+      "requirementId": "AUDIT-H-002",
+      "phase": "H",
+      "statusCurrent": "PARTIAL",
+      "statusHistorical": "PARTIAL",
+      "scopeOrigin": "HISTORICAL",
+      "hasChildren": false,
+      "childRequirementIds": []
+    },
+    {
+      "requirementId": "AUDIT-H-003",
+      "phase": "H",
+      "statusCurrent": "IMPLEMENTED_UNVERIFIED",
+      "statusHistorical": "IMPLEMENTED_UNVERIFIED",
+      "scopeOrigin": "HISTORICAL",
+      "hasChildren": false,
+      "childRequirementIds": []
+    },
+    {
+      "requirementId": "AUDIT-H-004",
+      "phase": "H",
+      "statusCurrent": "VERIFIED_COMPLETE",
+      "statusHistorical": "VERIFIED_COMPLETE",
+      "scopeOrigin": "HISTORICAL",
+      "hasChildren": false,
+      "childRequirementIds": []
+    },
+    {
+      "requirementId": "AUDIT-I-001",
+      "phase": "I",
+      "statusCurrent": "PARTIAL",
+      "statusHistorical": "PARTIAL",
+      "scopeOrigin": "HISTORICAL",
+      "hasChildren": true,
+      "childRequirementIds": [
+        "AUDIT-I-001-C01",
+        "AUDIT-I-001-C02",
+        "AUDIT-I-001-C03",
+        "AUDIT-I-001-C04",
+        "AUDIT-I-001-C05"
+      ]
+    },
+    {
+      "requirementId": "AUDIT-I-002",
+      "phase": "I",
+      "statusCurrent": "PARTIAL",
+      "statusHistorical": "PARTIAL",
+      "scopeOrigin": "HISTORICAL",
+      "hasChildren": false,
+      "childRequirementIds": []
+    },
+    {
+      "requirementId": "AUDIT-I-003",
+      "phase": "I",
+      "statusCurrent": "VERIFIED_COMPLETE",
+      "statusHistorical": "VERIFIED_COMPLETE",
+      "scopeOrigin": "HISTORICAL",
+      "hasChildren": false,
+      "childRequirementIds": []
+    },
+    {
+      "requirementId": "AUDIT-J-001",
+      "phase": "J",
+      "statusCurrent": "PARTIAL",
+      "statusHistorical": "PARTIAL",
+      "scopeOrigin": "HISTORICAL",
+      "hasChildren": false,
+      "childRequirementIds": []
+    },
+    {
+      "requirementId": "AUDIT-J-002",
+      "phase": "J",
+      "statusCurrent": "IMPLEMENTED_UNVERIFIED",
+      "statusHistorical": "IMPLEMENTED_UNVERIFIED",
+      "scopeOrigin": "HISTORICAL",
+      "hasChildren": false,
+      "childRequirementIds": []
+    },
+    {
+      "requirementId": "AUDIT-K-001",
+      "phase": "K",
+      "statusCurrent": "PARTIAL",
+      "statusHistorical": "PARTIAL",
+      "scopeOrigin": "HISTORICAL",
+      "hasChildren": false,
+      "childRequirementIds": []
+    },
+    {
+      "requirementId": "AUDIT-K-002",
+      "phase": "K",
+      "statusCurrent": "VERIFIED_COMPLETE",
+      "statusHistorical": "VERIFIED_COMPLETE",
+      "scopeOrigin": "HISTORICAL",
+      "hasChildren": false,
+      "childRequirementIds": []
+    },
+    {
+      "requirementId": "AUDIT-L-001",
+      "phase": "L",
+      "statusCurrent": "PARTIAL",
+      "statusHistorical": "PARTIAL",
+      "scopeOrigin": "HISTORICAL",
+      "hasChildren": true,
+      "childRequirementIds": [
+        "AUDIT-L-001-C01",
+        "AUDIT-L-001-C02",
+        "AUDIT-L-001-C03",
+        "AUDIT-L-001-C04",
+        "AUDIT-L-001-C05"
+      ]
+    },
+    {
+      "requirementId": "AUDIT-L-002",
+      "phase": "L",
+      "statusCurrent": "PARTIAL",
+      "statusHistorical": "PARTIAL",
+      "scopeOrigin": "HISTORICAL",
+      "hasChildren": false,
+      "childRequirementIds": []
+    },
+    {
+      "requirementId": "AUDIT-L-003",
+      "phase": "L",
+      "statusCurrent": "VERIFIED_COMPLETE",
+      "statusHistorical": "VERIFIED_COMPLETE",
+      "scopeOrigin": "HISTORICAL",
+      "hasChildren": false,
+      "childRequirementIds": []
+    },
+    {
+      "requirementId": "AUDIT-M-001",
+      "phase": "M",
+      "statusCurrent": "PARTIAL",
+      "statusHistorical": "PARTIAL",
+      "scopeOrigin": "HISTORICAL",
+      "hasChildren": true,
+      "childRequirementIds": [
+        "AUDIT-M-001-C01",
+        "AUDIT-M-001-C02",
+        "AUDIT-M-001-C03"
+      ]
+    },
+    {
+      "requirementId": "AUDIT-N-001",
+      "phase": "N",
+      "statusCurrent": "PARTIAL",
+      "statusHistorical": "PARTIAL",
+      "scopeOrigin": "HISTORICAL",
+      "hasChildren": true,
+      "childRequirementIds": [
+        "AUDIT-N-001-C01",
+        "AUDIT-N-001-C02",
+        "AUDIT-N-001-C03",
+        "AUDIT-N-001-C04"
+      ]
+    },
+    {
+      "requirementId": "AUDIT-N-002",
+      "phase": "N",
+      "statusCurrent": "PARTIAL",
+      "statusHistorical": "PARTIAL",
+      "scopeOrigin": "HISTORICAL",
+      "hasChildren": true,
+      "childRequirementIds": [
+        "AUDIT-N-002-C01",
+        "AUDIT-N-002-C02",
+        "AUDIT-N-002-C03"
+      ]
+    },
+    {
+      "requirementId": "AUDIT-O-001",
+      "phase": "O",
+      "statusCurrent": "PARTIAL",
+      "statusHistorical": "PARTIAL",
+      "scopeOrigin": "HISTORICAL",
+      "hasChildren": true,
+      "childRequirementIds": [
+        "AUDIT-O-001-C01",
+        "AUDIT-O-001-C02",
+        "AUDIT-O-001-C03"
+      ]
+    },
+    {
+      "requirementId": "AUDIT-O-002",
+      "phase": "O",
+      "statusCurrent": "IMPLEMENTED_UNVERIFIED",
+      "statusHistorical": "IMPLEMENTED_UNVERIFIED",
+      "scopeOrigin": "HISTORICAL",
+      "hasChildren": false,
+      "childRequirementIds": []
+    },
+    {
+      "requirementId": "AUDIT-P-001",
+      "phase": "P",
+      "statusCurrent": "PARTIAL",
+      "statusHistorical": "PARTIAL",
+      "scopeOrigin": "HISTORICAL",
+      "hasChildren": true,
+      "childRequirementIds": [
+        "AUDIT-P-001-C01",
+        "AUDIT-P-001-C02",
+        "AUDIT-P-001-C03"
+      ]
+    },
+    {
+      "requirementId": "AUDIT-P-002",
+      "phase": "P",
+      "statusCurrent": "PARTIAL",
+      "statusHistorical": "PARTIAL",
+      "scopeOrigin": "HISTORICAL",
+      "hasChildren": false,
+      "childRequirementIds": []
+    },
+    {
+      "requirementId": "AUDIT-Q-001",
+      "phase": "Q",
+      "statusCurrent": "PARTIAL",
+      "statusHistorical": "PARTIAL",
+      "scopeOrigin": "HISTORICAL",
+      "hasChildren": true,
+      "childRequirementIds": [
+        "AUDIT-Q-001-C01",
+        "AUDIT-Q-001-C02"
+      ]
+    },
+    {
+      "requirementId": "AUDIT-Q-002",
+      "phase": "Q",
+      "statusCurrent": "IMPLEMENTED_UNVERIFIED",
+      "statusHistorical": "IMPLEMENTED_UNVERIFIED",
+      "scopeOrigin": "HISTORICAL",
+      "hasChildren": false,
+      "childRequirementIds": []
+    },
+    {
+      "requirementId": "AUDIT-R-001",
+      "phase": "R",
+      "statusCurrent": "PARTIAL",
+      "statusHistorical": "PARTIAL",
+      "scopeOrigin": "HISTORICAL",
+      "hasChildren": true,
+      "childRequirementIds": [
+        "AUDIT-R-001-C01",
+        "AUDIT-R-001-C02",
+        "AUDIT-R-001-C03"
+      ]
+    },
+    {
+      "requirementId": "AUDIT-S-001",
+      "phase": "S",
+      "statusCurrent": "PARTIAL",
+      "statusHistorical": "PARTIAL",
+      "scopeOrigin": "HISTORICAL",
+      "hasChildren": true,
+      "childRequirementIds": [
+        "AUDIT-S-001-C01",
+        "AUDIT-S-001-C02",
+        "AUDIT-S-001-C03"
+      ]
+    },
+    {
+      "requirementId": "AUDIT-S-002",
+      "phase": "S",
+      "statusCurrent": "PARTIAL",
+      "statusHistorical": "PARTIAL",
+      "scopeOrigin": "HISTORICAL",
+      "hasChildren": false,
+      "childRequirementIds": []
+    },
+    {
+      "requirementId": "AUDIT-T-001",
+      "phase": "T",
+      "statusCurrent": "BLOCKED",
+      "statusHistorical": "BLOCKED",
+      "scopeOrigin": "HISTORICAL",
+      "hasChildren": true,
+      "childRequirementIds": [
+        "AUDIT-T-001-C01",
+        "AUDIT-T-001-C02",
+        "AUDIT-T-001-C03"
+      ]
+    },
+    {
+      "requirementId": "AUDIT-T-002",
+      "phase": "T",
+      "statusCurrent": "IMPLEMENTED_UNVERIFIED",
+      "statusHistorical": "IMPLEMENTED_UNVERIFIED",
+      "scopeOrigin": "HISTORICAL",
+      "hasChildren": false,
+      "childRequirementIds": []
+    }
+  ],
+  "childRequirementDetails": [
+    {
+      "childRequirementId": "AUDIT-G-001-C01",
+      "parentRequirementId": "AUDIT-G-001",
+      "phase": "G",
+      "title": "Research report persistence + RLS routes",
+      "scopeOrigin": "HISTORICAL",
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "ownerApprovalRequired": false,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "Research reports stored per workspace",
+        "List/get routes enforce workspace isolation"
+      ]
+    },
+    {
+      "childRequirementId": "AUDIT-G-001-C02",
+      "parentRequirementId": "AUDIT-G-001",
+      "phase": "G",
+      "title": "Safe URL downloader with DNS/redirect guard",
+      "scopeOrigin": "HISTORICAL",
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "ownerApprovalRequired": false,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "Only allowed URLs fetched",
+        "Redirect/DNS/private IP guard enforced",
+        "Media stored in workspace path"
+      ]
+    },
+    {
+      "childRequirementId": "AUDIT-G-001-C03",
+      "parentRequirementId": "AUDIT-G-001",
+      "phase": "G",
+      "title": "Thumbnail/VTT/scene detection ranking pipeline",
+      "scopeOrigin": "HISTORICAL",
+      "status": "PARTIAL",
+      "ownerApprovalRequired": false,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "Thumbnails, VTT, scene detection and ranking produced from real media"
+      ]
+    },
+    {
+      "childRequirementId": "AUDIT-G-001-C04",
+      "parentRequirementId": "AUDIT-G-001",
+      "phase": "G",
+      "title": "Manual release gate + export profiles",
+      "scopeOrigin": "HISTORICAL",
+      "status": "PARTIAL",
+      "ownerApprovalRequired": false,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "No publish without explicit release/approval",
+        "Export profiles produce expected outputs"
+      ]
+    },
+    {
+      "childRequirementId": "AUDIT-G-001-C05",
+      "parentRequirementId": "AUDIT-G-001",
+      "phase": "G",
+      "title": "Autonomous PHASE_G_PIPELINE engine job with STOP/kill-switch",
+      "scopeOrigin": "HISTORICAL",
+      "status": "PARTIAL",
+      "ownerApprovalRequired": false,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "Job enqueued/processed by engine",
+        "STOP/kill-switch blocks side effects",
+        "Audit events written"
+      ]
+    },
+    {
+      "childRequirementId": "AUDIT-H-001-C01",
+      "parentRequirementId": "AUDIT-H-001",
+      "phase": "H",
+      "title": "Publishing queue/plans/kill-switch/crash recovery/cap",
+      "scopeOrigin": "HISTORICAL",
+      "status": "PARTIAL",
+      "ownerApprovalRequired": false,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "Queue idempotent/retry/dead-letter bounded",
+        "Kill-switch/STOP checked before side effects"
+      ]
+    },
+    {
+      "childRequirementId": "AUDIT-H-001-C02",
+      "parentRequirementId": "AUDIT-H-001",
+      "phase": "H",
+      "title": "Official adapters with encrypted credentials/OAuth token handling",
+      "scopeOrigin": "HISTORICAL",
+      "status": "PARTIAL",
+      "ownerApprovalRequired": false,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "No fake adapter success",
+        "Credentials encrypted/redacted",
+        "Token refresh fail-closed"
+      ]
+    },
+    {
+      "childRequirementId": "AUDIT-H-001-C03",
+      "parentRequirementId": "AUDIT-H-001",
+      "phase": "H",
+      "title": "Publishing approval chain v2 (SHA-256/hash/audit)",
+      "scopeOrigin": "HISTORICAL",
+      "status": "PARTIAL",
+      "ownerApprovalRequired": false,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "Approval required before publish",
+        "Audit trail complete"
+      ]
+    },
+    {
+      "childRequirementId": "AUDIT-H-001-C04",
+      "parentRequirementId": "AUDIT-H-001",
+      "phase": "H",
+      "title": "Affiliate links/UTM/webhooks/payouts/revenue",
+      "scopeOrigin": "HISTORICAL",
+      "status": "PARTIAL",
+      "ownerApprovalRequired": false,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "Real rows only; no simulated revenue",
+        "Payout/commission states honest"
+      ]
+    },
+    {
+      "childRequirementId": "AUDIT-H-001-C05",
+      "parentRequirementId": "AUDIT-H-001",
+      "phase": "H",
+      "title": "Consent/retention/purge + provider analytics request layer + 8-role agent context",
+      "scopeOrigin": "HISTORICAL",
+      "status": "PARTIAL",
+      "ownerApprovalRequired": false,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "Consent/retention enforced",
+        "Provider analytics capability-based only"
+      ]
+    },
+    {
+      "childRequirementId": "AUDIT-I-001-C01",
+      "parentRequirementId": "AUDIT-I-001",
+      "phase": "I",
+      "title": "Incident model+monitor+dedup",
+      "scopeOrigin": "HISTORICAL",
+      "status": "PARTIAL",
+      "ownerApprovalRequired": false,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "Incident model+monitor+dedup implemented and verified"
+      ]
+    },
+    {
+      "childRequirementId": "AUDIT-I-001-C02",
+      "parentRequirementId": "AUDIT-I-001",
+      "phase": "I",
+      "title": "RecoveryRun approval-gated workflow",
+      "scopeOrigin": "HISTORICAL",
+      "status": "PARTIAL",
+      "ownerApprovalRequired": false,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "RecoveryRun approval-gated workflow implemented and verified"
+      ]
+    },
+    {
+      "childRequirementId": "AUDIT-I-001-C03",
+      "parentRequirementId": "AUDIT-I-001",
+      "phase": "I",
+      "title": "ImprovementTask evidence-based backlog",
+      "scopeOrigin": "HISTORICAL",
+      "status": "PARTIAL",
+      "ownerApprovalRequired": false,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "ImprovementTask evidence-based backlog implemented and verified"
+      ]
+    },
+    {
+      "childRequirementId": "AUDIT-I-001-C04",
+      "parentRequirementId": "AUDIT-I-001",
+      "phase": "I",
+      "title": "SandboxRun isolated coding-agent flow",
+      "scopeOrigin": "HISTORICAL",
+      "status": "PARTIAL",
+      "ownerApprovalRequired": false,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "SandboxRun isolated coding-agent flow implemented and verified"
+      ]
+    },
+    {
+      "childRequirementId": "AUDIT-I-001-C05",
+      "parentRequirementId": "AUDIT-I-001",
+      "phase": "I",
+      "title": "Phase-I agent context integration",
+      "scopeOrigin": "HISTORICAL",
+      "status": "PARTIAL",
+      "ownerApprovalRequired": false,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "Phase-I agent context integration implemented and verified"
+      ]
+    },
+    {
+      "childRequirementId": "AUDIT-L-001-C01",
+      "parentRequirementId": "AUDIT-L-001",
+      "phase": "L",
+      "title": "Skill versioning + evaluation",
+      "scopeOrigin": "HISTORICAL",
+      "status": "PARTIAL",
+      "ownerApprovalRequired": false,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "Skill versioning + evaluation verified"
+      ]
+    },
+    {
+      "childRequirementId": "AUDIT-L-001-C02",
+      "parentRequirementId": "AUDIT-L-001",
+      "phase": "L",
+      "title": "Enterprise memory with provenance/retention/ACL",
+      "scopeOrigin": "HISTORICAL",
+      "status": "PARTIAL",
+      "ownerApprovalRequired": false,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "Enterprise memory with provenance/retention/ACL verified"
+      ]
+    },
+    {
+      "childRequirementId": "AUDIT-L-001-C03",
+      "parentRequirementId": "AUDIT-L-001",
+      "phase": "L",
+      "title": "Knowledge transfer references existing sources only",
+      "scopeOrigin": "HISTORICAL",
+      "status": "PARTIAL",
+      "ownerApprovalRequired": false,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "Knowledge transfer references existing sources only verified"
+      ]
+    },
+    {
+      "childRequirementId": "AUDIT-L-001-C04",
+      "parentRequirementId": "AUDIT-L-001",
+      "phase": "L",
+      "title": "Decision replay/simulation isolated from side effects",
+      "scopeOrigin": "HISTORICAL",
+      "status": "PARTIAL",
+      "ownerApprovalRequired": false,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "Decision replay/simulation isolated from side effects verified"
+      ]
+    },
+    {
+      "childRequirementId": "AUDIT-L-001-C05",
+      "parentRequirementId": "AUDIT-L-001",
+      "phase": "L",
+      "title": "Self-learning UI and acceptance gates",
+      "scopeOrigin": "HISTORICAL",
+      "status": "PARTIAL",
+      "ownerApprovalRequired": false,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "Self-learning UI and acceptance gates verified"
+      ]
+    },
+    {
+      "childRequirementId": "AUDIT-M-001-C01",
+      "parentRequirementId": "AUDIT-M-001",
+      "phase": "M",
+      "title": "Creator entity/profile/channel model+API+UI contract",
+      "scopeOrigin": "HISTORICAL",
+      "status": "PARTIAL",
+      "ownerApprovalRequired": false,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "Creator profile CRUD scoped to workspace"
+      ]
+    },
+    {
+      "childRequirementId": "AUDIT-M-001-C02",
+      "parentRequirementId": "AUDIT-M-001",
+      "phase": "M",
+      "title": "Creator campaign/brief/content workflow",
+      "scopeOrigin": "HISTORICAL",
+      "status": "MISSING",
+      "ownerApprovalRequired": false,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "Campaign brief/draft/review/approved states"
+      ]
+    },
+    {
+      "childRequirementId": "AUDIT-M-001-C03",
+      "parentRequirementId": "AUDIT-M-001",
+      "phase": "M",
+      "title": "Creator publishing/calendar/community/monetization workflows",
+      "scopeOrigin": "PROPOSED_SCOPE",
+      "status": "MISSING",
+      "ownerApprovalRequired": true,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "Explicitly approved scope only; no unverified implementation claim"
+      ]
+    },
+    {
+      "childRequirementId": "AUDIT-N-001-C01",
+      "parentRequirementId": "AUDIT-N-001",
+      "phase": "N",
+      "title": "Media ingest/upload/source registration",
+      "scopeOrigin": "HISTORICAL",
+      "status": "PARTIAL",
+      "ownerApprovalRequired": false,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "Upload/register works with workspace path safety"
+      ]
+    },
+    {
+      "childRequirementId": "AUDIT-N-001-C02",
+      "parentRequirementId": "AUDIT-N-001",
+      "phase": "N",
+      "title": "Transcription/scene/highlight/clip planning",
+      "scopeOrigin": "HISTORICAL",
+      "status": "PARTIAL",
+      "ownerApprovalRequired": false,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "Outputs derived from real media/transcript"
+      ]
+    },
+    {
+      "childRequirementId": "AUDIT-N-001-C03",
+      "parentRequirementId": "AUDIT-N-001",
+      "phase": "N",
+      "title": "Render/export/subtitles/thumbnails",
+      "scopeOrigin": "HISTORICAL",
+      "status": "PARTIAL",
+      "ownerApprovalRequired": false,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "ffmpeg outputs real artifacts or honest NOT_CONFIGURED"
+      ]
+    },
+    {
+      "childRequirementId": "AUDIT-N-001-C04",
+      "parentRequirementId": "AUDIT-N-001",
+      "phase": "N",
+      "title": "Clipping Studio FE-BE contract end-to-end",
+      "scopeOrigin": "HISTORICAL",
+      "status": "PARTIAL",
+      "ownerApprovalRequired": false,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "UI actions map to real API contracts; no stale fields"
+      ]
+    },
+    {
+      "childRequirementId": "AUDIT-N-002-C01",
+      "parentRequirementId": "AUDIT-N-002",
+      "phase": "N",
+      "title": "Rights/consent/license enforcement",
+      "scopeOrigin": "HISTORICAL",
+      "status": "PARTIAL",
+      "ownerApprovalRequired": false,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "Unknown/missing rights fail closed"
+      ]
+    },
+    {
+      "childRequirementId": "AUDIT-N-002-C02",
+      "parentRequirementId": "AUDIT-N-002",
+      "phase": "N",
+      "title": "Quality gate/path containment/redaction",
+      "scopeOrigin": "HISTORICAL",
+      "status": "PARTIAL",
+      "ownerApprovalRequired": false,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "Path traversal/symlink escape blocked",
+        "Quality report persisted"
+      ]
+    },
+    {
+      "childRequirementId": "AUDIT-N-002-C03",
+      "parentRequirementId": "AUDIT-N-002",
+      "phase": "N",
+      "title": "Release approval + audit trail + STOP no-dispatch",
+      "scopeOrigin": "HISTORICAL",
+      "status": "PARTIAL",
+      "ownerApprovalRequired": false,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "No release/publish side effect without approval and clear STOP"
+      ]
+    },
+    {
+      "childRequirementId": "AUDIT-O-001-C01",
+      "parentRequirementId": "AUDIT-O-001",
+      "phase": "O",
+      "title": "Revenue/cost/profit data model and ingestion",
+      "scopeOrigin": "HISTORICAL",
+      "status": "PARTIAL",
+      "ownerApprovalRequired": false,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "Only real rows; explicit unavailable states"
+      ]
+    },
+    {
+      "childRequirementId": "AUDIT-O-001-C02",
+      "parentRequirementId": "AUDIT-O-001",
+      "phase": "O",
+      "title": "Attribution/commission/payout reconciliation",
+      "scopeOrigin": "HISTORICAL",
+      "status": "PARTIAL",
+      "ownerApprovalRequired": false,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "No simulated revenue; dedup/idempotent"
+      ]
+    },
+    {
+      "childRequirementId": "AUDIT-O-001-C03",
+      "parentRequirementId": "AUDIT-O-001",
+      "phase": "O",
+      "title": "Finance dashboards and cross-business KPIs",
+      "scopeOrigin": "PROPOSED_SCOPE",
+      "status": "MISSING",
+      "ownerApprovalRequired": true,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "Owner-approved KPI definitions only"
+      ]
+    },
+    {
+      "childRequirementId": "AUDIT-P-001-C01",
+      "parentRequirementId": "AUDIT-P-001",
+      "phase": "P",
+      "title": "Ollama/provider config+health+fail-closed",
+      "scopeOrigin": "HISTORICAL",
+      "status": "PARTIAL",
+      "ownerApprovalRequired": false,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "Missing config => honest NOT_CONFIGURED; no secrets leaked"
+      ]
+    },
+    {
+      "childRequirementId": "AUDIT-P-001-C02",
+      "parentRequirementId": "AUDIT-P-001",
+      "phase": "P",
+      "title": "Model routing/budget/timeout/stop enforcement",
+      "scopeOrigin": "HISTORICAL",
+      "status": "PARTIAL",
+      "ownerApprovalRequired": false,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "Budget/STOP enforced before provider call"
+      ]
+    },
+    {
+      "childRequirementId": "AUDIT-P-001-C03",
+      "parentRequirementId": "AUDIT-P-001",
+      "phase": "P",
+      "title": "Local runtime install/hardware/model pull UX",
+      "scopeOrigin": "PROPOSED_SCOPE",
+      "status": "MISSING",
+      "ownerApprovalRequired": true,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "Explicit owner approval required; no downloads by default"
+      ]
+    },
+    {
+      "childRequirementId": "AUDIT-Q-001-C01",
+      "parentRequirementId": "AUDIT-Q-001",
+      "phase": "Q",
+      "title": "Responsive layout/nav/action usability matrix",
+      "scopeOrigin": "HISTORICAL",
+      "status": "PARTIAL",
+      "ownerApprovalRequired": false,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "Key views usable across target viewports"
+      ]
+    },
+    {
+      "childRequirementId": "AUDIT-Q-001-C02",
+      "parentRequirementId": "AUDIT-Q-001",
+      "phase": "Q",
+      "title": "Mobile STOP/approval visibility and safe actions",
+      "scopeOrigin": "HISTORICAL",
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "ownerApprovalRequired": false,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "STOP/approval states visible; no hidden side-effect actions"
+      ]
+    },
+    {
+      "childRequirementId": "AUDIT-R-001-C01",
+      "parentRequirementId": "AUDIT-R-001",
+      "phase": "R",
+      "title": "KDP scope decision + honest planned state",
+      "scopeOrigin": "HISTORICAL",
+      "status": "PARTIAL",
+      "ownerApprovalRequired": false,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "No fake listings/revenue/publishing"
+      ]
+    },
+    {
+      "childRequirementId": "AUDIT-R-001-C02",
+      "parentRequirementId": "AUDIT-R-001",
+      "phase": "R",
+      "title": "KDP research/metadata/workflow model",
+      "scopeOrigin": "PROPOSED_SCOPE",
+      "status": "MISSING",
+      "ownerApprovalRequired": true,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "Owner-approved scope only"
+      ]
+    },
+    {
+      "childRequirementId": "AUDIT-R-001-C03",
+      "parentRequirementId": "AUDIT-R-001",
+      "phase": "R",
+      "title": "KDP publishing-prep/compliance/export workflow",
+      "scopeOrigin": "PROPOSED_SCOPE",
+      "status": "MISSING",
+      "ownerApprovalRequired": true,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "No live KDP publishing without explicit approval/integration"
+      ]
+    },
+    {
+      "childRequirementId": "AUDIT-S-001-C01",
+      "parentRequirementId": "AUDIT-S-001",
+      "phase": "S",
+      "title": "Company agent orchestration over real stored data",
+      "scopeOrigin": "HISTORICAL",
+      "status": "PARTIAL",
+      "ownerApprovalRequired": false,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "No fake metrics; audit trail"
+      ]
+    },
+    {
+      "childRequirementId": "AUDIT-S-001-C02",
+      "parentRequirementId": "AUDIT-S-001",
+      "phase": "S",
+      "title": "Cross-business shared context and governance boundaries",
+      "scopeOrigin": "HISTORICAL",
+      "status": "PARTIAL",
+      "ownerApprovalRequired": false,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "STOP/approval/budget/free-only enforced"
+      ]
+    },
+    {
+      "childRequirementId": "AUDIT-S-001-C03",
+      "parentRequirementId": "AUDIT-S-001",
+      "phase": "S",
+      "title": "CEO/COO strategic dashboards and interventions",
+      "scopeOrigin": "PROPOSED_SCOPE",
+      "status": "MISSING",
+      "ownerApprovalRequired": true,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "Owner-approved KPI/decision model"
+      ]
+    },
+    {
+      "childRequirementId": "AUDIT-T-001-C01",
+      "parentRequirementId": "AUDIT-T-001",
+      "phase": "T",
+      "title": "Clean-copy reproducible full gates",
+      "scopeOrigin": "HISTORICAL",
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "ownerApprovalRequired": false,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "tsc/eslint/build/tests/qa:full/playwright/secret scan recorded"
+      ]
+    },
+    {
+      "childRequirementId": "AUDIT-T-001-C02",
+      "parentRequirementId": "AUDIT-T-001",
+      "phase": "T",
+      "title": "Backup/restore/rollback/release docs evidence",
+      "scopeOrigin": "HISTORICAL",
+      "status": "PARTIAL",
+      "ownerApprovalRequired": false,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "Backup/restore drill and rollback path evidenced"
+      ]
+    },
+    {
+      "childRequirementId": "AUDIT-T-001-C03",
+      "parentRequirementId": "AUDIT-T-001",
+      "phase": "T",
+      "title": "Owner-approved production release decision package",
+      "scopeOrigin": "HISTORICAL",
+      "status": "BLOCKED",
+      "ownerApprovalRequired": true,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "No deploy without owner approval and green P0/P1 gates"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1076 @@
+{
+  "status": "PROPOSED_NOT_ACTIVE",
+  "title": "Remotion Video Engine — Roadmap Proposal",
+  "scopeOrigin": "PROPOSED_REMOTION",
+  "strategy": "a+b: roadmap MD sections plus this PROPOSED machine-readable proposal; no master-state edit",
+  "stateEdit": false,
+  "createdAt": "2026-12-10",
+  "generatedBy": "MECE cell R4 (Repair)",
+  "sourceCells": [
+    ".mece/cell-remotion-r1-audit.md",
+    ".mece/cell-remotion-r2-media.md",
+    ".mece/cell-remotion-r3-security.md"
+  ],
+  "activationNote": "No change to UGC_OS_MASTER_EXECUTION_STATE.json in this repair cell. Activation requires a separate controller/owner decision (BLK-REM-001); until then these tasks are not claimable.",
+  "primaryBulkId": "B19-REMOTION-VIDEO-PRODUCTION-ENGINE",
+  "bulks": [
+    {
+      "bulkId": "B19-REMOTION-VIDEO-PRODUCTION-ENGINE",
+      "title": "Remotion Video Engine",
+      "priority": "P1",
+      "tasks": [
+        "MT-055",
+        "MT-056",
+        "MT-057",
+        "MT-058",
+        "MT-059",
+        "MT-060"
+      ],
+      "taskCount": 6
+    },
+    {
+      "bulkId": "B18-QUALITY-GATES-RELEASE",
+      "title": "Integrated Quality Gates and Readiness",
+      "priority": "P1",
+      "tasks": [
+        "MT-061"
+      ],
+      "taskCount": 1,
+      "note": "Existing bulk in master state; MT-061 is assigned here by proposal only (gate-task precedent MT-005/MT-044/MT-053)."
+    }
+  ],
+  "requirements": [
+    {
+      "requirementId": "AUDIT-N-003",
+      "phase": "N",
+      "subphase": "N-clipping/Remotion engine core (proposed)",
+      "requirement": "Remotion video engine core (discovery P1, local PoC P2, reusable templates P3) assessed and evidenced locally. Children: license/free-only assessment, hardware/runtime facts, PoC specification (30s, 1920x1080, 900 frames, MP4), template catalog.",
+      "source": ".mece/cell-remotion-r1-audit.md §6.1; .mece/cell-remotion-r2-media.md (P1/P2/P3); .mece/cell-remotion-r3-security.md",
+      "status_historical_audit": "PARTIAL",
+      "status_consolidated_current": "PARTIAL",
+      "status_reason": "PROPOSED_REMOTION roadmap proposal (cell R4 repair); no local run evidence yet; not verified.",
+      "evidence": [],
+      "tests": "none yet — proposal stage",
+      "testResult": null,
+      "gap": "PROPOSED, keine Evidence: requirement exists only in this proposal until MT-055..MT-057 run locally. BLK-REM-002, BLK-REM-003, BLK-REM-005 open.",
+      "next": [
+        "Execute MT-055, then MT-056, then MT-057 in dependency order under local scope only."
+      ],
+      "evidenceType": "proposal_static",
+      "scopeOrigin": "PROPOSED_REMOTION",
+      "taskIds": [
+        "MT-055",
+        "MT-056",
+        "MT-057"
+      ]
+    },
+    {
+      "requirementId": "AUDIT-C-010",
+      "phase": "C",
+      "subphase": "C-automation/Remotion integration (proposed)",
+      "requirement": "Durable render job integration contract (queue, worker, workflow, asset pipeline) with parameters/status/progress/errors/outputs, timeout and retry bounds, idempotency, resource limits, and safe workspace paths. Children: job contract, bounds/idempotency, safe paths.",
+      "source": ".mece/cell-remotion-r1-audit.md §6.1 (MT-058); .mece/cell-remotion-r2-media.md (integrationspunkte, affected files)",
+      "status_historical_audit": "PARTIAL",
+      "status_consolidated_current": "PARTIAL",
+      "status_reason": "PROPOSED_REMOTION roadmap proposal (cell R4 repair); no local run evidence yet; not verified.",
+      "evidence": [],
+      "tests": "none yet — proposal stage",
+      "testResult": null,
+      "gap": "PROPOSED, keine Evidence: no Remotion job type or route exists in src/ yet; gated by MT-060 (BLK-REM-001).",
+      "next": [
+        "Execute MT-058 after MT-057 and MT-060, with a local mock worker only."
+      ],
+      "evidenceType": "proposal_static",
+      "scopeOrigin": "PROPOSED_REMOTION",
+      "taskIds": [
+        "MT-058"
+      ]
+    },
+    {
+      "requirementId": "AUDIT-D-008",
+      "phase": "D",
+      "subphase": "D-product-workflows/Video Studio (proposed)",
+      "requirement": "Video Studio product workflow on the existing frontend: preview/player, template and asset selection, configuration, timeline, queue/progress/export area, QA step, and owner-approval handover, using real local data only (no fabricated data). Children: studio views, QA/approval handover.",
+      "source": ".mece/cell-remotion-r1-audit.md §6.1 (MT-059); docs/design/OWNER_COCKPIT.md (binding design)",
+      "status_historical_audit": "PARTIAL",
+      "status_consolidated_current": "PARTIAL",
+      "status_reason": "PROPOSED_REMOTION roadmap proposal (cell R4 repair); no local run evidence yet; not verified.",
+      "evidence": [],
+      "tests": "none yet — proposal stage",
+      "testResult": null,
+      "gap": "PROPOSED, keine Evidence: no studio views exist yet; design-token source unresolved (BLK-REM-005).",
+      "next": [
+        "Execute MT-059 after MT-058."
+      ],
+      "evidenceType": "proposal_static",
+      "scopeOrigin": "PROPOSED_REMOTION",
+      "taskIds": [
+        "MT-059"
+      ]
+    },
+    {
+      "requirementId": "AUDIT-G-004",
+      "phase": "G",
+      "subphase": "G-security/Remotion render gate (proposed)",
+      "requirement": "Security and governance for the local render path: STOP fail-closed caller matrix (start/retry/resume/scheduler/worker), workspace isolation, approved media paths only, free-only execution, and no controller bypass. Children: STOP caller matrix, workspace isolation.",
+      "source": ".mece/cell-remotion-r1-audit.md §6.1 (MT-060); .mece/cell-remotion-r3-security.md §2.1-2.3 (STOP matrix, OD-005/006/007)",
+      "status_historical_audit": "PARTIAL",
+      "status_consolidated_current": "PARTIAL",
+      "status_reason": "PROPOSED_REMOTION roadmap proposal (cell R4 repair); no local run evidence yet; not verified.",
+      "evidence": [],
+      "tests": "none yet — proposal stage",
+      "testResult": null,
+      "gap": "PROPOSED, keine Evidence: Remotion STOP caller matrix missing today (R3 §2.1); BLK-REM-001 open.",
+      "next": [
+        "Execute MT-060 (P0) after MT-056; it gates MT-058."
+      ],
+      "evidenceType": "proposal_static",
+      "scopeOrigin": "PROPOSED_REMOTION",
+      "taskIds": [
+        "MT-060"
+      ]
+    },
+    {
+      "requirementId": "AUDIT-T-003",
+      "phase": "T",
+      "subphase": "T-readiness/Remotion evidence (proposed)",
+      "requirement": "Verification evidence package for the Remotion engine: MP4 artifact, render command, measured duration/CPU/RAM/file size/resolution/frames, quality review, failure-path results, security/integration gate results, final license assessment, changed files, open blockers; readiness-only impact. Children: measured render metrics, gate results.",
+      "source": ".mece/cell-remotion-r1-audit.md §6.1 (MT-061); .mece/cell-remotion-r3-security.md §2.6 (MT-061 evidence list)",
+      "status_historical_audit": "PARTIAL",
+      "status_consolidated_current": "PARTIAL",
+      "status_reason": "PROPOSED_REMOTION roadmap proposal (cell R4 repair); no local run evidence yet; not verified.",
+      "evidence": [],
+      "tests": "none yet — proposal stage",
+      "testResult": null,
+      "gap": "PROPOSED, keine Evidence: evidence package not assembled; depends on MT-058, MT-059, MT-060.",
+      "next": [
+        "Execute MT-061 after MT-058, MT-059, and MT-060; chunked gate runs only (MT-012 lesson)."
+      ],
+      "evidenceType": "proposal_static",
+      "scopeOrigin": "PROPOSED_REMOTION",
+      "taskIds": [
+        "MT-061"
+      ]
+    }
+  ],
+  "blockers": [
+    {
+      "id": "BLK-REM-001",
+      "severity": "P0",
+      "priority": "P0",
+      "phase": "G",
+      "taskId": "MT-060",
+      "title": "Controller without add-task/add-bulk — activation path undecided",
+      "blocker": "Controller has no add-task/add-bulk command (MT-054 precedent); state activation requires a controller feature or a documented direct-edit exception decided by orchestrator/owner.",
+      "evidence": "MT-054 blocker text in UGC_OS_MASTER_EXECUTION_STATE.json; dispatch list in scripts/master-execution-controller.mjs (no add-task/add-bulk)",
+      "impact": "Proposal tasks cannot be claimed in the active controller state until an activation path is decided.",
+      "unblockAction": "Owner/orchestrator decision: keep PROPOSED_NOT_ACTIVE proposal now and activate later via controller feature or documented exception with revision checkpoint and validator rerun.",
+      "owner": "Owner / Orchestrator",
+      "scopeOrigin": "PROPOSED_REMOTION"
+    },
+    {
+      "id": "BLK-REM-002",
+      "severity": "P1",
+      "priority": "P1",
+      "phase": "N",
+      "taskId": "MT-055",
+      "title": "Remotion license/cost UNKNOWN under free-only rule",
+      "blocker": "License/cost UNKNOWN: company-license note in my-video/README.md, UNLICENSED in my-video/package.json, and a cloud render package present in the isolated workspace; the free-only rule (unknown cost blocks) applies until local use is clarified in writing.",
+      "evidence": "my-video/README.md (company-license note); my-video/package.json license UNLICENSED; my-video/node_modules/remotion/LICENSE.md present",
+      "impact": "No PoC build-out or integration step may rely on Remotion until MT-055 records the license/free-only assessment.",
+      "unblockAction": "MT-055 delivers a written license and free-only assessment under docs/audit/.",
+      "owner": "Owner (license decision) / MT-055",
+      "scopeOrigin": "PROPOSED_REMOTION"
+    },
+    {
+      "id": "BLK-REM-003",
+      "severity": "P1",
+      "priority": "P1",
+      "phase": "N",
+      "taskId": "MT-056",
+      "title": "OD-005 separate approval needed for any runtime procurement",
+      "blocker": "OD-005: any runtime procurement (Chromium for headless render, missing dependencies) needs separate approval; the proposal assumes the existing local environment suffices (local-only scope, no procurement flag set) and MT-055 must prove that assumption.",
+      "evidence": "OD-005 in docs/completion/master-a-t/MASTER_OWNER_DECISIONS.json; free-only rule in docs/planning/WORKFORCE_MODEL_POLICY.md",
+      "impact": "Render runs cannot start if Chromium/FFmpeg/dependencies are missing locally.",
+      "unblockAction": "MT-055 inventories local Node/Chromium/FFmpeg presence without procurement; missing pieces stay blocked pending an OD-005 decision.",
+      "owner": "Owner / MT-055",
+      "scopeOrigin": "PROPOSED_REMOTION"
+    },
+    {
+      "id": "BLK-REM-004",
+      "severity": "MEDIUM",
+      "priority": "P2",
+      "phase": "G",
+      "taskId": "MT-060",
+      "title": "my-video provenance and commit policy unresolved (untracked WIP)",
+      "blocker": "my-video/ plus the 4 roadmap MD docs and master state are untracked; provenance of the existing node_modules/skills and the commit policy are unresolved.",
+      "evidence": "git status --porcelain shows ?? my-video/ and untracked roadmap docs/state",
+      "impact": "Audit reproducibility and provenance of the isolated PoC environment are at risk.",
+      "unblockAction": "Owner decides: keep my-video/ as isolated PoC sandbox or lead it as a UGC-OS module with an import contract (MT-055/MT-058).",
+      "owner": "Owner",
+      "scopeOrigin": "PROPOSED_REMOTION"
+    },
+    {
+      "id": "BLK-REM-005",
+      "severity": "MEDIUM",
+      "priority": "P2",
+      "phase": "N",
+      "taskId": "MT-055",
+      "title": "Design-token source and asset rights not evidenced (F-11)",
+      "blocker": "Design-token source not found in docs/design/OWNER_COCKPIT.md (F-11) and rights for approved recordings/assets not evidenced; tokens #060813/#15182A/#9164FA/#A855F7/#C084FC/#34D399/#FFFFFF plus Inter currently count as user specification, not repo fact.",
+      "evidence": ".mece/cell-remotion-r1-audit.md F-11 (grep 0 hits in OWNER_COCKPIT.md); my-video/src/Composition.tsx uses a divergent palette",
+      "impact": "PoC and Studio cannot hard-code tokens or assets until source and rights are evidenced.",
+      "unblockAction": "MT-055 locates the authoritative token source (suspect frontend CSS/JS) and records asset-rights sources.",
+      "owner": "MT-055 / Owner",
+      "scopeOrigin": "PROPOSED_REMOTION"
+    }
+  ],
+  "dependencies": [
+    {
+      "from": "MT-056",
+      "to": "MT-055",
+      "type": "depends_on"
+    },
+    {
+      "from": "MT-057",
+      "to": "MT-056",
+      "type": "depends_on"
+    },
+    {
+      "from": "MT-058",
+      "to": "MT-057",
+      "type": "depends_on"
+    },
+    {
+      "from": "MT-058",
+      "to": "MT-060",
+      "type": "depends_on"
+    },
+    {
+      "from": "MT-058",
+      "to": "MT-048",
+      "type": "depends_on"
+    },
+    {
+      "from": "MT-058",
+      "to": "MT-004",
+      "type": "depends_on"
+    },
+    {
+      "from": "MT-059",
+      "to": "MT-058",
+      "type": "depends_on"
+    },
+    {
+      "from": "MT-060",
+      "to": "MT-056",
+      "type": "depends_on"
+    },
+    {
+      "from": "MT-060",
+      "to": "MT-001",
+      "type": "depends_on"
+    },
+    {
+      "from": "MT-060",
+      "to": "MT-002",
+      "type": "depends_on"
+    },
+    {
+      "from": "MT-061",
+      "to": "MT-058",
+      "type": "depends_on"
+    },
+    {
+      "from": "MT-061",
+      "to": "MT-059",
+      "type": "depends_on"
+    },
+    {
+      "from": "MT-061",
+      "to": "MT-060",
+      "type": "depends_on"
+    }
+  ],
+  "tasks": [
+    {
+      "taskId": "MT-055",
+      "title": "Remotion Video Engine — technical discovery, license and integration assessment (local evidence plan)",
+      "description": "Technical discovery for a local Remotion video engine: inventory architecture, license and free-only fit, runtime facts, agent skills, integration points, and design-token source.",
+      "phase": "N",
+      "bulkId": "B19-REMOTION-VIDEO-PRODUCTION-ENGINE",
+      "parentRequirementIds": [
+        "AUDIT-N-003"
+      ],
+      "childRequirementIds": [],
+      "masterGapIds": [],
+      "priority": "P1",
+      "currentStatus": "NOT_STARTED",
+      "historicalStatus": null,
+      "scopeOrigin": "PROPOSED_REMOTION",
+      "implementationRequired": false,
+      "verificationRequired": true,
+      "affectedFiles": [
+        "AGENTS.md",
+        "UGC_OS_MASTER_EXECUTION_STATE.json",
+        "src/video/clipping.ts",
+        "src/media-composition.ts",
+        "src/jobs.ts",
+        "src/stop-gate.ts",
+        "my-video/package.json",
+        "my-video/README.md",
+        "my-video/remotion.config.ts",
+        "my-video/skills-lock.json",
+        "docs/design/OWNER_COCKPIT.md"
+      ],
+      "affectedFunctions": [
+        "probeMedia",
+        "exportVideo",
+        "generateThumbnail"
+      ],
+      "affectedAPIs": [],
+      "affectedModels": [],
+      "frontendImpact": false,
+      "backendImpact": false,
+      "runtimeImpact": true,
+      "securityImpact": "MEDIUM",
+      "dependencies": [],
+      "blockers": [
+        "BLK-REM-002",
+        "BLK-REM-003",
+        "BLK-REM-005"
+      ],
+      "implementationSteps": [
+        "Inventory AGENTS.md, master state, media/clipping modules, and the isolated my-video workspace",
+        "Record the FFmpeg-vs-Remotion responsibility boundary (Remotion: generated compositions; FFmpeg: clipping/transcode/probe)",
+        "Assess the Remotion license and free-only fit in writing, including the cloud-render package exclusion rationale",
+        "Collect local runtime facts (Node vs engines range, headless browser and FFmpeg presence, CPU/RAM) without procurement",
+        "Review .agents skills and skills-lock.json provenance",
+        "Locate the authoritative design-token source or record the token list as user specification",
+        "Name integration points (queue, assets, approval, dashboard) and file the discovery report under docs/audit/"
+      ],
+      "requiredTests": [
+        "license evidence review",
+        "local runtime fact inventory (node/headless-browser/ffmpeg presence check)",
+        "token-source inventory grep over docs/design and frontend assets"
+      ],
+      "acceptanceCriteria": [
+        "Architecture inventoried: AGENTS.md, master state, and media/clipping modules reviewed; FFmpeg-vs-Remotion responsibility boundary documented (Remotion = generated motion graphics/trailers/templates; FFmpeg = clipping, transcode, probe from existing footage)",
+        "Remotion license and free-only assessment documented in writing: company-license question from my-video/README.md, UNLICENSED package.json, and exclusion rationale for cloud render packages such as @remotion/cloudrun",
+        "Hardware/runtime facts collected locally without new runtime procurement: Node version vs engines range, Chromium and FFmpeg presence, CPU/RAM facts recorded",
+        "Remotion agent skills in my-video/.agents and my-video/skills-lock.json assessed (source remotion-dev/skills)",
+        "Integration points named: durable queue/jobs, media assets, approval flow, dashboard status",
+        "Design-token source located and recorded; user-specified tokens #060813/#15182A/#9164FA/#A855F7/#C084FC/#34D399/#FFFFFF plus Inter treated as user specification until a repo source is evidenced (F-11, BLK-REM-005)",
+        "Isolated my-video strategy decided and recorded: keep as local PoC sandbox or lead as UGC-OS module with import contract (no silent move)",
+        "Evidence: discovery report filed under docs/audit/"
+      ],
+      "evidenceRequired": [
+        "discovery report under docs/audit/"
+      ],
+      "definitionOfDone": "Discovery report exists with boundary, license/free-only assessment, runtime facts, skills review, integration points, and token-source finding; open items recorded as blockers.",
+      "ownerApprovalRequired": false,
+      "nextAction": "Local verification evidence plan: discovery report draft; no external action",
+      "id": "MT-055",
+      "status": "NOT_STARTED",
+      "evidence": [],
+      "verificationContract": {
+        "type": "defined",
+        "requiredTests": [
+          "license evidence review",
+          "local runtime fact inventory (node/headless-browser/ffmpeg presence check)",
+          "token-source inventory grep over docs/design and frontend assets"
+        ],
+        "evidenceRequired": [
+          "discovery report under docs/audit/"
+        ]
+      },
+      "evidenceStatus": "NOT_VERIFIED",
+      "ownerDecisions": [
+        "OD-005"
+      ],
+      "executionApproval": {
+        "scope": "OWNER_APPROVAL_REQUIRED",
+        "localImplementation": "LOCAL_IMPLEMENTATION_APPROVED",
+        "externalAction": "EXTERNAL_ACTION_NOT_APPROVED",
+        "productionRelease": "PRODUCTION_RELEASE_NOT_APPROVED"
+      },
+      "approval": {
+        "actionType": "audit",
+        "executionScope": "local",
+        "requiredApprovals": [],
+        "externalSideEffects": [],
+        "requiresDownload": false,
+        "productionImpact": "none",
+        "requiredSecurityGates": [],
+        "classification": "auto-v1-conservative"
+      }
+    },
+    {
+      "taskId": "MT-056",
+      "title": "Local PoC — 30s product trailer render in isolated my-video workspace (local verification)",
+      "description": "Local proof-of-concept render of a 30-second product trailer in the isolated my-video workspace using the specified design tokens and Inter, with released assets only and visionary scenes marked as concept.",
+      "phase": "N",
+      "bulkId": "B19-REMOTION-VIDEO-PRODUCTION-ENGINE",
+      "parentRequirementIds": [
+        "AUDIT-N-003"
+      ],
+      "childRequirementIds": [],
+      "masterGapIds": [],
+      "priority": "P1",
+      "currentStatus": "NOT_STARTED",
+      "historicalStatus": null,
+      "scopeOrigin": "PROPOSED_REMOTION",
+      "implementationRequired": true,
+      "verificationRequired": true,
+      "affectedFiles": [
+        "my-video/src/Root.tsx",
+        "my-video/src/Composition.tsx",
+        "my-video/src/NewComposition.tsx",
+        "my-video/remotion.config.ts",
+        "my-video/package.json"
+      ],
+      "affectedFunctions": [],
+      "affectedAPIs": [],
+      "affectedModels": [],
+      "frontendImpact": false,
+      "backendImpact": false,
+      "runtimeImpact": true,
+      "securityImpact": "MEDIUM",
+      "dependencies": [
+        "MT-055"
+      ],
+      "blockers": [
+        "BLK-REM-002",
+        "BLK-REM-003",
+        "BLK-REM-004",
+        "BLK-REM-005"
+      ],
+      "implementationSteps": [
+        "Define the 30s trailer composition at 1920x1080, 30 fps, 900 frames, MP4/H.264, with codec/container explicit in the render command or config",
+        "Apply the specified design tokens and Inter; mark visionary scenes visibly as concept/visualization",
+        "Use only released dashboard assets with recorded sources and a rights/workspace-path check",
+        "Reuse the existing local my-video environment; treat any missing runtime piece as BLK-REM-003 instead of a silent setup step",
+        "Render locally and verify metadata (duration, resolution, fps, frames) via ffprobe output"
+      ],
+      "requiredTests": [
+        "local isolated render run",
+        "ffprobe metadata verification (duration/resolution/fps/frames)",
+        "visual quality review checklist (tokens, Inter, concept marking, no fabricated metrics)"
+      ],
+      "acceptanceCriteria": [
+        "30s / 1920x1080 / 30 fps / 900 frames / MP4 (H.264) rendered locally in the isolated my-video workspace; no paid provider and no cloud render route used",
+        "Existing local my-video environment reused; no new runtime procurement in this task (missing Chromium/dependencies = OD-005 blocker BLK-REM-003, not a silent setup step)",
+        "Design system applied: #060813/#15182A/#9164FA/#A855F7/#C084FC/#34D399/#FFFFFF with Inter (token source from MT-055); the current 1280x720 / 600-frame stand and divergent palette in my-video/src/Composition.tsx do not count as fulfillment",
+        "Only released/approved dashboard assets used (rights and workspace paths checked, MT-004 pattern); asset source list recorded",
+        "Visionary depictions visibly marked as concept/visualization; no fabricated metrics or fake real-data claims in video text",
+        "Output contract recorded: MP4 codec/container explicit in render command/config, workspace-contained output path, filename recorded",
+        "Evidence: MP4 artifact + render log (command, duration, file size, frame count, resolution/fps verified via ffprobe output)"
+      ],
+      "evidenceRequired": [
+        "MP4 artifact + render log (command/duration/size/frames)"
+      ],
+      "definitionOfDone": "Locally rendered MP4 matches the 30s/1920x1080/900-frame specification with measured ffprobe evidence and recorded asset sources.",
+      "ownerApprovalRequired": false,
+      "nextAction": "Local verification evidence plan: isolated render and evidence capture; no external action",
+      "id": "MT-056",
+      "status": "NOT_STARTED",
+      "evidence": [],
+      "verificationContract": {
+        "type": "defined",
+        "requiredTests": [
+          "local isolated render run",
+          "ffprobe metadata verification (duration/resolution/fps/frames)",
+          "visual quality review checklist (tokens, Inter, concept marking, no fabricated metrics)"
+        ],
+        "evidenceRequired": [
+          "MP4 artifact + render log (command/duration/size/frames)"
+        ]
+      },
+      "evidenceStatus": "NOT_VERIFIED",
+      "ownerDecisions": [
+        "OD-005"
+      ],
+      "executionApproval": {
+        "scope": "OWNER_APPROVAL_REQUIRED",
+        "localImplementation": "LOCAL_IMPLEMENTATION_APPROVED",
+        "externalAction": "EXTERNAL_ACTION_NOT_APPROVED",
+        "productionRelease": "PRODUCTION_RELEASE_NOT_APPROVED"
+      },
+      "approval": {
+        "actionType": "implement",
+        "executionScope": "local",
+        "requiredApprovals": [],
+        "externalSideEffects": [],
+        "requiresDownload": false,
+        "productionImpact": "none",
+        "requiredSecurityGates": [],
+        "classification": "auto-v1-conservative"
+      }
+    },
+    {
+      "taskId": "MT-057",
+      "title": "Reusable Remotion templates — trailer, affiliate, shorts, faceless, clipping, book trailer (local)",
+      "description": "Reusable Remotion template library for trailer, affiliate, shorts, faceless, clipping, and book trailer formats, parameterizable in 16:9, 9:16, and 1:1, with subtitles from real SRT/VTT data.",
+      "phase": "N",
+      "bulkId": "B19-REMOTION-VIDEO-PRODUCTION-ENGINE",
+      "parentRequirementIds": [
+        "AUDIT-N-003"
+      ],
+      "childRequirementIds": [],
+      "masterGapIds": [],
+      "priority": "P1",
+      "currentStatus": "NOT_STARTED",
+      "historicalStatus": null,
+      "scopeOrigin": "PROPOSED_REMOTION",
+      "implementationRequired": true,
+      "verificationRequired": true,
+      "affectedFiles": [
+        "my-video/src/Root.tsx",
+        "my-video/src/Composition.tsx",
+        "src/content-production.ts",
+        "src/media-composition.ts",
+        "my-video/package.json"
+      ],
+      "affectedFunctions": [
+        "createVtt",
+        "autoRankClips"
+      ],
+      "affectedAPIs": [],
+      "affectedModels": [
+        "MediaSource",
+        "QualityReport"
+      ],
+      "frontendImpact": false,
+      "backendImpact": false,
+      "runtimeImpact": true,
+      "securityImpact": "LOW",
+      "dependencies": [
+        "MT-056"
+      ],
+      "blockers": [
+        "BLK-REM-002"
+      ],
+      "implementationSteps": [
+        "Define the template registry/manifest with a per-template parameter schema (allowed props, duration, fps, resolution)",
+        "Build templates for product trailer, affiliate, shorts, faceless, clipping, book trailer, animated subtitles, intro/outro, CTA, and data visualization",
+        "Parameterize each template for 16:9, 9:16, and 1:1 output",
+        "Drive subtitles from real SRT/VTT data only",
+        "Record the rights/release routing decision for template outputs (MediaSource/derived media, QualityReport, approval) before any asset is treated as releasable",
+        "Produce sample renders per format and the template catalog evidence"
+      ],
+      "requiredTests": [
+        "template sample renders per format (16:9 / 9:16 / 1:1)",
+        "subtitle check: captions derived from real SRT/VTT data",
+        "parameter schema validation per template"
+      ],
+      "acceptanceCriteria": [
+        "Template set covers: product trailer, affiliate, shorts/TikTok/Reels, faceless, clipping, book trailer, animated subtitles, intro/outro, CTA, data visualization",
+        "Each template parameterizable in 16:9 (1920x1080), 9:16 (1080x1920), and 1:1 (1080x1080)",
+        "Parameter schema per template documented in a template registry/manifest (allowed props, duration, fps, resolution)",
+        "Subtitles derived from real SRT/VTT data; no fabricated subtitle text",
+        "Boundary to the existing FFmpeg clipping/faceless pipeline documented: Remotion templates are programmatic compositions/overlays, not a replacement for raw clip cuts from src/video/clipping.ts and src/phase-g-pipeline.ts unless explicitly decided",
+        "Rights/release routing decision for template outputs recorded (MediaSource/derived media, QualityReport, approval) before any asset is treated as releasable",
+        "Evidence: template catalog + sample renders per format"
+      ],
+      "evidenceRequired": [
+        "template catalog + sample renders"
+      ],
+      "definitionOfDone": "Template catalog exists with documented parameter schemas and sample renders in 16:9, 9:16, and 1:1 for every listed template category.",
+      "ownerApprovalRequired": false,
+      "nextAction": "Local verification evidence plan: template catalog and sample renders; no external action",
+      "id": "MT-057",
+      "status": "NOT_STARTED",
+      "evidence": [],
+      "verificationContract": {
+        "type": "defined",
+        "requiredTests": [
+          "template sample renders per format (16:9 / 9:16 / 1:1)",
+          "subtitle check: captions derived from real SRT/VTT data",
+          "parameter schema validation per template"
+        ],
+        "evidenceRequired": [
+          "template catalog + sample renders"
+        ]
+      },
+      "evidenceStatus": "NOT_VERIFIED",
+      "ownerDecisions": [
+        "OD-005"
+      ],
+      "executionApproval": {
+        "scope": "OWNER_APPROVAL_REQUIRED",
+        "localImplementation": "LOCAL_IMPLEMENTATION_APPROVED",
+        "externalAction": "EXTERNAL_ACTION_NOT_APPROVED",
+        "productionRelease": "PRODUCTION_RELEASE_NOT_APPROVED"
+      },
+      "approval": {
+        "actionType": "implement",
+        "executionScope": "local",
+        "requiredApprovals": [],
+        "externalSideEffects": [],
+        "requiresDownload": false,
+        "productionImpact": "none",
+        "requiredSecurityGates": [],
+        "classification": "auto-v1-conservative"
+      }
+    },
+    {
+      "taskId": "MT-058",
+      "title": "UGC-OS integration — durable queue, worker, workflow and asset pipeline hooks (local contract test)",
+      "description": "Local integration contract for the durable queue, worker, workflow, and asset pipeline: job parameters/status/progress/errors/outputs, bounds, idempotency, safe paths, audit and approval hooks.",
+      "phase": "C",
+      "bulkId": "B19-REMOTION-VIDEO-PRODUCTION-ENGINE",
+      "parentRequirementIds": [
+        "AUDIT-C-010"
+      ],
+      "childRequirementIds": [],
+      "masterGapIds": [],
+      "priority": "P1",
+      "currentStatus": "NOT_STARTED",
+      "historicalStatus": null,
+      "scopeOrigin": "PROPOSED_REMOTION",
+      "implementationRequired": true,
+      "verificationRequired": true,
+      "affectedFiles": [
+        "src/jobs.ts",
+        "src/engine.ts",
+        "src/phase-g-pipeline.ts",
+        "src/media-workspace.ts",
+        "src/media-ingest.ts",
+        "src/media-release.ts",
+        "src/content-production.ts",
+        "src/index.ts",
+        "prisma/schema.prisma"
+      ],
+      "affectedFunctions": [
+        "createJob",
+        "claimDueJobs",
+        "executePhaseGPipelineJob",
+        "enqueuePhaseGPipeline",
+        "runPhaseGPipeline",
+        "workspaceMediaPath",
+        "assertWorkspaceMediaPath"
+      ],
+      "affectedAPIs": [
+        "/api/phase-g/pipeline",
+        "/api/phase-g/pipeline/:id",
+        "/api/media/releases/:id/export"
+      ],
+      "affectedModels": [
+        "Job",
+        "MediaSource",
+        "QualityReport",
+        "Approval",
+        "AuditEvent"
+      ],
+      "frontendImpact": false,
+      "backendImpact": true,
+      "runtimeImpact": true,
+      "securityImpact": "HIGH",
+      "dependencies": [
+        "MT-057",
+        "MT-060",
+        "MT-048",
+        "MT-004"
+      ],
+      "blockers": [
+        "BLK-REM-001",
+        "BLK-REM-004"
+      ],
+      "implementationSteps": [
+        "Decide and record: new render job type vs PHASE_G_PIPELINE extension (no silent duplicate render path)",
+        "Define the render job contract: parameters, status, progress, error state, output paths",
+        "Wire queue/worker/workflow hooks reusing lease, heartbeat, and recovery patterns from jobs.ts/engine.ts",
+        "Enforce timeout, retry bounds, idempotency, resource limits, and workspace-contained safe paths on every job",
+        "Connect media/clipping pipeline registration, rights checks, audit events, approval handover, hardware monitoring input, and dashboard status",
+        "Run the contract test with a local mock worker only and record the report"
+      ],
+      "requiredTests": [
+        "contract test with local mock worker",
+        "timeout/retry/idempotency bounds check",
+        "workspace path containment check (traversal/symlink rejection)",
+        "STOP no-dispatch check before render start (detail proof in MT-060)"
+      ],
+      "acceptanceCriteria": [
+        "Render job contract defined and locally tested: parameters, status, progress, error state, output paths",
+        "Only approved, controller-conforming steps can start a render job; STOP is checked before dispatch (detail proof in MT-060)",
+        "Timeout, retry bounds, idempotency, resource limits, and safe workspace-contained paths enforced (no path traversal, workspace isolation, symlink containment via media-workspace principles)",
+        "Durable queue/worker/workflow hooks reuse existing jobs/engine patterns (lease, heartbeat, recovery) without a second undocumented render path; the new-job-type vs PHASE_G_PIPELINE-extension decision is recorded",
+        "Media/clipping pipeline connection defined (probe, derived media registration, rights check via assertMediaRights pattern)",
+        "AI workforce role hooks, audit events, approval center handover, hardware monitoring input, and dashboard status connection named and contract-tested locally",
+        "Contract test uses a local mock worker only; no external action in this task",
+        "requiredSecurityGates includes STOP_NO_DISPATCH",
+        "Evidence: contract test report with local mock worker"
+      ],
+      "evidenceRequired": [
+        "contract test report (local mock worker)"
+      ],
+      "definitionOfDone": "Local contract test proves the job contract (parameters/status/progress/errors/outputs, bounds, idempotency, safe paths) with a mock worker; the job-type decision is recorded.",
+      "ownerApprovalRequired": false,
+      "nextAction": "Local verification evidence plan: contract test with local mock worker; no external action",
+      "id": "MT-058",
+      "status": "NOT_STARTED",
+      "evidence": [],
+      "verificationContract": {
+        "type": "defined",
+        "requiredTests": [
+          "contract test with local mock worker",
+          "timeout/retry/idempotency bounds check",
+          "workspace path containment check (traversal/symlink rejection)",
+          "STOP no-dispatch check before render start (detail proof in MT-060)"
+        ],
+        "evidenceRequired": [
+          "contract test report (local mock worker)"
+        ]
+      },
+      "evidenceStatus": "NOT_VERIFIED",
+      "ownerDecisions": [
+        "OD-006"
+      ],
+      "executionApproval": {
+        "scope": "OWNER_APPROVAL_REQUIRED",
+        "localImplementation": "LOCAL_IMPLEMENTATION_APPROVED",
+        "externalAction": "EXTERNAL_ACTION_NOT_APPROVED",
+        "productionRelease": "PRODUCTION_RELEASE_NOT_APPROVED"
+      },
+      "approval": {
+        "actionType": "implement",
+        "executionScope": "local",
+        "requiredApprovals": [],
+        "externalSideEffects": [],
+        "requiresDownload": false,
+        "productionImpact": "none",
+        "requiredSecurityGates": [
+          "STOP_NO_DISPATCH"
+        ],
+        "classification": "auto-v1-conservative"
+      }
+    },
+    {
+      "taskId": "MT-059",
+      "title": "Video Studio — preview, template and asset selection, queue and export QA (local)",
+      "description": "Local Video Studio views on the existing frontend: preview, template and asset selection, configuration, timeline, queue/progress/export area, QA step, and approval handover using real local data only.",
+      "phase": "D",
+      "bulkId": "B19-REMOTION-VIDEO-PRODUCTION-ENGINE",
+      "parentRequirementIds": [
+        "AUDIT-D-008"
+      ],
+      "childRequirementIds": [],
+      "masterGapIds": [],
+      "priority": "P2",
+      "currentStatus": "NOT_STARTED",
+      "historicalStatus": null,
+      "scopeOrigin": "PROPOSED_REMOTION",
+      "implementationRequired": true,
+      "verificationRequired": true,
+      "affectedFiles": [
+        "docs/design/OWNER_COCKPIT.md",
+        "public/",
+        "src/index.ts"
+      ],
+      "affectedFunctions": [],
+      "affectedAPIs": [
+        "/api/phase-g/pipeline/:id"
+      ],
+      "affectedModels": [],
+      "frontendImpact": true,
+      "backendImpact": true,
+      "runtimeImpact": false,
+      "securityImpact": "MEDIUM",
+      "dependencies": [
+        "MT-058"
+      ],
+      "blockers": [
+        "BLK-REM-005"
+      ],
+      "implementationSteps": [
+        "Build studio views on the existing frontend with Owner Cockpit design tokens",
+        "Wire preview/player, template and asset selection, configuration, and timeline",
+        "Wire the queue/progress/export area and QA step to the MT-058 job contract states",
+        "Implement the owner-approval handover with honest empty/unknown states (no fabricated data)",
+        "Capture screenshots and contract-test evidence using real local data only"
+      ],
+      "requiredTests": [
+        "studio contract tests (real local data only)",
+        "empty/unknown state review (no fabricated data)",
+        "queue/status view check against MT-058 job states"
+      ],
+      "acceptanceCriteria": [
+        "Studio built on the existing frontend with Owner Cockpit design tokens; preview/player, template/asset selection, configuration, timeline, queue/progress/export area, QA step, and owner-approval handover present",
+        "No fabricated data: empty/unknown states shown honestly; only real local data rendered in views",
+        "Queue and render status reflect the MT-058 job contract states (parameters/status/progress/error/output)",
+        "Evidence: screenshots + contract tests following the DASH pattern"
+      ],
+      "evidenceRequired": [
+        "screenshots + contract test evidence"
+      ],
+      "definitionOfDone": "Studio views exist on the existing frontend, show real local data and honest empty states, and reflect MT-058 job states; screenshots and contract tests are filed.",
+      "ownerApprovalRequired": false,
+      "nextAction": "Local verification evidence plan: studio views with real local data only; no external action",
+      "id": "MT-059",
+      "status": "NOT_STARTED",
+      "evidence": [],
+      "verificationContract": {
+        "type": "defined",
+        "requiredTests": [
+          "studio contract tests (real local data only)",
+          "empty/unknown state review (no fabricated data)",
+          "queue/status view check against MT-058 job states"
+        ],
+        "evidenceRequired": [
+          "screenshots + contract test evidence"
+        ]
+      },
+      "evidenceStatus": "NOT_VERIFIED",
+      "ownerDecisions": [],
+      "executionApproval": {
+        "scope": "OWNER_APPROVAL_REQUIRED",
+        "localImplementation": "LOCAL_IMPLEMENTATION_APPROVED",
+        "externalAction": "EXTERNAL_ACTION_NOT_APPROVED",
+        "productionRelease": "PRODUCTION_RELEASE_NOT_APPROVED"
+      },
+      "approval": {
+        "actionType": "implement",
+        "executionScope": "local",
+        "requiredApprovals": [],
+        "externalSideEffects": [],
+        "requiresDownload": false,
+        "productionImpact": "none",
+        "requiredSecurityGates": [],
+        "classification": "auto-v1-conservative"
+      }
+    },
+    {
+      "taskId": "MT-060",
+      "title": "Security and governance gate for local render pipeline — STOP and approval enforcement (local verification)",
+      "description": "Security and governance verification for the local render path: STOP fail-closed before dispatch, workspace isolation, approved media paths only, free-only execution, and no controller bypass.",
+      "phase": "G",
+      "bulkId": "B19-REMOTION-VIDEO-PRODUCTION-ENGINE",
+      "parentRequirementIds": [
+        "AUDIT-G-004"
+      ],
+      "childRequirementIds": [],
+      "masterGapIds": [],
+      "priority": "P0",
+      "currentStatus": "NOT_STARTED",
+      "historicalStatus": null,
+      "scopeOrigin": "PROPOSED_REMOTION",
+      "implementationRequired": false,
+      "verificationRequired": true,
+      "affectedFiles": [
+        "src/stop-gate.ts",
+        "src/phase-g-pipeline.ts",
+        "src/engine.ts",
+        "src/jobs.ts",
+        "src/media-workspace.ts",
+        "scripts/master-execution-controller.mjs",
+        "tests/stop-gate.test.ts",
+        "tests/stop-no-dispatch-p0-matrix.test.ts",
+        "tests/media-route-stop-guards.test.ts"
+      ],
+      "affectedFunctions": [
+        "assertStopClear",
+        "stopGateActive",
+        "stopBlocks"
+      ],
+      "affectedAPIs": [],
+      "affectedModels": [
+        "Job",
+        "AuditEvent"
+      ],
+      "frontendImpact": false,
+      "backendImpact": true,
+      "runtimeImpact": true,
+      "securityImpact": "CRITICAL",
+      "dependencies": [
+        "MT-056",
+        "MT-001",
+        "MT-002"
+      ],
+      "blockers": [
+        "BLK-REM-001",
+        "BLK-REM-004"
+      ],
+      "implementationSteps": [
+        "Map every render-path caller (start, retry, resume, scheduler, worker) to its STOP check point immediately before side-effecting work",
+        "Prove fail-closed behavior: zero renders started while STOP is active, including retry and resume after interruption",
+        "Prove workspace isolation and approved-path-only media access (containment, rights check, workspace transaction pattern)",
+        "Record the free-only checklist (local execution only, no runtime procurement, no cloud render calls)",
+        "Confirm no controller bypass: no direct master-state edit without the recorded decision path",
+        "File the STOP no-dispatch matrix report under docs/audit/"
+      ],
+      "requiredTests": [
+        "tests/stop-gate.test.ts",
+        "tests/stop-no-dispatch-p0-matrix.test.ts",
+        "tests/media-route-stop-guards.test.ts",
+        "render-path STOP caller matrix review (start/retry/resume/scheduler/worker)"
+      ],
+      "acceptanceCriteria": [
+        "STOP/kill-switch fail-closed before every render dispatch proven for the render path: start, retry, resume, scheduler/dequeue, and worker entry each run the STOP check immediately before side-effecting work (process spawn, media access, render/export start); zero renders started while STOP is active",
+        "Caller matrix documented per caller (start/retry/resume/scheduler/worker) with the expected blocked outcome under STOP, following the src/stop-gate.ts assertStopClear/stopGateActive pattern and the existing phase-g-pipeline checks",
+        "No unauthorized side effects: STOP-active runs produce no dispatch (no-dispatch matrix evidence, render start under STOP blocked with audit entry)",
+        "No cross-workspace asset access: workspace isolation via assertWorkspaceMediaPath/workspaceMediaPath containment plus the RLS/workspace transaction pattern evidenced; foreign-workspace access denied",
+        "No media access outside approved paths and no source accepted without a rights check (assertMediaRights pattern)",
+        "No paid provider used: free-only checklist evidenced (local execution only, no runtime procurement, no cloud render calls)",
+        "No controller bypass: no direct master-state edit without the recorded controller/owner decision path (BLK-REM-001)",
+        "requiredSecurityGates includes STOP_NO_DISPATCH, WORKSPACE_ISOLATION, RBAC",
+        "Evidence: STOP no-dispatch matrix report under docs/audit/ with negative-test results"
+      ],
+      "evidenceRequired": [
+        "STOP no-dispatch matrix report under docs/audit/"
+      ],
+      "definitionOfDone": "STOP caller matrix for the render path is evidenced fail-closed (zero dispatch under STOP), with workspace isolation, rights checks, and the free-only checklist recorded.",
+      "ownerApprovalRequired": false,
+      "nextAction": "Local verification evidence plan: STOP no-dispatch matrix for render path; no external action",
+      "id": "MT-060",
+      "status": "NOT_STARTED",
+      "evidence": [],
+      "verificationContract": {
+        "type": "defined",
+        "requiredTests": [
+          "tests/stop-gate.test.ts",
+          "tests/stop-no-dispatch-p0-matrix.test.ts",
+          "tests/media-route-stop-guards.test.ts",
+          "render-path STOP caller matrix review (start/retry/resume/scheduler/worker)"
+        ],
+        "evidenceRequired": [
+          "STOP no-dispatch matrix report under docs/audit/"
+        ]
+      },
+      "evidenceStatus": "NOT_VERIFIED",
+      "ownerDecisions": [
+        "OD-001"
+      ],
+      "executionApproval": {
+        "scope": "OWNER_APPROVAL_REQUIRED",
+        "localImplementation": "LOCAL_IMPLEMENTATION_APPROVED",
+        "externalAction": "EXTERNAL_ACTION_NOT_APPROVED",
+        "productionRelease": "PRODUCTION_RELEASE_NOT_APPROVED"
+      },
+      "approval": {
+        "actionType": "verify",
+        "executionScope": "local",
+        "requiredApprovals": [],
+        "externalSideEffects": [],
+        "requiresDownload": false,
+        "productionImpact": "none",
+        "requiredSecurityGates": [
+          "STOP_NO_DISPATCH",
+          "WORKSPACE_ISOLATION",
+          "RBAC"
+        ],
+        "classification": "auto-v1-conservative"
+      }
+    },
+    {
+      "taskId": "MT-061",
+      "title": "Verification evidence package for Remotion engine — render metrics and gate results (local)",
+      "description": "Assemble the verification evidence package for the Remotion engine from measured local runs: artifact, render command and metrics, failure-path results, gate results, license assessment, changed files, and open blockers.",
+      "phase": "T",
+      "bulkId": "B18-QUALITY-GATES-RELEASE",
+      "parentRequirementIds": [
+        "AUDIT-T-003"
+      ],
+      "childRequirementIds": [],
+      "masterGapIds": [],
+      "priority": "P1",
+      "currentStatus": "NOT_STARTED",
+      "historicalStatus": null,
+      "scopeOrigin": "PROPOSED_REMOTION",
+      "implementationRequired": false,
+      "verificationRequired": true,
+      "affectedFiles": [
+        "src/stop-gate.ts",
+        "tests/stop-gate.test.ts",
+        "docs/audit/remotion-render-evidence-package/"
+      ],
+      "affectedFunctions": [],
+      "affectedAPIs": [],
+      "affectedModels": [
+        "QualityReport"
+      ],
+      "frontendImpact": false,
+      "backendImpact": false,
+      "runtimeImpact": true,
+      "securityImpact": "MEDIUM",
+      "dependencies": [
+        "MT-058",
+        "MT-059",
+        "MT-060"
+      ],
+      "blockers": [
+        "BLK-REM-001",
+        "BLK-REM-002",
+        "BLK-REM-003",
+        "BLK-REM-004",
+        "BLK-REM-005"
+      ],
+      "implementationSteps": [
+        "Collect the real MP4 artifact and the exact render command used",
+        "Record measured metrics: duration, CPU/RAM, file size, resolution, frames, quality review result",
+        "Attach failure-path results (missing runtime piece, STOP-active block, invalid workspace path)",
+        "Attach security/integration gate results (STOP matrix from MT-060, MT-058 contract test, isolation, rights check)",
+        "Include the final license assessment from MT-055, the changed-files list, and open blockers BLK-REM-001..005",
+        "Run gates in chunked/CI-sized runs (no full-suite monolith assumption) and file the package under docs/audit/remotion-render-evidence-package/"
+      ],
+      "requiredTests": [
+        "evidence package completeness check",
+        "render metrics capture review (duration/CPU/RAM/file size/resolution/frames)",
+        "chunked gate run evidence review (no full-suite monolith assumption)"
+      ],
+      "acceptanceCriteria": [
+        "Evidence package contains the real MP4 artifact and the exact render command used",
+        "Render metrics recorded from measurement: duration, CPU/RAM, file size, resolution (1920x1080 for the PoC), frame count (900 frames for 30s at 30 fps), quality review result",
+        "Error handling evidenced: failure paths tested (missing runtime piece, STOP-active block, invalid workspace path) with recorded outcomes",
+        "Security and integration test results recorded (STOP matrix from MT-060, workspace isolation, rights check, MT-058 contract test)",
+        "Final license assessment from MT-055 included",
+        "Changed files list included",
+        "Open blockers listed (BLK-REM-001..BLK-REM-005 with current status)",
+        "Gates run in chunked/CI-sized runs; no full-suite monolith assumption (MT-012 lesson: the full vitest run timed out repeatedly)",
+        "Readiness-only impact confirmed in the structured approval field; no live activation step is part of this task",
+        "Evidence package filed under docs/audit/remotion-render-evidence-package/"
+      ],
+      "evidenceRequired": [
+        "evidence package under docs/audit/remotion-render-evidence-package/"
+      ],
+      "definitionOfDone": "Evidence package is complete and inspectable: artifact, command, measured metrics, failure paths, gate results, license assessment, changed files, and open blockers.",
+      "ownerApprovalRequired": false,
+      "nextAction": "Local verification evidence plan: evidence package assembly; readiness only",
+      "id": "MT-061",
+      "status": "NOT_STARTED",
+      "evidence": [],
+      "verificationContract": {
+        "type": "defined",
+        "requiredTests": [
+          "evidence package completeness check",
+          "render metrics capture review (duration/CPU/RAM/file size/resolution/frames)",
+          "chunked gate run evidence review (no full-suite monolith assumption)"
+        ],
+        "evidenceRequired": [
+          "evidence package under docs/audit/remotion-render-evidence-package/"
+        ]
+      },
+      "evidenceStatus": "NOT_VERIFIED",
+      "ownerDecisions": [
+        "OD-007"
+      ],
+      "executionApproval": {
+        "scope": "OWNER_APPROVAL_REQUIRED",
+        "localImplementation": "LOCAL_IMPLEMENTATION_APPROVED",
+        "externalAction": "EXTERNAL_ACTION_NOT_APPROVED",
+        "productionRelease": "PRODUCTION_RELEASE_NOT_APPROVED"
+      },
+      "approval": {
+        "actionType": "verify",
+        "executionScope": "local",
+        "requiredApprovals": [],
+        "externalSideEffects": [],
+        "requiresDownload": false,
+        "productionImpact": "readiness_only",
+        "requiredSecurityGates": [
+          "STOP_NO_DISPATCH"
+        ],
+        "classification": "auto-v1-conservative"
+      }
+    }
+  ]
+}

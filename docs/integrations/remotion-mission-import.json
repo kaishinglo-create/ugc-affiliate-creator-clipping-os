@@ -1,0 +1,40 @@
+{
+  "tasks": [
+    {
+      "id": "REMOTION-001",
+      "phase": "P1",
+      "status": "NOT_STARTED",
+      "priority": "P1",
+      "description": "Remotion mission registration and controller-safe import evidence",
+      "dependencies": [],
+      "acceptanceCriteria": ["Dry-run import validated", "No uncontrolled master-state mutation", "Owner approval recorded before real import"],
+      "evidence": [],
+      "nextAction": "Owner approves real import; then run import-tasks --dry-run false with expected revision",
+      "requiredTests": ["scripts/master-execution-controller.selftest.mjs"]
+    },
+    {
+      "id": "REMOTION-002",
+      "phase": "P1",
+      "status": "NOT_STARTED",
+      "priority": "P1",
+      "description": "Remotion 30s 1080p trailer render verification (ffprobe)",
+      "dependencies": ["REMOTION-001"],
+      "acceptanceCriteria": ["MP4 exists", "ffprobe confirms 1920x1080 h264 30fps ~30s 900 frames"],
+      "evidence": [],
+      "nextAction": "Render on approved capable worker/environment",
+      "requiredTests": []
+    },
+    {
+      "id": "REMOTION-003",
+      "phase": "P2",
+      "status": "PARTIAL",
+      "priority": "P1",
+      "description": "REMOTION_RENDER backend integration (queue/engine/worker)",
+      "dependencies": ["REMOTION-001"],
+      "acceptanceCriteria": ["Job type wired", "enqueue/execute path tested", "STOP/lease/heartbeat/fencing verified"],
+      "evidence": ["src/remotion-render.ts","src/engine.ts","src/jobs.ts","prisma/schema.prisma"],
+      "nextAction": "Run DB migration on approved isolated test DB and execute lifecycle tests",
+      "requiredTests": ["tests/remotion-render.test.ts"]
+    }
+  ]
+}

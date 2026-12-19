@@ -1,0 +1,1271 @@
+{
+  "generatedAt": "2026-12-09T20:44:47.485379+01:00",
+  "source": "docs/audit/master-a-t/final-reconciliation/MASTER_GAP_REGISTER_MECE.json",
+  "corrections": [
+    [
+      "AUDIT-B-006",
+      "MG-P1-001",
+      "MG-P1-002"
+    ],
+    [
+      "AUDIT-C-001",
+      "MG-P1-001",
+      "MG-P0-001"
+    ],
+    [
+      "AUDIT-T-001",
+      "MG-P1-001",
+      "MG-P0-001"
+    ],
+    {
+      "issue": "MG-P1-001 requirementIds missing trace-mapped reqs",
+      "fixedBy": "Added missing trace requirementIds to MG-P1-001.requirementIds (bidirectional sync)",
+      "reqs": [
+        "AUDIT-A-003",
+        "AUDIT-A-004",
+        "AUDIT-B-006",
+        "AUDIT-C-001",
+        "AUDIT-D-007",
+        "AUDIT-T-001"
+      ]
+    },
+    {
+      "issue": "AUDIT-C-001 (P0) mapped under P1 gate package",
+      "fixedBy": "Remapped trace to MG-P0-001; keep gate verification task separately in B18",
+      "reqs": [
+        "AUDIT-C-001"
+      ]
+    },
+    {
+      "issue": "AUDIT-T-001 blocked by P0",
+      "fixedBy": "Remapped trace to MG-P0-001 as blocked release dependency; implementation/verification tasks remain in B18",
+      "reqs": [
+        "AUDIT-T-001"
+      ]
+    },
+    {
+      "issue": "AUDIT-B-006 mixed responsive/contract",
+      "fixedBy": "Remapped trace to MG-P1-002 for contract/wiring; responsive evidence remains MG-P2-001 task",
+      "reqs": [
+        "AUDIT-B-006"
+      ]
+    }
+  ],
+  "masterGaps": [
+    {
+      "masterGapId": "MG-P0-001",
+      "requirementIds": [
+        "AUDIT-B-008",
+        "AUDIT-C-003",
+        "AUDIT-C-007",
+        "AUDIT-D-006",
+        "AUDIT-G-002",
+        "AUDIT-H-002",
+        "AUDIT-I-002",
+        "AUDIT-L-002",
+        "AUDIT-P-002",
+        "AUDIT-S-002",
+        "AUDIT-T-001"
+      ],
+      "phases": [
+        "B",
+        "C",
+        "D",
+        "G",
+        "H",
+        "I",
+        "L",
+        "P",
+        "S",
+        "T"
+      ],
+      "businessAreas": [
+        "Platform",
+        "Security",
+        "Publishing",
+        "Media",
+        "Browser",
+        "AI/Runtime",
+        "Orchestration"
+      ],
+      "rootCause": "STOP/governance enforcement not proven end-to-end across all side-effect families and race/restart states. Browser-gateway bypass fixed with targeted evidence, but full caller matrix incomplete.",
+      "currentState": "PARTIAL",
+      "exactMissingFunction": "Complete no-dispatch fail-closed STOP/kill-switch proof for every side-effect caller (UI/API/job/workflow/engine/scheduler/browser/media/discovery/publishing/provider/account-refresh/recovery/improvement/replay/K4/manual-agent-tasks) including races, restart, stale cache/state, DB unavailable, ENOENT/EACCES/EPERM.",
+      "affectedFiles": [
+        "src/stop-gate.ts",
+        "src/browser-gateway.ts",
+        "src/index.ts",
+        "src/jobs.ts",
+        "src/workflows.ts",
+        "src/orchestration.ts",
+        "src/engine.ts",
+        "src/publishing.ts",
+        "src/media-download.ts",
+        "src/discovery.ts",
+        "src/ai/gateway.ts",
+        "src/ai/provider.ts",
+        "src/ollama.ts",
+        "src/recovery-engine.ts",
+        "src/improvement-engine.ts",
+        "src/decision-replay.ts",
+        "src/manual-agent-tasks.ts",
+        "src/k4-governance.ts",
+        "src/phase-g-pipeline.ts",
+        "src/account-refresh-scheduler.ts"
+      ],
+      "dependencies": [
+        "A-005",
+        "A-007",
+        "G-security"
+      ],
+      "priority": "P0",
+      "laterImplementationTask": "Implement/fix remaining STOP callers as separate task only where evidence shows gap; first complete matrix and tests.",
+      "requiredTests": [
+        "stop-gate tests",
+        "browser-gateway stop/routes/control isolation",
+        "stop-no-dispatch families",
+        "publishing/media/discovery/provider no-dispatch spies",
+        "jobs/workflows/engine race tests",
+        "restart/stale-state tests"
+      ],
+      "acceptanceCriteria": "No side effect executes when STOP active/unknown/error; containment actions explicitly classified.",
+      "definitionOfDone": "All side-effect callers mapped with PASS evidence or explicitly safe/containment-classified; fail-closed on errors."
+    },
+    {
+      "masterGapId": "MG-P0-002",
+      "requirementIds": [
+        "AUDIT-N-001",
+        "AUDIT-N-002",
+        "AUDIT-D-003",
+        "AUDIT-D-006"
+      ],
+      "phases": [
+        "D",
+        "N"
+      ],
+      "businessAreas": [
+        "Clipping",
+        "Media",
+        "Security"
+      ],
+      "rootCause": "Media/clipping contract and safety proof incomplete on current dirty worktree; historical fixes claimed but not freshly verified.",
+      "currentState": "PARTIAL",
+      "exactMissingFunction": "Current-branch proof for FE/BE media contracts, path containment, rights fail-closed, quality evaluation safety, no fake success, STOP before side effects.",
+      "affectedFiles": [
+        "public/app.js",
+        "src/index.ts",
+        "src/video/clipping.ts",
+        "src/transcription.ts",
+        "src/media-ingest.ts",
+        "src/media-release.ts",
+        "src/quality-gate.ts",
+        "src/media-download.ts"
+      ],
+      "dependencies": [
+        "MG-P0-001",
+        "A-007"
+      ],
+      "priority": "P0",
+      "laterImplementationTask": "Run/repair contract+E2E+negative security tests for clipping/media.",
+      "requiredTests": [
+        "media-api/jobs/release/quality-route/frontend-controls/video-pipeline/transcription tests"
+      ],
+      "acceptanceCriteria": "Upload->job->process->result->asset works with real/fixture media; invalid rights/path/STOP blocked.",
+      "definitionOfDone": "All media/clipping flows contract-verified and negative paths fail closed."
+    },
+    {
+      "masterGapId": "MG-P0-003",
+      "requirementIds": [
+        "AUDIT-D-006",
+        "AUDIT-A-005",
+        "AUDIT-A-007",
+        "AUDIT-A-012"
+      ],
+      "phases": [
+        "A",
+        "D",
+        "G"
+      ],
+      "businessAreas": [
+        "Security",
+        "Auth",
+        "RLS",
+        "Secrets"
+      ],
+      "rootCause": "Historical security closure (F-01..F-10) and A-C auth/RLS claims not re-proven on current dirty worktree.",
+      "currentState": "IMPLEMENTED_UNVERIFIED/PARTIAL",
+      "exactMissingFunction": "Requirement-level re-proof for F-01..F-10, auth/session/CSRF, workspace isolation/RLS under non-superuser role, redaction/no-secret evidence.",
+      "affectedFiles": [
+        "lib/auth.ts",
+        "lib/redaction.ts",
+        "lib/static-files.ts",
+        "src/config.ts",
+        "src/index.ts",
+        "src/media-download.ts",
+        "prisma/schema.prisma"
+      ],
+      "dependencies": [
+        "A-004"
+      ],
+      "priority": "P0",
+      "laterImplementationTask": "Re-run security-focused suites and produce requirement-level evidence.",
+      "requiredTests": [
+        "auth.test.ts",
+        "workspace-isolation.test.ts",
+        "api-integration redaction/isolation",
+        "media-error-redaction",
+        "security/static scans"
+      ],
+      "acceptanceCriteria": "All security-critical requirements have current evidence.",
+      "definitionOfDone": "No unresolved P0 auth/RLS/secret/path findings."
+    },
+    {
+      "masterGapId": "MG-P1-001",
+      "requirementIds": [
+        "AUDIT-A-002",
+        "AUDIT-A-008",
+        "AUDIT-A-009",
+        "AUDIT-A-011",
+        "AUDIT-B-001",
+        "AUDIT-B-002",
+        "AUDIT-B-005",
+        "AUDIT-B-007",
+        "AUDIT-C-002",
+        "AUDIT-C-004",
+        "AUDIT-C-006",
+        "AUDIT-C-008",
+        "AUDIT-C-009",
+        "AUDIT-D-002",
+        "AUDIT-E-001",
+        "AUDIT-E-002",
+        "AUDIT-E-003",
+        "AUDIT-F-001",
+        "AUDIT-F-003",
+        "AUDIT-F-004",
+        "AUDIT-F-005",
+        "AUDIT-G-001",
+        "AUDIT-G-003",
+        "AUDIT-H-001",
+        "AUDIT-H-003",
+        "AUDIT-I-001",
+        "AUDIT-J-001",
+        "AUDIT-J-002",
+        "AUDIT-L-001",
+        "AUDIT-O-002",
+        "AUDIT-P-001",
+        "AUDIT-Q-002",
+        "AUDIT-S-001",
+        "AUDIT-T-002"
+      ],
+      "phases": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+        "F",
+        "G",
+        "H",
+        "I",
+        "J",
+        "L",
+        "O",
+        "P",
+        "Q",
+        "S",
+        "T"
+      ],
+      "businessAreas": [
+        "Platform",
+        "QA",
+        "CI",
+        "Integrations",
+        "Runtime"
+      ],
+      "rootCause": "Historical green gates exist but current dirty worktree lacks clean reproducible reruns.",
+      "currentState": "IMPLEMENTED_UNVERIFIED/PARTIAL",
+      "exactMissingFunction": "Fresh isolated typecheck/lint/build/test/qa:full/playwright/secret-scan evidence on clean temp copy.",
+      "affectedFiles": [
+        "package.json",
+        "tsconfig*.json",
+        "scripts/qa-full.mjs",
+        ".github/workflows/*",
+        "tests/*"
+      ],
+      "dependencies": [
+        "MG-P0-001",
+        "MG-P0-002",
+        "MG-P0-003"
+      ],
+      "priority": "P1",
+      "laterImplementationTask": "Run full gate package in isolated clean copy; record exit codes and reports.",
+      "requiredTests": [
+        "tsc",
+        "eslint",
+        "build",
+        "vitest targeted+full",
+        "qa:full",
+        "playwright",
+        "secret scan"
+      ],
+      "acceptanceCriteria": "All required gates pass or blockers explicitly evidenced.",
+      "definitionOfDone": "Reproducible clean-run report exists."
+    },
+    {
+      "masterGapId": "MG-P1-002",
+      "requirementIds": [
+        "AUDIT-B-003",
+        "AUDIT-B-004",
+        "AUDIT-B-007",
+        "AUDIT-B-009",
+        "AUDIT-C-005",
+        "AUDIT-D-004",
+        "AUDIT-D-005",
+        "AUDIT-F-004",
+        "AUDIT-F-005",
+        "AUDIT-O-001"
+      ],
+      "phases": [
+        "B",
+        "C",
+        "D",
+        "F",
+        "O"
+      ],
+      "businessAreas": [
+        "Dashboard",
+        "API",
+        "Publishing",
+        "Analytics",
+        "Discovery",
+        "Integrations"
+      ],
+      "rootCause": "Frontend-backend/runtime contract completeness not fully proven; historical drift risks remain.",
+      "currentState": "PARTIAL",
+      "exactMissingFunction": "C01-C18/D01 wiring matrix, per-view action/error/empty/role/workspace contracts, and targeted contract tests.",
+      "affectedFiles": [
+        "public/app.js",
+        "public/index.html",
+        "src/index.ts",
+        "src/publishing.ts",
+        "src/analytics-sources.ts",
+        "src/discovery.ts",
+        "src/api-integration-center/*"
+      ],
+      "dependencies": [
+        "MG-P0-001"
+      ],
+      "priority": "P1",
+      "laterImplementationTask": "Produce wiring matrix and execute contract tests.",
+      "requiredTests": [
+        "frontend-controls",
+        "route contract tests",
+        "playwright role/workspace smoke"
+      ],
+      "acceptanceCriteria": "Critical views/actions have verified contracts.",
+      "definitionOfDone": "No unknown UI->API->DB/runtime breaks in core views."
+    },
+    {
+      "masterGapId": "MG-P1-003",
+      "requirementIds": [
+        "AUDIT-M-001"
+      ],
+      "phases": [
+        "M"
+      ],
+      "businessAreas": [
+        "Creator Business"
+      ],
+      "rootCause": "Creator business phase marked analysis complete / implementation not started; only basic entities/routes exist.",
+      "currentState": "PARTIAL/MISSING-SCOPE",
+      "exactMissingFunction": "Requirement-level M scope reconstruction and missing creator workflow implementation backlog (no code now).",
+      "affectedFiles": [
+        "src/index.ts",
+        "public/app.js",
+        "docs/completion/PHASE_M_IMPLEMENTATION_PLAN.md (referenced)"
+      ],
+      "dependencies": [
+        "B-004",
+        "D",
+        "G"
+      ],
+      "priority": "P1",
+      "laterImplementationTask": "Reconstruct M requirements and schedule implementation tasks.",
+      "requiredTests": [
+        "creator contract tests",
+        "E2E workflow tests"
+      ],
+      "acceptanceCriteria": "Creator workflows defined and testable.",
+      "definitionOfDone": "M requirements decomposed with no hidden scope."
+    },
+    {
+      "masterGapId": "MG-P1-004",
+      "requirementIds": [
+        "AUDIT-R-001"
+      ],
+      "phases": [
+        "R"
+      ],
+      "businessAreas": [
+        "Amazon KDP"
+      ],
+      "rootCause": "KDP is honestly marked planned/not connected; business workflow not implemented.",
+      "currentState": "PLANNED/MISSING",
+      "exactMissingFunction": "Define KDP scope/contracts/gates or keep excluded; no fake UI claims.",
+      "affectedFiles": [
+        "public/app.js",
+        "public/index.html"
+      ],
+      "dependencies": [
+        "D",
+        "O",
+        "G",
+        "external platform decision"
+      ],
+      "priority": "P1",
+      "laterImplementationTask": "Create KDP requirement register and implementation plan.",
+      "requiredTests": [
+        "KDP contract/integration tests when implemented"
+      ],
+      "acceptanceCriteria": "KDP either implemented with evidence or explicitly out of active scope.",
+      "definitionOfDone": "No ambiguous KDP status."
+    },
+    {
+      "masterGapId": "MG-P1-005",
+      "requirementIds": [
+        "AUDIT-O-001",
+        "AUDIT-O-002",
+        "AUDIT-S-001"
+      ],
+      "phases": [
+        "O",
+        "S"
+      ],
+      "businessAreas": [
+        "Finance",
+        "Cross-business"
+      ],
+      "rootCause": "Financial intelligence and cross-business intelligence have code building blocks but incomplete scope/evidence.",
+      "currentState": "PARTIAL/IMPLEMENTED_UNVERIFIED",
+      "exactMissingFunction": "Define full O/S requirement set; verify attribution/cost/profit/ROI and cross-domain data dependencies.",
+      "affectedFiles": [
+        "src/analytics-sources.ts",
+        "src/affiliate.ts",
+        "src/company-agents.ts",
+        "src/orchestration.ts"
+      ],
+      "dependencies": [
+        "D",
+        "H",
+        "M",
+        "N",
+        "R"
+      ],
+      "priority": "P1",
+      "laterImplementationTask": "Run analytics/orchestration suites and create O/S requirement decomposition.",
+      "requiredTests": [
+        "analytics/affiliate/orchestration/company-agent tests"
+      ],
+      "acceptanceCriteria": "Financial and cross-business outputs trace to real data.",
+      "definitionOfDone": "No simulated metrics; scope complete."
+    },
+    {
+      "masterGapId": "MG-P2-001",
+      "requirementIds": [
+        "AUDIT-A-010",
+        "AUDIT-Q-001",
+        "AUDIT-Q-002"
+      ],
+      "phases": [
+        "A",
+        "Q"
+      ],
+      "businessAreas": [
+        "Dashboard",
+        "Mobile"
+      ],
+      "rootCause": "Responsive/mobile/operator control evidence incomplete (no 5-viewports x key views matrix).",
+      "currentState": "PARTIAL",
+      "exactMissingFunction": "Responsive evidence and mobile STOP/approval visibility checks.",
+      "affectedFiles": [
+        "public/app.js",
+        "public/dashboard.css",
+        "public/index.html"
+      ],
+      "dependencies": [
+        "B-006"
+      ],
+      "priority": "P2",
+      "laterImplementationTask": "Run viewport matrix and capture evidence.",
+      "requiredTests": [
+        "responsive screenshots",
+        "Playwright viewport checks"
+      ],
+      "acceptanceCriteria": "Key views usable at target viewports.",
+      "definitionOfDone": "No blocking overflow/hidden actions."
+    },
+    {
+      "masterGapId": "MG-P2-002",
+      "requirementIds": [
+        "AUDIT-A-006",
+        "AUDIT-B-010",
+        "AUDIT-F-003",
+        "AUDIT-K-001"
+      ],
+      "phases": [
+        "A",
+        "B",
+        "F",
+        "K"
+      ],
+      "businessAreas": [
+        "Auth",
+        "Integrations",
+        "Repo/CI"
+      ],
+      "rootCause": "Secondary unverifiable/partial items: password reset edge cases, domain fullstack, CI live reconciliation, integration readiness.",
+      "currentState": "PARTIAL/IMPLEMENTED_UNVERIFIED",
+      "exactMissingFunction": "Targeted tests/reconciliation for remaining non-P0 items.",
+      "affectedFiles": [
+        "lib/auth.ts",
+        "src/password-reset.ts",
+        ".github/workflows/*",
+        "docs/completion/*"
+      ],
+      "dependencies": [],
+      "priority": "P2",
+      "laterImplementationTask": "Execute targeted audits/tests.",
+      "requiredTests": [
+        "password reset tests",
+        "domain flow tests",
+        "gh CI read-only reconciliation"
+      ],
+      "acceptanceCriteria": "Evidence exists for each item.",
+      "definitionOfDone": "No unresolved P2 with unknown state."
+    },
+    {
+      "masterGapId": "MG-P3-001",
+      "requirementIds": [
+        "AUDIT-D-001",
+        "AUDIT-E-004",
+        "AUDIT-F-002",
+        "AUDIT-H-004",
+        "AUDIT-I-003",
+        "AUDIT-K-002",
+        "AUDIT-L-003"
+      ],
+      "phases": [
+        "D",
+        "E",
+        "F",
+        "H",
+        "I",
+        "K",
+        "L"
+      ],
+      "businessAreas": [
+        "Process/Docs"
+      ],
+      "rootCause": "Documentary/process requirements are statically verified but need evidence-quality labeling.",
+      "currentState": "VERIFIED_COMPLETE (static/documentary)",
+      "exactMissingFunction": "Maintain as documentary evidence only; do not treat as runtime proof.",
+      "affectedFiles": [
+        "docs/autonomous-build/STATE.md",
+        "docs/autonomous-build/PHASE_*"
+      ],
+      "dependencies": [],
+      "priority": "P3",
+      "laterImplementationTask": "Tag evidence type in master register.",
+      "requiredTests": [
+        "none"
+      ],
+      "acceptanceCriteria": "Evidence type explicit.",
+      "definitionOfDone": "No functional claim inferred from doc-only evidence."
+    }
+  ],
+  "traceableGaps": [
+    {
+      "source": "A-C",
+      "gapId": "GAP-AUDIT-A-002",
+      "requirementId": "AUDIT-A-002",
+      "phase": "A",
+      "priority": "P1",
+      "status": "PARTIAL",
+      "summary": "Vollständiger `npm run check`/lint/full test/build in dieser Audit-Session nicht komplett als grüner End-to-End-Lauf nachgewiesen; prisma schema hat 2 relation warnings.",
+      "masterGapId": "MG-P1-001"
+    },
+    {
+      "source": "A-C",
+      "gapId": "GAP-AUDIT-A-003",
+      "requirementId": "AUDIT-A-003",
+      "phase": "A",
+      "priority": "P1",
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "summary": "Keine dedizierte Config-Unit-Testmatrix für alle Env-Kombinationen im Audit nachgewiesen.",
+      "masterGapId": "MG-P1-001"
+    },
+    {
+      "source": "A-C",
+      "gapId": "GAP-AUDIT-A-004",
+      "requirementId": "AUDIT-A-004",
+      "phase": "A",
+      "priority": "P1",
+      "status": "Schema valide, aber 2 Prisma-Warnungen (required relation + SetNull) und kein frischer Migrations-Deploy-Test in dieser Session.",
+      "summary": [
+        "Warnungen prüfen/fixen falls real; `prisma migrate status/deploy` in sauberer Test-DB ausführen."
+      ],
+      "masterGapId": "MG-P1-001"
+    },
+    {
+      "source": "A-C",
+      "gapId": "GAP-AUDIT-A-006",
+      "requirementId": "AUDIT-A-006",
+      "phase": "A",
+      "priority": "P1",
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "summary": "Codepfad vorhanden, aber kein aktueller Testlauf im Audit.",
+      "masterGapId": "MG-P2-002"
+    },
+    {
+      "source": "A-C",
+      "gapId": "GAP-AUDIT-A-008",
+      "requirementId": "AUDIT-A-008",
+      "phase": "A",
+      "priority": "P2",
+      "status": "PARTIAL",
+      "summary": "Health grün; Readiness/404/central error schema nicht als eigener aktueller Testreport belegt.",
+      "masterGapId": "MG-P1-001"
+    },
+    {
+      "source": "A-C",
+      "gapId": "GAP-AUDIT-A-009",
+      "requirementId": "AUDIT-A-009",
+      "phase": "A",
+      "priority": "P1",
+      "status": "PARTIAL",
+      "summary": "Konfiguration vorhanden, aber kein vollständiger Security-Scan/Headers-Testlauf in diesem Audit.",
+      "masterGapId": "MG-P1-001"
+    },
+    {
+      "source": "A-C",
+      "gapId": "GAP-AUDIT-A-010",
+      "requirementId": "AUDIT-A-010",
+      "phase": "A",
+      "priority": "P1",
+      "status": "PARTIAL",
+      "summary": "Audit-Helfer vorhanden; Abdeckung über alle kritischen Pfade und Tamper-Evidence nicht vollständig auditiert.",
+      "masterGapId": "MG-P2-001"
+    },
+    {
+      "source": "A-C",
+      "gapId": "GAP-AUDIT-A-011",
+      "requirementId": "AUDIT-A-011",
+      "phase": "A",
+      "priority": "P1",
+      "status": "PARTIAL",
+      "summary": "Viele Tests/Workflows vorhanden; vollständige CI-parität lokal nicht bewiesen, mehrere Checks nicht ausgeführt.",
+      "masterGapId": "MG-P1-001"
+    },
+    {
+      "source": "A-C",
+      "gapId": "GAP-AUDIT-A-012",
+      "requirementId": "AUDIT-A-012",
+      "phase": "A",
+      "priority": "P0",
+      "status": "PARTIAL",
+      "summary": "Policy dokumentiert; Runtime-Enforcement im gesamten AI/Provider-Pfad nicht vollständig in diesem Audit bewiesen.",
+      "masterGapId": "MG-P0-003"
+    },
+    {
+      "source": "A-C",
+      "gapId": "GAP-AUDIT-B-001",
+      "requirementId": "AUDIT-B-001",
+      "phase": "B",
+      "priority": "P1",
+      "status": "PARTIAL",
+      "summary": "Items-Isolation belegt; weitere CRUD-Flows nicht aktuell end-to-end verifiziert.",
+      "masterGapId": "MG-P1-001"
+    },
+    {
+      "source": "A-C",
+      "gapId": "GAP-AUDIT-B-002",
+      "requirementId": "AUDIT-B-002",
+      "phase": "B",
+      "priority": "P1",
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "summary": "Routen/Modelle vorhanden, aber keine aktuelle per-Entity Vertrags-/Isolation-Verifikation.",
+      "masterGapId": "MG-P1-001"
+    },
+    {
+      "source": "A-C",
+      "gapId": "GAP-AUDIT-B-003",
+      "requirementId": "AUDIT-B-003",
+      "phase": "B",
+      "priority": "P1",
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "summary": "Implementierung vorhanden; aktuelle Ausführung/Statusübergänge nicht frisch belegt.",
+      "masterGapId": "MG-P1-002"
+    },
+    {
+      "source": "A-C",
+      "gapId": "GAP-AUDIT-B-004",
+      "requirementId": "AUDIT-B-004",
+      "phase": "B",
+      "priority": "P1",
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "summary": "Code/tests vorhanden; aktuelle Verifikation fehlt.",
+      "masterGapId": "MG-P1-002"
+    },
+    {
+      "source": "A-C",
+      "gapId": "GAP-AUDIT-B-005",
+      "requirementId": "AUDIT-B-005",
+      "phase": "B",
+      "priority": "P0",
+      "status": "PARTIAL",
+      "summary": "Viele Schutzpfade vorhanden; vollständige End-to-End-Verifikation und externe adapter behavior unklar.",
+      "masterGapId": "MG-P1-001"
+    },
+    {
+      "source": "A-C",
+      "gapId": "GAP-AUDIT-B-006",
+      "requirementId": "AUDIT-B-006",
+      "phase": "B",
+      "priority": "P1",
+      "status": "PARTIAL",
+      "summary": "18/18 Smoke-Render PASS; Design-Parität/volle Interaktionsverdrahtung/Responsive nicht abgeschlossen.",
+      "masterGapId": "MG-P1-001"
+    },
+    {
+      "source": "A-C",
+      "gapId": "GAP-AUDIT-B-007",
+      "requirementId": "AUDIT-B-007",
+      "phase": "B",
+      "priority": "P0",
+      "status": "PARTIAL",
+      "summary": "Historisch bekannte Vertragsdrifts (Clipping/Media Studio etc.); aktuelle vollständige Matrix fehlt.",
+      "masterGapId": "MG-P1-002"
+    },
+    {
+      "source": "A-C",
+      "gapId": "GAP-AUDIT-B-008",
+      "requirementId": "AUDIT-B-008",
+      "phase": "B",
+      "priority": "P0",
+      "status": "BROKEN",
+      "summary": "STOP-Unit-Tests grün, aber `tests/browser-gateway-stop.test.ts` schlägt im aktuellen Worktree fehl (click/navigate nicht blockiert wie erwartet). Dashboard-P0.3 Browser-Matrix unvollständig.",
+      "masterGapId": "MG-P0-001"
+    },
+    {
+      "source": "A-C",
+      "gapId": "GAP-AUDIT-B-009",
+      "requirementId": "AUDIT-B-009",
+      "phase": "B",
+      "priority": "P2",
+      "status": "PARTIAL",
+      "summary": "Einige States vorhanden; kein vollständiger View-by-View-Nachweis.",
+      "masterGapId": "MG-P1-002"
+    },
+    {
+      "source": "A-C",
+      "gapId": "GAP-AUDIT-B-010",
+      "requirementId": "AUDIT-B-010",
+      "phase": "B",
+      "priority": "P1",
+      "status": "PARTIAL",
+      "summary": "Audit-Helfer genutzt, aber Vollständigkeit je Business-Flow nicht belegt.",
+      "masterGapId": "MG-P2-002"
+    },
+    {
+      "source": "A-C",
+      "gapId": "GAP-AUDIT-C-001",
+      "requirementId": "AUDIT-C-001",
+      "phase": "C",
+      "priority": "P0",
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "summary": "Code vorhanden; aktueller Lauf nicht abgeschlossen.",
+      "masterGapId": "MG-P1-001"
+    },
+    {
+      "source": "A-C",
+      "gapId": "GAP-AUDIT-C-002",
+      "requirementId": "AUDIT-C-002",
+      "phase": "C",
+      "priority": "P0",
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "summary": "Recovery/Claim-Logik vorhanden, aber kein frischer Concurrency/Crash-Test.",
+      "masterGapId": "MG-P1-001"
+    },
+    {
+      "source": "A-C",
+      "gapId": "GAP-AUDIT-C-003",
+      "requirementId": "AUDIT-C-003",
+      "phase": "C",
+      "priority": "P0",
+      "status": "BROKEN",
+      "summary": "STOP-Gate selbst fail-closed verifiziert; Browser-Gateway blockiert im aktuellen Worktree nicht wie Test erwartet. Vollständige Caller-Matrix (alle Side-Effect-Pfade) noch nicht bewiesen.",
+      "masterGapId": "MG-P0-001"
+    },
+    {
+      "source": "A-C",
+      "gapId": "GAP-AUDIT-C-004",
+      "requirementId": "AUDIT-C-004",
+      "phase": "C",
+      "priority": "P1",
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "summary": "Implementierung vorhanden; keine aktuelle Laufverifikation.",
+      "masterGapId": "MG-P1-001"
+    },
+    {
+      "source": "A-C",
+      "gapId": "GAP-AUDIT-C-005",
+      "requirementId": "AUDIT-C-005",
+      "phase": "C",
+      "priority": "P1",
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "summary": "Code vorhanden; aktuelle E2E/Integration nicht ausgeführt.",
+      "masterGapId": "MG-P1-002"
+    },
+    {
+      "source": "A-C",
+      "gapId": "GAP-AUDIT-C-006",
+      "requirementId": "AUDIT-C-006",
+      "phase": "C",
+      "priority": "P0",
+      "status": "PARTIAL",
+      "summary": "Scheduler-/Recovery-Pfade komplex; aktuelle Verifikation fehlt.",
+      "masterGapId": "MG-P1-001"
+    },
+    {
+      "source": "A-C",
+      "gapId": "GAP-AUDIT-C-007",
+      "requirementId": "AUDIT-C-007",
+      "phase": "C",
+      "priority": "P0",
+      "status": "BROKEN",
+      "summary": "Mindestens ein Browser-Gateway-STOP-Test fällt. Andere Side-Effect-Pfade nicht vollständig nachgewiesen.",
+      "masterGapId": "MG-P0-001"
+    },
+    {
+      "source": "A-C",
+      "gapId": "GAP-AUDIT-C-008",
+      "requirementId": "AUDIT-C-008",
+      "phase": "C",
+      "priority": "P1",
+      "status": "PARTIAL",
+      "summary": "Events vorhanden, aber Vollständigkeit/Schema-Konsistenz nicht getestet.",
+      "masterGapId": "MG-P1-001"
+    },
+    {
+      "source": "A-C",
+      "gapId": "GAP-AUDIT-C-009",
+      "requirementId": "AUDIT-C-009",
+      "phase": "C",
+      "priority": "P1",
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "summary": "Mechanismen vorhanden, aber aktuelle Belastungs-/Race-Verifikation fehlt.",
+      "masterGapId": "MG-P1-001"
+    },
+    {
+      "source": "D-T",
+      "gapId": "GAP-AUDIT-D-002",
+      "requirementId": "AUDIT-D-002",
+      "phase": "D",
+      "priority": "P1",
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "summary": "Nur historischer Nachweis; keine aktuelle Ausführung dieser exakten Gate-Kombination im aktuellen dirty worktree.",
+      "masterGapId": "MG-P1-001"
+    },
+    {
+      "source": "D-T",
+      "gapId": "GAP-AUDIT-D-003",
+      "requirementId": "AUDIT-D-003",
+      "phase": "D",
+      "priority": "P1",
+      "status": "PARTIAL",
+      "summary": "Historisch verifiziert; aktueller Laufstand im jetzigen Worktree/Host nicht erneut bestätigt. Runtime abhängig von lokalen Binaries/Modellen.",
+      "masterGapId": "MG-P0-002"
+    },
+    {
+      "source": "D-T",
+      "gapId": "GAP-AUDIT-D-004",
+      "requirementId": "AUDIT-D-004",
+      "phase": "D",
+      "priority": "P1",
+      "status": "PARTIAL",
+      "summary": "Code/tests vorhanden; aktuelle Ausführung nicht in diesem Audit. Externe Live-Discovery abhängig von Provider/Config.",
+      "masterGapId": "MG-P1-002"
+    },
+    {
+      "source": "D-T",
+      "gapId": "GAP-AUDIT-D-005",
+      "requirementId": "AUDIT-D-005",
+      "phase": "D",
+      "priority": "P1",
+      "status": "PARTIAL",
+      "summary": "Implementierung vorhanden; aktuelle Testausführung in diesem Audit nicht erfolgt. Frontend-Vertragsdrift historisch separat gemeldet (Post-K).",
+      "masterGapId": "MG-P1-002"
+    },
+    {
+      "source": "D-T",
+      "gapId": "GAP-AUDIT-D-006",
+      "requirementId": "AUDIT-D-006",
+      "phase": "D",
+      "priority": "P0",
+      "status": "PARTIAL",
+      "summary": "Historischer Abschluss behauptet; im aktuellen Audit nicht alle F-01..F-10 einzeln neu bewiesen. Dirty worktree enthält sicherheitsnahe Dateien.",
+      "masterGapId": "MG-P0-003"
+    },
+    {
+      "source": "D-T",
+      "gapId": "GAP-AUDIT-D-007",
+      "requirementId": "AUDIT-D-007",
+      "phase": "D",
+      "priority": "P2",
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "summary": "Nicht aktuell ausgeführt; Script-Verhalten kann im aktuellen Branch abweichen.",
+      "masterGapId": "MG-P1-001"
+    },
+    {
+      "source": "D-T",
+      "gapId": "GAP-AUDIT-E-001",
+      "requirementId": "AUDIT-E-001",
+      "phase": "E",
+      "priority": "P1",
+      "status": "PARTIAL",
+      "summary": "Historischer Stand; aktuelle Reproduktion fehlt. Arbeitsbaum aktuell dirty mit nicht zugehörigen Änderungen.",
+      "masterGapId": "MG-P1-001"
+    },
+    {
+      "source": "D-T",
+      "gapId": "GAP-AUDIT-E-002",
+      "requirementId": "AUDIT-E-002",
+      "phase": "E",
+      "priority": "P1",
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "summary": "Historische qa:full Evidenz vorhanden laut STATE; aktuelle Ausführung nicht erfolgt. Aktueller Code kann abweichen.",
+      "masterGapId": "MG-P1-001"
+    },
+    {
+      "source": "D-T",
+      "gapId": "GAP-AUDIT-E-003",
+      "requirementId": "AUDIT-E-003",
+      "phase": "E",
+      "priority": "P1",
+      "status": "PARTIAL",
+      "summary": "Dokumente vorhanden; Secret-Scan-Ergebnis historisch, nicht in diesem Audit neu ausgeführt.",
+      "masterGapId": "MG-P1-001"
+    },
+    {
+      "source": "D-T",
+      "gapId": "GAP-AUDIT-F-001",
+      "requirementId": "AUDIT-F-001",
+      "phase": "F",
+      "priority": "P1",
+      "status": "PARTIAL",
+      "summary": "Code und historische Tests vorhanden; aktuelle Ausführung nicht erfolgt. Dirty worktree kann Verhalten beeinflussen.",
+      "masterGapId": "MG-P1-001"
+    },
+    {
+      "source": "D-T",
+      "gapId": "GAP-AUDIT-F-003",
+      "requirementId": "AUDIT-F-003",
+      "phase": "F",
+      "priority": "P2",
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "summary": "GitHub-CI/Main-Status nicht live via gh geprüft (kein GitHub API call im Audit). Lokaler Branch ist nicht main.",
+      "masterGapId": "MG-P2-002"
+    },
+    {
+      "source": "D-T",
+      "gapId": "GAP-AUDIT-F-004",
+      "requirementId": "AUDIT-F-004",
+      "phase": "F",
+      "priority": "P1",
+      "status": "PARTIAL",
+      "summary": "Kein aktueller Browser-E2E/Contract-Lauf für Integration-Center-Tab. Dirty frontend files present.",
+      "masterGapId": "MG-P1-002"
+    },
+    {
+      "source": "D-T",
+      "gapId": "GAP-AUDIT-F-005",
+      "requirementId": "AUDIT-F-005",
+      "phase": "F",
+      "priority": "P2",
+      "status": "PARTIAL",
+      "summary": "Phase-H-Dateien berühren Provider analytics/capabilities; D-F Audit sieht nur statische Evidenz. Aktuelle Tests nicht ausgeführt.",
+      "masterGapId": "MG-P1-002"
+    },
+    {
+      "source": "D-T",
+      "gapId": "GAP-AUDIT-G-001",
+      "requirementId": "AUDIT-G-001",
+      "phase": "G",
+      "priority": "P1",
+      "status": "PARTIAL",
+      "summary": "Historisch stark belegt; aktuelle Ausführung im dirty worktree nicht nachgewiesen.",
+      "masterGapId": "MG-P1-001"
+    },
+    {
+      "source": "D-T",
+      "gapId": "GAP-AUDIT-G-002",
+      "requirementId": "AUDIT-G-002",
+      "phase": "G",
+      "priority": "P0",
+      "status": "PARTIAL",
+      "summary": "Statischer Codebeleg vorhanden; kein aktueller Testlauf in diesem Audit.",
+      "masterGapId": "MG-P0-001"
+    },
+    {
+      "source": "D-T",
+      "gapId": "GAP-AUDIT-G-003",
+      "requirementId": "AUDIT-G-003",
+      "phase": "G",
+      "priority": "P2",
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "summary": "Nicht live gegen GitHub verifiziert.",
+      "masterGapId": "MG-P1-001"
+    },
+    {
+      "source": "D-T",
+      "gapId": "GAP-AUDIT-H-001",
+      "requirementId": "AUDIT-H-001",
+      "phase": "H",
+      "priority": "P1",
+      "status": "PARTIAL",
+      "summary": "Historisch umgesetzt laut STATE; aktuelle Ausführung/dirty worktree nicht geprüft. Externe live verification fehlt.",
+      "masterGapId": "MG-P1-001"
+    },
+    {
+      "source": "D-T",
+      "gapId": "GAP-AUDIT-H-002",
+      "requirementId": "AUDIT-H-002",
+      "phase": "H",
+      "priority": "P0",
+      "status": "PARTIAL",
+      "summary": "Keine aktuelle Testausführung. Provider/credential live paths env-dependent.",
+      "masterGapId": "MG-P0-001"
+    },
+    {
+      "source": "D-T",
+      "gapId": "GAP-AUDIT-H-003",
+      "requirementId": "AUDIT-H-003",
+      "phase": "H",
+      "priority": "P2",
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "summary": "Live GitHub evidence not checked in this audit.",
+      "masterGapId": "MG-P1-001"
+    },
+    {
+      "source": "D-T",
+      "gapId": "GAP-AUDIT-I-001",
+      "requirementId": "AUDIT-I-001",
+      "phase": "I",
+      "priority": "P1",
+      "status": "PARTIAL",
+      "summary": "Historically reported complete; current rerun not done.",
+      "masterGapId": "MG-P1-001"
+    },
+    {
+      "source": "D-T",
+      "gapId": "GAP-AUDIT-I-002",
+      "requirementId": "AUDIT-I-002",
+      "phase": "I",
+      "priority": "P0",
+      "status": "PARTIAL",
+      "summary": "Static evidence present; full negative-path runtime proof not rerun.",
+      "masterGapId": "MG-P0-001"
+    },
+    {
+      "source": "D-T",
+      "gapId": "GAP-AUDIT-J-001",
+      "requirementId": "AUDIT-J-001",
+      "phase": "J",
+      "priority": "P1",
+      "status": "PARTIAL",
+      "summary": "No fresh test run; historical J evidence less explicit than L in STATE.",
+      "masterGapId": "MG-P1-001"
+    },
+    {
+      "source": "D-T",
+      "gapId": "GAP-AUDIT-J-002",
+      "requirementId": "AUDIT-J-002",
+      "phase": "J",
+      "priority": "P2",
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "summary": "No targeted evidence/run in this package.",
+      "masterGapId": "MG-P1-001"
+    },
+    {
+      "source": "D-T",
+      "gapId": "GAP-AUDIT-K-001",
+      "requirementId": "AUDIT-K-001",
+      "phase": "K",
+      "priority": "P2",
+      "status": "PARTIAL",
+      "summary": "Live GitHub state not checked; local branch diverged and dirty.",
+      "masterGapId": "MG-P2-002"
+    },
+    {
+      "source": "D-T",
+      "gapId": "GAP-AUDIT-L-001",
+      "requirementId": "AUDIT-L-001",
+      "phase": "L",
+      "priority": "P1",
+      "status": "PARTIAL",
+      "summary": "Historical acceptance strong; current dirty worktree and no fresh rerun. Some L code paths likely touched by later fixes per STATE 2026-12-03.",
+      "masterGapId": "MG-P1-001"
+    },
+    {
+      "source": "D-T",
+      "gapId": "GAP-AUDIT-L-002",
+      "requirementId": "AUDIT-L-002",
+      "phase": "L",
+      "priority": "P0",
+      "status": "PARTIAL",
+      "summary": "Post-L remediation claims exist but are on dirty worktree/uncommitted; no current targeted run in this audit.",
+      "masterGapId": "MG-P0-001"
+    },
+    {
+      "source": "D-T",
+      "gapId": "GAP-AUDIT-M-001",
+      "requirementId": "AUDIT-M-001",
+      "phase": "M",
+      "priority": "P1",
+      "status": "PARTIAL",
+      "summary": "Creator-basics/routes exist (B), aber dedizierter M-Implementierungsumfang laut STATE nicht gestartet; keine E2E Creator-business evidence.",
+      "masterGapId": "MG-P1-003"
+    },
+    {
+      "source": "D-T",
+      "gapId": "GAP-AUDIT-N-001",
+      "requirementId": "AUDIT-N-001",
+      "phase": "N",
+      "priority": "P0",
+      "status": "PARTIAL",
+      "summary": "Historische/aktuelle Vertragsdrift-Risiko; Post-K fix claims exist in dirty worktree but not audited as merged/verified. No fresh E2E run.",
+      "masterGapId": "MG-P0-002"
+    },
+    {
+      "source": "D-T",
+      "gapId": "GAP-AUDIT-N-002",
+      "requirementId": "AUDIT-N-002",
+      "phase": "N",
+      "priority": "P0",
+      "status": "PARTIAL",
+      "summary": "Claims in Post-L remediation notes; current execution not rerun. Some mentioned files in dirty worktree.",
+      "masterGapId": "MG-P0-002"
+    },
+    {
+      "source": "D-T",
+      "gapId": "GAP-AUDIT-O-001",
+      "requirementId": "AUDIT-O-001",
+      "phase": "O",
+      "priority": "P1",
+      "status": "PARTIAL",
+      "summary": "Core analytics/affiliate code exists but 'financial intelligence' as full phase scope is not fully reconstructed; current correctness of dirty-worktree fixes unverified.",
+      "masterGapId": "MG-P1-005"
+    },
+    {
+      "source": "D-T",
+      "gapId": "GAP-AUDIT-O-002",
+      "requirementId": "AUDIT-O-002",
+      "phase": "O",
+      "priority": "P2",
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "summary": "No fresh run; full O scope unclear.",
+      "masterGapId": "MG-P1-005"
+    },
+    {
+      "source": "D-T",
+      "gapId": "GAP-AUDIT-P-001",
+      "requirementId": "AUDIT-P-001",
+      "phase": "P",
+      "priority": "P1",
+      "status": "PARTIAL",
+      "summary": "No fresh tests; live Ollama/model availability not verified. Dirty worktree includes related files in some contexts? (not modified now) but runtime env unknown.",
+      "masterGapId": "MG-P1-001"
+    },
+    {
+      "source": "D-T",
+      "gapId": "GAP-AUDIT-P-002",
+      "requirementId": "AUDIT-P-002",
+      "phase": "P",
+      "priority": "P0",
+      "status": "PARTIAL",
+      "summary": "A-C found/fixed P0 stop bypass in browser-gateway but full caller matrix still incomplete across all actions/families and not merged/accepted.",
+      "masterGapId": "MG-P0-001"
+    },
+    {
+      "source": "D-T",
+      "gapId": "GAP-AUDIT-Q-001",
+      "requirementId": "AUDIT-Q-001",
+      "phase": "Q",
+      "priority": "P1",
+      "status": "PARTIAL",
+      "summary": "No 5x18 viewport matrix evidence in this audit. Dirty UI files present.",
+      "masterGapId": "MG-P2-001"
+    },
+    {
+      "source": "D-T",
+      "gapId": "GAP-AUDIT-Q-002",
+      "requirementId": "AUDIT-Q-002",
+      "phase": "Q",
+      "priority": "P1",
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "summary": "No mobile-specific evidence.",
+      "masterGapId": "MG-P2-001"
+    },
+    {
+      "source": "D-T",
+      "gapId": "GAP-AUDIT-R-001",
+      "requirementId": "AUDIT-R-001",
+      "phase": "R",
+      "priority": "P1",
+      "status": "PARTIAL",
+      "summary": "KDP is honest/planned but not implemented as business workflow. This is expected by STATE but remains a product gap.",
+      "masterGapId": "MG-P1-004"
+    },
+    {
+      "source": "D-T",
+      "gapId": "GAP-AUDIT-S-001",
+      "requirementId": "AUDIT-S-001",
+      "phase": "S",
+      "priority": "P1",
+      "status": "PARTIAL",
+      "summary": "No full cross-business end-to-end proof; depends on incomplete M/N/O/R data flows.",
+      "masterGapId": "MG-P1-005"
+    },
+    {
+      "source": "D-T",
+      "gapId": "GAP-AUDIT-S-002",
+      "requirementId": "AUDIT-S-002",
+      "phase": "S",
+      "priority": "P0",
+      "status": "PARTIAL",
+      "summary": "P0 STOP matrix incomplete across all families; dirty-worktree fixes not fully revalidated.",
+      "masterGapId": "MG-P0-001"
+    },
+    {
+      "source": "D-T",
+      "gapId": "GAP-AUDIT-T-001",
+      "requirementId": "AUDIT-T-001",
+      "phase": "T",
+      "priority": "P0",
+      "status": "BLOCKED",
+      "summary": "Multiple P0/P1 gaps open (STOP matrix, contracts, tests, dirty WIP, external blockers). Owner approval/deploy not granted.",
+      "masterGapId": "MG-P1-001"
+    },
+    {
+      "source": "D-T",
+      "gapId": "GAP-AUDIT-T-002",
+      "requirementId": "AUDIT-T-002",
+      "phase": "T",
+      "priority": "P1",
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "summary": "No clean current-run evidence; worktree dirty.",
+      "masterGapId": "MG-P1-001"
+    }
+  ],
+  "note": "Traceability corrected for reported inconsistencies; full reclassification requires owner review for residual mixed-scope requirements (A-010, C-002, C-006, B-007)."
+}

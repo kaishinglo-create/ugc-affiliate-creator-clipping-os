@@ -1,0 +1,80 @@
+{
+  "planningNote": "MT-054 placeholder normalization: concrete locally executable tasks for B16-CROSS-BUSINESS-INTELLIGENCE. All tasks NOT_STARTED, no external live actions, no paid resources. Imported via controller import-tasks (locked, revisioned checkpoint), not by direct state edit.",
+  "tasks": [
+    {
+      "id": "MT-055",
+      "taskId": "MT-055",
+      "title": "Cross-business revenue normalization (real data only)",
+      "description": "Normalize affiliate commissions, creator revenue and customer revenue into a single workspace-scoped read model with explicit UNKNOWN markers for missing values.",
+      "phase": "S",
+      "bulkId": "B16-CROSS-BUSINESS-INTELLIGENCE",
+      "priority": "P1",
+      "status": "NOT_STARTED",
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "Single workspace-scoped revenue read model exists in backend and Prisma schema",
+        "Missing values render as UNKNOWN, never as fabricated revenue",
+        "Targeted tests PASS"
+      ],
+      "evidence": [],
+      "nextAction": "Implement read model and tests on current local worktree",
+      "implementationRequired": true,
+      "verificationRequired": true,
+      "frontendImpact": true,
+      "backendImpact": true,
+      "runtimeImpact": false,
+      "securityImpact": "MEDIUM",
+      "ownerApprovalRequired": false
+    },
+    {
+      "id": "MT-056",
+      "taskId": "MT-056",
+      "title": "Cross-business cost and margin aggregation",
+      "description": "Aggregate provider/API, rendering and production costs per product/channel/customer with bounded, honest margin calculations.",
+      "phase": "O",
+      "bulkId": "B16-CROSS-BUSINESS-INTELLIGENCE",
+      "priority": "P1",
+      "status": "NOT_STARTED",
+      "dependencies": ["MT-055"],
+      "acceptanceCriteria": [
+        "Cost buckets are persisted per workspace",
+        "Margin is calculated only from confirmed values; otherwise UNKNOWN",
+        "Targeted tests PASS"
+      ],
+      "evidence": [],
+      "nextAction": "Implement cost buckets and margin read model with tests",
+      "implementationRequired": true,
+      "verificationRequired": true,
+      "frontendImpact": true,
+      "backendImpact": true,
+      "runtimeImpact": false,
+      "securityImpact": "MEDIUM",
+      "ownerApprovalRequired": false
+    },
+    {
+      "id": "MT-057",
+      "taskId": "MT-057",
+      "title": "Owner Cockpit cross-business truth view",
+      "description": "Wire the normalized revenue/cost read models into the Owner Cockpit without fabricated KPIs.",
+      "phase": "S",
+      "bulkId": "B16-CROSS-BUSINESS-INTELLIGENCE",
+      "priority": "P2",
+      "status": "NOT_STARTED",
+      "dependencies": ["MT-055", "MT-056"],
+      "acceptanceCriteria": [
+        "Cockpit shows cross-business data from real backend endpoints only",
+        "No horizontal overflow on canonical viewports",
+        "Browser acceptance evidence recorded"
+      ],
+      "evidence": [],
+      "nextAction": "Wire cockpit view and run browser acceptance",
+      "implementationRequired": true,
+      "verificationRequired": true,
+      "frontendImpact": true,
+      "backendImpact": false,
+      "runtimeImpact": false,
+      "securityImpact": "LOW",
+      "ownerApprovalRequired": false
+    }
+  ]
+}

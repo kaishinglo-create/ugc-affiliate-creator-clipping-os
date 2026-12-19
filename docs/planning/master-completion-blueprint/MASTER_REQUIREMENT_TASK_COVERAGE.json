@@ -1,0 +1,575 @@
+{
+  "generatedAt": "2026-12-09T20:57:09.020339+01:00",
+  "total": 78,
+  "covered": 78,
+  "missing": 0,
+  "missingRequirementIds": [],
+  "items": [
+    {
+      "requirementId": "AUDIT-A-001",
+      "covered": true,
+      "taskIds": [
+        "A-001"
+      ]
+    },
+    {
+      "requirementId": "AUDIT-A-002",
+      "covered": true,
+      "taskIds": [
+        "A-002",
+        "MT-005"
+      ]
+    },
+    {
+      "requirementId": "AUDIT-A-003",
+      "covered": true,
+      "taskIds": [
+        "A-003"
+      ]
+    },
+    {
+      "requirementId": "AUDIT-A-004",
+      "covered": true,
+      "taskIds": [
+        "A-004"
+      ]
+    },
+    {
+      "requirementId": "AUDIT-A-005",
+      "covered": true,
+      "taskIds": [
+        "A-005"
+      ]
+    },
+    {
+      "requirementId": "AUDIT-A-006",
+      "covered": true,
+      "taskIds": [
+        "A-006"
+      ]
+    },
+    {
+      "requirementId": "AUDIT-A-007",
+      "covered": true,
+      "taskIds": [
+        "A-007"
+      ]
+    },
+    {
+      "requirementId": "AUDIT-A-008",
+      "covered": true,
+      "taskIds": [
+        "A-008"
+      ]
+    },
+    {
+      "requirementId": "AUDIT-A-009",
+      "covered": true,
+      "taskIds": [
+        "A-009"
+      ]
+    },
+    {
+      "requirementId": "AUDIT-A-010",
+      "covered": true,
+      "taskIds": [
+        "A-010",
+        "MT-045"
+      ]
+    },
+    {
+      "requirementId": "AUDIT-A-011",
+      "covered": true,
+      "taskIds": [
+        "A-011"
+      ]
+    },
+    {
+      "requirementId": "AUDIT-A-012",
+      "covered": true,
+      "taskIds": [
+        "A-012",
+        "MT-003"
+      ]
+    },
+    {
+      "requirementId": "AUDIT-B-001",
+      "covered": true,
+      "taskIds": [
+        "B-001"
+      ]
+    },
+    {
+      "requirementId": "AUDIT-B-002",
+      "covered": true,
+      "taskIds": [
+        "B-002"
+      ]
+    },
+    {
+      "requirementId": "AUDIT-B-003",
+      "covered": true,
+      "taskIds": [
+        "B-003",
+        "MT-006"
+      ]
+    },
+    {
+      "requirementId": "AUDIT-B-004",
+      "covered": true,
+      "taskIds": [
+        "B-004"
+      ]
+    },
+    {
+      "requirementId": "AUDIT-B-005",
+      "covered": true,
+      "taskIds": [
+        "B-005"
+      ]
+    },
+    {
+      "requirementId": "AUDIT-B-006",
+      "covered": true,
+      "taskIds": [
+        "B-006",
+        "MT-006",
+        "MT-010"
+      ]
+    },
+    {
+      "requirementId": "AUDIT-B-007",
+      "covered": true,
+      "taskIds": [
+        "B-007",
+        "MT-006",
+        "MT-046",
+        "MT-047"
+      ]
+    },
+    {
+      "requirementId": "AUDIT-B-008",
+      "covered": true,
+      "taskIds": [
+        "B-008",
+        "MT-001"
+      ]
+    },
+    {
+      "requirementId": "AUDIT-B-009",
+      "covered": true,
+      "taskIds": [
+        "B-009"
+      ]
+    },
+    {
+      "requirementId": "AUDIT-B-010",
+      "covered": true,
+      "taskIds": [
+        "B-010"
+      ]
+    },
+    {
+      "requirementId": "AUDIT-C-001",
+      "covered": true,
+      "taskIds": [
+        "C-001",
+        "MT-048",
+        "MT-049"
+      ]
+    },
+    {
+      "requirementId": "AUDIT-C-002",
+      "covered": true,
+      "taskIds": [
+        "C-002",
+        "MT-050"
+      ]
+    },
+    {
+      "requirementId": "AUDIT-C-003",
+      "covered": true,
+      "taskIds": [
+        "C-003",
+        "MT-001",
+        "MT-002"
+      ]
+    },
+    {
+      "requirementId": "AUDIT-C-004",
+      "covered": true,
+      "taskIds": [
+        "C-004"
+      ]
+    },
+    {
+      "requirementId": "AUDIT-C-005",
+      "covered": true,
+      "taskIds": [
+        "C-005"
+      ]
+    },
+    {
+      "requirementId": "AUDIT-C-006",
+      "covered": true,
+      "taskIds": [
+        "C-006",
+        "MT-051",
+        "MT-052"
+      ]
+    },
+    {
+      "requirementId": "AUDIT-C-007",
+      "covered": true,
+      "taskIds": [
+        "C-007",
+        "MT-001",
+        "MT-002"
+      ]
+    },
+    {
+      "requirementId": "AUDIT-C-008",
+      "covered": true,
+      "taskIds": [
+        "C-008"
+      ]
+    },
+    {
+      "requirementId": "AUDIT-C-009",
+      "covered": true,
+      "taskIds": [
+        "C-009"
+      ]
+    },
+    {
+      "requirementId": "AUDIT-D-001",
+      "covered": true,
+      "taskIds": [
+        "MT-011"
+      ]
+    },
+    {
+      "requirementId": "AUDIT-D-002",
+      "covered": true,
+      "taskIds": [
+        "MT-012"
+      ]
+    },
+    {
+      "requirementId": "AUDIT-D-003",
+      "covered": true,
+      "taskIds": [
+        "MT-004"
+      ]
+    },
+    {
+      "requirementId": "AUDIT-D-004",
+      "covered": true,
+      "taskIds": [
+        "MT-013"
+      ]
+    },
+    {
+      "requirementId": "AUDIT-D-005",
+      "covered": true,
+      "taskIds": [
+        "MT-014"
+      ]
+    },
+    {
+      "requirementId": "AUDIT-D-006",
+      "covered": true,
+      "taskIds": [
+        "MT-003"
+      ]
+    },
+    {
+      "requirementId": "AUDIT-D-007",
+      "covered": true,
+      "taskIds": [
+        "MT-015"
+      ]
+    },
+    {
+      "requirementId": "AUDIT-E-001",
+      "covered": true,
+      "taskIds": [
+        "MT-016"
+      ]
+    },
+    {
+      "requirementId": "AUDIT-E-002",
+      "covered": true,
+      "taskIds": [
+        "MT-005"
+      ]
+    },
+    {
+      "requirementId": "AUDIT-E-003",
+      "covered": true,
+      "taskIds": [
+        "MT-017"
+      ]
+    },
+    {
+      "requirementId": "AUDIT-E-004",
+      "covered": true,
+      "taskIds": [
+        "MT-018"
+      ]
+    },
+    {
+      "requirementId": "AUDIT-F-001",
+      "covered": true,
+      "taskIds": [
+        "MT-019"
+      ]
+    },
+    {
+      "requirementId": "AUDIT-F-002",
+      "covered": true,
+      "taskIds": [
+        "MT-020"
+      ]
+    },
+    {
+      "requirementId": "AUDIT-F-003",
+      "covered": true,
+      "taskIds": [
+        "MT-021"
+      ]
+    },
+    {
+      "requirementId": "AUDIT-F-004",
+      "covered": true,
+      "taskIds": [
+        "MT-022"
+      ]
+    },
+    {
+      "requirementId": "AUDIT-F-005",
+      "covered": true,
+      "taskIds": [
+        "MT-023"
+      ]
+    },
+    {
+      "requirementId": "AUDIT-G-001",
+      "covered": true,
+      "taskIds": [
+        "MT-024"
+      ]
+    },
+    {
+      "requirementId": "AUDIT-G-002",
+      "covered": true,
+      "taskIds": [
+        "MT-002"
+      ]
+    },
+    {
+      "requirementId": "AUDIT-G-003",
+      "covered": true,
+      "taskIds": [
+        "MT-025"
+      ]
+    },
+    {
+      "requirementId": "AUDIT-H-001",
+      "covered": true,
+      "taskIds": [
+        "MT-026"
+      ]
+    },
+    {
+      "requirementId": "AUDIT-H-002",
+      "covered": true,
+      "taskIds": [
+        "MT-002"
+      ]
+    },
+    {
+      "requirementId": "AUDIT-H-003",
+      "covered": true,
+      "taskIds": [
+        "MT-027"
+      ]
+    },
+    {
+      "requirementId": "AUDIT-H-004",
+      "covered": true,
+      "taskIds": [
+        "MT-028"
+      ]
+    },
+    {
+      "requirementId": "AUDIT-I-001",
+      "covered": true,
+      "taskIds": [
+        "MT-029"
+      ]
+    },
+    {
+      "requirementId": "AUDIT-I-002",
+      "covered": true,
+      "taskIds": [
+        "MT-030"
+      ]
+    },
+    {
+      "requirementId": "AUDIT-I-003",
+      "covered": true,
+      "taskIds": [
+        "MT-031"
+      ]
+    },
+    {
+      "requirementId": "AUDIT-J-001",
+      "covered": true,
+      "taskIds": [
+        "MT-032"
+      ]
+    },
+    {
+      "requirementId": "AUDIT-J-002",
+      "covered": true,
+      "taskIds": [
+        "MT-033"
+      ]
+    },
+    {
+      "requirementId": "AUDIT-K-001",
+      "covered": true,
+      "taskIds": [
+        "MT-034"
+      ]
+    },
+    {
+      "requirementId": "AUDIT-K-002",
+      "covered": true,
+      "taskIds": [
+        "MT-035"
+      ]
+    },
+    {
+      "requirementId": "AUDIT-L-001",
+      "covered": true,
+      "taskIds": [
+        "MT-036"
+      ]
+    },
+    {
+      "requirementId": "AUDIT-L-002",
+      "covered": true,
+      "taskIds": [
+        "MT-037"
+      ]
+    },
+    {
+      "requirementId": "AUDIT-L-003",
+      "covered": true,
+      "taskIds": [
+        "MT-038"
+      ]
+    },
+    {
+      "requirementId": "AUDIT-M-001",
+      "covered": true,
+      "taskIds": [
+        "MT-007"
+      ]
+    },
+    {
+      "requirementId": "AUDIT-N-001",
+      "covered": true,
+      "taskIds": [
+        "MT-004"
+      ]
+    },
+    {
+      "requirementId": "AUDIT-N-002",
+      "covered": true,
+      "taskIds": [
+        "MT-004"
+      ]
+    },
+    {
+      "requirementId": "AUDIT-O-001",
+      "covered": true,
+      "taskIds": [
+        "MT-009"
+      ]
+    },
+    {
+      "requirementId": "AUDIT-O-002",
+      "covered": true,
+      "taskIds": [
+        "MT-039"
+      ]
+    },
+    {
+      "requirementId": "AUDIT-P-001",
+      "covered": true,
+      "taskIds": [
+        "MT-040"
+      ]
+    },
+    {
+      "requirementId": "AUDIT-P-002",
+      "covered": true,
+      "taskIds": [
+        "MT-041"
+      ]
+    },
+    {
+      "requirementId": "AUDIT-Q-001",
+      "covered": true,
+      "taskIds": [
+        "MT-010"
+      ]
+    },
+    {
+      "requirementId": "AUDIT-Q-002",
+      "covered": true,
+      "taskIds": [
+        "MT-042"
+      ]
+    },
+    {
+      "requirementId": "AUDIT-R-001",
+      "covered": true,
+      "taskIds": [
+        "MT-008"
+      ]
+    },
+    {
+      "requirementId": "AUDIT-S-001",
+      "covered": true,
+      "taskIds": [
+        "MT-009"
+      ]
+    },
+    {
+      "requirementId": "AUDIT-S-002",
+      "covered": true,
+      "taskIds": [
+        "MT-043"
+      ]
+    },
+    {
+      "requirementId": "AUDIT-T-001",
+      "covered": true,
+      "taskIds": [
+        "MT-005",
+        "MT-053"
+      ]
+    },
+    {
+      "requirementId": "AUDIT-T-002",
+      "covered": true,
+      "taskIds": [
+        "MT-044"
+      ]
+    }
+  ]
+}

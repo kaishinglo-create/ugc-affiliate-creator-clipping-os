@@ -1,0 +1,58 @@
+{
+  "createdAt": "2026-12-10T01:59:00Z",
+  "branch": "feature/dashboard-pixel-perfect-reference",
+  "head": "5e8f8a40f8762f2e4160d148aabaa8f57f7bca0f",
+  "originMain": "d6251d0e9371b742ac8a648a0b281099191b8cd1",
+  "aheadBehindOriginMain": "0/67",
+  "preserve": {
+    "path": "/tmp/opencode/ugc-os-preserve-20261210",
+    "containsTrackedDiff": true,
+    "trackedDiffBytes": 152221,
+    "untrackedManifestEntries": 51,
+    "untrackedCopiedFiles": 43,
+    "untrackedDirsTar": "/tmp/opencode/ugc-os-preserve-20261210/untracked-dirs.tar",
+    "untrackedDirsTarBytes": 98549760
+  },
+  "integrationWorktrees": [
+    {
+      "path": "/tmp/opencode/ugc-os-integration-master",
+      "branch": "integration/master-a-t-reconciliation",
+      "head": "d6251d0e9371b742ac8a648a0b281099191b8cd1"
+    },
+    {
+      "path": "/tmp/opencode/ugc-remediation-wt-20261210T000703Z-r2",
+      "branch": "integration/remediation-main-20261210T000703Z-r2",
+      "head": "d6251d0e9371b742ac8a648a0b281099191b8cd1",
+      "note": "contains ported P0 fixes under test"
+    }
+  ],
+  "p0": {
+    "aiStatusFailClosed": {
+      "rootCause": "Clean integration worktree missing generated Prisma client artifact (src/generated/prisma/index.js). Test import chain failed before exercising getAIStatus; not confirmed as product fail-closed regression.",
+      "fix": "Generated Prisma client in worktree (prisma generate). No security weakening.",
+      "tests": [{"cmd":"vitest run tests/ai-status-failclosed.test.ts","exitCode":0,"result":"2/2 PASS"}]
+    },
+    "stopNoDispatchPublishingPreflight": {
+      "rootCause": "P0 matrix harness did not satisfy real publishing approval/binding/credential contract and asserted failJob only; route reached wrong path (APPROVAL_REQUIRED/undefined) while adapter spy remained 0 calls.",
+      "fix": "Updated matrix to real contract + asserted no executeLivePublishing and no claimJobById on STOP/kill-switch; added early STOP/kill-switch gate in src/publishing.ts before claim/dispatch.",
+      "tests": [{"cmd":"vitest run tests/stop-no-dispatch-p0-matrix.test.ts","exitCode":0,"result":"5/5 PASS"}]
+    },
+    "mediaStopGuards": {
+      "fix": "Added route STOP 409 guards for media enqueue/download/thumbnail/vtt/auto-rank/export/phase-g pipeline; service STOP guards in media-release/media-composition/phase-g pipeline; stop-gate fail-closed stat probe for EACCES; rightsStatus caller input ignored (stored MediaSource fact).",
+      "tests": [{"cmd":"vitest run tests/media-route-stop-guards.test.ts (isolated DB)","exitCode":0,"result":"1/1 PASS"}]
+    }
+  },
+  "db": {
+    "localPostgresAvailable": true,
+    "isolatedTestDbCreated": true,
+    "dbName": "ugc_os_ci_tmpdb (dropped after tests)",
+    "role": "ugc_os_ci_tmp NOSUPERUSER NOBYPASSRLS (dropped after tests)",
+    "migrationsApplied": true,
+    "prodNeonUsed": false
+  },
+  "blockers": [
+    "tsc --noEmit timed out >120s for tsconfig.json and tsconfig.build.json (no output); likely heavy generated prisma types under src/generated included by tsconfig.",
+    "Full lint/build/vitest/playwright/security/DB-RLS runtime isolation suites not completed on reconciled baseline.",
+    "67 origin/main commits not fully semantically reconciled into integration branch; only targeted P0 fixes ported/verified."
+  ]
+}

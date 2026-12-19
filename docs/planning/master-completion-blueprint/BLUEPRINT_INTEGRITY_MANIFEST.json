@@ -1,0 +1,131 @@
+{
+  "generatedAt": "2026-12-09T21:45:14.120983+01:00",
+  "files": [
+    {
+      "file": "docs/planning/master-completion-blueprint/BLUEPRINT_EXECUTIVE_SUMMARY.md",
+      "bytes": 740,
+      "sha256": "d18025d998ab2563f08e57a66ffbfaa8135406638f0efcf0cd2b7330f4b20880"
+    },
+    {
+      "file": "docs/planning/master-completion-blueprint/BLUEPRINT_VALIDATION_REPORT.md",
+      "bytes": 1363,
+      "sha256": "e88176ff3608886a39cf053efa3215370a2429151585e2c53cfcc6f59ab54e1b"
+    },
+    {
+      "file": "docs/planning/master-completion-blueprint/FINAL_BLUEPRINT_INTEGRITY_MANIFEST.json",
+      "bytes": 5391,
+      "sha256": "eca3c45d0ec2c7d0ef84dd6fdcb42b888451b255475db84725194bfc5766c1c8"
+    },
+    {
+      "file": "docs/planning/master-completion-blueprint/FINAL_NORMALIZATION_REPORT.md",
+      "bytes": 880,
+      "sha256": "b4e8d408e3769c2422b32fad16c6ba33012d954bdb127a448ee1fde99702f5ff"
+    },
+    {
+      "file": "docs/planning/master-completion-blueprint/FINAL_PROPOSED_MASTER_EXECUTION_STATE.json",
+      "bytes": 471840,
+      "sha256": "31903a8c5caefc257485a84d8b3788ba494abdea85e7b00c60c308624f3cf633"
+    },
+    {
+      "file": "docs/planning/master-completion-blueprint/MASTER_ACCEPTANCE_MATRIX.md",
+      "bytes": 9967,
+      "sha256": "ef75ed2d2672652fd14b384c58e812f65b341ba843373f92a4d02373c5a626b0"
+    },
+    {
+      "file": "docs/planning/master-completion-blueprint/MASTER_BUSINESS_EXECUTION_PLAN.md",
+      "bytes": 499,
+      "sha256": "9db99e1ef693f717c5dccf740ac9039ec1a720c92f34c90f5caff5ec853e9732"
+    },
+    {
+      "file": "docs/planning/master-completion-blueprint/MASTER_CHILD_REQUIREMENT_COVERAGE.json",
+      "bytes": 19332,
+      "sha256": "4cb7b83c27127c1638f0bf308f1fb6d9a9d3a22a7a259d28a59bc9a755842386"
+    },
+    {
+      "file": "docs/planning/master-completion-blueprint/MASTER_CONTROLLER_MIGRATION_PLAN.md",
+      "bytes": 749,
+      "sha256": "8df3962df64718d432f62ec06b516131737921fbab77e1ea9fa04a5b0430809a"
+    },
+    {
+      "file": "docs/planning/master-completion-blueprint/MASTER_DASHBOARD_EXECUTION_PLAN.md",
+      "bytes": 485,
+      "sha256": "8e0b2f7499c72d1f4269c4aa68d1ca1f477953b097131b708be2347907d5770b"
+    },
+    {
+      "file": "docs/planning/master-completion-blueprint/MASTER_EXECUTION_BULKS.json",
+      "bytes": 4778,
+      "sha256": "8477fffc5f5aa7661feacd36b1b5d5acf58622adf72d751b95d11345b8fecc80"
+    },
+    {
+      "file": "docs/planning/master-completion-blueprint/MASTER_EXECUTION_READINESS_REPORT.md",
+      "bytes": 863,
+      "sha256": "f7479227c605333c09d2d7942a6b9deae6f3a6ef995326f8dd9a95694783a6b5"
+    },
+    {
+      "file": "docs/planning/master-completion-blueprint/MASTER_EXECUTION_SIMULATION.json",
+      "bytes": 2718,
+      "sha256": "568949b43eb8656522a74464d44e3aaf7e8b9e1d6ddabd6d950d2287762bca7f"
+    },
+    {
+      "file": "docs/planning/master-completion-blueprint/MASTER_FUNCTION_CATALOG.json",
+      "bytes": 31112,
+      "sha256": "9dc4fd47d00f08311754e104dd8cd1168fda538459e84e844abca01cdf5250c2"
+    },
+    {
+      "file": "docs/planning/master-completion-blueprint/MASTER_GAP_MAPPING_CORRECTED.json",
+      "bytes": 40775,
+      "sha256": "78cc61f4d7b589bc2a27dbf7610a9c125b2fc9ee73def6dedc197e4963e90796"
+    },
+    {
+      "file": "docs/planning/master-completion-blueprint/MASTER_IMPLEMENTATION_TASKS.json",
+      "bytes": 218906,
+      "sha256": "1d4bc0a87f9e78dc1ea3efb82a552a633c45dedc8af50c13a7eb549ddbc55beb"
+    },
+    {
+      "file": "docs/planning/master-completion-blueprint/MASTER_OWNER_APPROVAL_PACKET.md",
+      "bytes": 1302,
+      "sha256": "059c4f4d45eb781f8f1742369b67d7dcad200742db62e558c7683fb036b0c39d"
+    },
+    {
+      "file": "docs/planning/master-completion-blueprint/MASTER_OWNER_DECISIONS.md",
+      "bytes": 2347,
+      "sha256": "b2f759b436e5953aa9758f3df23a5c349afd722fe0dc4e7ff15732f4381150fc"
+    },
+    {
+      "file": "docs/planning/master-completion-blueprint/MASTER_REQUIREMENT_HIERARCHY.json",
+      "bytes": 40674,
+      "sha256": "1afa0648d43dc890303449aa6dad4d033b54f59418e187880ce46ce1533b9b0c"
+    },
+    {
+      "file": "docs/planning/master-completion-blueprint/MASTER_REQUIREMENT_TASK_COVERAGE.json",
+      "bytes": 9685,
+      "sha256": "1674c8abcbc6fe521f8851d2e0f73327036e7e17223873e23204b82170cf8388"
+    },
+    {
+      "file": "docs/planning/master-completion-blueprint/MASTER_RUNTIME_EXECUTION_PLAN.md",
+      "bytes": 393,
+      "sha256": "6a4a7ea77247c4397ca3c55f803a10b380af8dd109a3118b98ff5ab46be880dd"
+    },
+    {
+      "file": "docs/planning/master-completion-blueprint/MASTER_SECURITY_EXECUTION_PLAN.md",
+      "bytes": 1022,
+      "sha256": "0d366d2099d6602e108627ad7fbe08a68d9e33cef1c5dc64773c09e43d30a47b"
+    },
+    {
+      "file": "docs/planning/master-completion-blueprint/MASTER_TASK_DEPENDENCY_GRAPH.json",
+      "bytes": 38920,
+      "sha256": "3ce4fbb7e68d321563d72f9eef66e2ce59dba3699f706a0542a8a12d458bbc4d"
+    },
+    {
+      "file": "docs/planning/master-completion-blueprint/PROPOSED_MASTER_EXECUTION_STATE.json",
+      "bytes": 471829,
+      "sha256": "f9148a2771b6bb43ef1ecff4574238d028d07e4548c85e6f23b0ad904b77db36"
+    },
+    {
+      "file": "docs/planning/master-completion-blueprint/UGC_OS_MASTER_COMPLETION_BLUEPRINT.md",
+      "bytes": 1188,
+      "sha256": "875314512f06d331a537686fddadf6c627c93a666985a3e0d9a3e58fdbf1db06"
+    }
+  ],
+  "note": "Manifest excludes itself; do not self-reference final hash."
+}

@@ -1,0 +1,731 @@
+{
+  "generatedAt": "2026-12-09T20:57:09.020339+01:00",
+  "total": 47,
+  "covered": 47,
+  "missing": 0,
+  "items": [
+    {
+      "childRequirementId": "AUDIT-G-001-C01",
+      "parentRequirementId": "AUDIT-G-001",
+      "scopeOrigin": "HISTORICAL",
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "ownerApprovalRequired": false,
+      "taskIds": [
+        "MT-024"
+      ],
+      "covered": true,
+      "acceptanceCriteria": [
+        "Research reports stored per workspace",
+        "List/get routes enforce workspace isolation"
+      ],
+      "dependencies": []
+    },
+    {
+      "childRequirementId": "AUDIT-G-001-C02",
+      "parentRequirementId": "AUDIT-G-001",
+      "scopeOrigin": "HISTORICAL",
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "ownerApprovalRequired": false,
+      "taskIds": [
+        "MT-024"
+      ],
+      "covered": true,
+      "acceptanceCriteria": [
+        "Only allowed URLs fetched",
+        "Redirect/DNS/private IP guard enforced",
+        "Media stored in workspace path"
+      ],
+      "dependencies": []
+    },
+    {
+      "childRequirementId": "AUDIT-G-001-C03",
+      "parentRequirementId": "AUDIT-G-001",
+      "scopeOrigin": "HISTORICAL",
+      "status": "PARTIAL",
+      "ownerApprovalRequired": false,
+      "taskIds": [
+        "MT-024"
+      ],
+      "covered": true,
+      "acceptanceCriteria": [
+        "Thumbnails, VTT, scene detection and ranking produced from real media"
+      ],
+      "dependencies": []
+    },
+    {
+      "childRequirementId": "AUDIT-G-001-C04",
+      "parentRequirementId": "AUDIT-G-001",
+      "scopeOrigin": "HISTORICAL",
+      "status": "PARTIAL",
+      "ownerApprovalRequired": false,
+      "taskIds": [
+        "MT-024"
+      ],
+      "covered": true,
+      "acceptanceCriteria": [
+        "No publish without explicit release/approval",
+        "Export profiles produce expected outputs"
+      ],
+      "dependencies": []
+    },
+    {
+      "childRequirementId": "AUDIT-G-001-C05",
+      "parentRequirementId": "AUDIT-G-001",
+      "scopeOrigin": "HISTORICAL",
+      "status": "PARTIAL",
+      "ownerApprovalRequired": false,
+      "taskIds": [
+        "MT-002",
+        "MT-024"
+      ],
+      "covered": true,
+      "acceptanceCriteria": [
+        "Job enqueued/processed by engine",
+        "STOP/kill-switch blocks side effects",
+        "Audit events written"
+      ],
+      "dependencies": []
+    },
+    {
+      "childRequirementId": "AUDIT-H-001-C01",
+      "parentRequirementId": "AUDIT-H-001",
+      "scopeOrigin": "HISTORICAL",
+      "status": "PARTIAL",
+      "ownerApprovalRequired": false,
+      "taskIds": [
+        "MT-002",
+        "MT-026"
+      ],
+      "covered": true,
+      "acceptanceCriteria": [
+        "Queue idempotent/retry/dead-letter bounded",
+        "Kill-switch/STOP checked before side effects"
+      ],
+      "dependencies": []
+    },
+    {
+      "childRequirementId": "AUDIT-H-001-C02",
+      "parentRequirementId": "AUDIT-H-001",
+      "scopeOrigin": "HISTORICAL",
+      "status": "PARTIAL",
+      "ownerApprovalRequired": false,
+      "taskIds": [
+        "MT-026"
+      ],
+      "covered": true,
+      "acceptanceCriteria": [
+        "No fake adapter success",
+        "Credentials encrypted/redacted",
+        "Token refresh fail-closed"
+      ],
+      "dependencies": []
+    },
+    {
+      "childRequirementId": "AUDIT-H-001-C03",
+      "parentRequirementId": "AUDIT-H-001",
+      "scopeOrigin": "HISTORICAL",
+      "status": "PARTIAL",
+      "ownerApprovalRequired": false,
+      "taskIds": [
+        "MT-026"
+      ],
+      "covered": true,
+      "acceptanceCriteria": [
+        "Approval required before publish",
+        "Audit trail complete"
+      ],
+      "dependencies": []
+    },
+    {
+      "childRequirementId": "AUDIT-H-001-C04",
+      "parentRequirementId": "AUDIT-H-001",
+      "scopeOrigin": "HISTORICAL",
+      "status": "PARTIAL",
+      "ownerApprovalRequired": false,
+      "taskIds": [
+        "MT-026"
+      ],
+      "covered": true,
+      "acceptanceCriteria": [
+        "Real rows only; no simulated revenue",
+        "Payout/commission states honest"
+      ],
+      "dependencies": []
+    },
+    {
+      "childRequirementId": "AUDIT-H-001-C05",
+      "parentRequirementId": "AUDIT-H-001",
+      "scopeOrigin": "HISTORICAL",
+      "status": "PARTIAL",
+      "ownerApprovalRequired": false,
+      "taskIds": [
+        "MT-026"
+      ],
+      "covered": true,
+      "acceptanceCriteria": [
+        "Consent/retention enforced",
+        "Provider analytics capability-based only"
+      ],
+      "dependencies": []
+    },
+    {
+      "childRequirementId": "AUDIT-I-001-C01",
+      "parentRequirementId": "AUDIT-I-001",
+      "scopeOrigin": "HISTORICAL",
+      "status": "PARTIAL",
+      "ownerApprovalRequired": false,
+      "taskIds": [
+        "MT-029"
+      ],
+      "covered": true,
+      "acceptanceCriteria": [
+        "Incident model+monitor+dedup implemented and verified"
+      ],
+      "dependencies": []
+    },
+    {
+      "childRequirementId": "AUDIT-I-001-C02",
+      "parentRequirementId": "AUDIT-I-001",
+      "scopeOrigin": "HISTORICAL",
+      "status": "PARTIAL",
+      "ownerApprovalRequired": false,
+      "taskIds": [
+        "MT-029"
+      ],
+      "covered": true,
+      "acceptanceCriteria": [
+        "RecoveryRun approval-gated workflow implemented and verified"
+      ],
+      "dependencies": []
+    },
+    {
+      "childRequirementId": "AUDIT-I-001-C03",
+      "parentRequirementId": "AUDIT-I-001",
+      "scopeOrigin": "HISTORICAL",
+      "status": "PARTIAL",
+      "ownerApprovalRequired": false,
+      "taskIds": [
+        "MT-029"
+      ],
+      "covered": true,
+      "acceptanceCriteria": [
+        "ImprovementTask evidence-based backlog implemented and verified"
+      ],
+      "dependencies": []
+    },
+    {
+      "childRequirementId": "AUDIT-I-001-C04",
+      "parentRequirementId": "AUDIT-I-001",
+      "scopeOrigin": "HISTORICAL",
+      "status": "PARTIAL",
+      "ownerApprovalRequired": false,
+      "taskIds": [
+        "MT-029"
+      ],
+      "covered": true,
+      "acceptanceCriteria": [
+        "SandboxRun isolated coding-agent flow implemented and verified"
+      ],
+      "dependencies": []
+    },
+    {
+      "childRequirementId": "AUDIT-I-001-C05",
+      "parentRequirementId": "AUDIT-I-001",
+      "scopeOrigin": "HISTORICAL",
+      "status": "PARTIAL",
+      "ownerApprovalRequired": false,
+      "taskIds": [
+        "MT-029"
+      ],
+      "covered": true,
+      "acceptanceCriteria": [
+        "Phase-I agent context integration implemented and verified"
+      ],
+      "dependencies": []
+    },
+    {
+      "childRequirementId": "AUDIT-L-001-C01",
+      "parentRequirementId": "AUDIT-L-001",
+      "scopeOrigin": "HISTORICAL",
+      "status": "PARTIAL",
+      "ownerApprovalRequired": false,
+      "taskIds": [
+        "MT-036"
+      ],
+      "covered": true,
+      "acceptanceCriteria": [
+        "Skill versioning + evaluation verified"
+      ],
+      "dependencies": []
+    },
+    {
+      "childRequirementId": "AUDIT-L-001-C02",
+      "parentRequirementId": "AUDIT-L-001",
+      "scopeOrigin": "HISTORICAL",
+      "status": "PARTIAL",
+      "ownerApprovalRequired": false,
+      "taskIds": [
+        "MT-036"
+      ],
+      "covered": true,
+      "acceptanceCriteria": [
+        "Enterprise memory with provenance/retention/ACL verified"
+      ],
+      "dependencies": []
+    },
+    {
+      "childRequirementId": "AUDIT-L-001-C03",
+      "parentRequirementId": "AUDIT-L-001",
+      "scopeOrigin": "HISTORICAL",
+      "status": "PARTIAL",
+      "ownerApprovalRequired": false,
+      "taskIds": [
+        "MT-036"
+      ],
+      "covered": true,
+      "acceptanceCriteria": [
+        "Knowledge transfer references existing sources only verified"
+      ],
+      "dependencies": []
+    },
+    {
+      "childRequirementId": "AUDIT-L-001-C04",
+      "parentRequirementId": "AUDIT-L-001",
+      "scopeOrigin": "HISTORICAL",
+      "status": "PARTIAL",
+      "ownerApprovalRequired": false,
+      "taskIds": [
+        "MT-036"
+      ],
+      "covered": true,
+      "acceptanceCriteria": [
+        "Decision replay/simulation isolated from side effects verified"
+      ],
+      "dependencies": []
+    },
+    {
+      "childRequirementId": "AUDIT-L-001-C05",
+      "parentRequirementId": "AUDIT-L-001",
+      "scopeOrigin": "HISTORICAL",
+      "status": "PARTIAL",
+      "ownerApprovalRequired": false,
+      "taskIds": [
+        "MT-036"
+      ],
+      "covered": true,
+      "acceptanceCriteria": [
+        "Self-learning UI and acceptance gates verified"
+      ],
+      "dependencies": []
+    },
+    {
+      "childRequirementId": "AUDIT-M-001-C01",
+      "parentRequirementId": "AUDIT-M-001",
+      "scopeOrigin": "HISTORICAL",
+      "status": "PARTIAL",
+      "ownerApprovalRequired": false,
+      "taskIds": [
+        "MT-007"
+      ],
+      "covered": true,
+      "acceptanceCriteria": [
+        "Creator profile CRUD scoped to workspace"
+      ],
+      "dependencies": []
+    },
+    {
+      "childRequirementId": "AUDIT-M-001-C02",
+      "parentRequirementId": "AUDIT-M-001",
+      "scopeOrigin": "HISTORICAL",
+      "status": "MISSING",
+      "ownerApprovalRequired": false,
+      "taskIds": [
+        "MT-007"
+      ],
+      "covered": true,
+      "acceptanceCriteria": [
+        "Campaign brief/draft/review/approved states"
+      ],
+      "dependencies": []
+    },
+    {
+      "childRequirementId": "AUDIT-M-001-C03",
+      "parentRequirementId": "AUDIT-M-001",
+      "scopeOrigin": "PROPOSED_SCOPE",
+      "status": "MISSING",
+      "ownerApprovalRequired": true,
+      "taskIds": [
+        "MT-007"
+      ],
+      "covered": true,
+      "acceptanceCriteria": [
+        "Explicitly approved scope only; no unverified implementation claim"
+      ],
+      "dependencies": []
+    },
+    {
+      "childRequirementId": "AUDIT-N-001-C01",
+      "parentRequirementId": "AUDIT-N-001",
+      "scopeOrigin": "HISTORICAL",
+      "status": "PARTIAL",
+      "ownerApprovalRequired": false,
+      "taskIds": [
+        "MT-004"
+      ],
+      "covered": true,
+      "acceptanceCriteria": [
+        "Upload/register works with workspace path safety"
+      ],
+      "dependencies": []
+    },
+    {
+      "childRequirementId": "AUDIT-N-001-C02",
+      "parentRequirementId": "AUDIT-N-001",
+      "scopeOrigin": "HISTORICAL",
+      "status": "PARTIAL",
+      "ownerApprovalRequired": false,
+      "taskIds": [
+        "MT-004"
+      ],
+      "covered": true,
+      "acceptanceCriteria": [
+        "Outputs derived from real media/transcript"
+      ],
+      "dependencies": []
+    },
+    {
+      "childRequirementId": "AUDIT-N-001-C03",
+      "parentRequirementId": "AUDIT-N-001",
+      "scopeOrigin": "HISTORICAL",
+      "status": "PARTIAL",
+      "ownerApprovalRequired": false,
+      "taskIds": [
+        "MT-004"
+      ],
+      "covered": true,
+      "acceptanceCriteria": [
+        "ffmpeg outputs real artifacts or honest NOT_CONFIGURED"
+      ],
+      "dependencies": []
+    },
+    {
+      "childRequirementId": "AUDIT-N-001-C04",
+      "parentRequirementId": "AUDIT-N-001",
+      "scopeOrigin": "HISTORICAL",
+      "status": "PARTIAL",
+      "ownerApprovalRequired": false,
+      "taskIds": [
+        "MT-004"
+      ],
+      "covered": true,
+      "acceptanceCriteria": [
+        "UI actions map to real API contracts; no stale fields"
+      ],
+      "dependencies": []
+    },
+    {
+      "childRequirementId": "AUDIT-N-002-C01",
+      "parentRequirementId": "AUDIT-N-002",
+      "scopeOrigin": "HISTORICAL",
+      "status": "PARTIAL",
+      "ownerApprovalRequired": false,
+      "taskIds": [
+        "MT-004"
+      ],
+      "covered": true,
+      "acceptanceCriteria": [
+        "Unknown/missing rights fail closed"
+      ],
+      "dependencies": []
+    },
+    {
+      "childRequirementId": "AUDIT-N-002-C02",
+      "parentRequirementId": "AUDIT-N-002",
+      "scopeOrigin": "HISTORICAL",
+      "status": "PARTIAL",
+      "ownerApprovalRequired": false,
+      "taskIds": [
+        "MT-004"
+      ],
+      "covered": true,
+      "acceptanceCriteria": [
+        "Path traversal/symlink escape blocked",
+        "Quality report persisted"
+      ],
+      "dependencies": []
+    },
+    {
+      "childRequirementId": "AUDIT-N-002-C03",
+      "parentRequirementId": "AUDIT-N-002",
+      "scopeOrigin": "HISTORICAL",
+      "status": "PARTIAL",
+      "ownerApprovalRequired": false,
+      "taskIds": [
+        "MT-004"
+      ],
+      "covered": true,
+      "acceptanceCriteria": [
+        "No release/publish side effect without approval and clear STOP"
+      ],
+      "dependencies": []
+    },
+    {
+      "childRequirementId": "AUDIT-O-001-C01",
+      "parentRequirementId": "AUDIT-O-001",
+      "scopeOrigin": "HISTORICAL",
+      "status": "PARTIAL",
+      "ownerApprovalRequired": false,
+      "taskIds": [
+        "MT-009"
+      ],
+      "covered": true,
+      "acceptanceCriteria": [
+        "Only real rows; explicit unavailable states"
+      ],
+      "dependencies": []
+    },
+    {
+      "childRequirementId": "AUDIT-O-001-C02",
+      "parentRequirementId": "AUDIT-O-001",
+      "scopeOrigin": "HISTORICAL",
+      "status": "PARTIAL",
+      "ownerApprovalRequired": false,
+      "taskIds": [
+        "MT-009"
+      ],
+      "covered": true,
+      "acceptanceCriteria": [
+        "No simulated revenue; dedup/idempotent"
+      ],
+      "dependencies": []
+    },
+    {
+      "childRequirementId": "AUDIT-O-001-C03",
+      "parentRequirementId": "AUDIT-O-001",
+      "scopeOrigin": "PROPOSED_SCOPE",
+      "status": "MISSING",
+      "ownerApprovalRequired": true,
+      "taskIds": [
+        "MT-009"
+      ],
+      "covered": true,
+      "acceptanceCriteria": [
+        "Owner-approved KPI definitions only"
+      ],
+      "dependencies": []
+    },
+    {
+      "childRequirementId": "AUDIT-P-001-C01",
+      "parentRequirementId": "AUDIT-P-001",
+      "scopeOrigin": "HISTORICAL",
+      "status": "PARTIAL",
+      "ownerApprovalRequired": false,
+      "taskIds": [
+        "MT-040"
+      ],
+      "covered": true,
+      "acceptanceCriteria": [
+        "Missing config => honest NOT_CONFIGURED; no secrets leaked"
+      ],
+      "dependencies": []
+    },
+    {
+      "childRequirementId": "AUDIT-P-001-C02",
+      "parentRequirementId": "AUDIT-P-001",
+      "scopeOrigin": "HISTORICAL",
+      "status": "PARTIAL",
+      "ownerApprovalRequired": false,
+      "taskIds": [
+        "MT-040"
+      ],
+      "covered": true,
+      "acceptanceCriteria": [
+        "Budget/STOP enforced before provider call"
+      ],
+      "dependencies": []
+    },
+    {
+      "childRequirementId": "AUDIT-P-001-C03",
+      "parentRequirementId": "AUDIT-P-001",
+      "scopeOrigin": "PROPOSED_SCOPE",
+      "status": "MISSING",
+      "ownerApprovalRequired": true,
+      "taskIds": [
+        "MT-040"
+      ],
+      "covered": true,
+      "acceptanceCriteria": [
+        "Explicit owner approval required; no downloads by default"
+      ],
+      "dependencies": []
+    },
+    {
+      "childRequirementId": "AUDIT-Q-001-C01",
+      "parentRequirementId": "AUDIT-Q-001",
+      "scopeOrigin": "HISTORICAL",
+      "status": "PARTIAL",
+      "ownerApprovalRequired": false,
+      "taskIds": [
+        "MT-010"
+      ],
+      "covered": true,
+      "acceptanceCriteria": [
+        "Key views usable across target viewports"
+      ],
+      "dependencies": []
+    },
+    {
+      "childRequirementId": "AUDIT-Q-001-C02",
+      "parentRequirementId": "AUDIT-Q-001",
+      "scopeOrigin": "HISTORICAL",
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "ownerApprovalRequired": false,
+      "taskIds": [
+        "MT-010"
+      ],
+      "covered": true,
+      "acceptanceCriteria": [
+        "STOP/approval states visible; no hidden side-effect actions"
+      ],
+      "dependencies": []
+    },
+    {
+      "childRequirementId": "AUDIT-R-001-C01",
+      "parentRequirementId": "AUDIT-R-001",
+      "scopeOrigin": "HISTORICAL",
+      "status": "PARTIAL",
+      "ownerApprovalRequired": false,
+      "taskIds": [
+        "MT-008"
+      ],
+      "covered": true,
+      "acceptanceCriteria": [
+        "No fake listings/revenue/publishing"
+      ],
+      "dependencies": []
+    },
+    {
+      "childRequirementId": "AUDIT-R-001-C02",
+      "parentRequirementId": "AUDIT-R-001",
+      "scopeOrigin": "PROPOSED_SCOPE",
+      "status": "MISSING",
+      "ownerApprovalRequired": true,
+      "taskIds": [
+        "MT-008"
+      ],
+      "covered": true,
+      "acceptanceCriteria": [
+        "Owner-approved scope only"
+      ],
+      "dependencies": []
+    },
+    {
+      "childRequirementId": "AUDIT-R-001-C03",
+      "parentRequirementId": "AUDIT-R-001",
+      "scopeOrigin": "PROPOSED_SCOPE",
+      "status": "MISSING",
+      "ownerApprovalRequired": true,
+      "taskIds": [
+        "MT-008"
+      ],
+      "covered": true,
+      "acceptanceCriteria": [
+        "No live KDP publishing without explicit approval/integration"
+      ],
+      "dependencies": []
+    },
+    {
+      "childRequirementId": "AUDIT-S-001-C01",
+      "parentRequirementId": "AUDIT-S-001",
+      "scopeOrigin": "HISTORICAL",
+      "status": "PARTIAL",
+      "ownerApprovalRequired": false,
+      "taskIds": [
+        "MT-009"
+      ],
+      "covered": true,
+      "acceptanceCriteria": [
+        "No fake metrics; audit trail"
+      ],
+      "dependencies": []
+    },
+    {
+      "childRequirementId": "AUDIT-S-001-C02",
+      "parentRequirementId": "AUDIT-S-001",
+      "scopeOrigin": "HISTORICAL",
+      "status": "PARTIAL",
+      "ownerApprovalRequired": false,
+      "taskIds": [
+        "MT-009"
+      ],
+      "covered": true,
+      "acceptanceCriteria": [
+        "STOP/approval/budget/free-only enforced"
+      ],
+      "dependencies": []
+    },
+    {
+      "childRequirementId": "AUDIT-S-001-C03",
+      "parentRequirementId": "AUDIT-S-001",
+      "scopeOrigin": "PROPOSED_SCOPE",
+      "status": "MISSING",
+      "ownerApprovalRequired": true,
+      "taskIds": [
+        "MT-009"
+      ],
+      "covered": true,
+      "acceptanceCriteria": [
+        "Owner-approved KPI/decision model"
+      ],
+      "dependencies": []
+    },
+    {
+      "childRequirementId": "AUDIT-T-001-C01",
+      "parentRequirementId": "AUDIT-T-001",
+      "scopeOrigin": "HISTORICAL",
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "ownerApprovalRequired": false,
+      "taskIds": [
+        "MT-005",
+        "MT-053"
+      ],
+      "covered": true,
+      "acceptanceCriteria": [
+        "tsc/eslint/build/tests/qa:full/playwright/secret scan recorded"
+      ],
+      "dependencies": []
+    },
+    {
+      "childRequirementId": "AUDIT-T-001-C02",
+      "parentRequirementId": "AUDIT-T-001",
+      "scopeOrigin": "HISTORICAL",
+      "status": "PARTIAL",
+      "ownerApprovalRequired": false,
+      "taskIds": [
+        "MT-005",
+        "MT-053"
+      ],
+      "covered": true,
+      "acceptanceCriteria": [
+        "Backup/restore drill and rollback path evidenced"
+      ],
+      "dependencies": []
+    },
+    {
+      "childRequirementId": "AUDIT-T-001-C03",
+      "parentRequirementId": "AUDIT-T-001",
+      "scopeOrigin": "HISTORICAL",
+      "status": "BLOCKED",
+      "ownerApprovalRequired": true,
+      "taskIds": [
+        "MT-005",
+        "MT-053"
+      ],
+      "covered": true,
+      "acceptanceCriteria": [
+        "No deploy without owner approval and green P0/P1 gates"
+      ],
+      "dependencies": []
+    }
+  ]
+}

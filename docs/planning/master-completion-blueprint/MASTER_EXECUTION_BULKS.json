@@ -1,0 +1,229 @@
+{
+  "generatedAt": "2026-12-09T20:57:09.020339+01:00",
+  "bulks": [
+    {
+      "bulkId": "B01-SECURITY-GOV",
+      "title": "Security and Governance",
+      "priority": "P0",
+      "tasks": [
+        "MT-001",
+        "MT-002",
+        "MT-030",
+        "MT-037",
+        "MT-041",
+        "MT-043",
+        "MT-045",
+        "MT-047",
+        "MT-048",
+        "MT-050",
+        "MT-051"
+      ],
+      "taskCount": 11
+    },
+    {
+      "bulkId": "B02-MEDIA-CLIPPING-SECURITY",
+      "title": "Media and Clipping Security",
+      "priority": "P0",
+      "tasks": [
+        "MT-004"
+      ],
+      "taskCount": 1
+    },
+    {
+      "bulkId": "B03-SYSTEM-SECURITY-REPROOF",
+      "title": "System Security Reproof",
+      "priority": "P0",
+      "tasks": [
+        "MT-003",
+        "MT-017"
+      ],
+      "taskCount": 2
+    },
+    {
+      "bulkId": "B04-SYSTEM-FOUNDATION",
+      "title": "System Foundation",
+      "priority": "P1",
+      "tasks": [
+        "MT-011"
+      ],
+      "taskCount": 1
+    },
+    {
+      "bulkId": "B05-CORE-PLATFORM-FULLSTACK",
+      "title": "Core Platform and Fullstack Integration",
+      "priority": "P1",
+      "tasks": [
+        "MT-006",
+        "MT-014",
+        "MT-019",
+        "MT-022",
+        "MT-023",
+        "MT-046"
+      ],
+      "taskCount": 6
+    },
+    {
+      "bulkId": "B06-AUTOMATION-RUNTIME",
+      "title": "Automation and Runtime",
+      "priority": "P1",
+      "tasks": [
+        "MT-013",
+        "MT-015",
+        "MT-032",
+        "MT-033",
+        "MT-052"
+      ],
+      "taskCount": 5
+    },
+    {
+      "bulkId": "B07-KI-WORKFORCE",
+      "title": "KI Workforce and Company Management",
+      "priority": "P1",
+      "tasks": [
+        "MT-029"
+      ],
+      "taskCount": 1
+    },
+    {
+      "bulkId": "B08-SKILLS-MEMORY-LEARNING",
+      "title": "Skills, Memory and Self-Learning",
+      "priority": "P1",
+      "tasks": [
+        "MT-036"
+      ],
+      "taskCount": 1
+    },
+    {
+      "bulkId": "B09-AFFILIATE-BUSINESS",
+      "title": "Affiliate Business",
+      "priority": "P1",
+      "tasks": [
+        "MT-026"
+      ],
+      "taskCount": 1
+    },
+    {
+      "bulkId": "B10-CREATOR-BUSINESS",
+      "title": "Creator Business",
+      "priority": "P1",
+      "tasks": [
+        "MT-007"
+      ],
+      "taskCount": 1
+    },
+    {
+      "bulkId": "B11-CLIPPING-BUSINESS",
+      "title": "Clipping Business",
+      "priority": "P1",
+      "tasks": [
+        "MT-024"
+      ],
+      "taskCount": 1
+    },
+    {
+      "bulkId": "B12-KDP-BUSINESS",
+      "title": "Amazon KDP Business",
+      "priority": "P1",
+      "tasks": [
+        "MT-008"
+      ],
+      "taskCount": 1
+    },
+    {
+      "bulkId": "B13-FINANCIAL-INTELLIGENCE",
+      "title": "Financial Intelligence",
+      "priority": "P1",
+      "tasks": [
+        "MT-009",
+        "MT-039"
+      ],
+      "taskCount": 2
+    },
+    {
+      "bulkId": "B14-LOCAL-RUNTIME-HARDWARE",
+      "title": "Local Runtime and Hardware",
+      "priority": "P1",
+      "tasks": [
+        "MT-040"
+      ],
+      "taskCount": 1
+    },
+    {
+      "bulkId": "B15-MOBILE-OWNER-CONTROL",
+      "title": "Mobile Owner Control",
+      "priority": "P2",
+      "tasks": [
+        "MT-010",
+        "MT-042"
+      ],
+      "taskCount": 2
+    },
+    {
+      "bulkId": "B16-CROSS-BUSINESS-INTELLIGENCE",
+      "title": "Cross-Business Intelligence",
+      "priority": "P1",
+      "tasks": [
+        "MT-054"
+      ],
+      "taskCount": 1
+    },
+    {
+      "bulkId": "B17-DASHBOARD",
+      "title": "Dashboard Completion",
+      "priority": "P1",
+      "tasks": [
+        "DASH-DELTA-MATRIX",
+        "DASH-A01",
+        "DASH-A02",
+        "DASH-A03",
+        "DASH-B01-B05",
+        "DASH-B06",
+        "DASH-C-VIS-01",
+        "DASH-C-VIS-02",
+        "DASH-C-VIS-03",
+        "DASH-C-VIS-04",
+        "DASH-C-VIS-05",
+        "DASH-C-VIS-06",
+        "DASH-C-VIS-07",
+        "DASH-PASS-C-EVIDENCE",
+        "DASH-PASS-D",
+        "DASH-PASS-D-EVIDENCE",
+        "DASH-C01-C18-SMOKE",
+        "DASH-CSP-FIX",
+        "DASH-C01-C18-FULL",
+        "DASH-D01-WIRING",
+        "DASH-D02-ROLE-MATRIX",
+        "DASH-D03-STOP",
+        "DASH-D04-GATES",
+        "DASH-D05-RESPONSIVE",
+        "DASH-D06-REPORTS",
+        "DASH-D07-EVIDENCE"
+      ],
+      "taskCount": 26
+    },
+    {
+      "bulkId": "B18-QUALITY-GATES-RELEASE",
+      "title": "Integrated Quality Gates and Production Readiness",
+      "priority": "P1",
+      "tasks": [
+        "MT-005",
+        "MT-012",
+        "MT-016",
+        "MT-018",
+        "MT-020",
+        "MT-021",
+        "MT-025",
+        "MT-027",
+        "MT-028",
+        "MT-031",
+        "MT-034",
+        "MT-035",
+        "MT-038",
+        "MT-044",
+        "MT-049",
+        "MT-053"
+      ],
+      "taskCount": 16
+    }
+  ]
+}

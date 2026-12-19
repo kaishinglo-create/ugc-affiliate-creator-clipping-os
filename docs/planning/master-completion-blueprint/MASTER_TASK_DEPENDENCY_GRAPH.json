@@ -1,0 +1,2030 @@
+{
+  "generatedAt": "2026-12-09T20:57:09.020339+01:00",
+  "nodeCount": 130,
+  "edgeCount": 246,
+  "nodes": [
+    {
+      "taskId": "D-PRODUCT-WORKFLOWS",
+      "bulkId": "B00-EXISTING",
+      "priority": "P1",
+      "status": "PARTIAL"
+    },
+    {
+      "taskId": "E-RELEASE",
+      "bulkId": "B00-EXISTING",
+      "priority": "P1",
+      "status": "PARTIAL"
+    },
+    {
+      "taskId": "F-OBS",
+      "bulkId": "B00-EXISTING",
+      "priority": "P1",
+      "status": "PARTIAL"
+    },
+    {
+      "taskId": "G-SECURITY",
+      "bulkId": "B00-EXISTING",
+      "priority": "P1",
+      "status": "PARTIAL"
+    },
+    {
+      "taskId": "H-PREP",
+      "bulkId": "B00-EXISTING",
+      "priority": "P1",
+      "status": "PARTIAL"
+    },
+    {
+      "taskId": "I-SELF-HEAL",
+      "bulkId": "B00-EXISTING",
+      "priority": "P1",
+      "status": "IMPLEMENTED_UNVERIFIED"
+    },
+    {
+      "taskId": "J-INCIDENT",
+      "bulkId": "B00-EXISTING",
+      "priority": "P1",
+      "status": "PARTIAL"
+    },
+    {
+      "taskId": "K-INTEGRATION",
+      "bulkId": "B00-EXISTING",
+      "priority": "P1",
+      "status": "PARTIAL"
+    },
+    {
+      "taskId": "L-SELF-LEARNING",
+      "bulkId": "B00-EXISTING",
+      "priority": "P1",
+      "status": "PARTIAL"
+    },
+    {
+      "taskId": "M-CREATOR",
+      "bulkId": "B00-EXISTING",
+      "priority": "P1",
+      "status": "NOT_STARTED"
+    },
+    {
+      "taskId": "N-CLIPPING",
+      "bulkId": "B00-EXISTING",
+      "priority": "P1",
+      "status": "PARTIAL"
+    },
+    {
+      "taskId": "O-FINANCIAL",
+      "bulkId": "B00-EXISTING",
+      "priority": "P1",
+      "status": "NOT_STARTED"
+    },
+    {
+      "taskId": "P-HARDWARE",
+      "bulkId": "B00-EXISTING",
+      "priority": "P1",
+      "status": "PARTIAL"
+    },
+    {
+      "taskId": "Q-MOBILE",
+      "bulkId": "B00-EXISTING",
+      "priority": "P1",
+      "status": "PARTIAL"
+    },
+    {
+      "taskId": "R-KDP",
+      "bulkId": "B00-EXISTING",
+      "priority": "P1",
+      "status": "NOT_STARTED"
+    },
+    {
+      "taskId": "S-CROSS",
+      "bulkId": "B00-EXISTING",
+      "priority": "P1",
+      "status": "NOT_STARTED"
+    },
+    {
+      "taskId": "T-PROD",
+      "bulkId": "B00-EXISTING",
+      "priority": "P1",
+      "status": "BLOCKED"
+    },
+    {
+      "taskId": "DASH-DELTA-MATRIX",
+      "bulkId": "B17-DASHBOARD",
+      "priority": "P1",
+      "status": "PARTIAL"
+    },
+    {
+      "taskId": "DASH-A01",
+      "bulkId": "B17-DASHBOARD",
+      "priority": "P1",
+      "status": "PARTIAL"
+    },
+    {
+      "taskId": "DASH-A02",
+      "bulkId": "B17-DASHBOARD",
+      "priority": "P1",
+      "status": "PARTIAL"
+    },
+    {
+      "taskId": "DASH-A03",
+      "bulkId": "B17-DASHBOARD",
+      "priority": "P1",
+      "status": "PARTIAL"
+    },
+    {
+      "taskId": "DASH-B01-B05",
+      "bulkId": "B17-DASHBOARD",
+      "priority": "P1",
+      "status": "PARTIAL"
+    },
+    {
+      "taskId": "DASH-B06",
+      "bulkId": "B17-DASHBOARD",
+      "priority": "P1",
+      "status": "IMPLEMENTED_UNVERIFIED"
+    },
+    {
+      "taskId": "DASH-C-VIS-01",
+      "bulkId": "B17-DASHBOARD",
+      "priority": "P1",
+      "status": "PARTIAL"
+    },
+    {
+      "taskId": "DASH-C-VIS-02",
+      "bulkId": "B17-DASHBOARD",
+      "priority": "P1",
+      "status": "PARTIAL"
+    },
+    {
+      "taskId": "DASH-C-VIS-03",
+      "bulkId": "B17-DASHBOARD",
+      "priority": "P1",
+      "status": "PARTIAL"
+    },
+    {
+      "taskId": "DASH-C-VIS-04",
+      "bulkId": "B17-DASHBOARD",
+      "priority": "P1",
+      "status": "PARTIAL"
+    },
+    {
+      "taskId": "DASH-C-VIS-05",
+      "bulkId": "B17-DASHBOARD",
+      "priority": "P1",
+      "status": "PARTIAL"
+    },
+    {
+      "taskId": "DASH-C-VIS-06",
+      "bulkId": "B17-DASHBOARD",
+      "priority": "P1",
+      "status": "PARTIAL"
+    },
+    {
+      "taskId": "DASH-C-VIS-07",
+      "bulkId": "B17-DASHBOARD",
+      "priority": "P1",
+      "status": "PARTIAL"
+    },
+    {
+      "taskId": "DASH-PASS-C-EVIDENCE",
+      "bulkId": "B17-DASHBOARD",
+      "priority": "P1",
+      "status": "PARTIAL"
+    },
+    {
+      "taskId": "DASH-PASS-D",
+      "bulkId": "B17-DASHBOARD",
+      "priority": "P1",
+      "status": "NOT_STARTED"
+    },
+    {
+      "taskId": "DASH-PASS-D-EVIDENCE",
+      "bulkId": "B17-DASHBOARD",
+      "priority": "P1",
+      "status": "NOT_STARTED"
+    },
+    {
+      "taskId": "DASH-C01-C18-SMOKE",
+      "bulkId": "B17-DASHBOARD",
+      "priority": "P3",
+      "status": "VERIFIED_PASS"
+    },
+    {
+      "taskId": "DASH-CSP-FIX",
+      "bulkId": "B17-DASHBOARD",
+      "priority": "P3",
+      "status": "VERIFIED_PASS"
+    },
+    {
+      "taskId": "DASH-C01-C18-FULL",
+      "bulkId": "B17-DASHBOARD",
+      "priority": "P1",
+      "status": "NOT_STARTED"
+    },
+    {
+      "taskId": "DASH-D01-WIRING",
+      "bulkId": "B17-DASHBOARD",
+      "priority": "P1",
+      "status": "NOT_STARTED"
+    },
+    {
+      "taskId": "DASH-D02-ROLE-MATRIX",
+      "bulkId": "B17-DASHBOARD",
+      "priority": "P1",
+      "status": "NOT_STARTED"
+    },
+    {
+      "taskId": "DASH-D03-STOP",
+      "bulkId": "B17-DASHBOARD",
+      "priority": "P1",
+      "status": "PARTIAL"
+    },
+    {
+      "taskId": "DASH-D04-GATES",
+      "bulkId": "B17-DASHBOARD",
+      "priority": "P1",
+      "status": "PARTIAL"
+    },
+    {
+      "taskId": "DASH-D05-RESPONSIVE",
+      "bulkId": "B17-DASHBOARD",
+      "priority": "P1",
+      "status": "NOT_STARTED"
+    },
+    {
+      "taskId": "DASH-D06-REPORTS",
+      "bulkId": "B17-DASHBOARD",
+      "priority": "P1",
+      "status": "PARTIAL"
+    },
+    {
+      "taskId": "DASH-D07-EVIDENCE",
+      "bulkId": "B17-DASHBOARD",
+      "priority": "P1",
+      "status": "NOT_STARTED"
+    },
+    {
+      "taskId": "CROSS-P0-STOP-REVALIDATION",
+      "bulkId": "B00-EXISTING",
+      "priority": "P1",
+      "status": "IN_PROGRESS"
+    },
+    {
+      "taskId": "OWNER-VISUAL-APPROVAL",
+      "bulkId": "B00-EXISTING",
+      "priority": "P1",
+      "status": "OWNER_APPROVAL_REQUIRED"
+    },
+    {
+      "taskId": "A-001",
+      "bulkId": "B00-EXISTING",
+      "priority": "P3",
+      "status": "VERIFIED_PASS"
+    },
+    {
+      "taskId": "A-002",
+      "bulkId": "B00-EXISTING",
+      "priority": "P1",
+      "status": "PARTIAL"
+    },
+    {
+      "taskId": "A-003",
+      "bulkId": "B00-EXISTING",
+      "priority": "P1",
+      "status": "IMPLEMENTED_UNVERIFIED"
+    },
+    {
+      "taskId": "A-004",
+      "bulkId": "B00-EXISTING",
+      "priority": "P1",
+      "status": "PARTIAL"
+    },
+    {
+      "taskId": "A-005",
+      "bulkId": "B00-EXISTING",
+      "priority": "P3",
+      "status": "VERIFIED_PASS"
+    },
+    {
+      "taskId": "A-006",
+      "bulkId": "B00-EXISTING",
+      "priority": "P1",
+      "status": "IMPLEMENTED_UNVERIFIED"
+    },
+    {
+      "taskId": "A-007",
+      "bulkId": "B00-EXISTING",
+      "priority": "P3",
+      "status": "VERIFIED_PASS"
+    },
+    {
+      "taskId": "A-008",
+      "bulkId": "B00-EXISTING",
+      "priority": "P1",
+      "status": "PARTIAL"
+    },
+    {
+      "taskId": "A-009",
+      "bulkId": "B00-EXISTING",
+      "priority": "P1",
+      "status": "PARTIAL"
+    },
+    {
+      "taskId": "A-010",
+      "bulkId": "B00-EXISTING",
+      "priority": "P1",
+      "status": "PARTIAL"
+    },
+    {
+      "taskId": "A-011",
+      "bulkId": "B00-EXISTING",
+      "priority": "P1",
+      "status": "PARTIAL"
+    },
+    {
+      "taskId": "A-012",
+      "bulkId": "B00-EXISTING",
+      "priority": "P1",
+      "status": "PARTIAL"
+    },
+    {
+      "taskId": "B-001",
+      "bulkId": "B00-EXISTING",
+      "priority": "P1",
+      "status": "PARTIAL"
+    },
+    {
+      "taskId": "B-002",
+      "bulkId": "B00-EXISTING",
+      "priority": "P1",
+      "status": "IMPLEMENTED_UNVERIFIED"
+    },
+    {
+      "taskId": "B-003",
+      "bulkId": "B00-EXISTING",
+      "priority": "P1",
+      "status": "IMPLEMENTED_UNVERIFIED"
+    },
+    {
+      "taskId": "B-004",
+      "bulkId": "B00-EXISTING",
+      "priority": "P1",
+      "status": "IMPLEMENTED_UNVERIFIED"
+    },
+    {
+      "taskId": "B-005",
+      "bulkId": "B00-EXISTING",
+      "priority": "P1",
+      "status": "PARTIAL"
+    },
+    {
+      "taskId": "B-006",
+      "bulkId": "B00-EXISTING",
+      "priority": "P1",
+      "status": "PARTIAL"
+    },
+    {
+      "taskId": "B-007",
+      "bulkId": "B00-EXISTING",
+      "priority": "P1",
+      "status": "PARTIAL"
+    },
+    {
+      "taskId": "B-008",
+      "bulkId": "B00-EXISTING",
+      "priority": "P1",
+      "status": "PARTIAL"
+    },
+    {
+      "taskId": "B-009",
+      "bulkId": "B00-EXISTING",
+      "priority": "P1",
+      "status": "PARTIAL"
+    },
+    {
+      "taskId": "B-010",
+      "bulkId": "B00-EXISTING",
+      "priority": "P1",
+      "status": "PARTIAL"
+    },
+    {
+      "taskId": "C-001",
+      "bulkId": "B00-EXISTING",
+      "priority": "P1",
+      "status": "IMPLEMENTED_UNVERIFIED"
+    },
+    {
+      "taskId": "C-002",
+      "bulkId": "B00-EXISTING",
+      "priority": "P1",
+      "status": "IMPLEMENTED_UNVERIFIED"
+    },
+    {
+      "taskId": "C-003",
+      "bulkId": "B00-EXISTING",
+      "priority": "P1",
+      "status": "PARTIAL"
+    },
+    {
+      "taskId": "C-004",
+      "bulkId": "B00-EXISTING",
+      "priority": "P1",
+      "status": "IMPLEMENTED_UNVERIFIED"
+    },
+    {
+      "taskId": "C-005",
+      "bulkId": "B00-EXISTING",
+      "priority": "P1",
+      "status": "IMPLEMENTED_UNVERIFIED"
+    },
+    {
+      "taskId": "C-006",
+      "bulkId": "B00-EXISTING",
+      "priority": "P1",
+      "status": "PARTIAL"
+    },
+    {
+      "taskId": "C-007",
+      "bulkId": "B00-EXISTING",
+      "priority": "P1",
+      "status": "PARTIAL"
+    },
+    {
+      "taskId": "C-008",
+      "bulkId": "B00-EXISTING",
+      "priority": "P1",
+      "status": "PARTIAL"
+    },
+    {
+      "taskId": "C-009",
+      "bulkId": "B00-EXISTING",
+      "priority": "P1",
+      "status": "IMPLEMENTED_UNVERIFIED"
+    },
+    {
+      "taskId": "MT-001",
+      "bulkId": "B01-SECURITY-GOV",
+      "priority": "P0",
+      "status": "NOT_STARTED"
+    },
+    {
+      "taskId": "MT-002",
+      "bulkId": "B01-SECURITY-GOV",
+      "priority": "P0",
+      "status": "NOT_STARTED"
+    },
+    {
+      "taskId": "MT-003",
+      "bulkId": "B03-SYSTEM-SECURITY-REPROOF",
+      "priority": "P0",
+      "status": "NOT_STARTED"
+    },
+    {
+      "taskId": "MT-004",
+      "bulkId": "B02-MEDIA-CLIPPING-SECURITY",
+      "priority": "P0",
+      "status": "NOT_STARTED"
+    },
+    {
+      "taskId": "MT-005",
+      "bulkId": "B18-QUALITY-GATES-RELEASE",
+      "priority": "P1",
+      "status": "NOT_STARTED"
+    },
+    {
+      "taskId": "MT-006",
+      "bulkId": "B05-CORE-PLATFORM-FULLSTACK",
+      "priority": "P1",
+      "status": "NOT_STARTED"
+    },
+    {
+      "taskId": "MT-007",
+      "bulkId": "B10-CREATOR-BUSINESS",
+      "priority": "P1",
+      "status": "NOT_STARTED"
+    },
+    {
+      "taskId": "MT-008",
+      "bulkId": "B12-KDP-BUSINESS",
+      "priority": "P1",
+      "status": "NOT_STARTED"
+    },
+    {
+      "taskId": "MT-009",
+      "bulkId": "B13-FINANCIAL-INTELLIGENCE",
+      "priority": "P1",
+      "status": "NOT_STARTED"
+    },
+    {
+      "taskId": "MT-010",
+      "bulkId": "B15-MOBILE-OWNER-CONTROL",
+      "priority": "P2",
+      "status": "NOT_STARTED"
+    },
+    {
+      "taskId": "MT-011",
+      "bulkId": "B04-SYSTEM-FOUNDATION",
+      "priority": "P2",
+      "status": "VERIFIED_COMPLETE"
+    },
+    {
+      "taskId": "MT-012",
+      "bulkId": "B18-QUALITY-GATES-RELEASE",
+      "priority": "P1",
+      "status": "IMPLEMENTED_UNVERIFIED"
+    },
+    {
+      "taskId": "MT-013",
+      "bulkId": "B06-AUTOMATION-RUNTIME",
+      "priority": "P1",
+      "status": "PARTIAL"
+    },
+    {
+      "taskId": "MT-014",
+      "bulkId": "B05-CORE-PLATFORM-FULLSTACK",
+      "priority": "P1",
+      "status": "PARTIAL"
+    },
+    {
+      "taskId": "MT-015",
+      "bulkId": "B06-AUTOMATION-RUNTIME",
+      "priority": "P2",
+      "status": "IMPLEMENTED_UNVERIFIED"
+    },
+    {
+      "taskId": "MT-016",
+      "bulkId": "B18-QUALITY-GATES-RELEASE",
+      "priority": "P1",
+      "status": "PARTIAL"
+    },
+    {
+      "taskId": "MT-017",
+      "bulkId": "B03-SYSTEM-SECURITY-REPROOF",
+      "priority": "P1",
+      "status": "PARTIAL"
+    },
+    {
+      "taskId": "MT-018",
+      "bulkId": "B18-QUALITY-GATES-RELEASE",
+      "priority": "P2",
+      "status": "VERIFIED_COMPLETE"
+    },
+    {
+      "taskId": "MT-019",
+      "bulkId": "B05-CORE-PLATFORM-FULLSTACK",
+      "priority": "P1",
+      "status": "PARTIAL"
+    },
+    {
+      "taskId": "MT-020",
+      "bulkId": "B18-QUALITY-GATES-RELEASE",
+      "priority": "P3",
+      "status": "VERIFIED_COMPLETE"
+    },
+    {
+      "taskId": "MT-021",
+      "bulkId": "B18-QUALITY-GATES-RELEASE",
+      "priority": "P2",
+      "status": "IMPLEMENTED_UNVERIFIED"
+    },
+    {
+      "taskId": "MT-022",
+      "bulkId": "B05-CORE-PLATFORM-FULLSTACK",
+      "priority": "P1",
+      "status": "PARTIAL"
+    },
+    {
+      "taskId": "MT-023",
+      "bulkId": "B05-CORE-PLATFORM-FULLSTACK",
+      "priority": "P2",
+      "status": "PARTIAL"
+    },
+    {
+      "taskId": "MT-024",
+      "bulkId": "B11-CLIPPING-BUSINESS",
+      "priority": "P1",
+      "status": "PARTIAL"
+    },
+    {
+      "taskId": "MT-025",
+      "bulkId": "B18-QUALITY-GATES-RELEASE",
+      "priority": "P2",
+      "status": "IMPLEMENTED_UNVERIFIED"
+    },
+    {
+      "taskId": "MT-026",
+      "bulkId": "B09-AFFILIATE-BUSINESS",
+      "priority": "P1",
+      "status": "PARTIAL"
+    },
+    {
+      "taskId": "MT-027",
+      "bulkId": "B18-QUALITY-GATES-RELEASE",
+      "priority": "P2",
+      "status": "IMPLEMENTED_UNVERIFIED"
+    },
+    {
+      "taskId": "MT-028",
+      "bulkId": "B18-QUALITY-GATES-RELEASE",
+      "priority": "P3",
+      "status": "VERIFIED_COMPLETE"
+    },
+    {
+      "taskId": "MT-029",
+      "bulkId": "B07-KI-WORKFORCE",
+      "priority": "P1",
+      "status": "PARTIAL"
+    },
+    {
+      "taskId": "MT-030",
+      "bulkId": "B01-SECURITY-GOV",
+      "priority": "P0",
+      "status": "PARTIAL"
+    },
+    {
+      "taskId": "MT-031",
+      "bulkId": "B18-QUALITY-GATES-RELEASE",
+      "priority": "P3",
+      "status": "VERIFIED_COMPLETE"
+    },
+    {
+      "taskId": "MT-032",
+      "bulkId": "B06-AUTOMATION-RUNTIME",
+      "priority": "P1",
+      "status": "PARTIAL"
+    },
+    {
+      "taskId": "MT-033",
+      "bulkId": "B06-AUTOMATION-RUNTIME",
+      "priority": "P2",
+      "status": "IMPLEMENTED_UNVERIFIED"
+    },
+    {
+      "taskId": "MT-034",
+      "bulkId": "B18-QUALITY-GATES-RELEASE",
+      "priority": "P2",
+      "status": "PARTIAL"
+    },
+    {
+      "taskId": "MT-035",
+      "bulkId": "B18-QUALITY-GATES-RELEASE",
+      "priority": "P3",
+      "status": "VERIFIED_COMPLETE"
+    },
+    {
+      "taskId": "MT-036",
+      "bulkId": "B08-SKILLS-MEMORY-LEARNING",
+      "priority": "P1",
+      "status": "PARTIAL"
+    },
+    {
+      "taskId": "MT-037",
+      "bulkId": "B01-SECURITY-GOV",
+      "priority": "P0",
+      "status": "PARTIAL"
+    },
+    {
+      "taskId": "MT-038",
+      "bulkId": "B18-QUALITY-GATES-RELEASE",
+      "priority": "P3",
+      "status": "VERIFIED_COMPLETE"
+    },
+    {
+      "taskId": "MT-039",
+      "bulkId": "B13-FINANCIAL-INTELLIGENCE",
+      "priority": "P2",
+      "status": "IMPLEMENTED_UNVERIFIED"
+    },
+    {
+      "taskId": "MT-040",
+      "bulkId": "B14-LOCAL-RUNTIME-HARDWARE",
+      "priority": "P1",
+      "status": "PARTIAL"
+    },
+    {
+      "taskId": "MT-041",
+      "bulkId": "B01-SECURITY-GOV",
+      "priority": "P0",
+      "status": "PARTIAL"
+    },
+    {
+      "taskId": "MT-042",
+      "bulkId": "B15-MOBILE-OWNER-CONTROL",
+      "priority": "P1",
+      "status": "IMPLEMENTED_UNVERIFIED"
+    },
+    {
+      "taskId": "MT-043",
+      "bulkId": "B01-SECURITY-GOV",
+      "priority": "P0",
+      "status": "PARTIAL"
+    },
+    {
+      "taskId": "MT-044",
+      "bulkId": "B18-QUALITY-GATES-RELEASE",
+      "priority": "P1",
+      "status": "IMPLEMENTED_UNVERIFIED"
+    },
+    {
+      "taskId": "MT-045",
+      "bulkId": "B01-SECURITY-GOV",
+      "priority": "P1",
+      "status": "NOT_STARTED"
+    },
+    {
+      "taskId": "MT-046",
+      "bulkId": "B05-CORE-PLATFORM-FULLSTACK",
+      "priority": "P1",
+      "status": "NOT_STARTED"
+    },
+    {
+      "taskId": "MT-047",
+      "bulkId": "B01-SECURITY-GOV",
+      "priority": "P0",
+      "status": "NOT_STARTED"
+    },
+    {
+      "taskId": "MT-048",
+      "bulkId": "B01-SECURITY-GOV",
+      "priority": "P0",
+      "status": "NOT_STARTED"
+    },
+    {
+      "taskId": "MT-049",
+      "bulkId": "B18-QUALITY-GATES-RELEASE",
+      "priority": "P1",
+      "status": "NOT_STARTED"
+    },
+    {
+      "taskId": "MT-050",
+      "bulkId": "B01-SECURITY-GOV",
+      "priority": "P0",
+      "status": "NOT_STARTED"
+    },
+    {
+      "taskId": "MT-051",
+      "bulkId": "B01-SECURITY-GOV",
+      "priority": "P0",
+      "status": "NOT_STARTED"
+    },
+    {
+      "taskId": "MT-052",
+      "bulkId": "B06-AUTOMATION-RUNTIME",
+      "priority": "P1",
+      "status": "NOT_STARTED"
+    },
+    {
+      "taskId": "MT-053",
+      "bulkId": "B18-QUALITY-GATES-RELEASE",
+      "priority": "P1",
+      "status": "NOT_STARTED"
+    },
+    {
+      "taskId": "MT-054",
+      "bulkId": "B16-CROSS-BUSINESS-INTELLIGENCE",
+      "priority": "P2",
+      "status": "NOT_STARTED"
+    }
+  ],
+  "edges": [
+    {
+      "from": "DASH-A01",
+      "to": "DASH-DELTA-MATRIX",
+      "type": "depends_on"
+    },
+    {
+      "from": "DASH-A02",
+      "to": "DASH-DELTA-MATRIX",
+      "type": "depends_on"
+    },
+    {
+      "from": "DASH-A03",
+      "to": "DASH-DELTA-MATRIX",
+      "type": "depends_on"
+    },
+    {
+      "from": "DASH-B01-B05",
+      "to": "DASH-DELTA-MATRIX",
+      "type": "depends_on"
+    },
+    {
+      "from": "A-003",
+      "to": "A-005",
+      "type": "depends_on"
+    },
+    {
+      "from": "A-004",
+      "to": "A-005",
+      "type": "depends_on"
+    },
+    {
+      "from": "A-005",
+      "to": "A-006",
+      "type": "depends_on"
+    },
+    {
+      "from": "A-004",
+      "to": "A-007",
+      "type": "depends_on"
+    },
+    {
+      "from": "A-005",
+      "to": "A-007",
+      "type": "depends_on"
+    },
+    {
+      "from": "A-004",
+      "to": "A-008",
+      "type": "depends_on"
+    },
+    {
+      "from": "A-003",
+      "to": "A-009",
+      "type": "depends_on"
+    },
+    {
+      "from": "A-004",
+      "to": "A-010",
+      "type": "depends_on"
+    },
+    {
+      "from": "A-002",
+      "to": "A-011",
+      "type": "depends_on"
+    },
+    {
+      "from": "A-003",
+      "to": "A-012",
+      "type": "depends_on"
+    },
+    {
+      "from": "A-005",
+      "to": "B-001",
+      "type": "depends_on"
+    },
+    {
+      "from": "A-007",
+      "to": "B-001",
+      "type": "depends_on"
+    },
+    {
+      "from": "A-007",
+      "to": "B-002",
+      "type": "depends_on"
+    },
+    {
+      "from": "A-007",
+      "to": "B-003",
+      "type": "depends_on"
+    },
+    {
+      "from": "C-001",
+      "to": "B-003",
+      "type": "depends_on"
+    },
+    {
+      "from": "A-007",
+      "to": "B-004",
+      "type": "depends_on"
+    },
+    {
+      "from": "A-007",
+      "to": "B-005",
+      "type": "depends_on"
+    },
+    {
+      "from": "G-SECURITY",
+      "to": "B-005",
+      "type": "depends_on"
+    },
+    {
+      "from": "A-008",
+      "to": "B-006",
+      "type": "depends_on"
+    },
+    {
+      "from": "B-006",
+      "to": "B-007",
+      "type": "depends_on"
+    },
+    {
+      "from": "A-007",
+      "to": "B-008",
+      "type": "depends_on"
+    },
+    {
+      "from": "C-003",
+      "to": "B-008",
+      "type": "depends_on"
+    },
+    {
+      "from": "B-006",
+      "to": "B-009",
+      "type": "depends_on"
+    },
+    {
+      "from": "A-010",
+      "to": "B-010",
+      "type": "depends_on"
+    },
+    {
+      "from": "A-007",
+      "to": "B-010",
+      "type": "depends_on"
+    },
+    {
+      "from": "A-004",
+      "to": "C-001",
+      "type": "depends_on"
+    },
+    {
+      "from": "A-007",
+      "to": "C-001",
+      "type": "depends_on"
+    },
+    {
+      "from": "C-001",
+      "to": "C-002",
+      "type": "depends_on"
+    },
+    {
+      "from": "A-009",
+      "to": "C-003",
+      "type": "depends_on"
+    },
+    {
+      "from": "C-001",
+      "to": "C-004",
+      "type": "depends_on"
+    },
+    {
+      "from": "B-003",
+      "to": "C-004",
+      "type": "depends_on"
+    },
+    {
+      "from": "C-001",
+      "to": "C-005",
+      "type": "depends_on"
+    },
+    {
+      "from": "A-007",
+      "to": "C-005",
+      "type": "depends_on"
+    },
+    {
+      "from": "C-001",
+      "to": "C-006",
+      "type": "depends_on"
+    },
+    {
+      "from": "C-003",
+      "to": "C-006",
+      "type": "depends_on"
+    },
+    {
+      "from": "C-003",
+      "to": "C-007",
+      "type": "depends_on"
+    },
+    {
+      "from": "B-005",
+      "to": "C-007",
+      "type": "depends_on"
+    },
+    {
+      "from": "A-010",
+      "to": "C-008",
+      "type": "depends_on"
+    },
+    {
+      "from": "C-001",
+      "to": "C-009",
+      "type": "depends_on"
+    },
+    {
+      "from": "MT-001",
+      "to": "MT-002",
+      "type": "depends_on"
+    },
+    {
+      "from": "MT-001",
+      "to": "MT-004",
+      "type": "depends_on"
+    },
+    {
+      "from": "MT-001",
+      "to": "MT-005",
+      "type": "depends_on"
+    },
+    {
+      "from": "MT-003",
+      "to": "MT-005",
+      "type": "depends_on"
+    },
+    {
+      "from": "MT-004",
+      "to": "MT-005",
+      "type": "depends_on"
+    },
+    {
+      "from": "MT-001",
+      "to": "MT-044",
+      "type": "depends_on"
+    },
+    {
+      "from": "MT-003",
+      "to": "MT-044",
+      "type": "depends_on"
+    },
+    {
+      "from": "MT-004",
+      "to": "MT-044",
+      "type": "depends_on"
+    },
+    {
+      "from": "MT-001",
+      "to": "MT-047",
+      "type": "depends_on"
+    },
+    {
+      "from": "MT-001",
+      "to": "MT-050",
+      "type": "depends_on"
+    },
+    {
+      "from": "MT-001",
+      "to": "MT-051",
+      "type": "depends_on"
+    },
+    {
+      "from": "MT-001",
+      "to": "MT-005",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-002",
+      "to": "MT-005",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-003",
+      "to": "MT-005",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-004",
+      "to": "MT-005",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-030",
+      "to": "MT-005",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-037",
+      "to": "MT-005",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-041",
+      "to": "MT-005",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-043",
+      "to": "MT-005",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-047",
+      "to": "MT-005",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-048",
+      "to": "MT-005",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-050",
+      "to": "MT-005",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-051",
+      "to": "MT-005",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-001",
+      "to": "MT-012",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-002",
+      "to": "MT-012",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-003",
+      "to": "MT-012",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-004",
+      "to": "MT-012",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-030",
+      "to": "MT-012",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-037",
+      "to": "MT-012",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-041",
+      "to": "MT-012",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-043",
+      "to": "MT-012",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-047",
+      "to": "MT-012",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-048",
+      "to": "MT-012",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-050",
+      "to": "MT-012",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-051",
+      "to": "MT-012",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-001",
+      "to": "MT-016",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-002",
+      "to": "MT-016",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-003",
+      "to": "MT-016",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-004",
+      "to": "MT-016",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-030",
+      "to": "MT-016",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-037",
+      "to": "MT-016",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-041",
+      "to": "MT-016",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-043",
+      "to": "MT-016",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-047",
+      "to": "MT-016",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-048",
+      "to": "MT-016",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-050",
+      "to": "MT-016",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-051",
+      "to": "MT-016",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-001",
+      "to": "MT-018",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-002",
+      "to": "MT-018",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-003",
+      "to": "MT-018",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-004",
+      "to": "MT-018",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-030",
+      "to": "MT-018",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-037",
+      "to": "MT-018",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-041",
+      "to": "MT-018",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-043",
+      "to": "MT-018",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-047",
+      "to": "MT-018",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-048",
+      "to": "MT-018",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-050",
+      "to": "MT-018",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-051",
+      "to": "MT-018",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-001",
+      "to": "MT-020",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-002",
+      "to": "MT-020",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-003",
+      "to": "MT-020",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-004",
+      "to": "MT-020",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-030",
+      "to": "MT-020",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-037",
+      "to": "MT-020",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-041",
+      "to": "MT-020",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-043",
+      "to": "MT-020",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-047",
+      "to": "MT-020",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-048",
+      "to": "MT-020",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-050",
+      "to": "MT-020",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-051",
+      "to": "MT-020",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-001",
+      "to": "MT-021",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-002",
+      "to": "MT-021",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-003",
+      "to": "MT-021",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-004",
+      "to": "MT-021",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-030",
+      "to": "MT-021",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-037",
+      "to": "MT-021",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-041",
+      "to": "MT-021",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-043",
+      "to": "MT-021",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-047",
+      "to": "MT-021",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-048",
+      "to": "MT-021",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-050",
+      "to": "MT-021",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-051",
+      "to": "MT-021",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-001",
+      "to": "MT-025",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-002",
+      "to": "MT-025",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-003",
+      "to": "MT-025",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-004",
+      "to": "MT-025",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-030",
+      "to": "MT-025",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-037",
+      "to": "MT-025",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-041",
+      "to": "MT-025",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-043",
+      "to": "MT-025",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-047",
+      "to": "MT-025",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-048",
+      "to": "MT-025",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-050",
+      "to": "MT-025",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-051",
+      "to": "MT-025",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-001",
+      "to": "MT-027",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-002",
+      "to": "MT-027",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-003",
+      "to": "MT-027",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-004",
+      "to": "MT-027",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-030",
+      "to": "MT-027",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-037",
+      "to": "MT-027",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-041",
+      "to": "MT-027",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-043",
+      "to": "MT-027",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-047",
+      "to": "MT-027",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-048",
+      "to": "MT-027",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-050",
+      "to": "MT-027",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-051",
+      "to": "MT-027",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-001",
+      "to": "MT-028",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-002",
+      "to": "MT-028",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-003",
+      "to": "MT-028",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-004",
+      "to": "MT-028",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-030",
+      "to": "MT-028",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-037",
+      "to": "MT-028",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-041",
+      "to": "MT-028",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-043",
+      "to": "MT-028",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-047",
+      "to": "MT-028",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-048",
+      "to": "MT-028",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-050",
+      "to": "MT-028",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-051",
+      "to": "MT-028",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-001",
+      "to": "MT-031",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-002",
+      "to": "MT-031",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-003",
+      "to": "MT-031",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-004",
+      "to": "MT-031",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-030",
+      "to": "MT-031",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-037",
+      "to": "MT-031",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-041",
+      "to": "MT-031",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-043",
+      "to": "MT-031",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-047",
+      "to": "MT-031",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-048",
+      "to": "MT-031",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-050",
+      "to": "MT-031",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-051",
+      "to": "MT-031",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-001",
+      "to": "MT-034",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-002",
+      "to": "MT-034",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-003",
+      "to": "MT-034",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-004",
+      "to": "MT-034",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-030",
+      "to": "MT-034",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-037",
+      "to": "MT-034",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-041",
+      "to": "MT-034",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-043",
+      "to": "MT-034",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-047",
+      "to": "MT-034",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-048",
+      "to": "MT-034",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-050",
+      "to": "MT-034",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-051",
+      "to": "MT-034",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-001",
+      "to": "MT-035",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-002",
+      "to": "MT-035",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-003",
+      "to": "MT-035",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-004",
+      "to": "MT-035",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-030",
+      "to": "MT-035",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-037",
+      "to": "MT-035",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-041",
+      "to": "MT-035",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-043",
+      "to": "MT-035",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-047",
+      "to": "MT-035",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-048",
+      "to": "MT-035",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-050",
+      "to": "MT-035",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-051",
+      "to": "MT-035",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-001",
+      "to": "MT-038",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-002",
+      "to": "MT-038",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-003",
+      "to": "MT-038",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-004",
+      "to": "MT-038",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-030",
+      "to": "MT-038",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-037",
+      "to": "MT-038",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-041",
+      "to": "MT-038",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-043",
+      "to": "MT-038",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-047",
+      "to": "MT-038",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-048",
+      "to": "MT-038",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-050",
+      "to": "MT-038",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-051",
+      "to": "MT-038",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-001",
+      "to": "MT-044",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-002",
+      "to": "MT-044",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-003",
+      "to": "MT-044",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-004",
+      "to": "MT-044",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-030",
+      "to": "MT-044",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-037",
+      "to": "MT-044",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-041",
+      "to": "MT-044",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-043",
+      "to": "MT-044",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-047",
+      "to": "MT-044",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-048",
+      "to": "MT-044",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-050",
+      "to": "MT-044",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-051",
+      "to": "MT-044",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-001",
+      "to": "MT-049",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-002",
+      "to": "MT-049",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-003",
+      "to": "MT-049",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-004",
+      "to": "MT-049",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-030",
+      "to": "MT-049",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-037",
+      "to": "MT-049",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-041",
+      "to": "MT-049",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-043",
+      "to": "MT-049",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-047",
+      "to": "MT-049",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-048",
+      "to": "MT-049",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-050",
+      "to": "MT-049",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-051",
+      "to": "MT-049",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-001",
+      "to": "MT-053",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-002",
+      "to": "MT-053",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-003",
+      "to": "MT-053",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-004",
+      "to": "MT-053",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-030",
+      "to": "MT-053",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-037",
+      "to": "MT-053",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-041",
+      "to": "MT-053",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-043",
+      "to": "MT-053",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-047",
+      "to": "MT-053",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-048",
+      "to": "MT-053",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-050",
+      "to": "MT-053",
+      "type": "safety_gate"
+    },
+    {
+      "from": "MT-051",
+      "to": "MT-053",
+      "type": "safety_gate"
+    }
+  ],
+  "cycleCount": 0,
+  "cycleNodes": [],
+  "criticalPath": [
+    "A-003",
+    "A-005",
+    "A-007",
+    "C-001",
+    "B-003",
+    "C-004"
+  ],
+  "note": "Full task graph normalized over all tasks. Dependencies include explicit task deps and safety-gate edges from P0 to release-gate tasks."
+}
