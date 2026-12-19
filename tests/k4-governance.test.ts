@@ -4,6 +4,7 @@ import { rmSync, writeFileSync } from 'node:fs';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { buildServer } from '../src/index.js';
 import { prisma, withWorkspaceTransaction } from '../lib/db.js';
+import { hashPassword } from '../lib/auth.js';
 import { assertAutonomousAction, governanceStatus } from '../src/k4-governance.js';
 
 const workspaceIds: string[] = [];
@@ -180,6 +181,38 @@ describe('K.4 consolidated governance gate', () => {
       vi.unstubAllEnvs();
       vi.stubEnv('UGC_STOP_FILE', `/tmp/opencode/k4-no-stop-${process.pid}`);
       vi.stubEnv('PHASE_K_RECOVERY_STOP_FILE', `/tmp/opencode/k4-no-stop-${process.pid}`);
+    }
+  });
+
+  it('requires an operator role for cross-business autonomous action checks', async () => {
+    const { workspaceId, headers } = await workspace();
+    const memberEmail = `k4-member-${randomUUID()}@x.invalid`;
+    const member = await prisma.user.create({
+      data: { email: memberEmail, passwordHash: await hashPassword('password1234') },
+    });
+    try {
+      await prisma.membership.create({ data: { userId: member.id, workspaceId, role: 'MEMBER' } });
+      const login = await app.inject({
+        method: 'POST', url: '/api/auth/login', payload: { email: memberEmail, password: 'password1234' },
+      });
+      expect(login.statusCode).toBe(200);
+      const denied = await app.inject({
+        method: 'POST', url: '/api/k4/governance/check',
+        headers: { cookie: String(login.headers['set-cookie']), 'x-workspace-id': workspaceId },
+        payload: { actionType: 'member-cross-business-action' },
+      });
+      expect(denied.statusCode).toBe(403);
+      expect(denied.json().error).toBe('INSUFFICIENT_ROLE');
+      // The owner can request the check, but the server still requires a bound approval.
+      const ownerCheck = await app.inject({
+        method: 'POST', url: '/api/k4/governance/check', headers,
+        payload: { actionType: 'member-cross-business-action' },
+      });
+      expect(ownerCheck.statusCode).toBe(403);
+      expect(ownerCheck.json().decision.reason).toBe('APPROVAL_REQUIRED');
+    } finally {
+      await prisma.membership.deleteMany({ where: { userId: member.id, workspaceId } });
+      await prisma.user.deleteMany({ where: { id: member.id } });
     }
   });
 });
