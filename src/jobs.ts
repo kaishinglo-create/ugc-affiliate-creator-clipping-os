@@ -144,6 +144,7 @@ function transitionAllowed(from: string, to: string): boolean {
 }
 
 export async function createJob(input: CreateJobInput, transaction?: any): Promise<any> {
+  if (String(input.type) === 'CLIPFORGE_RENDER') throw new Error('CLIPFORGE_DISPATCH_DISABLED');
   const create = async (tx: any) => {
     if (input.idempotencyKey) {
       const existing = await tx.job.findUnique({
@@ -162,8 +163,41 @@ export async function createJob(input: CreateJobInput, transaction?: any): Promi
         ? new Date(now.getTime() + Math.max(1, Number(input.timeoutMs)))
         : null;
 
+    // Workspace isolation: never allow cross-workspace references.
+    if (input.parentJobId) {
+      const parent = await tx.job.findFirst({ where: { id: input.parentJobId, workspaceId: input.workspaceId }, select: { id: true } });
+      if (!parent) throw new Error('JOB_PARENT_NOT_FOUND');
+    }
+    if (input.workflowRunId) {
+      const run = await tx.workflowRun.findFirst({ where: { id: input.workflowRunId, workspaceId: input.workspaceId }, select: { id: true } });
+      if (!run) throw new Error('WORKFLOW_RUN_NOT_FOUND');
+    }
+    if (input.agentTaskId) {
+      const task = await tx.agentTask.findFirst({ where: { id: input.agentTaskId, workspaceId: input.workspaceId }, select: { id: true } });
+      if (!task) throw new Error('AGENT_TASK_NOT_FOUND');
+    }
+
+    // Idempotency race: two concurrent tx may both miss the pre-check and
+    // collide on the unique (workspaceId,idempotencyKey). A plain catch is not
+    // enough in PostgreSQL because the constraint error aborts the transaction.
+    // Use a savepoint so we can recover by reading the existing row without
+    // poisoning the caller's outer transaction. No blind write retry.
+    const savepoint = input.idempotencyKey ? `job_idem_${randomUUID().replace(/-/g, '')}` : null;
+    let savepointCreated = false;
+    if (savepoint) {
+      try {
+        await tx.$executeRawUnsafe(`SAVEPOINT ${savepoint}`);
+        savepointCreated = true;
+      } catch (savepointErr) {
+        // Without a savepoint we cannot recover from a P2002 without risking an
+        // aborted-transaction follow-up query. Fail controlled before create.
+        const err = new Error('JOB_IDEMPOTENCY_SAVEPOINT_UNAVAILABLE');
+        (err as any).cause = savepointErr;
+        throw err;
+      }
+    }
     try {
-      return await tx.job.create({
+      const created = await tx.job.create({
         data: {
           workspaceId: input.workspaceId,
           type: input.type,
@@ -180,15 +214,35 @@ export async function createJob(input: CreateJobInput, transaction?: any): Promi
           timeoutAt,
         },
       });
+      if (savepointCreated && savepoint) {
+        await tx.$executeRawUnsafe(`RELEASE SAVEPOINT ${savepoint}`);
+      }
+      return created;
     } catch (e: any) {
-      if (!transaction && input.idempotencyKey && (e?.code === 'P2002' || String(e?.message ?? '').includes('Unique constraint'))) {
-        const existing = await withWorkspaceTransaction(input.workspaceId, (tx2) =>
-          tx2.job.findUnique({
-            where: {
-              workspaceId_idempotencyKey: { workspaceId: input.workspaceId, idempotencyKey: input.idempotencyKey },
-            },
-          })
-        );
+      if (savepointCreated && savepoint) {
+        try {
+          await tx.$executeRawUnsafe(`ROLLBACK TO SAVEPOINT ${savepoint}`);
+          await tx.$executeRawUnsafe(`RELEASE SAVEPOINT ${savepoint}`);
+        } catch (savepointErr) {
+          // Do not run recovery queries on a possibly aborted transaction.
+          const err = new Error('JOB_IDEMPOTENCY_SAVEPOINT_RECOVERY_FAILED');
+          (err as any).cause = savepointErr;
+          (err as any).originalError = e;
+          throw err;
+        }
+      }
+      const isP2002 = e?.code === 'P2002' || String(e?.message ?? '').includes('Unique constraint');
+      const target = e?.meta?.target;
+      const targetFields = Array.isArray(target) ? target.map(String) : (typeof target === 'string' ? [target] : []);
+      const isIdempotencyConstraint = targetFields.length === 0
+        ? String(e?.message ?? '').includes('workspaceId_idempotencyKey')
+        : targetFields.includes('workspaceId') && targetFields.includes('idempotencyKey');
+      if (input.idempotencyKey && isP2002 && isIdempotencyConstraint && savepointCreated) {
+        const existing = await tx.job.findUnique({
+          where: {
+            workspaceId_idempotencyKey: { workspaceId: input.workspaceId, idempotencyKey: input.idempotencyKey },
+          },
+        });
         if (existing) return existing;
       }
       throw e;
@@ -281,6 +335,7 @@ export async function claimDueJobs(workspaceId: string, workerId: string, opts: 
         FROM "Job" AS k
         WHERE k."workspaceId" = ${workspaceId}
           AND (${typeFilter} = '' OR k."type"::text = ANY (string_to_array(${typeFilter}, ',')))
+          AND k."type"::text <> 'CLIPFORGE_RENDER'
           AND k."status"::text IN ('QUEUED', 'RETRY_WAIT')
           AND k."runAt" <= ${now}
           AND (k."leaseExpiresAt" IS NULL OR k."leaseExpiresAt" < ${now})
@@ -392,7 +447,11 @@ export async function completeJob(jobId: string, opts: JobActionOptions, transac
   if (job.status === 'WAITING_FOR_APPROVAL') return job;
   if (job.status !== 'RUNNING') return job;
 
-  if (opts.leaseId && !leaseMatches(job, opts.leaseId, opts.workerId)) return job;
+  if (job.leaseId) {
+    if (!opts.leaseId || !leaseMatches(job, opts.leaseId, opts.workerId)) return job;
+  } else if (opts.leaseId && !leaseMatches(job, opts.leaseId, opts.workerId)) {
+    return job;
+  }
 
   if (!transitionAllowed(job.status, 'SUCCEEDED')) return job;
 
@@ -438,7 +497,11 @@ export async function failJob(jobId: string, input: FailJobInput | string = {}, 
 
   const leaseId = mergedOpts.leaseId ?? normalizedInput.leaseId ?? normalizedInput.claimId ?? null;
   const workerId = mergedOpts.workerId ?? normalizedInput.workerId ?? normalizedInput.leaseOwner ?? null;
-  if (leaseId && !leaseMatches(job, leaseId, workerId)) return job;
+  if (job.leaseId) {
+    if (!leaseId || !leaseMatches(job, leaseId, workerId)) return job;
+  } else if (leaseId && !leaseMatches(job, leaseId, workerId)) {
+    return job;
+  }
 
   const attempts = job.attempts;
   const maxAttempts = normalizedInput.maxAttempts ?? (mergedOpts as any).maxAttempts ?? job.maxAttempts;

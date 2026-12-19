@@ -250,3 +250,75 @@ footer{background:#0A0A10}
 .agnes-track-label { padding:10px 12px; color:#A5A6B8; font-size:12px; background:#101121; }
 .agnes-track-content { padding:10px 12px; background:linear-gradient(90deg,#0D111D,#121528); overflow:auto; white-space:nowrap; }
 .nav { text-decoration:none; }
+/* P0.2: compact command center, explicit empty states, accessible legacy disclosure. */
+.owner-command .heading{align-items:center}
+.owner-command .heading h1{text-shadow:none;color:var(--text);font-size:26px}
+.owner-command .panel,.owner-command .stat{box-shadow:0 6px 22px #0003}
+.owner-chart-empty{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:12px;min-height:174px;margin:12px 0;padding:16px;text-align:center;border:1px solid var(--line);border-radius:10px;background:repeating-linear-gradient(0deg,transparent 0 34px,#282b4055 34px 35px),#101321;color:var(--muted)}
+.owner-chart-empty strong{color:var(--text);font-size:15px}
+.owner-chart-empty small{font-size:11px}
+.owner-team-empty{display:flex;align-items:center;gap:16px;margin:12px 0}
+.owner-ring{display:block;width:76px;height:76px;flex-shrink:0;border:10px solid var(--line);border-radius:50%}
+.owner-quick>div{display:flex;flex-wrap:wrap;gap:8px}
+.owner-legacy{border:1px solid var(--line);border-radius:12px;padding:12px;margin:14px 0;background:var(--panel)}
+.owner-legacy summary{cursor:pointer;color:var(--purple);font-size:13px;font-weight:600}
+.owner-legacy .neon-hero{margin:12px 0;border-radius:10px}
+@media(max-width:768px){.owner-command .heading h1{font-size:22px}.owner-chart-empty{min-height:150px}.owner-quick .btn{flex:1 1 42%;min-width:0;white-space:normal}.owner-legacy{padding:10px}}
+
+/* P0.2 assistant: navigation only, no additional execution path. */
+@media(min-width:1101px){.owner-assistant{width:300px;max-width:23vw}}
+.owner-assistant-head{display:flex;align-items:center;gap:12px;padding-bottom:16px;border-bottom:1px solid var(--line)}
+.owner-assistant-head h2{font-size:17px;margin:0;color:var(--text)}
+.owner-assistant-head small,.owner-assistant-note{color:var(--muted);font-size:12px}
+.owner-assistant-avatar{display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:#302252;border:1px solid #6d4db4;color:var(--purple);font-size:24px;flex-shrink:0}
+.owner-assistant-intro{margin:18px 0;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.owner-assistant-intro p{color:var(--muted);font-size:13px;line-height:1.5;margin:8px 0 0}
+.owner-assistant h3{font-size:13px;margin:18px 0 8px;color:var(--purple)}
+.owner-assistant-note{border-top:1px solid var(--line);padding-top:14px;line-height:1.5}
+.owner-decision-count{display:flex;flex-direction:column;gap:6px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.owner-decision-count strong{font-size:20px;overflow-wrap:anywhere}
+.owner-decision-count span{color:var(--muted);font-size:12px}
+.owner-kpis .stat-label{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.owner-kpis .symbol{flex-shrink:0}
+
+/* Owner reference 2026-12-09: compact desktop rhythm, responsive without clipping. */
+@media(min-width:1101px){
+  .sidebar{width:clamp(210px,14.1vw,248px);padding:18px 12px}
+  .topbar{height:55px;padding:0 18px}
+  .owner-system{padding:7px 18px;gap:10px}
+  .page{padding:12px 14px}
+  .owner-command{gap:10px}
+  .owner-command .owner-kpis{gap:10px}
+  .owner-command .owner-kpis .stat{min-height:96px;padding:10px 12px}
+  .owner-command-row,.owner-command-row:last-child{gap:10px}
+  .owner-command .panel{padding:12px}
+  .owner-command .panel h2{font-size:14px;margin-bottom:9px}
+  .owner-chart-empty{min-height:112px;margin:8px 0;gap:6px;padding:10px}
+  .owner-assistant{width:clamp(250px,18vw,300px);max-width:none;padding:12px}
+  .owner-assistant-intro{margin:10px 0;padding:12px}
+  .owner-assistant .btn{margin:6px 0}
+  .owner-command .owner-quick>div>.btn{flex:1 1 120px}
+}
+@media(min-width:1500px){
+  .owner-command .owner-business{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+  .owner-command .owner-business>*{padding:9px;min-height:92px;font-size:11px}
+}
+.owner-command .owner-business>*{overflow-wrap:anywhere}
+.owner-command .owner-chart-empty small{line-height:1.4}
+.owner-assistant-head>div{min-width:0}
+.owner-assistant-head h2{overflow-wrap:anywhere}
+.owner-command .owner-quick .btn{min-height:36px}
+@media(max-width:768px){
+  .owner-system{font-size:11px}
+  .owner-command .owner-kpis .stat{min-height:100px;padding:10px}
+  .owner-command .owner-business>*{min-width:0}
+  .owner-mobile button{font-size:11px;overflow-wrap:anywhere}
+}
+
+/* Three independent operational panels; keep mobile reading order. */
+.owner-command .owner-team-row{grid-template-columns:repeat(3,minmax(0,1fr))}
+.owner-team-row .panel{display:flex;flex-direction:column;align-items:flex-start}
+.owner-team-row .panel .btn{margin-top:auto}
+.owner-assistant-head .owner-assistant-close{margin-left:auto;flex-shrink:0}
+@media(max-width:1100px){.owner-command .owner-team-row{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:768px){.owner-command .owner-team-row{grid-template-columns:minmax(0,1fr)}}

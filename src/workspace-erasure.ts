@@ -124,6 +124,7 @@ export async function eraseWorkspace(input: WorkspaceErasureInput): Promise<Work
       media: { rootRemoved, filesRemoved, filesOutsideRoot, mediaError },
       legalComplianceClaimed: false,
     },
+    system: true,
   });
   if (!rootRemoved) {
     throw Object.assign(new Error('MEDIA_ERASURE_FAILED'), { statusCode: 500, receiptId: receipt?.id ?? null });
