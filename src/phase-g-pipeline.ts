@@ -69,16 +69,22 @@ export interface PipelineArtifacts {
 }
 
 /** Execute the full production chain against real authorized media. */
+function assertStop(stage: string): void {
+  if (stopGateActive()) throw Object.assign(new Error('STOP_ACTIVE'), { statusCode: 409, code: 'STOP_ACTIVE', stage });
+}
+
 export async function runPhaseGPipeline(
   workspaceId: string,
   payload: PipelinePayload,
   signal?: AbortSignal,
 ): Promise<PipelineArtifacts> {
   if (signal?.aborted) throw Object.assign(new Error('CANCELLED'), { statusCode: 409 });
+  assertStop('phase_g.before_probe');
   const input = workspaceMediaPath(workspaceId, payload.sourceName);
   const root = workspaceMediaRoot(workspaceId);
   const metadata = await probeMedia(input);
   if (signal?.aborted) throw Object.assign(new Error('CANCELLED'), { statusCode: 409 });
+  assertStop('phase_g.before_analysis');
 
   const analysis = await autoRankClips({
     workspaceId,
@@ -90,6 +96,7 @@ export async function runPhaseGPipeline(
   const best = analysis.candidates[0];
   if (!best) throw Object.assign(new Error('NO_RANKED_CLIP'), { statusCode: 422 });
   const dimensions = profileDimensions(payload.profile)!;
+  assertStop('phase_g.before_export');
   const clipName = `${payload.outputPrefix}-${payload.profile.replace(':', 'x')}.mp4`;
   const exported = await exportVideo({
     input,
@@ -105,6 +112,7 @@ export async function runPhaseGPipeline(
   });
   if (!exported.ok) throw Object.assign(new Error(exported.error.code), { statusCode: 502 });
 
+  assertStop('phase_g.before_thumbnail');
   const thumbnailName = `${payload.outputPrefix}-thumb-${payload.profile.replace(':', 'x')}.png`;
   await generateThumbnail({
     workspaceId,
@@ -116,8 +124,10 @@ export async function runPhaseGPipeline(
   const copy = suggestCopy({ title: best.text || payload.topic, topic: payload.topic });
   // The generated clip inherits rights from the verified source, never from
   // the caller's rightsStatus field.
+  assertStop('phase_g.before_register');
   const { registerDerivedMedia } = await import('./media-ingest.js');
   await registerDerivedMedia(workspaceId, clipName, payload.sourceName);
+  assertStop('phase_g.before_quality');
   const quality = await requestClipRelease({
     workspaceId,
     clipName,

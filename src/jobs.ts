@@ -21,7 +21,7 @@ export type JobStatusValue =
   | 'DEAD_LETTER'
   | 'WAITING_FOR_APPROVAL';
 
-export type JobTypeValue = 'WORKFLOW_RUN' | 'AGENT_TASK' | 'CONTENT_DISCOVERY' | 'PHASE_G_PIPELINE';
+export type JobTypeValue = 'WORKFLOW_RUN' | 'AGENT_TASK' | 'CONTENT_DISCOVERY' | 'PHASE_G_PIPELINE' | 'REMOTION_RENDER';
 
 export interface CreateJobInput {
   workspaceId: string;
