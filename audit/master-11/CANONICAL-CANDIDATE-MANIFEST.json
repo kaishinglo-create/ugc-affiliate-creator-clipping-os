@@ -1,0 +1,17 @@
+{
+  "status": "PREPARED_NOT_CREATED",
+  "generatedAt": "2026-12-19T02:35:00Z",
+  "sourceWorktree": "/home/kaishinglo/ugc-worktrees/orchestrator-v32-20261216T2105Z",
+  "sourceBranch": "integration/orchestrator-v32-20261216T2105Z",
+  "sourceHead": "905235e",
+  "targetBranch": "integration/ugc-canonical",
+  "targetVerified": false,
+  "candidateWorktreeCreated": false,
+  "notes": [
+    "No commit/push/merge/cherry-pick performed.",
+    "No foreign worktrees modified.",
+    "Dirty worktree contains mixed changes; only explicitly accepted changes may be transferred.",
+    "Smart Setup and HyperFrames remain separate integration dependencies."
+  ],
+  "excluded": ["node_modules/**", "dist/**", ".env*", "generated media", "SHK-MAAS/**", "CarryOS/**", "Quantum Currency/**"]
+}

@@ -1,0 +1,33 @@
+
+Running 1 test using 1 worker
+
+  ✘  1 [chromium] › tests/e2e/ugc-smoke.spec.ts:20:1 › UGC smoke: health, auth, dashboard navigation, logout (24.0s)
+
+
+  1) [chromium] › tests/e2e/ugc-smoke.spec.ts:20:1 › UGC smoke: health, auth, dashboard navigation, logout 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: locator('.owner-kpis')
+    Expected: visible
+    Timeout: 20000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" locator('.owner-kpis') with timeout 20000ms
+      - waiting for locator('.owner-kpis')
+
+
+      44 |   // Wait for the actual authenticated command center, not static markup or
+      45 |   // the pre-auth "Not signed in" placeholder set during boot.
+    > 46 |   await expect(page.locator('.owner-kpis')).toBeVisible({ timeout: 20_000 });
+         |                                             ^
+      47 |   await expect(page.locator('#crumb')).toHaveText('Kommandozentrale');
+      48 |   await expect(page.locator('#live-badge')).toContainText('WORKSPACE DATA', { timeout: 15_000 });
+      49 |   await expect(page.locator('#profile-name')).not.toHaveText(/Nicht angemeldet|Not signed in/);
+        at /home/kaishinglo/ugc-worktrees/orchestrator-v32-20261216T2105Z/tests/e2e/ugc-smoke.spec.ts:46:45
+
+    Error Context: test-results/ugc-smoke-UGC-smoke-health-auth-dashboard-navigation-logout-chromium/error-context.md
+
+  1 failed
+    [chromium] › tests/e2e/ugc-smoke.spec.ts:20:1 › UGC smoke: health, auth, dashboard navigation, logout 

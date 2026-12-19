@@ -14,7 +14,9 @@ const state = {
     apiIntegrations: [], apiIntegrationHealth: null, apiIntegrationDetail: null,
     publishingOverview: null, affiliateRevenue: null, affiliateLinks: [], analyticsSources: null,
     incidents: [], recoveries: [], improvements: [], sandboxes: [],
-    knowledge: null
+    knowledge: null,
+    kdpOverview: null,
+    kdpProjects: []
   },
   loading: false,
   error: null,
@@ -440,8 +442,16 @@ async function loadView(view) {
       case "business":
         await loadCrossBusinessTruth();
         break;
+      case "kdp": {
+        const [ov, pr] = await Promise.all([
+          api('/api/kdp/overview').catch(()=>null),
+          api('/api/kdp/projects').catch(()=>({projects:[]}))
+        ]);
+        state.data.kdpOverview = ov;
+        state.data.kdpProjects = Array.isArray(pr?.projects) ? pr.projects : [];
+        break;
+      }
       case "strategy":
-      case "kdp":
       case "help":
         break;
       case "knowledge":
@@ -1619,13 +1629,55 @@ function business() {
       card("UGC Affiliate","Produkte, Creators, Kampagnen, Affiliate-Links",revText, Number.isSafeInteger(rev)?"IST (erfasste Provisionen)":"UNBEKANNT","radar","green",false) +
       card("Creator Revenue","YouTube/Creator-Workflows und Publishing", "—","UNBEKANNT (keine Kanaldaten verknüpft)","youtube","green",false) +
       card("Clipping","Clipping-Workflows, Media-Jobs, Exporte","—","UNBEKANNT (keine Renditedaten)","clipping","green",false) +
-      card("Amazon KDP","KDP-Pipeline ist geplant und nicht verbunden.","—","GEPLANT · nicht verbunden · keine Daten","kdp","gray",true) +
+      card("Amazon KDP","KDP-Foundation lokal (Projekte/Compliance/Freigaben). Keine Amazon-Anbindung.","—","FOUNDATION · lokal · keine Live-Daten","kdp","green",false) +
     '</div>' + crossBusinessTruthPanel() + loadingBlock();
 }
 function kdp() {
-  return heading("Amazon KDP","Geplanter Geschäftsbereich. Keine Fake-Daten, keine Verbindung vor Implementierung.") +
-    '<section class="panel"><span class="tag gray">GEPLANT</span><h2 class="mt-10">Noch nicht verbunden</h2><p class="sub">Amazon KDP ist in der Roadmap als geplanter Bereich markiert. Es werden keine Umsätze, Listings oder Veröffentlichungen angezeigt, solange keine verifizierte Integration existiert.</p></section>' +
-    '<div class="stats">'+stat("Status","GEPLANT","Nicht implementiert","▤")+stat("Umsatz","—","UNBEKANNT","€")+stat("Listings","—","UNBEKANNT","▤")+stat("Verbindung","—","Nicht verbunden","⚡")+'</div>' + loadingBlock();
+  const ov = state.data.kdpOverview || {};
+  const projects = Array.isArray(state.data.kdpProjects) ? state.data.kdpProjects : [];
+  const caps = ov.capabilities || {};
+  const truth = ov.truth || {};
+  const stop = ov.stopActive;
+  const capTag = (v) => {
+    const s = String(v||'');
+    if (s.startsWith('IMPLEMENTED')) return '<span class="tag green">IMPLEMENTIERT</span>';
+    if (s.startsWith('BLOCKED') || s.startsWith('NOT_IMPLEMENTED')) return '<span class="tag amber">NOT_IMPLEMENTED/BLOCKED</span>';
+    return '<span class="tag gray">'+esc(s||'UNBEKANNT')+'</span>';
+  };
+  const rows = projects.length ? projects.map(p => '<tr><td>'+esc(p.title||'')+'</td><td>'+esc(p.productType||'')+'</td><td>'+esc(p.status||'')+'</td><td>'+esc((p.language||'de').toUpperCase())+'</td><td>'+esc(String((p.chapters||[]).length))+'</td><td>'+esc(p.updatedAt?new Date(p.updatedAt).toLocaleString('de-DE'):'—')+'</td></tr>').join('') : '<tr><td colspan="6" class="sub">Keine KDP-Projekte vorhanden. Leerer Zustand = keine erfassten Projekte.</td></tr>';
+  const capRows = Object.entries(caps).map(([k,v]) => '<tr><td>'+esc(k)+'</td><td>'+capTag(v)+'</td></tr>').join('') || '<tr><td colspan="2" class="sub">Keine Capability-Daten geladen.</td></tr>';
+  return heading("Amazon KDP","KDP-Department Foundation (lokal, kein Amazon-Live). Nur echte Workspace-Daten.", button("Aktualisieren","refresh",true)) +
+    '<div class="notice">LOCAL_ONLY · FREE_ONLY · STOP_ACTIVE. Keine Amazon-Verbindung, keine Veröffentlichung, keine Fake-Umsätze.</div>' +
+    '<div class="stats">'+
+      stat("Projekte", ov.counts?.projects ?? projects.length ?? "—", "IST", "◫")+
+      stat("Royalties (manuell)", ov.counts?.royalties ?? "—", "IST nur manuell/Fixture", "€")+
+      stat("STOP", stop === true ? "AKTIV" : stop === false ? "INAKTIV" : "UNBEKANNT", "Systemstatus", "⛔")+
+      stat("Amazon-Verbindung", truth.externalConnection || "NICHT_VERBUNDEN", "kein Live-API", "⚡")+
+    '</div>' +
+    '<section class="panel"><h2>Neues Buchprojekt</h2><p class="sub">Legt ein lokales KDP-Projekt im aktuellen Workspace an (keine externe Wirkung).</p>' +
+    '<div class="form-grid">' +
+      '<label>Title<input id="kdp-title" placeholder="Buchtitel" /></label>' +
+      '<label>Produkttyp<select id="kdp-type"><option value="EBOOK">E-Book</option><option value="PAPERBACK">Taschenbuch</option><option value="HARDCOVER">Gebunden</option><option value="COLORING_BOOK">Malbuch</option><option value="PUZZLE_BOOK">Rätselbuch</option><option value="WORKBOOK">Arbeitsbuch</option><option value="NONFICTION">Sachbuch</option><option value="JOURNAL">Journal</option></select></label>' +
+      '<label>Sprache<input id="kdp-lang" value="de" /></label>' +
+      '<label>Nische<input id="kdp-niche" placeholder="z. B. Achtsamkeit" /></label>' +
+    '</div><div class="actions-row mt-10"><button class="btn primary" id="kdp-create">Projekt anlegen</button></div></section>' +
+    '<section class="panel"><h2>Projektübersicht</h2><div class="table-wrap"><table class="table"><thead><tr><th>Titel</th><th>Typ</th><th>Status</th><th>Sprache</th><th>Kapitel</th><th>Aktualisiert</th></tr></thead><tbody>'+rows+'</tbody></table></div></section>' +
+    '<section class="panel"><h2>KDP-Fähigkeiten (ehrlicher Status)</h2><div class="table-wrap"><table class="table"><thead><tr><th>Bereich</th><th>Status</th></tr></thead><tbody>'+capRows+'</tbody></table></div></section>' +
+    '<section class="panel"><h2>Bereiche (Foundation)</h2>' +
+    '<div class="stats">'+
+      stat("Research / Keywords","NOT_IMPLEMENTED","Modell/Workflow vorbereitet, UI/API-Basis folgt","🔎")+
+      stat("Manuskript / Kapitel","FOUNDATION","Kapitel-API vorhanden, Editor noch minimal","✎")+
+      stat("Cover / Illustrationen","NOT_IMPLEMENTED","Asset-Referenzen/Review geplant","▣")+
+      stat("Layout / PDF / EPUB","BLOCKED","Kein lokaler Export-Runtime-Nachweis","📄")+
+    '</div>' +
+    '<div class="stats">'+
+      stat("Metadaten","FOUNDATION","Felder vorhanden, Validierung ausbaubar","⌘")+
+      stat("Compliance","FOUNDATION","Checkliste/Records lokal erfassbar","✓")+
+      stat("Owner Review","FOUNDATION","Approval-Record vorhanden","👤")+
+      stat("Tantiemen/Analytics","FOUNDATION","Nur manueller Import, keine Live-Daten","€")+
+    '</div></section>' +
+    '<section class="panel"><h2>Sicherheit / Governance</h2><p class="sub">Workspace-Isolation, Auth, STOP-Gate für Export-Vorbereitung, Owner-Approval und Auditierbarkeit über bestehende Plattform. Keine automatische Veröffentlichung. Keine externen KDP-API-Aufrufe.</p></section>' +
+    loadingBlock();
 }
 function jobs() {
   const q = state.data.engine?.queue?.counts || state.data.ops?.queue?.counts || {};
@@ -2046,6 +2098,18 @@ async function wireEvents() {
           if (workspace !== state.workspaceId) return;
           if (state.data.ownerSnapshot?.workspaceId !== workspace || state.data.ownerSnapshot?.stop?.active !== activate) throw new Error("STOP_STATE_UNAVAILABLE");
           toast(activate ? "STOP aktiviert" : "STOP deaktiviert");
+        } finally { a.disabled = false; }
+        return;
+      }
+      if (name === "kdp-create") {
+        const title = String($("#kdp-title")?.value || "").trim();
+        if (!title) { toast("Titel fehlt"); return; }
+        const body = { title, productType: $("#kdp-type")?.value || "EBOOK", language: $("#kdp-lang")?.value || "de", niche: $("#kdp-niche")?.value || "" };
+        a.disabled = true;
+        try {
+          await api('/api/kdp/projects', {method:'POST', body: JSON.stringify(body)});
+          toast("KDP-Projekt angelegt");
+          await loadView('kdp');
         } finally { a.disabled = false; }
         return;
       }

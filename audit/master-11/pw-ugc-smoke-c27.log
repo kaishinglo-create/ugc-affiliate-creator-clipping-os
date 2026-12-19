@@ -1,0 +1,35 @@
+
+Running 1 test using 1 worker
+
+  ✘  1 [chromium] › tests/e2e/ugc-smoke.spec.ts:20:1 › UGC smoke: health, auth, dashboard navigation, logout (35.7s)
+
+
+  1) [chromium] › tests/e2e/ugc-smoke.spec.ts:20:1 › UGC smoke: health, auth, dashboard navigation, logout 
+
+    Error: expect(locator).not.toHaveText(expected) failed
+
+    Locator: locator('#profile-name')
+    Expected pattern: not /Nicht angemeldet|Not signed in/
+    Received string: "Not signed in"
+    Timeout: 10000ms
+
+    Call log:
+      - Expect "not toHaveText" locator('#profile-name') with timeout 10000ms
+      - waiting for locator('#profile-name')
+        16 × locator resolved to <b id="profile-name">Not signed in</b>
+           - unexpected value "Not signed in"
+
+
+      43 |   await expect(page.locator('#login')).toBeHidden({ timeout: 20_000 });
+      44 |   await expect(page.locator('#live-badge')).toContainText('WORKSPACE DATA', { timeout: 15_000 });
+    > 45 |   await expect(page.locator('#profile-name')).not.toHaveText(/Nicht angemeldet|Not signed in/);
+         |                                                   ^
+      46 |   await expect(page.locator('#owner-stop')).toContainText(/STOP:/);
+      47 |   // New workspace: Setup Center is the initial onboarding surface.
+      48 |   await expect(page.locator('#page')).toContainText(/UGC Setup Center|Setup Center|Einrichtungs-Checkliste/);
+        at /home/kaishinglo/ugc-worktrees/orchestrator-v32-20261216T2105Z/tests/e2e/ugc-smoke.spec.ts:45:51
+
+    Error Context: test-results/ugc-smoke-UGC-smoke-health-auth-dashboard-navigation-logout-chromium/error-context.md
+
+  1 failed
+    [chromium] › tests/e2e/ugc-smoke.spec.ts:20:1 › UGC smoke: health, auth, dashboard navigation, logout 

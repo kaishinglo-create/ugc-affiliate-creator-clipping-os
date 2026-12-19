@@ -1,0 +1,33 @@
+# Agnes integration (foundation). Requires local Agnes image/build context and approved provider config.
+# UGC OS core services are not redefined here to avoid conflicts with existing deployment.
+services:
+  agnes:
+    build:
+      context: ../agnes-video-generator
+      dockerfile: Dockerfile
+    container_name: ugc-agnes
+    ports:
+      - "127.0.0.1:8765:8765"
+    environment:
+      - AGNES_HOST=0.0.0.0
+      - AGNES_PORT=8765
+    volumes:
+      - agnes_data:/app/data
+      - agnes_outputs:/app/outputs
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8765/api/config"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+    restart: unless-stopped
+    networks:
+      - ugc_internal
+
+volumes:
+  agnes_data:
+  agnes_outputs:
+
+networks:
+  ugc_internal:
+    name: ugc_internal
+    external: false

@@ -1,3 +1,9 @@
+## 2026-12-19 — KDP PR #178: CI auth contract follow-up (DRAFT / CI_PENDING)
+
+CI run 50468014986 at a8d66816 completed with 1014/1015 tests and 227/228 files passing; MT-047 failed because the static D01 matrix did not resolve the KDP readAuth/writeAuth helpers. The routes now call the existing workspace-auth dependency directly, followed by the same role check, so the existing scanner and unchanged test can recognize them. Added negative route-contract tests for unauthenticated access and viewer mutations. Also added the missing STOP check after the last temporary export write, immediately before finalization, and a regression test that activates STOP during that write (not just between exports). Final multi-file renames remain sequential, not transactional.
+
+Isolated Node 24 verification: D01 matrix exit 0; unchanged MT-047 assertion PASS; 11/11 unauthenticated route handlers and 7/7 viewer mutation handlers returned 401/403 before DB access; baseline finalize defect reproduced, repaired export blocked and removed temporary files. This is native isolated verification, not a local Vitest/full CI result. Full CI remains pending for the follow-up commit. No production authorization, main merge, live migration, external provider, publishing, or deployment.
+
 ## Media quota lock verification — CI pending
 
 PR #138 merged with passing CI. Added independent PostgreSQL transactions to verify contention on the singleton quota row and rollback cleanup. This is a lock-level test, not yet an end-to-end concurrent reservation RPC test under a distinct runtime role. No live migration, provider reconciliation or deployment.
@@ -1609,3 +1615,9 @@ Internal single-shot adapter, tests and skill added on feature branch. Not wired
 
 - Added ten local planning/QA skills and an `hf.v1` machine-readable manifest, reusing HF-04 composition, timeline, layer, animation, audio, caption, and quality-report contract names. Each skill declares inputs, outputs, free-only limits, rights/safety boundaries, and a no-network/API/execution boundary. No runtime, rendering, publishing, external API, DB, or production activity was performed.
 - Added `tests/hyperframes-skills.test.ts`. Python 3 structural manifest/document validation and `git diff --check` passed. Reused the existing dependencies through a temporary symlink, verified its target, and removed only that symlink. Focused Vitest passed (1 file, 3 tests); focused TypeScript check of the new test and HF-04 contract passed. Full project typecheck remains blocked by missing generated Prisma client imports and cascading implicit-any errors in existing files; no install, DB use, or client generation was performed. Changes committed locally after focused validation; no full-project typecheck or production acceptance is claimed.
+
+
+## 2026-12-19 — SYNC-014 reconciliation candidate
+
+- KDP verified commit 3fa33b2e7c84789086999e25961954858c70dd5e: CI 50469423392 passed (228 test files, 1018 tests), lint and isolated browser acceptance. The prepared KDP migration remains unapplied; no production authorization.
+- Main reconciliation and historical documentation preservation are in a distinct CI-pending draft candidate. See audit/master-sync/SYNC-014-PR-RECONCILIATION.md. STOP_ACTIVE / FREE_ONLY / NO_DEPLOY / NO_MAIN_MERGE.

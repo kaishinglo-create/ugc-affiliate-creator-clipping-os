@@ -1,9 +1,9 @@
 import React from 'react';
-import { AbsoluteFill, Img, interpolate, staticFile, useCurrentFrame } from 'remotion';
+import { AbsoluteFill, Audio, Img, interpolate, staticFile, useCurrentFrame } from 'remotion';
 import { TOKENS, FONT, useLayoutScale } from './shared';
 
 export type ShowcaseVariant = 'A' | 'B' | 'C';
-export type UgcOsProductShowcaseProps = { variant?: ShowcaseVariant; highlights?: string[] };
+export type UgcOsProductShowcaseProps = { variant?: ShowcaseVariant; highlights?: string[]; voiceFile?: string };
 
 const HOOKS: Record<ShowcaseVariant, string> = {
   A: 'Was wäre, wenn deine KI dein eigenes Medienteam wäre?',
@@ -21,7 +21,7 @@ const SCENES = [
   { from: 780, to: 900, text: 'UGC OS – deine Content-Zentrale.', image: 'assets/showcase/owner-cockpit.png', chip: 'JETZT TESTEN' },
 ];
 
-export const UgcOsProductShowcase: React.FC<UgcOsProductShowcaseProps> = ({ variant = 'A', highlights = [] }) => {
+export const UgcOsProductShowcase: React.FC<UgcOsProductShowcaseProps> = ({ variant = 'A', highlights = [], voiceFile = '' }) => {
   const frame = useCurrentFrame();
   const scale = useLayoutScale();
   const pad = Math.round(72 * scale);
@@ -32,6 +32,7 @@ export const UgcOsProductShowcase: React.FC<UgcOsProductShowcaseProps> = ({ vari
   const headline = scene.from === 0 ? HOOKS[variant] : scene.text;
   const bullets = (highlights.length ? highlights : [scene.chip]).slice(0, 3);
   return <AbsoluteFill style={{ backgroundColor: '#070514', color: TOKENS.text, fontFamily: FONT }}>
+    {voiceFile ? <Audio src={staticFile(voiceFile)} /> : null}
     <AbsoluteFill style={{ background: 'radial-gradient(circle at 20% 10%, rgba(145,100,250,0.22), transparent 55%)' }} />
     <AbsoluteFill style={{ padding: pad, justifyContent: 'space-between' }}>
       <div style={{ opacity: fade, transform: `translateY(${push * scale}px)` }}>

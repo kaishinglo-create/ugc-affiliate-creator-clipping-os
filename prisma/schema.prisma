@@ -1551,15 +1551,6 @@ model GenerationJob {
   @@index([workspaceId, externalId])
 }
 
-
-
-
-
-
-
-
-
-
 model RenderBudgetReservation {
   id                 String   @id @default(cuid())
   workspaceId        String
@@ -1577,3 +1568,4 @@ model RenderBudgetReservation {
   @@index([workspaceId, status, createdAt])
   @@index([workspaceId, status, settledAt])
 }
+

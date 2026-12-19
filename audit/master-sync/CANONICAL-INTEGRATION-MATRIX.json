@@ -1,0 +1,88 @@
+{
+  "generatedAt": "2026-12-19",
+  "branch": "integration/ugc-master-canonical-sync-011",
+  "worktree": "/home/kaishinglo/ugc-worktrees/ugc-master-canonical-sync-011",
+  "baseline": "integration/ugc-master-canonical-sync-001@4b2b39ab0799c652d65db042952a580b4c82a1e6",
+  "packages": [
+    {
+      "id": "P0",
+      "name": "Baseline worktree+STOP",
+      "status": "DONE",
+      "files": [
+        "docs/completion/controller/STOP",
+        "package.json"
+      ],
+      "risk": "low"
+    },
+    {
+      "id": "P1",
+      "name": "Shared package.json semantic merge",
+      "status": "DONE",
+      "files": [
+        "package.json"
+      ],
+      "risk": "low"
+    },
+    {
+      "id": "P2",
+      "name": "Shared prisma schema merge",
+      "status": "DEFERRED",
+      "files": [
+        "prisma/schema.prisma"
+      ],
+      "risk": "high",
+      "reason": "canonical kept; cockpit delta needs 3-way model review"
+    },
+    {
+      "id": "P3",
+      "name": "Unknown-resolved additive (skills/agent-harness/infra/config/dev/gitignore)",
+      "status": "DONE",
+      "filesCount": 53,
+      "risk": "low"
+    },
+    {
+      "id": "P4",
+      "name": "Owner cockpit UI/scripts/tests (frontend)",
+      "status": "DONE",
+      "filesCount": 23,
+      "risk": "medium",
+      "note": "frontend/public/tests only; canonical src/index.ts kept"
+    },
+    {
+      "id": "P5",
+      "name": "Cell F .opencode agents/commands/tests",
+      "status": "DONE",
+      "filesCount": 104,
+      "risk": "low-medium"
+    },
+    {
+      "id": "P6",
+      "name": "Cell A additive (new scripts/src modules)",
+      "status": "PARTIAL",
+      "filesCopied": 25,
+      "filesSkippedExisting": 28,
+      "risk": "medium-high",
+      "reason": "existing canonical backend files not overwritten"
+    },
+    {
+      "id": "P7",
+      "name": "my-video own source/config",
+      "status": "DONE",
+      "filesCount": 38,
+      "risk": "low"
+    },
+    {
+      "id": "P8",
+      "name": "Smart Setup/HyperFrames integration",
+      "status": "NOT_APPLIED",
+      "risk": "high",
+      "reason": "requires 3-way merge with canonical; backup branches available"
+    },
+    {
+      "id": "P9",
+      "name": "Docs/evidence dirs bulk publish",
+      "status": "NOT_APPLICABLE",
+      "reason": "local persistent backup verified; not published by design"
+    }
+  ]
+}

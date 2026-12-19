@@ -1,0 +1,98 @@
+{
+  "generatedAt": "2026-12-19",
+  "nodes": [
+    {
+      "id": "baseline",
+      "dependsOn": [],
+      "status": "DONE"
+    },
+    {
+      "id": "package.json_merge",
+      "dependsOn": [
+        "baseline"
+      ],
+      "status": "DONE"
+    },
+    {
+      "id": "prisma_schema_merge",
+      "dependsOn": [
+        "baseline",
+        "package.json_merge"
+      ],
+      "status": "BLOCKED_NEEDS_3WAY"
+    },
+    {
+      "id": "unknown_resolved_additive",
+      "dependsOn": [
+        "baseline"
+      ],
+      "status": "DONE"
+    },
+    {
+      "id": "cockpit_ui",
+      "dependsOn": [
+        "baseline",
+        "package.json_merge"
+      ],
+      "status": "DONE"
+    },
+    {
+      "id": "cell_f",
+      "dependsOn": [
+        "baseline"
+      ],
+      "status": "DONE"
+    },
+    {
+      "id": "cell_a_additive",
+      "dependsOn": [
+        "baseline"
+      ],
+      "status": "PARTIAL"
+    },
+    {
+      "id": "cell_a_existing_conflicts",
+      "dependsOn": [
+        "cell_a_additive",
+        "prisma_schema_merge"
+      ],
+      "status": "BLOCKED_NEEDS_REVIEW"
+    },
+    {
+      "id": "my_video_source",
+      "dependsOn": [
+        "baseline"
+      ],
+      "status": "DONE"
+    },
+    {
+      "id": "smart_setup_hyperframes",
+      "dependsOn": [
+        "package.json_merge",
+        "prisma_schema_merge"
+      ],
+      "status": "NOT_APPLIED"
+    },
+    {
+      "id": "typecheck_build",
+      "dependsOn": [
+        "package.json_merge"
+      ],
+      "status": "BLOCKED_NO_NODE_MODULES"
+    },
+    {
+      "id": "targeted_tests",
+      "dependsOn": [
+        "typecheck_build"
+      ],
+      "status": "BLOCKED_NO_NODE_MODULES"
+    }
+  ],
+  "blockers": [
+    "no node_modules in integration worktree",
+    "prisma schema 3-way merge deferred",
+    "28 Cell A existing files need review",
+    "Smart Setup/HyperFrames need controlled merge",
+    "RAM 901Mi available"
+  ]
+}

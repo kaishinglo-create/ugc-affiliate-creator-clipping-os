@@ -1,0 +1,13 @@
+{
+  "status": "NOT_CREATED",
+  "reason": "OWNER_AUTHORIZED_BUT_BLOCKED_DEVICE_NOT_PRESENT",
+  "authorizedTarget": "external 2TB disk (owner)",
+  "identifiedDevices": [
+    {"name":"vda","size":"68.6M","type":"disk","tran":"virtio","mountpoint":"/opt/google/cros-containers","ro":true},
+    {"name":"vdb","size":"33.8G","type":"disk","tran":"virtio","mountpoint":"/","fs":"btrfs","ro":false}
+  ],
+  "external2TBDiskFound": false,
+  "backupCreated": false,
+  "files": [],
+  "sha256Manifest": null
+}

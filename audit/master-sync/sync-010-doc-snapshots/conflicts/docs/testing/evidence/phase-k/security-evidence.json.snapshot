@@ -1,0 +1,16 @@
+{
+  "at": "2026-12-10T23:17:38.656Z",
+  "outcome": "failed",
+  "checkedFiles": 1474,
+  "checkedValues": 3,
+  "trackedEnvFile": false,
+  "paidProviderDeps": [],
+  "patternMatches": [],
+  "valueMatches": [],
+  "errors": [],
+  "paidProviderEndpoints": [
+    "src/ai/provider.ts",
+    "src/chat-providers.ts"
+  ],
+  "findings": 2
+}
