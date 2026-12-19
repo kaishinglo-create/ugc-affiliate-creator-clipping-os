@@ -1,0 +1,22 @@
+{
+  "status": "INACTIVE_TEMPLATE",
+  "note": "Konfigurationsvorlage, nicht aktiv. Keine Kostenausgaben, keine Genehmigung erteilt.",
+  "currency": "EUR",
+  "window": "calendar_month",
+  "profiles": {
+    "BOOTSTRAP": { "monthlyTotal": 100, "aiApi": 15, "avatar": 15, "rendering": 25, "experimental": 5, "active": false },
+    "STARTER": { "monthlyTotal": 250, "aiApi": 30, "avatar": 30, "rendering": 50, "experimental": 20, "active": false },
+    "BUSINESS": { "monthlyTotal": 500, "aiApi": 60, "avatar": 60, "rendering": 100, "experimental": 40, "active": false },
+    "GROWTH": { "monthlyTotal": 1000, "aiApi": 120, "avatar": 120, "rendering": 200, "experimental": 80, "active": false }
+  },
+  "enforcement": {
+    "estimateBeforeCall": true,
+    "reserveBeforeCall": true,
+    "deduplicateJobs": true,
+    "recordActualCost": true,
+    "updateRemainingBudget": true,
+    "blockOnMissingApproval": true,
+    "blockOnExceededBudget": true,
+    "warnThresholds": [0.5, 0.8, 0.95]
+  }
+}

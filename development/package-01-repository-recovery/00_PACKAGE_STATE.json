@@ -1,0 +1,265 @@
+{
+  "package": "PACKAGE_01",
+  "status": "PACKAGE_01_IN_PROGRESS",
+  "updatedAt": "2026-12-14T13:05:57.859797Z",
+  "etappe": "01.5_DB_RECOVERY_ON_CURRENT_MAIN_PLUS_STOP_FIX_VERIFIED",
+  "repo": "kaishinglo-create/ugc-affiliate-creator-clipping-os",
+  "branch": "feature/dashboard-pixel-perfect-reference",
+  "head": "5e8f8a40f8762f2e4160d148aabaa8f57f7bca0f",
+  "originMain": "8dd8f44d60c1975176e148fddaa0540cbeca4ba4",
+  "worktreeCount": 13,
+  "stashCount": 12,
+  "statusPorcelainCount": 294,
+  "unstagedTrackedCount": 51,
+  "stagedCount": 0,
+  "untrackedFileCount": 2568,
+  "recoveryArchive": {
+    "path": "/tmp/opencode/ugc-os-recovery-pkg01-20261214/wip-files-snapshot.tar.gz",
+    "sha256": "f5587f4e0758b71ef0f497142cf6639e5129e3b4f786a9717c72e97084036410",
+    "bytes": 106088966,
+    "includedFiles": 2389,
+    "skippedFiles": 230,
+    "metadataFiles": 11,
+    "access": "local-only /tmp/opencode chmod 700/600"
+  },
+  "verification": {
+    "archiveSha256Verified": true,
+    "archiveReadable": true,
+    "secretsExcluded": true,
+    "envFilesExcluded": true,
+    "nodeModulesExcluded": true,
+    "generatedLargeArtifactsExcluded": true
+  },
+  "next": "Continue Batch 01: RLS/workspace-isolation and engine-safety gaps (claim/heartbeat/complete lease+workspace fencing review), then N.8/N.10/O.9 WIP integration on fresh branches from efdbe65.",
+  "etappeStatus": {
+    "WIP_RECOVERY_VERIFIED": "VERIFIED_SCOPED",
+    "notes": "Recovery archive sha256 verified and tar readable; modified+untracked files archived with documented exclusions; worktrees/stashes untouched; no secrets included.",
+    "GIT_DIVERGENCE_VERIFIED": "PARTIAL_PLUS_PR_CHECKS_AND_BRANCH_PROTECTION",
+    "notes2": "merge-base==HEAD (5e8f8a4), ahead/behind 0/71 vs origin/main 9a8ba39. PRs #140-143 OPEN read-only verifiziert. CI/branch-protection/checks noch nicht abgefragt.",
+    "WIP_RECOVERY_DURABLE_COPY": "VERIFIED",
+    "notes3": "Durable copy under ~/.local/share/ugc-os-recovery/package-01/2026-12-14 verified (sha256 match, 2389/2389 extracted hash match). Branch protection read. First Batch 01 code integration committed in isolated worktree.",
+    "STOP_FIX_VERIFIED": "TYPECHECK_PASS_AND_UNIT_REGRESSION_PASS_DB_TEST_BLOCKED_BY_WORKTREE_PRISMA_CLIENT",
+    "DB_RECOVERY_B_P01_003": "ORIGINALS_FOUND_VERIFIED_GITHUB_INTEGRATED_MERGED_PR145_HISTORICAL_DB_UPGRADE_VERIFICATION_OPEN",
+    "BUILD_REPRO_2X": "PASS_SAME_SOURCE_WORKTREE"
+  },
+  "gitDivergence": {
+    "mergeBase": "5e8f8a40f8762f2e4160d148aabaa8f57f7bca0f",
+    "ahead": 0,
+    "behind": 71,
+    "originMain": "9a8ba39138cd53b878672a7dbe22bbf956b49b46",
+    "openPRs": [
+      140,
+      141,
+      142,
+      143
+    ],
+    "closedRelevant": [
+      132
+    ]
+  },
+  "recoveryDurableCopy": {
+    "path": "/home/kaishinglo/.local/share/ugc-os-recovery/package-01/2026-12-14/wip-files-snapshot.tar.gz",
+    "sha256": "f5587f4e0758b71ef0f497142cf6639e5129e3b4f786a9717c72e97084036410",
+    "verified": true,
+    "extractTest": "2389/2389 SHA256 OK"
+  },
+  "branchProtection": {
+    "main": {
+      "required_status_checks": [
+        "check",
+        "monitoring"
+      ],
+      "strict": false,
+      "approving_review_count": 0,
+      "force_pushes": false,
+      "deletions": false
+    }
+  },
+  "integrationWorktree": {
+    "path": "/tmp/opencode/pkg01-security-media",
+    "branch": "integration/package-01-security-media",
+    "base": "9a8ba39138cd53b878672a7dbe22bbf956b49b46",
+    "commit": "f030abe27fb2b764711834dd1f007397f9644675"
+  },
+  "recoveryCountsClarified": {
+    "porcelain_status_entries": 294,
+    "modified_tracked": 51,
+    "staged": 0,
+    "untracked_actual_files": 2568,
+    "total_candidates": 2619,
+    "archived": 2389,
+    "skipped": 230,
+    "note": "2619 = 2389 archived + 230 documented exclusions; 51 tracked modified included, 2338 untracked included, 230 untracked skipped, 0 staged."
+  },
+  "dbRecovery": {
+    "20261128020000_phase_j_runtime": {
+      "sha256": "135a400aef62c8a42ca8bdde0bd6e1b069787225917eb870a478d197654fcf78",
+      "source": "stash@{11}^3 (899290e0e1c43b3496a7f0b93ecf0c2591f32e74, \"On feature/phase-j-autonomous-runtime: phase-j-stale-archive-before-local-sync\")",
+      "verified": "exact sha256 match",
+      "branch": "integration/package-01-db-recovery",
+      "commit": "20ffb0a78e890e5696ef6e616e62e254cf0b5d77"
+    },
+    "20261204000000_studio_projects": {
+      "sha256": "e19a0ca02acbb12b2c9e42d316ef6013e4bfae4e5ae31e27eef1d1105b02142c",
+      "source": "stash@{10}^3 (59a67b625db231a9ffea7466662e33404a052e61, \"On feature/phase-l: Owner Cockpit integration save\")",
+      "verified": "exact sha256 match",
+      "branch": "integration/package-01-db-recovery",
+      "commit": "20ffb0a78e890e5696ef6e616e62e254cf0b5d77"
+    },
+    "prismaValidate": "PASS (placeholder DATABASE_URL)",
+    "migrationOrder": "verified chronological position",
+    "dbApplied": "NO",
+    "v2Commit": "cdc96f7d6ff4cb82aa37696a2b1ac5f2c27d45fe",
+    "v2Branch": "integration/package-01-db-recovery-v2",
+    "v2Base": "323e7ce8a84b6a48d4b726aa82bcecad72cdb0ec",
+    "prismaGenerate": "PASS"
+  },
+  "stopFix": {
+    "commit": "7917efa1579deddc6b89679e91ba71dc1e158690",
+    "branch": "integration/package-01-stop-fix-v2",
+    "base": "323e7ce8a84b6a48d4b726aa82bcecad72cdb0ec",
+    "tsc": "PASS exit 0",
+    "unitRegression": "PASS tests/stop-gate-path.test.ts 4/4 (ENOENT,EACCES,ENOTDIR,fail-closed status)",
+    "dbIntegrationTest": "BLOCKED (no isolated test DB configured in worktree; no prod DB used)"
+  },
+  "originMainAtContinuation04": "323e7ce8a84b6a48d4b726aa82bcecad72cdb0ec",
+  "mainCI": {
+    "head": "8dd8f44d60c1975176e148fddaa0540cbeca4ba4",
+    "status": "completed",
+    "conclusion": "success",
+    "run": "https://github.com/kaishinglo-create/ugc-affiliate-creator-clipping-os/actions/runs/49288500355"
+  },
+  "deploymentGovernance": {
+    "renderAutoDeploy": "owner_reported_disabled",
+    "vercelIgnoredBuildStep": "owner_reported_dont_build_anything",
+    "githubActionsWorkflows": [
+      "ci.yml",
+      "owner-cockpit-acceptance.yml",
+      "phase-j-monitor.yml",
+      "phase-j-restore-drill.yml"
+    ],
+    "repoDeployStepsFound": "none (grep matched db:migrate:deploy in CI only)",
+    "featureBranchPushRisk": "CI workflows run on push/PR; no prod deploy step found in workflows; Vercel/Render side settings owner-reported"
+  },
+  "buildEvidence": {
+    "worktree": "/tmp/opencode/pkg01-stop-fix-v2",
+    "commit": "7917efa1579deddc6b89679e91ba71dc1e158690",
+    "base": "323e7ce8a84b6a48d4b726aa82bcecad72cdb0ec",
+    "node": "node --max-old-space-size=1024",
+    "command": "node --max-old-space-size=1024 node_modules/typescript/bin/tsc -p tsconfig.build.json && rm -rf dist/src/generated && cp -r src/generated dist/src/generated && mkdir -p dist/scripts && cp scripts/free-models.json dist/scripts/free-models.json",
+    "build1": {
+      "exit": 0,
+      "start": "2026-12-14T05:01:37+01:00",
+      "end": "2026-12-14T05:03:11+01:00"
+    },
+    "build2": {
+      "exit": 0,
+      "start": "2026-12-14T05:03:18+01:00",
+      "end": "2026-12-14T05:04:46+01:00"
+    },
+    "sameSource": true
+  },
+  "draftPRs": [
+    {
+      "pr": 144,
+      "status": "MERGED",
+      "commit_full": "3eee0401ae638b4304d4cd3fc61ca355ffa1210d",
+      "url": "https://github.com/kaishinglo-create/ugc-affiliate-creator-clipping-os/pull/144"
+    },
+    {
+      "pr": 145,
+      "status": "MERGED",
+      "commit_full": "cdc96f7d6ff4cb82aa37696a2b1ac5f2c27d45fe",
+      "url": "https://github.com/kaishinglo-create/ugc-affiliate-creator-clipping-os/pull/145"
+    },
+    {
+      "pr": 146,
+      "status": "MERGED",
+      "commit_full": "206b10bdcb9890b20c6b0114e8d64eda092fb0e2",
+      "url": "https://github.com/kaishinglo-create/ugc-affiliate-creator-clipping-os/pull/146"
+    },
+    {
+      "pr": 147,
+      "status": "MERGED",
+      "branch": "integration/package-01-job-engine-safety",
+      "commit_full": "8df3894d71f888f4ecec1847aa465e7bd74b3f25",
+      "base": "efdbe6578529c7bb5cb1f38a6b43e23c5a75fffc",
+      "url": "https://github.com/kaishinglo-create/ugc-affiliate-creator-clipping-os/pull/147",
+      "commits": [
+        "0baa4c8f0bbc640c7270191d5bbfde711ffd32e2",
+        "45db716bd0734aee3ce9ee6351b3eb5785f3c7ad",
+        "6c4457918cf30e7a879eb4137d66b46b3fbc8fd1",
+        "4218581b306bc5d642539c06bc45735414eec7b8",
+        "d2734fbf5d28611038d7576413f19a005c61f81a",
+        "8df3894d71f888f4ecec1847aa465e7bd74b3f25"
+      ],
+      "ci_previous": "49244622793 SUCCESS (head 6c44579fbaadad1e4e244f0a708a0318d5cac9cc, check job success); Phase J 49244622937 SUCCESS",
+      "ci_fix": "49258476753 FAILED (TS18046 in job-lease-fencing.test.ts) fixed by d2734fb; full tsc --noEmit EXIT 0; vitest 9/9 PASS real PG",
+      "ci_fix2": "49259816711 FAILED (2 jobs.test.ts regressions from missing leaseId) fixed by 8df3894; callers pass real claimed leaseId/workerId; tsc EXIT 0; targeted 25/25 PASS",
+      "ci_final": "PR CI 638/638 tests PASS, 158/158 files PASS, 9/9 browser PASS, Phase J PASS (per owner report)"
+    },
+    {
+      "pr": 148,
+      "branch": "integration/package-01-workspace-isolation",
+      "commit_full": "56461a83677122fac6ac14347a82e42395d82420",
+      "status": "MERGED",
+      "merged_main": "c108dc98222e3cda91eebe463b7900e171fade73",
+      "note": "Merged as 34ba6eff; follow-up test-only commit 56461a8 was not on main and was ported via PR #149."
+    },
+    {
+      "pr": 149,
+      "branch": "integration/package-01-workspace-isolation-tests",
+      "commit_full": "7b6a329ce00fe1bd018c45aea882749b6dd72174",
+      "status": "MERGED",
+      "base": "c108dc98222e3cda91eebe463b7900e171fade73",
+      "note": "Ports non-merged test expansion from 56461a8; no implementation duplication; PR #148 not reopened.",
+      "merged_main": "f01fbd2e46411168e7edd738c2afd36780ba78a8",
+      "ci": "PR CI 49273656683 SUCCESS; Phase J 49273656733 SUCCESS"
+    },
+    {
+      "pr": 150,
+      "branch": "integration/package-01-clipping-contract",
+      "commit_full": "f908e4af42533daf1475ac18f30f2554ae2b9d1a",
+      "status": "MERGED",
+      "base": "c108dc98222e3cda91eebe463b7900e171fade73",
+      "note": "N.8 hardened: real sha256/size/path, symlink containment, exact SHA256 test, stale evidence invalidation, approval bound to contentChecksum (additive migration), legacy unbound approvals fail-closed. Local dev DB got additive column only (IF NOT EXISTS) to match migration; no destructive/prod mutation.",
+      "commits": [
+        "07c1a6fecd0baf4226571554aae0b3f57e59d5b4",
+        "81cc2c34901bc18773267023fb7f9337880b56cf",
+        "f908e4af42533daf1475ac18f30f2554ae2b9d1a"
+      ],
+      "ci": "PR CI 646/646 tests PASS, 160/160 files PASS, 9/9 browser PASS, additive Approval-migration PASS, Phase J PASS (per owner report)",
+      "merged_main": "09dadbda0a99b9c9c97486ddc5ca7c082fdb4621"
+    },
+    {
+      "pr": 151,
+      "branch": "integration/package-01-rights-manifest",
+      "commit_full": "5c1b15d11c9f29b6a25ab2ea5bdac4f85740c30d",
+      "status": "MERGED",
+      "base": "09dadbda0a99b9c9c97486ddc5ca7c082fdb4621",
+      "note": "N.10 rights: SHA-bound rights manifest (origin/license/inheritance), fail-closed missing/mismatch/conflict validation, additive migration. Local dev DB got additive rightsManifest column IF NOT EXISTS for tests; no destructive/prod mutation.",
+      "merged_main": "8dd8f44d60c1975176e148fddaa0540cbeca4ba4"
+    },
+    {
+      "pr": 152,
+      "branch": "integration/package-01-affiliate-dedupe",
+      "commit_full": "273bfc7000814faad2fc8df2c1e41cd302e8f4e4",
+      "status": "DRAFT",
+      "base": "09dadbda0a99b9c9c97486ddc5ca7c082fdb4621",
+      "note": "CI TS2339 fix + P2002/externalEventId+idempotency conflict hardening + real-PG race/unique/workspace/conflict tests (3/3 PASS). Main merged into branch.",
+      "ci": "49286967019 FAILED (TS2339 affiliateClickData externalEventId typing) - fix in progress"
+    },
+    {
+      "pr": 153,
+      "branch": "integration/package-01-rights-integrity-hardening",
+      "commit_full": "f526d909adf00912310f5398435e9093b0ac2cb4",
+      "status": "DRAFT",
+      "base": "8dd8f44d60c1975176e148fddaa0540cbeca4ba4",
+      "note": "N.10 hardening: actual file SHA verify at rights gate, URL/PENDING fail-closed, derived chain revocation/version/cross-workspace checks, release uses stored verified rights. Targeted tests 21/21 PASS."
+    }
+  ],
+  "blockers": [
+    "Historical DB-upgrade/migration-apply verification on pre-existing-state DB remains BLOCKED for Package 02: no CREATE DATABASE privilege locally; existing dev DB must not be mutated; GitHub CI provides fresh isolated PostgreSQL (migrations apply cleanly in CI) but not a historical-state upgrade fixture. No paid resources.",
+    "Local dev DB schema deviation for Package 02: additive Approval.contentChecksum and MediaSource.rightsManifest columns applied locally via IF NOT EXISTS to match merged/pending migrations; no destructive/prod mutation. Reconcile/verify via CI migration apply and fresh DB evidence."
+  ]
+}
