@@ -280,7 +280,6 @@ enum JobType {
   CONTENT_DISCOVERY
   PHASE_G_PIPELINE
   REMOTION_RENDER
-  CLIPFORGE_RENDER
 }
 
 model WorkflowDefinition {
