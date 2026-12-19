@@ -1,0 +1,755 @@
+{
+  "version": "4.0",
+  "generatedAt": "2026-12-19T19:15:00Z",
+  "items": [
+    {
+      "id": "FINAL-01",
+      "title": "Kanonisierung und Recovery",
+      "status": "PARTIAL",
+      "acceptanceCriteria": [
+        "Recovery+Backup der relevanten verfügbaren Inhalte",
+        "Wiederherstellung relevanter gesicherter Inhalte (nachweisbar)",
+        "Kanonischer Worktree erstellt",
+        "Vollständige Delta-Klassifikation",
+        "Reservation-Recovery oder autorisierte Rekonstruktion (nicht als Original-Recovery fälschlich bezeichnen)",
+        "Statische und ohne DB-Migration ausführbare Contract-Verifikation",
+        "Roadmap und README integriert/aktualisiert",
+        "Lokaler Dokumentationscommit",
+        "GitHub-Synchronisierung unter bestehenden Deployment-Gates (remote sync separat nachweisbar)"
+      ],
+      "evidence": [
+        "audit/final-01/BASELINE.md",
+        "audit/final-01/CANONICAL-DECISION-PACKET.md",
+        "audit/final-01/RECOVERY-MANIFEST.json",
+        "audit/final-01/RESERVATION-DELTA-REPORT.md",
+        "docs/roadmap/*",
+        "audit/final-01/closure-001/BASELINE-RECONCILIATION.md",
+        "audit/final-01/closure-001/BACKUP-RESTORE-EVIDENCE.md",
+        "audit/final-01/closure-001/CANONICAL-INTEGRATION-EVIDENCE.md",
+        "audit/final-01/closure-001/RESERVATION-DELTA-EVIDENCE.md",
+        "audit/final-01/closure-001/DOCS-COMMIT-EVIDENCE.md",
+        "audit/final-01/closure-001/DEPLOYMENT-GATE-EVIDENCE.md",
+        "audit/final-01/closure-001/FINAL-ACCEPTANCE.md",
+        "audit/final-01/closure-003/OWNER-AUTHORIZATION.md",
+        "audit/final-01/closure-003/BACKUP-MANIFEST.json",
+        "audit/final-01/closure-003/RESTORE-EVIDENCE.md",
+        "audit/final-01/closure-003/CANONICAL-EVIDENCE.md",
+        "audit/final-01/closure-003/RESERVATION-EVIDENCE.md",
+        "audit/final-01/closure-003/GIT-SYNC-EVIDENCE.md",
+        "audit/final-01/closure-003/FINAL-ACCEPTANCE.md",
+        "audit/final-01/closure-004/LOST-DELTA-SEARCH.md",
+        "audit/final-01/closure-004/RECOVERED-FILES-MANIFEST.json",
+        "audit/final-01/closure-004/INCREMENTAL-BACKUP-MANIFEST.json",
+        "audit/final-01/closure-004/RESTORE-EVIDENCE.md",
+        "audit/final-01/closure-004/CANONICAL-EVIDENCE.md",
+        "audit/final-01/closure-004/RESERVATION-ACCEPTANCE.md",
+        "audit/final-01/closure-004/DOCS-COMMIT-EVIDENCE.md",
+        "audit/final-01/closure-004/DEPLOYMENT-GATE-EVIDENCE.md",
+        "audit/final-01/closure-004/ACCEPTANCE-DEPENDENCY-REVIEW.md",
+        "audit/final-01/closure-004/FINAL-ACCEPTANCE.md"
+      ],
+      "blocker": "INT-002 original reservation-delta content missing (only hashes+committed base). Backup partial. Canonical worktree not created. Docs push blocked by deployment gate uncertainty.",
+      "notes": "OD-FINAL-014: DB-Migration-Apply/RLS-Runtime-Abnahme nach FINAL-02/03 verschoben."
+    },
+    {
+      "id": "FINAL-02",
+      "title": "Datenbank und Persistenz",
+      "status": "BLOCKED",
+      "acceptanceCriteria": [
+        "Migration-Set reconciled auf isolierter DB",
+        "prisma migrate status clean",
+        "MediaReservation/AuditEvent/Rollen/Provider-Verträge konsistent",
+        "Prisma-Warnungen adressiert oder dokumentiert",
+        "Keine Prod-DB-Mutation",
+        "DB-001 Migrationsdrift geklärt",
+        "Prisma-Schema-Abgleich",
+        "Persistenzverträge",
+        "Vorbereitung/Review MediaReservation-Migration (kein Prod)"
+      ],
+      "evidence": [
+        "prisma validate output",
+        "migration reconciliation matrix",
+        "isolated DB migrate status/tests"
+      ],
+      "blocker": "Migration-Drift/untracked migrations; owner-autorisierte isolierte Test-DB fehlt; keine DB-Mutation ohne Freigabe."
+    },
+    {
+      "id": "FINAL-03",
+      "title": "STOP, Security und RLS",
+      "status": "BLOCKED",
+      "acceptanceCriteria": [
+        "STOP/Kill-Switch Caller+Race-Matrix grün",
+        "RLS/Workspace-Isolation auf non-superuser isolierter DB nachgewiesen",
+        "SSRF/Secrets/Approval/FREE_ONLY Gates dokumentiert",
+        "Keine Testabschwächung",
+        "SEC-001 STOP/Race-Matrix",
+        "SEC-002 isolierte autorisierte Testmigration + non-superuser RLS + Rollen/Grants",
+        "Vollständige Reservation-Runtime-Abnahme"
+      ],
+      "evidence": [
+        "stop-* tests",
+        "browser-gateway-stop tests",
+        "rls/isolation tests",
+        "security evidence"
+      ],
+      "blocker": "STOP-Matrix nicht frisch verifiziert; RLS/DB-Drift blockiert; Owner-Autorisierung für isolierte DB fehlt."
+    },
+    {
+      "id": "FINAL-04",
+      "title": "Technische Basis und Universal Production Engine",
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "acceptanceCriteria": [
+        "Typecheck/Build/targeted tests grün mit Exit Codes",
+        "FFmpeg/ffprobe Runtime verifiziert",
+        "Production-Adapter-Vertrag dokumentiert/implementiert",
+        "Clipping-Capabilities gemappt"
+      ],
+      "evidence": [
+        "tsc/build logs",
+        "ffmpeg/ffprobe version",
+        "contract tests"
+      ],
+      "blocker": "Typecheck 120s Timeout (historisch); FFmpeg-Runtime nicht verifiziert; Dirty-Overlay blockiert saubere Gates."
+    },
+    {
+      "id": "FINAL-05",
+      "title": "Bestehende Geschäfts- und Engine-Restarbeiten",
+      "status": "BLOCKED",
+      "acceptanceCriteria": [
+        "BIZ-002 dann INT-003 dann UI-001 abgeschlossen",
+        "Agnes/HyperFrames/Remotion/ClipForge Status evidence-basiert",
+        "4 Geschäftsbereiche E2E lokal nachgewiesen",
+        "Cockpit 6 Gruppen + Browser-Matrix PASS"
+      ],
+      "evidence": [
+        "dept E2E tests",
+        "agnes tests",
+        "browser matrix evidence",
+        "owner cockpit evidence"
+      ],
+      "blocker": "Abhängig von FINAL-01..04; KDP fehlt; Agnes/HyperFrames/Remotion/ClipForge blockiert/teilweise."
+    },
+    {
+      "id": "FINAL-06",
+      "title": "Lokale KI- und Clipping-Runtime",
+      "status": "PARTIAL",
+      "acceptanceCriteria": [
+        "Runtime-Erkennung pro Tool real",
+        "Ressourcenlimits dokumentiert",
+        "Fehlende Runtimes als NOT_CONFIGURED/BLOCKED markiert",
+        "Keine unautorisierten Installationen"
+      ],
+      "evidence": [
+        "runtime doctor output",
+        "version checks",
+        "resource limits config"
+      ],
+      "blocker": "Nur Teile lokal bekannt; keine vollständige Runtime-Matrix verifiziert."
+    },
+    {
+      "id": "FINAL-07",
+      "title": "Universal MCP Protocol Core",
+      "status": "NOT_STARTED",
+      "acceptanceCriteria": [
+        "Protocol-Adapter-Verträge vorhanden",
+        "Connection Profile/Capabilities/Grants/Policies persistiert",
+        "Bestehende Datenmodelle wiederverwendet",
+        "Keine Fake-Live-Integration"
+      ],
+      "evidence": [
+        "schema/migration",
+        "adapter contract tests",
+        "API evidence"
+      ],
+      "blocker": "Kein nachgewiesener Universal-MCP-Core-Implementierungsstand im kanonischen Kandidaten."
+    },
+    {
+      "id": "FINAL-08",
+      "title": "MCP Security und Capability Registry",
+      "status": "NOT_STARTED",
+      "acceptanceCriteria": [
+        "Default Deny durchgesetzt",
+        "OAuth/PKCE/SSRF/DNS-Rebinding geschützt",
+        "Capability Registry mit Namespaces/Grants/Kostenklassifikation",
+        "Webhook-Signaturprüfung"
+      ],
+      "evidence": [
+        "security tests",
+        "registry contract tests"
+      ],
+      "blocker": "Abhängig von FINAL-07/03."
+    },
+    {
+      "id": "FINAL-09",
+      "title": "Bidirektionaler UGC MCP Server",
+      "status": "NOT_STARTED",
+      "acceptanceCriteria": [
+        "Northbound read-only Capabilities",
+        "Southbound Provider-Adapter über Registry",
+        "Keine öffentlichen Endpoints ohne Freigabe",
+        "Audit/Approval enforced"
+      ],
+      "evidence": [
+        "mcp server tests",
+        "capability manifest"
+      ],
+      "blocker": "Abhängig von FINAL-08."
+    },
+    {
+      "id": "FINAL-10",
+      "title": "Smart Setup 3.0",
+      "status": "PARTIAL",
+      "acceptanceCriteria": [
+        "Smart-Setup-Kandidat übernommen (nicht neu erfunden)",
+        "Onboarding-Flows für alle geforderten Klassen",
+        "Credential Store refs only, keine Secrets im Frontend",
+        "Connection Test + Owner Approval + Kostenprüfung"
+      ],
+      "evidence": [
+        "UI/API tests",
+        "onboarding evidence"
+      ],
+      "blocker": "Smart-Setup-Artefakte/Worktrees existieren, kanonische Integration unklar."
+    },
+    {
+      "id": "FINAL-11",
+      "title": "Universeller Provider-Katalog",
+      "status": "IN_PROGRESS",
+      "acceptanceCriteria": [
+        "Alle genannten Provider als Kandidaten im Katalog",
+        "Keine Doppel-Identitäten",
+        "Capabilities/Kosten/Lizenz/Abnahme getrennt",
+        "100partnerprogramme.de als Discovery-Quelle markiert"
+      ],
+      "evidence": [
+        "docs/roadmap/PROVIDER-CATALOG.json",
+        "catalog tests"
+      ],
+      "blocker": "Provider-Catalog-Artefakt wird in FINAL-01 angelegt; Vollintegration in Produkt folgt später."
+    },
+    {
+      "id": "FINAL-12",
+      "title": "RunComfy und externe Clipping-Adapter",
+      "status": "NOT_STARTED",
+      "acceptanceCriteria": [
+        "RunComfy/Vizard/OpusClip/Klap/CutPro als getrennte Adapter-Contracts",
+        "Mock+Contract-Tests zuerst",
+        "Keine erfundenen Endpunkte",
+        "Manual/import fallback dokumentiert"
+      ],
+      "evidence": [
+        "contract tests",
+        "adapter manifests"
+      ],
+      "blocker": "Keine verifizierte Live-Integration; externe APIs/Terms unbekannt."
+    },
+    {
+      "id": "FINAL-13",
+      "title": "Budget und Provider-Routing",
+      "status": "PARTIAL",
+      "acceptanceCriteria": [
+        "FREE_ONLY default enforced",
+        "Kostenrechner/Reservation/Settlement nachweisbar",
+        "HYBRID_BUDGET owner-gated",
+        "STOP unabhängig wirksam"
+      ],
+      "evidence": [
+        "budget tests",
+        "routing tests"
+      ],
+      "blocker": "Budget/Reservation-Code teilweise vorhanden; Vollrouting nicht nachgewiesen."
+    },
+    {
+      "id": "FINAL-14",
+      "title": "Workflows, Assets und Charakterbibliothek",
+      "status": "NOT_STARTED",
+      "acceptanceCriteria": [
+        "Asset/Workflow/Character-Modelle versioniert",
+        "Provenance/Rechte Pflichtfelder",
+        "Lokale Nachbearbeitung/QA",
+        "Keine kostenpflichtige Cloud-Ausführung"
+      ],
+      "evidence": [
+        "schema tests",
+        "asset manifest evidence"
+      ],
+      "blocker": "Abhängig von Adapter/Budget-Gates."
+    },
+    {
+      "id": "FINAL-15",
+      "title": "Vier Geschäftsbereiche und Revenue Provider",
+      "status": "PARTIAL",
+      "acceptanceCriteria": [
+        "4 Geschäftsbereiche bleiben kanonisch",
+        "Paid Clipping im Clipping Studio",
+        "Amazon manuell/API getrennt modelliert",
+        "Revenue-Provider-Verträge evidence-basiert"
+      ],
+      "evidence": [
+        "department E2E tests",
+        "provider contract tests"
+      ],
+      "blocker": "Departments teilweise vorhanden; KDP fehlt; viele Provider nur Kandidaten."
+    },
+    {
+      "id": "FINAL-16",
+      "title": "Multi-Agent und Financial Engine",
+      "status": "PARTIAL",
+      "acceptanceCriteria": [
+        "Agentenrollen gemappt auf bestehende Registry",
+        "Revenue-Typen getrennt modelliert",
+        "Payout/confirmed/open/rejected states getrennt",
+        "STOP/Approval enforced"
+      ],
+      "evidence": [
+        "agent registry evidence",
+        "financial tests"
+      ],
+      "blocker": "Orchestrierung/Financial Engine teilweise vorhanden; vollständige Abnahme fehlt."
+    },
+    {
+      "id": "FINAL-17",
+      "title": "Owner Cockpit",
+      "status": "PARTIAL",
+      "acceptanceCriteria": [
+        "6 Cockpit-Gruppen vollständig/korrekt",
+        "UI zeigt nur verifizierte Funktionen als verfügbar",
+        "MCP/Setup/Provider/Financial/Governance integriert",
+        "Browser-Matrix evidence"
+      ],
+      "evidence": [
+        "UI contract tests",
+        "browser matrix"
+      ],
+      "blocker": "Cockpit vorhanden aber Dirty-Overlay/unverified wiring."
+    },
+    {
+      "id": "FINAL-18",
+      "title": "Cloud und Hybridarchitektur",
+      "status": "NOT_STARTED",
+      "acceptanceCriteria": [
+        "Local-first invariant dokumentiert",
+        "Externe GPU nur optional/gated",
+        "Keine Doppel-Worker",
+        "Keine Deployments/Auto-Fallbacks"
+      ],
+      "evidence": [
+        "architecture doc",
+        "config audit"
+      ],
+      "blocker": "Kein Cloud-Deployment autorisiert; Prüfung nur dokumentarisch."
+    },
+    {
+      "id": "FINAL-19",
+      "title": "Technische und rechtliche Gesamtabnahme",
+      "status": "BLOCKED",
+      "acceptanceCriteria": [
+        "Alle Pflicht-Gates auf gleichem kanonischem Stand",
+        "Optionale Provider explizit disabled/dokumentiert",
+        "Security/Compliance/Backup-Restore Nachweise",
+        "Keine Fake-PASS"
+      ],
+      "evidence": [
+        "gate logs",
+        "acceptance register",
+        "evidence manifest"
+      ],
+      "blocker": "Vorgängerpakete nicht abgeschlossen; kanonischer Stand fehlt."
+    },
+    {
+      "id": "FINAL-20",
+      "title": "Finale Systemübergabe",
+      "status": "BLOCKED",
+      "acceptanceCriteria": [
+        "README/Docs vollständig und wahrheitsgemäß",
+        "Acceptance Register/Tool-Reality-Matrix vollständig",
+        "Backup/Restore nachgewiesen",
+        "Owner-Abnahme paketiert",
+        "Keine Auto-Produktionsfreigabe"
+      ],
+      "evidence": [
+        "final handoff packet",
+        "acceptance register",
+        "restore evidence"
+      ],
+      "blocker": "FINAL-19 nicht erfüllt."
+    },
+    {
+      "id": "MCP-01",
+      "title": "Universal MCP Data Model & Profiles",
+      "status": "NOT_STARTED",
+      "acceptanceCriteria": [
+        "Schema/Models vorhanden",
+        "Workspace/RLS/STOP kompatibel",
+        "Keine Secrets im Klartext"
+      ],
+      "evidence": [
+        "prisma schema/migration",
+        "contract tests"
+      ],
+      "blocker": "Nicht gestartet."
+    },
+    {
+      "id": "MCP-02",
+      "title": "Protocol Core Adapters",
+      "status": "NOT_STARTED",
+      "acceptanceCriteria": [
+        "Adapter pro Protokoll mit Contract Tests",
+        "Fail-closed bei unknown cost/risk"
+      ],
+      "evidence": [
+        "adapter tests"
+      ],
+      "blocker": "Abhängig MCP-01."
+    },
+    {
+      "id": "MCP-03",
+      "title": "MCP Security Layer",
+      "status": "NOT_STARTED",
+      "acceptanceCriteria": [
+        "Default Deny",
+        "SSRF/DNS rebinding guards",
+        "Webhook verification",
+        "Prompt/tool poisoning defenses"
+      ],
+      "evidence": [
+        "security tests"
+      ],
+      "blocker": "Abhängig MCP-01/FINAL-03."
+    },
+    {
+      "id": "MCP-04",
+      "title": "Capability Registry",
+      "status": "NOT_STARTED",
+      "acceptanceCriteria": [
+        "Registry CRUD + policy checks",
+        "Kostenklassifikation UNKNOWN=>block"
+      ],
+      "evidence": [
+        "registry tests"
+      ],
+      "blocker": "Abhängig MCP-01/03."
+    },
+    {
+      "id": "MCP-05",
+      "title": "Bidirectional MCP Server",
+      "status": "NOT_STARTED",
+      "acceptanceCriteria": [
+        "Read-only northbound",
+        "No public endpoints by default",
+        "Southbound via registry/grants"
+      ],
+      "evidence": [
+        "mcp e2e tests"
+      ],
+      "blocker": "Abhängig MCP-02/04."
+    },
+    {
+      "id": "MCP-06",
+      "title": "Smart Setup Core",
+      "status": "PARTIAL",
+      "acceptanceCriteria": [
+        "Setup wizard flows per class",
+        "Connection tests",
+        "Owner approval"
+      ],
+      "evidence": [
+        "UI/API tests"
+      ],
+      "blocker": "Smart-Setup-Artefakte existieren, nicht kanonisch integriert."
+    },
+    {
+      "id": "MCP-07",
+      "title": "Credential/Grant/Connection Test UX",
+      "status": "NOT_STARTED",
+      "acceptanceCriteria": [
+        "No secrets in frontend",
+        "Grants/approval enforced",
+        "Cost check visible"
+      ],
+      "evidence": [
+        "UI tests",
+        "security tests"
+      ],
+      "blocker": "Abhängig MCP-06/03."
+    },
+    {
+      "id": "MCP-08",
+      "title": "Universal Provider Catalog Integration",
+      "status": "IN_PROGRESS",
+      "acceptanceCriteria": [
+        "All named providers present as candidates",
+        "No duplicate identities",
+        "Statuses truthful"
+      ],
+      "evidence": [
+        "catalog json/tests"
+      ],
+      "blocker": "Catalog JSON in FINAL-01 angelegt."
+    },
+    {
+      "id": "RC-01",
+      "title": "RunComfy MCP Contract",
+      "status": "NOT_STARTED",
+      "acceptanceCriteria": [
+        "No invented endpoints",
+        "Mock+contract tests"
+      ],
+      "evidence": [
+        "contract tests"
+      ],
+      "blocker": ""
+    },
+    {
+      "id": "RC-02",
+      "title": "RunComfy Model API Contract",
+      "status": "NOT_STARTED",
+      "acceptanceCriteria": [
+        "No invented endpoints",
+        "Mock+contract tests"
+      ],
+      "evidence": [
+        "contract tests"
+      ],
+      "blocker": ""
+    },
+    {
+      "id": "RC-03",
+      "title": "RunComfy Serverless API Contract",
+      "status": "NOT_STARTED",
+      "acceptanceCriteria": [
+        "No invented endpoints",
+        "Mock+contract tests"
+      ],
+      "evidence": [
+        "contract tests"
+      ],
+      "blocker": ""
+    },
+    {
+      "id": "RC-04",
+      "title": "Cost/Reservation/Settlement Engine",
+      "status": "PARTIAL",
+      "acceptanceCriteria": [
+        "FREE_ONLY default",
+        "Reservation/settlement idempotent",
+        "STOP independent"
+      ],
+      "evidence": [
+        "budget tests"
+      ],
+      "blocker": "Reservation code partially exists."
+    },
+    {
+      "id": "RC-05",
+      "title": "Provider Routing Policy",
+      "status": "NOT_STARTED",
+      "acceptanceCriteria": [
+        "Policy deterministic",
+        "Unknown cost=>block",
+        "Owner gate for paid"
+      ],
+      "evidence": [
+        "routing tests"
+      ],
+      "blocker": ""
+    },
+    {
+      "id": "RC-06",
+      "title": "Revenue Provider Contracts",
+      "status": "PARTIAL",
+      "acceptanceCriteria": [
+        "Revenue types separated",
+        "Open/confirmed/rejected/payout separated"
+      ],
+      "evidence": [
+        "financial tests"
+      ],
+      "blocker": "Financial engine partial."
+    },
+    {
+      "id": "RC-07",
+      "title": "Workflow/Asset Models",
+      "status": "NOT_STARTED",
+      "acceptanceCriteria": [
+        "Provenance/rights mandatory",
+        "Local-only execution default"
+      ],
+      "evidence": [
+        "schema tests"
+      ],
+      "blocker": ""
+    },
+    {
+      "id": "RC-08",
+      "title": "Character Library & Model Catalog",
+      "status": "NOT_STARTED",
+      "acceptanceCriteria": [
+        "Versioned assets",
+        "Rights/provenance tracked"
+      ],
+      "evidence": [
+        "tests"
+      ],
+      "blocker": ""
+    },
+    {
+      "id": "RC-09",
+      "title": "Local QA/Asset Postprocessing",
+      "status": "NOT_STARTED",
+      "acceptanceCriteria": [
+        "QA gates recorded",
+        "No fake quality pass"
+      ],
+      "evidence": [
+        "tests"
+      ],
+      "blocker": ""
+    },
+    {
+      "id": "RC-10",
+      "title": "RC Acceptance/Compliance Gate",
+      "status": "BLOCKED",
+      "acceptanceCriteria": [
+        "All RC evidence on same canonical target",
+        "No paid cloud execution without approval"
+      ],
+      "evidence": [
+        "acceptance register"
+      ],
+      "blocker": "Depends on all RC/FINAL-19."
+    },
+    {
+      "id": "EXT-01",
+      "title": "Provider Catalog Completeness",
+      "status": "IN_PROGRESS",
+      "acceptanceCriteria": [
+        "All named providers present",
+        "No duplicate identities",
+        "Truthful status"
+      ],
+      "evidence": [
+        "PROVIDER-CATALOG.json"
+      ],
+      "blocker": "Catalog created in FINAL-01; product integration pending."
+    },
+    {
+      "id": "EXT-02",
+      "title": "Affiliate Direct/Network Integrations",
+      "status": "NOT_STARTED",
+      "acceptanceCriteria": [
+        "Manual/API modes separated",
+        "Unknown cost/risk blocked"
+      ],
+      "evidence": [
+        "contract tests"
+      ],
+      "blocker": ""
+    },
+    {
+      "id": "EXT-03",
+      "title": "Paid Clipping Integrations",
+      "status": "NOT_STARTED",
+      "acceptanceCriteria": [
+        "No 5th business area",
+        "Contracts/mock-first"
+      ],
+      "evidence": [
+        "contract tests"
+      ],
+      "blocker": ""
+    },
+    {
+      "id": "EXT-04",
+      "title": "UGC Auftrag Platforms & Sources",
+      "status": "NOT_STARTED",
+      "acceptanceCriteria": [
+        "Rights/provenance enforced",
+        "No live publishing without approval"
+      ],
+      "evidence": [
+        "contract tests"
+      ],
+      "blocker": ""
+    },
+    {
+      "id": "EXT-05",
+      "title": "Protocol/Manual/Browser-Assisted Onboarding",
+      "status": "NOT_STARTED",
+      "acceptanceCriteria": [
+        "Fail-closed",
+        "Audit events"
+      ],
+      "evidence": [
+        "tests"
+      ],
+      "blocker": ""
+    },
+    {
+      "id": "EXT-06",
+      "title": "External Clipping Adapters",
+      "status": "NOT_STARTED",
+      "acceptanceCriteria": [
+        "Mock/contract first",
+        "No invented endpoints"
+      ],
+      "evidence": [
+        "tests"
+      ],
+      "blocker": ""
+    },
+    {
+      "id": "EXT-07",
+      "title": "Smart Setup Expansion",
+      "status": "PARTIAL",
+      "acceptanceCriteria": [
+        "No parallel setup architecture"
+      ],
+      "evidence": [
+        "tests"
+      ],
+      "blocker": "Existing worktrees not integrated."
+    },
+    {
+      "id": "EXT-08",
+      "title": "Security/Legal/Compliance",
+      "status": "PARTIAL",
+      "acceptanceCriteria": [
+        "No secrets",
+        "License checks documented",
+        "FREE_ONLY enforced"
+      ],
+      "evidence": [
+        "legal register",
+        "security tests"
+      ],
+      "blocker": "Legal docs exist but decisions open."
+    },
+    {
+      "id": "EXT-09",
+      "title": "Agent Roles & Revenue Semantics",
+      "status": "PARTIAL",
+      "acceptanceCriteria": [
+        "Existing agents reused",
+        "State separation enforced"
+      ],
+      "evidence": [
+        "tests"
+      ],
+      "blocker": "Partial in code."
+    },
+    {
+      "id": "EXT-10",
+      "title": "Final Technical/Legal Acceptance",
+      "status": "BLOCKED",
+      "acceptanceCriteria": [
+        "Same-target evidence only",
+        "Optional providers explicitly disabled"
+      ],
+      "evidence": [
+        "acceptance register"
+      ],
+      "blocker": "Depends on FINAL-19."
+    }
+  ]
+}

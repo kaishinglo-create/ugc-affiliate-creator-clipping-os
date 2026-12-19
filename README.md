@@ -1,118 +1,78 @@
-# UGC OS
+# UGC Affiliate Creator Clipping OS
 
-**Status: Entwicklung / lokale Abnahme · STOP aktiv (zuletzt lokal gemeldet) · keine Produktionsfreigabe.**
+**Status (2026-12-19, local audit baseline):** Local-first Entwicklungsstand. **Keine Produktionsfreigabe.** STOP/Kill-Switch bleibt aktiv. FREE_ONLY ist Default.
 
-**Historische Vercel-Preview (nicht aktuell funktional verifiziert):** [UGC OS öffnen](https://ugc-affiliate-creator-clipping-3wohwjykg.vercel.app)
+## Was das Projekt ist
+**UGC Affiliate Creator Clipping OS** ist eine lokal ausgerichtete Plattform für Content-Produktion, Clipping, Affiliate-/Creator-Auswertung und kontrollierte Automatisierung. Sie verbindet vier Geschäftsbereiche über gemeinsame Contracts (Job-Queue, Medienverarbeitung, Freigaben, Audit, Workspace-Isolation).
 
-**Projektprinzipien:** Local-first, ausschließlich kostenlose Angebote, menschliche Freigabe vor Veröffentlichung, mandantenbezogene Zugriffstrennung und nachvollziehbare Agentenaktionen. UGC OS umfasst kein Trading und ist unabhängig von anderen Projekten.
-
-**UGC Affiliate Creator Clipping OS** ist eine lokal ausgerichtete Plattform für Content-Produktion und Erlösauswertung. Sie verbindet vier Arbeitsbereiche mit einer gemeinsamen Job-Queue, Medienverarbeitung und Freigabe. Ein Creator kann damit beispielsweise aus einem langen Video mehrere Kurzclips erstellen, sie für verschiedene Kanäle aufbereiten und nach der Veröffentlichung die importierten Leistungsdaten auswerten.
-
-## Vier Arbeitsbereiche
-
-| Bereich | Workflow | Entwicklungsstand |
+## Vier Geschäftsbereiche (kanonisch, keine fünfte Architektur)
+| Bereich | Geplanter/umgesetzter Kernworkflow | Status |
 | --- | --- | --- |
-| **UGC Affiliate** | Angebote und Zielgruppen recherchieren → Kampagnen und Inhalte vorbereiten → Zielkonto und Affiliate-Links prüfen → Ergebnisse auswerten | Importierte Affiliate-Daten werden verarbeitet. Die durchgängige automatische Zuordnung von Conversions und Einnahmen ist offen. |
-| **Creator Revenue** | Kanäle und Marken verwalten → Content planen → Beiträge zur Freigabe vorlegen → Kennzahlen und Erlöse auswerten | Für Multi-Account-Verwaltung und Publishing gibt es lokale Adapter. Autorisierte Live-Nachweise für Publishing, Analytics und Erlöszuordnung stehen aus. |
-| **Clipping** | Quellvideo importieren → transkribieren → Ausschnitte auswählen → Untertitel, Thumbnails und Formatvarianten erzeugen → exportieren | Die lokale FFmpeg-/Whisper-Pipeline erzeugt Medienartefakte. N.8 und N.10 wurden durch integrierte Integritäts- und Rechteprüfungen erweitert; die durchgängige Abnahme steht aus. |
-| **Amazon KDP** | Nische und Zielgruppe recherchieren → Manuskript und Cover erstellen → Qualität prüfen → Druckpaket vorbereiten → Veröffentlichung freigeben | Ziel-Workflow; die vollständige lokale E2E-Abnahme und integrierte KDP-Veröffentlichung stehen aus. |
+| **UGC Affiliate** | Angebote/Zielgruppen recherchieren → Kampagnen/Links/Content vorbereiten → Freigabe → Ergebnisse auswerten | **IMPLEMENTED_UNVERIFIED** (API/Routes/Financial-Engine vorhanden; E2E/Gates nicht frisch auf kanonischem Stand) |
+| **Creator Revenue** | Kanäle/Marken verwalten → Content planen → Freigabe → Kennzahlen/Erlöse auswerten | **PARTIALLY_IMPLEMENTED** (CRUD/Routes vorhanden; E2E-Tiefe offen) |
+| **Clipping Studio** | Quelle importieren → transkribieren/segmentieren → Clips/Untertitel/Thumbnails/Export → Review/Freigabe | **IMPLEMENTED_UNVERIFIED** (FFmpeg/Phase-G/Media-Code vorhanden; Runtime/E2E unverified). Paid Clipping bleibt Teil des Clipping Studios. |
+| **Amazon KDP** | Recherche → Manuskript/Cover/Metadaten → QA → Exportpaket → Freigabe | **NOT_IMPLEMENTED / BLOCKED** (kein `/api/kdp`-Endpunkt im aktuellen Stand; Owner-Scope-Entscheid offen) |
 
-## So arbeitet das System
+## Shared Production Engine (Zielarchitektur)
+Gemeinsame Adapter-Verträge für lokale/externe Engines: Capabilities, Job Request, Cost Estimate, Reservation, Submit, Status, Cancel, Asset Manifest, Validation, Settlement, Recovery.
+- **FFmpeg/ffprobe:** Code vorhanden (**IMPLEMENTED_UNVERIFIED**, Runtime nicht frisch verifiziert).
+- **Whisper/Transkription:** Adapter/Code vorhanden (**IMPLEMENTED_UNVERIFIED**).
+- **Agnes:** Adapter/UI/Routes vorhanden, loopback-only, default disabled (**PARTIALLY_IMPLEMENTED / BLOCKED**; Runtime/RLS/Legal offen).
+- **Remotion:** Render-Worker/Routes vorhanden (**IMPLEMENTED_UNVERIFIED / BLOCKED** für Aktivierung/Lizenz/Provenance).
+- **ClipForge:** Adapter vorhanden, separater Service (**ADAPTER_IMPLEMENTED / BLOCKED** Runtime).
+- **HyperFrames:** Worktrees vorhanden, nicht im kanonischen Mainline-Stand integriert (**NOT_IN_MAINLINE**).
 
-1. **Auftrag erfassen.** Der gewählte Arbeitsbereich legt Aufgaben und Ergebnisse fest. Die gespeicherte CEO-/COO-/Abteilungsstruktur unterstützt die Delegation und prüft Agentenausgaben. Der Ablauf folgt überwiegend festen Regeln.
-2. **Aufgaben ausführen.** Die Job-Queue nutzt Leases und Heartbeats. Fehlgeschlagene Aufgaben können erneut versucht werden. Dauerhafte Fehler landen in der Dead-Letter-Queue.
-3. **Ergebnisse prüfen.** Je nach Auftrag entstehen Skripte, Medienartefakte oder Auswertungen. Beim Publishing binden Zielkonto und Prüfsumme die Freigabe an den konkreten Auftrag.
-4. **Ergebnisse nachvollziehen.** PostgreSQL Row-Level Security, workspacebezogene Transaktionen und ein Audit-Log unterstützen Zugriffstrennung und Nachvollziehbarkeit. OAuth-, MCP- und API-Anything-Adapter verwalten externe Anbindungen.
+## Bidirektionales MCP-Gateway / Smart Setup (Roadmap)
+- **PLANNED/BLOCKED:** Universal MCP Protocol Core, Security/Capability Registry, Northbound read-only MCP, Southbound Provider-Adapter, Smart Setup 3.0, Provider-Katalog.
+- Bestehende Smart-Setup-Artefakte/Worktrees vorhanden; kanonische Integration unklar.
 
+## Governance & Sicherheit
+- **STOP/Kill-Switch:** aktiv (Fail-Closed). Vollständige Caller/Race-Matrix braucht frischen Reproof.
+- **FREE_ONLY:** Default. `HYBRID_BUDGET` nur mit separater Owner-Freigabe.
+- **Owner Approval:** erforderlich für side effects / Live-Aktionen / Produktionsfreigabe.
+- **Keine Live-Provider-Aktionen/Publishes/Deployments/Prod-DB-Mutationen** ohne separate Freigabe.
+- **Keine Secrets** in Frontend/Logs/Artefakten.
 
-## Geplante Erweiterung: UGC Autonomous AI
+## Aktueller technischer Status (evidence-basiert)
+- **VERIFIED (dieser Audit-Lauf):** Prisma validate EXIT 0 (2 Warnungen). Git/Worktree/Dirty-Overlay inventarisiert.
+- **NOT COMPLETED:** Typecheck `tsc --noEmit` Timeout 120s (Umgebungs-/Lastgrenze).
+- **NOT RUN:** Build/Full-Suite/Browser-E2E/DB-RLS-non-superuser/Runtime-Smokes.
+- **Baseline:** Branch `feature/dashboard-pixel-perfect-reference@5e8f8a4`, origin/main `6611ffe` (289 Commits ahead), 54 modified / 5277 untracked, 12 Stashes, master11-final-closure Worktree dirty.
 
-Das UGC OS soll einen Grok-Bot-inspirierten persönlichen KI-Assistenten direkt in die bestehende Plattform integrieren. Ziel sind eigenständige Planung, CEO-/COO-Delegation, persistentes Gedächtnis und Skills, isolierte Computer- und Browserarbeit, proaktive Hintergrundaufgaben, Benachrichtigungen und kontrolliertes Lernen über alle vier Arbeitsbereiche. Die bestehende Queue, Datenbank, MCP/API-Anbindungen und Freigaben werden wiederverwendet.
+## Bekannte Blocker (Top)
+- Kanonischer Integrationskandidat nicht eindeutig (dirty overlays + mehrere Worktrees).
+- DB-Migrationsdrift / isolierte Test-DB nicht autorisiert / RLS-Reproof offen.
+- STOP Full-Matrix nicht frisch verifiziert.
+- KDP nicht implementiert.
+- Agnes/HyperFrames/Remotion/ClipForge Runtime/Lizenz/Integration teils blockiert.
+- Externer 2TB-Backup-Datenträger nicht gemountet (BACKUP_DESTINATION_BLOCKED).
 
-**Status: geplant, nicht implementiert oder abgenommen.** Zuerst werden STOP, Rollen, Memory-ACL und Free-only-Budgets konsolidiert. Externe Aktionen bleiben an Berechtigungen, Plattformregeln und erforderliche menschliche Freigaben gebunden; keine bezahlten Fallbacks. Details und Abnahmekriterien: [Master-Roadmap nach Phase K](MASTER_ROADMAP_POST_K.md#erweiterung-2026-12-07--ugc-autonomous-ai-grok-bot-inspiriert).
+## Installation & lokale Entwicklung
+Voraussetzungen: Node 22+, PostgreSQL, FFmpeg/ffprobe (für Medienpfade), optionale lokale Tools je Runtime.
 
-## Entwicklungsstand und Nachweise
+```bash
+npm install
+# .env lokal setzen (keine Secrets committen): DATABASE_URL, SESSION_JWT_SECRET (>=32)
+npm run dev
+```
 
-**Stand: 19. Dezember 2026.**
+Nützliche Checks (lokal, evidence-basiert ausführen):
+```bash
+node node_modules/prisma/build/index.js validate
+node node_modules/typescript/bin/tsc --noEmit -p tsconfig.json
+npm test
+npm run build
+```
 
-- **GitHub:** vor diesem reinen Dokumentationsupdate geprüfte Main-Basis: `f5025c57ac068ea0a77720d1382e4be44bf04e7d`; die zugehörige Push-CI meldete Erfolg.
-- **Lokale Entwicklung:** MASTER-11 Continuation 27 laut Arbeitsbericht; offene Änderungen aus mehreren Worktrees sind noch nicht vollständig mit GitHub abgeglichen.
-- **Abnahme:** MASTER-11 ist PARTIAL; MASTER-12 noch nicht gestartet. Keine Produktionsfreigabe.
+## Roadmap & Evidence
+- Master Roadmap 4.0: [docs/roadmap/MASTER-ROADMAP-FINAL.md](docs/roadmap/MASTER-ROADMAP-FINAL.md)
+- Execution Queue: [docs/roadmap/EXECUTION-QUEUE.json](docs/roadmap/EXECUTION-QUEUE.json)
+- Acceptance Register: [docs/roadmap/ACCEPTANCE-REGISTER.json](docs/roadmap/ACCEPTANCE-REGISTER.json)
+- Provider Catalog: [docs/roadmap/PROVIDER-CATALOG.json](docs/roadmap/PROVIDER-CATALOG.json)
+- Dependency Matrix: [docs/roadmap/DEPENDENCY-MATRIX.md](docs/roadmap/DEPENDENCY-MATRIX.md)
+- Owner Decisions: [docs/roadmap/OWNER-DECISIONS.md](docs/roadmap/OWNER-DECISIONS.md)
+- Deep Audit: [audit/master-deep-audit/00-EXECUTIVE-SUMMARY.md](audit/master-deep-audit/00-EXECUTIVE-SUMMARY.md)
+- FINAL-01 Evidence: [audit/final-01/ACCEPTANCE.md](audit/final-01/ACCEPTANCE.md)
 
-### Auf GitHub verifizierte Integrationen
-
-| Bereich | GitHub-Stand | Abnahmegrenze |
-| --- | --- | --- |
-| STOP | [#144](https://github.com/kaishinglo-create/ugc-affiliate-creator-clipping-os/pull/144) gemergt: Fail-closed bei nicht lesbarem STOP-Pfad | Durchgängige Anwendung aller Runtime-Gates offen |
-| Auth | [#146](https://github.com/kaishinglo-create/ugc-affiliate-creator-clipping-os/pull/146) gemergt: Session-Store-Ausfälle als HTTP 503 | Vollständige Browser-Abnahme offen |
-| Jobs | [#147](https://github.com/kaishinglo-create/ugc-affiliate-creator-clipping-os/pull/147) und [#149](https://github.com/kaishinglo-create/ugc-affiliate-creator-clipping-os/pull/149) gemergt: Idempotenz-Race und Workspace-Referenztests | Vollständige Integrationsabnahme offen |
-| Medien / N.8–N.10 | [#142](https://github.com/kaishinglo-create/ugc-affiliate-creator-clipping-os/pull/142), [#150](https://github.com/kaishinglo-create/ugc-affiliate-creator-clipping-os/pull/150), [#151](https://github.com/kaishinglo-create/ugc-affiliate-creator-clipping-os/pull/151), [#153](https://github.com/kaishinglo-create/ugc-affiliate-creator-clipping-os/pull/153) gemergt: Pfadcontainment, SHA256, Herkunfts- und Rechteintegrität | Durchgängige Medien- und Release-Abnahme offen |
-| Affiliate / O.9 | [#152](https://github.com/kaishinglo-create/ugc-affiliate-creator-clipping-os/pull/152) gemergt: Deduplizierung konkurrierender Click-Ingestion | Vollständige Conversion- und Revenue-Attribution offen |
-| Datenbank-Upgrade | [#160](https://github.com/kaishinglo-create/ugc-affiliate-creator-clipping-os/pull/160) gemergt: historisches PostgreSQL-Upgrade-/Restore-Fixture | Aktueller vollständiger Restore separat nachzuweisen |
-| AuditEvent | [#161](https://github.com/kaishinglo-create/ugc-affiliate-creator-clipping-os/pull/161) gemergt: RLS-Enforcement | Lokale Berechtigungs- und Crash-Gap-Abnahme noch offen |
-| Production Engine | [#143](https://github.com/kaishinglo-create/ugc-affiliate-creator-clipping-os/pull/143) offen (Draft): zweite Videoproduktion im Hochformat | Nicht in main integriert |
-| HyperFrames | [#164](https://github.com/kaishinglo-create/ugc-affiliate-creator-clipping-os/pull/164) offen (Draft): HF-01/HF-02 Security-Audit und gehärtetes Runtime-Gerüst | Keine kanonische Integration oder Produktionsfreigabe |
-
-### Lokaler Master-Arbeitsstand (noch nicht vollständig GitHub-verifiziert)
-
-Die folgenden Ergebnisse stammen aus lokalen Arbeitsberichten und sind keine Aussage über den Inhalt von `main`.
-
-| Arbeitspaket | Gemeldeter Stand | Nächster Nachweis |
-| --- | --- | --- |
-| MASTER-04 bis MASTER-10 | Im Master-Countdown abgeschlossen geführt | Bei der kanonischen Integration Nachweise auf Gültigkeit prüfen |
-| MASTER-11 | PARTIAL / Continuation 27 | Offene technische Pflicht-Gates schließen |
-| Smart Setup | Isolierter Kandidat im lokalen Handoff als verifiziert akzeptiert | Kanonische Integration nach akzeptiertem MASTER-Gesamtstand |
-| MASTER-12 | NOT_STARTED | Finale Gesamtintegration und Abnahme |
-
-Gemeldete historische lokale Regression: 19/19 Testgruppen bestanden, Typecheck, Build, Prisma-Validate und JS-Syntax erfolgreich, 84/84 Migrationen sowie Budget-Race- und Media-Contract-Tests bestanden. Diese Nachweise gelten für den jeweiligen geprüften Stand und ersetzen keine Tests des finalen Integrationscommits.
-
-**Aktuelle MASTER-11-Blockaden (Continuation 27):**
-
-- MediaReservation-Migration (O1): genehmigt, aber mangels legitimem Ausführungskontext nicht angewendet.
-- AuditEvent-EXECUTE-Grants (O2): genehmigt, aber nicht angewendet; letzte lokale RLS-AuditEvent-Regression 5 bestanden / 3 fehlgeschlagen.
-- Externes Backup (O3): genehmigt, Zielmedium nicht verfügbar; Backup und Restore nicht verifiziert.
-- Browser-Smoke: fehlgeschlagen; Profilstatus nach Registrierung inkonsistent.
-- Audit-Crash-Gap, MT-044, INT-05, E2E aller vier Geschäftsbereiche und vollständige Browser-/PWA-Abnahme: offen oder teilweise verifiziert.
-- T-PROD: gesondertes Owner-Gate bleibt blockiert.
-- STOP wurde lokal erneut als aktiv gemeldet. Keine Freigabe zur Live-Ausführung.
-
-### Local ↔ GitHub: kanonischer Entwicklungsstand
-
-**MASTER-SYNC-001: geplant / noch nicht als abgeschlossen nachgewiesen.** Ziel ist, alle relevanten lokalen Branches, Worktrees, Stashes und uncommitteten Projektänderungen nach Secret- und Konfliktprüfung auf GitHub zu sichern und kontrolliert zu einem kanonischen Integrationsbranch zusammenzuführen. Lokale und entfernte Commit- und Tree-Hashes müssen übereinstimmen.
-
-Zugangsdaten, personenbezogene Daten, lokale Datenbanken, private Medien, Abhängigkeitencaches und sensible Logs bleiben außerhalb des Git-Verlaufs. Keine Force-Pushes, historischen Blind-Merges oder Deployment-Aktivierungen. Abweichende bzw. nicht kompatible Implementierungen werden separat gesichert und dokumentiert. Ein finaler Merge nach main benötigt die vorgesehene Owner-Freigabe.
-
-**Master-Countdown:** 7 von 9 regulären Arbeitspaketen abgeschlossen geführt; 2 verbleiben (MASTER-11 und MASTER-12). MASTER-SYNC-001 und Continuations sind Zusatzaufträge und reduzieren den Countdown nicht automatisch.
-
-**CI und Runtime:** Aktuelle Ergebnisse unter [GitHub Actions](https://github.com/kaishinglo-create/ugc-affiliate-creator-clipping-os/actions). Eine erfolgreiche CI oder ein GitHub-Push ist weder eine Live-Funktionsprüfung noch eine Produktionsfreigabe. Automatische Deployments bleiben gesperrt: für die vier UGC-Render-Dienste wurde Auto-Deploy am 19. Dezember 2026 als ausgeschaltet bestätigt. Für Vercel wurde zuletzt ein deaktivierter Build-Schritt gemeldet; die aktuelle Einstellung war über die Projektabfrage nicht sichtbar.
-
-## Roadmap
-
-Die [Roadmap-Konsolidierung #141](https://github.com/kaishinglo-create/ugc-affiliate-creator-clipping-os/pull/141) und die [Audio-Roadmap #140](https://github.com/kaishinglo-create/ugc-affiliate-creator-clipping-os/pull/140) sind integriert. Die [Master-Roadmap L–T](MASTER_ROADMAP_POST_K.md) bleibt die fachliche Referenz; historische Statusangaben sind von aktuellen GitHub-Nachweisen zu unterscheiden.
-
-### UGC AI Audio Engine (N.11–N.18)
-
-Geplant ist die Evaluation von music-cli für Musik, TTS und Soundeffekte, FFmpeg-Mixing, Audio-Asset-Library, Cockpit und Agenten-Skills. Lizenzprüfung, lokale Eignung und End-to-End-Abnahme sind Voraussetzungen. **PLANNED / NOT_VERIFIED**: Die Integration von #140 ist eine Dokumentationsänderung, keine installierte oder freigegebene Audio-Engine. Bestehende Queue, RLS, STOP, Approval und Free-only-Grenzen gelten auch hier.
-
-### Nächste Schritte
-
-1. MASTER-SYNC-001: Entwicklungsstände sicher inventarisieren, sichern und konsolidieren.
-2. MASTER-11 Continuation 28: unabhängige P0-Reparaturen und ausstehende Abnahmen durchführen.
-3. MASTER-12 erst nach ausreichender MASTER-11-Abnahme starten; Smart Setup und weitere Kandidaten kontrolliert integrieren.
-4. Nach Owner-Freigabe den finalen Main-Merge und lokalen/entfernten Synchronisierungsnachweis durchführen.
-
-Weitere fachliche Roadmap:
-
-| Priorität | Was noch zu erledigen ist |
-| --- | --- |
-| **Lokale Abläufe stabilisieren** | N.8/N.9/N.10 fachlich abnehmen, Clipping-End-to-End-Vertrag prüfen, O.9 abschließen und Verbesserungstasks verifizieren. |
-| **Betriebsgrenzen absichern** | Integrierte STOP-/Auth-/RLS-Fixes durchgängig abnehmen, Freigaberollen und Memory-Zugriffe härten und die Free-only-Vorgabe zentral durchsetzen. |
-| **Integrationen abnehmen** | OAuth, Token-Lebenszyklus, kontoübergreifende Isolation, Publishing, Analytics und MCP mit autorisierten Konten prüfen. |
-| **Agentenwissen nutzbar machen** | Die lokal dokumentierte Wissensschicht mit versionierten Skills, Memory, Transfer und Replay in die Agentenausführung einbinden. |
-| **Arbeitsbereiche ausbauen** | KDP integrieren. Firecrawl, AutoClip und passende Werkzeuge aus Awesome Selfhosted für Recherche und Medienverarbeitung evaluieren. |
-
-Der lokale Audit vom 2. Dezember 2026 ist die historische Ausgangsbasis; aktuelle lokale Berichte und GitHub-Nachweise sind in der obigen Statusübersicht getrennt aufgeführt. Den GitHub-Prüfstatus zeigen die [Actions](https://github.com/kaishinglo-create/ugc-affiliate-creator-clipping-os/actions). Laufende Änderungen lassen sich in den [Pull Requests](https://github.com/kaishinglo-create/ugc-affiliate-creator-clipping-os/pulls) verfolgen.
-
-## Owner Cockpit – verbindliche Designvorgabe
-
-Für sämtliche Frontend-Arbeiten gilt [Owner Cockpit Design](docs/design/OWNER_COCKPIT.md). Die vom Owner freigegebenen dunkel-violetten Referenzbilder sind das visuelle Ziel; sechs Hauptgruppen mit Detailansichten, Ausnahmepriorisierung, Truth Layer und permanente STOP-/Workspace-Anzeige bleiben verbindlich. OpenCode muss vor Änderungen den lokalen Stand prüfen, bestehende Funktionen erhalten und die visuellen sowie funktionalen Abnahmekriterien nachweisen. Die beiden PNG-Referenzen sind in der Designvorgabe verlinkt. Keine Produktionsfreigabe oder Änderung bestehender Phase-Gates.
+## Nächster ausführbarer Auftrag
+**FINAL-01 / INT-001:** Owner-Entscheid für kanonischen Integrationskandidaten (empfohlen: frischer Worktree von `origin/main@6611ffe`) + Reconcile-Plan für Dirty-Overlays. Danach INT-002 (master11 Reservation-Delta) sichern/portieren. Keine Feature-Arbeit, kein Merge ohne Freigabe.

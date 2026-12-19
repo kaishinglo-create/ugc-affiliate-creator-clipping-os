@@ -1,0 +1,1466 @@
+{
+  "version": "4.0",
+  "generatedAt": "2026-12-19T19:15:00Z",
+  "policy": {
+    "freeOnlyDefault": true,
+    "hybridBudgetRequiresOwnerApproval": true,
+    "stopIndependent": true,
+    "noFakeIntegration": true
+  },
+  "providers": [
+    {
+      "name": "Amazon PartnerNet",
+      "category": "affiliate_program",
+      "roles": [
+        "affiliate"
+      ],
+      "capabilities": [
+        "affiliate_links",
+        "attribution",
+        "manual_reporting",
+        "api_optional"
+      ],
+      "costStatus": "UNKNOWN",
+      "licenseStatus": "UNKNOWN",
+      "acceptanceStatus": "CANDIDATE",
+      "notes": "No live integration claimed."
+    },
+    {
+      "name": "eBay Partner Network",
+      "category": "affiliate_program",
+      "roles": [
+        "affiliate"
+      ],
+      "capabilities": [
+        "affiliate_links",
+        "reporting"
+      ],
+      "costStatus": "UNKNOWN",
+      "licenseStatus": "UNKNOWN",
+      "acceptanceStatus": "CANDIDATE",
+      "notes": "No live integration claimed."
+    },
+    {
+      "name": "CHECK24",
+      "category": "affiliate_program",
+      "roles": [
+        "affiliate"
+      ],
+      "capabilities": [
+        "affiliate_links",
+        "lead_reporting"
+      ],
+      "costStatus": "UNKNOWN",
+      "licenseStatus": "UNKNOWN",
+      "acceptanceStatus": "CANDIDATE",
+      "notes": "No live integration claimed."
+    },
+    {
+      "name": "TikTok Shop",
+      "category": "affiliate_program",
+      "roles": [
+        "affiliate"
+      ],
+      "capabilities": [
+        "affiliate_links",
+        "shop_attribution"
+      ],
+      "costStatus": "UNKNOWN",
+      "licenseStatus": "UNKNOWN",
+      "acceptanceStatus": "CANDIDATE",
+      "notes": "No live integration claimed."
+    },
+    {
+      "name": "OTTO",
+      "category": "affiliate_program",
+      "roles": [
+        "affiliate"
+      ],
+      "capabilities": [
+        "affiliate_links",
+        "product_feed"
+      ],
+      "costStatus": "UNKNOWN",
+      "licenseStatus": "UNKNOWN",
+      "acceptanceStatus": "CANDIDATE",
+      "notes": "No live integration claimed."
+    },
+    {
+      "name": "Kaufland",
+      "category": "affiliate_program",
+      "roles": [
+        "affiliate"
+      ],
+      "capabilities": [
+        "affiliate_links",
+        "product_feed"
+      ],
+      "costStatus": "UNKNOWN",
+      "licenseStatus": "UNKNOWN",
+      "acceptanceStatus": "CANDIDATE",
+      "notes": "No live integration claimed."
+    },
+    {
+      "name": "MediaMarkt",
+      "category": "affiliate_program",
+      "roles": [
+        "affiliate"
+      ],
+      "capabilities": [
+        "affiliate_links"
+      ],
+      "costStatus": "UNKNOWN",
+      "licenseStatus": "UNKNOWN",
+      "acceptanceStatus": "CANDIDATE",
+      "notes": "No live integration claimed."
+    },
+    {
+      "name": "Saturn",
+      "category": "affiliate_program",
+      "roles": [
+        "affiliate"
+      ],
+      "capabilities": [
+        "affiliate_links"
+      ],
+      "costStatus": "UNKNOWN",
+      "licenseStatus": "UNKNOWN",
+      "acceptanceStatus": "CANDIDATE",
+      "notes": "No live integration claimed."
+    },
+    {
+      "name": "AliExpress",
+      "category": "affiliate_program",
+      "roles": [
+        "affiliate"
+      ],
+      "capabilities": [
+        "affiliate_links"
+      ],
+      "costStatus": "UNKNOWN",
+      "licenseStatus": "UNKNOWN",
+      "acceptanceStatus": "CANDIDATE",
+      "notes": "No live integration claimed."
+    },
+    {
+      "name": "Temu",
+      "category": "affiliate_program",
+      "roles": [
+        "affiliate"
+      ],
+      "capabilities": [
+        "affiliate_links"
+      ],
+      "costStatus": "UNKNOWN",
+      "licenseStatus": "UNKNOWN",
+      "acceptanceStatus": "CANDIDATE",
+      "notes": "No live integration claimed."
+    },
+    {
+      "name": "Refurbed",
+      "category": "affiliate_program",
+      "roles": [
+        "affiliate"
+      ],
+      "capabilities": [
+        "affiliate_links"
+      ],
+      "costStatus": "UNKNOWN",
+      "licenseStatus": "UNKNOWN",
+      "acceptanceStatus": "CANDIDATE",
+      "notes": "No live integration claimed."
+    },
+    {
+      "name": "Back Market",
+      "category": "affiliate_program",
+      "roles": [
+        "affiliate"
+      ],
+      "capabilities": [
+        "affiliate_links"
+      ],
+      "costStatus": "UNKNOWN",
+      "licenseStatus": "UNKNOWN",
+      "acceptanceStatus": "CANDIDATE",
+      "notes": "No live integration claimed."
+    },
+    {
+      "name": "Zalando",
+      "category": "affiliate_program",
+      "roles": [
+        "affiliate"
+      ],
+      "capabilities": [
+        "affiliate_links"
+      ],
+      "costStatus": "UNKNOWN",
+      "licenseStatus": "UNKNOWN",
+      "acceptanceStatus": "CANDIDATE",
+      "notes": "No live integration claimed."
+    },
+    {
+      "name": "Booking.com",
+      "category": "affiliate_program",
+      "roles": [
+        "affiliate"
+      ],
+      "capabilities": [
+        "affiliate_links",
+        "booking_attribution"
+      ],
+      "costStatus": "UNKNOWN",
+      "licenseStatus": "UNKNOWN",
+      "acceptanceStatus": "CANDIDATE",
+      "notes": "No live integration claimed."
+    },
+    {
+      "name": "GetYourGuide",
+      "category": "affiliate_program",
+      "roles": [
+        "affiliate"
+      ],
+      "capabilities": [
+        "affiliate_links"
+      ],
+      "costStatus": "UNKNOWN",
+      "licenseStatus": "UNKNOWN",
+      "acceptanceStatus": "CANDIDATE",
+      "notes": "No live integration claimed."
+    },
+    {
+      "name": "Expedia",
+      "category": "affiliate_program",
+      "roles": [
+        "affiliate"
+      ],
+      "capabilities": [
+        "affiliate_links"
+      ],
+      "costStatus": "UNKNOWN",
+      "licenseStatus": "UNKNOWN",
+      "acceptanceStatus": "CANDIDATE",
+      "notes": "No live integration claimed."
+    },
+    {
+      "name": "Fiverr",
+      "category": "affiliate_program",
+      "roles": [
+        "affiliate"
+      ],
+      "capabilities": [
+        "affiliate_links"
+      ],
+      "costStatus": "UNKNOWN",
+      "licenseStatus": "UNKNOWN",
+      "acceptanceStatus": "CANDIDATE",
+      "notes": "No live integration claimed."
+    },
+    {
+      "name": "Hostinger",
+      "category": "affiliate_program",
+      "roles": [
+        "affiliate"
+      ],
+      "capabilities": [
+        "affiliate_links"
+      ],
+      "costStatus": "UNKNOWN",
+      "licenseStatus": "UNKNOWN",
+      "acceptanceStatus": "CANDIDATE",
+      "notes": "No live integration claimed."
+    },
+    {
+      "name": "NordVPN",
+      "category": "affiliate_program",
+      "roles": [
+        "affiliate"
+      ],
+      "capabilities": [
+        "affiliate_links"
+      ],
+      "costStatus": "UNKNOWN",
+      "licenseStatus": "UNKNOWN",
+      "acceptanceStatus": "CANDIDATE",
+      "notes": "No live integration claimed."
+    },
+    {
+      "name": "Adobe",
+      "category": "affiliate_program",
+      "roles": [
+        "affiliate"
+      ],
+      "capabilities": [
+        "affiliate_links"
+      ],
+      "costStatus": "UNKNOWN",
+      "licenseStatus": "UNKNOWN",
+      "acceptanceStatus": "CANDIDATE",
+      "notes": "No live integration claimed."
+    },
+    {
+      "name": "Awin",
+      "category": "affiliate_network",
+      "roles": [
+        "affiliate_network"
+      ],
+      "capabilities": [
+        "offers",
+        "links",
+        "reporting",
+        "payouts"
+      ],
+      "costStatus": "UNKNOWN",
+      "licenseStatus": "UNKNOWN",
+      "acceptanceStatus": "CANDIDATE",
+      "notes": ""
+    },
+    {
+      "name": "ADCELL",
+      "category": "affiliate_network",
+      "roles": [
+        "affiliate_network"
+      ],
+      "capabilities": [
+        "offers",
+        "links",
+        "reporting",
+        "payouts"
+      ],
+      "costStatus": "UNKNOWN",
+      "licenseStatus": "UNKNOWN",
+      "acceptanceStatus": "CANDIDATE",
+      "notes": ""
+    },
+    {
+      "name": "financeAds",
+      "category": "affiliate_network",
+      "roles": [
+        "affiliate_network"
+      ],
+      "capabilities": [
+        "offers",
+        "links",
+        "reporting",
+        "payouts"
+      ],
+      "costStatus": "UNKNOWN",
+      "licenseStatus": "UNKNOWN",
+      "acceptanceStatus": "CANDIDATE",
+      "notes": ""
+    },
+    {
+      "name": "belboon",
+      "category": "affiliate_network",
+      "roles": [
+        "affiliate_network"
+      ],
+      "capabilities": [
+        "offers",
+        "links",
+        "reporting",
+        "payouts"
+      ],
+      "costStatus": "UNKNOWN",
+      "licenseStatus": "UNKNOWN",
+      "acceptanceStatus": "CANDIDATE",
+      "notes": ""
+    },
+    {
+      "name": "Webgains",
+      "category": "affiliate_network",
+      "roles": [
+        "affiliate_network"
+      ],
+      "capabilities": [
+        "offers",
+        "links",
+        "reporting",
+        "payouts"
+      ],
+      "costStatus": "UNKNOWN",
+      "licenseStatus": "UNKNOWN",
+      "acceptanceStatus": "CANDIDATE",
+      "notes": ""
+    },
+    {
+      "name": "Tradedoubler",
+      "category": "affiliate_network",
+      "roles": [
+        "affiliate_network"
+      ],
+      "capabilities": [
+        "offers",
+        "links",
+        "reporting",
+        "payouts"
+      ],
+      "costStatus": "UNKNOWN",
+      "licenseStatus": "UNKNOWN",
+      "acceptanceStatus": "CANDIDATE",
+      "notes": ""
+    },
+    {
+      "name": "CJ Affiliate",
+      "category": "affiliate_network",
+      "roles": [
+        "affiliate_network"
+      ],
+      "capabilities": [
+        "offers",
+        "links",
+        "reporting",
+        "payouts"
+      ],
+      "costStatus": "UNKNOWN",
+      "licenseStatus": "UNKNOWN",
+      "acceptanceStatus": "CANDIDATE",
+      "notes": ""
+    },
+    {
+      "name": "Impact",
+      "category": "affiliate_network",
+      "roles": [
+        "affiliate_network"
+      ],
+      "capabilities": [
+        "offers",
+        "links",
+        "reporting",
+        "payouts"
+      ],
+      "costStatus": "UNKNOWN",
+      "licenseStatus": "UNKNOWN",
+      "acceptanceStatus": "CANDIDATE",
+      "notes": ""
+    },
+    {
+      "name": "Rakuten Advertising",
+      "category": "affiliate_network",
+      "roles": [
+        "affiliate_network"
+      ],
+      "capabilities": [
+        "offers",
+        "links",
+        "reporting",
+        "payouts"
+      ],
+      "costStatus": "UNKNOWN",
+      "licenseStatus": "UNKNOWN",
+      "acceptanceStatus": "CANDIDATE",
+      "notes": ""
+    },
+    {
+      "name": "Admitad",
+      "category": "affiliate_network",
+      "roles": [
+        "affiliate_network"
+      ],
+      "capabilities": [
+        "offers",
+        "links",
+        "reporting",
+        "payouts"
+      ],
+      "costStatus": "UNKNOWN",
+      "licenseStatus": "UNKNOWN",
+      "acceptanceStatus": "CANDIDATE",
+      "notes": ""
+    },
+    {
+      "name": "Adtraction",
+      "category": "affiliate_network",
+      "roles": [
+        "affiliate_network"
+      ],
+      "capabilities": [
+        "offers",
+        "links",
+        "reporting",
+        "payouts"
+      ],
+      "costStatus": "UNKNOWN",
+      "licenseStatus": "UNKNOWN",
+      "acceptanceStatus": "CANDIDATE",
+      "notes": ""
+    },
+    {
+      "name": "Yadore",
+      "category": "affiliate_network",
+      "roles": [
+        "affiliate_network"
+      ],
+      "capabilities": [
+        "offers",
+        "links",
+        "reporting",
+        "payouts"
+      ],
+      "costStatus": "UNKNOWN",
+      "licenseStatus": "UNKNOWN",
+      "acceptanceStatus": "CANDIDATE",
+      "notes": ""
+    },
+    {
+      "name": "Daisycon",
+      "category": "affiliate_network",
+      "roles": [
+        "affiliate_network"
+      ],
+      "capabilities": [
+        "offers",
+        "links",
+        "reporting",
+        "payouts"
+      ],
+      "costStatus": "UNKNOWN",
+      "licenseStatus": "UNKNOWN",
+      "acceptanceStatus": "CANDIDATE",
+      "notes": ""
+    },
+    {
+      "name": "Digistore24",
+      "category": "affiliate_network",
+      "roles": [
+        "affiliate_network"
+      ],
+      "capabilities": [
+        "offers",
+        "links",
+        "reporting",
+        "payouts"
+      ],
+      "costStatus": "UNKNOWN",
+      "licenseStatus": "UNKNOWN",
+      "acceptanceStatus": "CANDIDATE",
+      "notes": ""
+    },
+    {
+      "name": "CopeCart",
+      "category": "affiliate_network",
+      "roles": [
+        "affiliate_network"
+      ],
+      "capabilities": [
+        "offers",
+        "links",
+        "reporting",
+        "payouts"
+      ],
+      "costStatus": "UNKNOWN",
+      "licenseStatus": "UNKNOWN",
+      "acceptanceStatus": "CANDIDATE",
+      "notes": ""
+    },
+    {
+      "name": "PartnerStack",
+      "category": "affiliate_network",
+      "roles": [
+        "affiliate_network"
+      ],
+      "capabilities": [
+        "offers",
+        "links",
+        "reporting",
+        "payouts"
+      ],
+      "costStatus": "UNKNOWN",
+      "licenseStatus": "UNKNOWN",
+      "acceptanceStatus": "CANDIDATE",
+      "notes": ""
+    },
+    {
+      "name": "TradeTracker",
+      "category": "affiliate_network",
+      "roles": [
+        "affiliate_network"
+      ],
+      "capabilities": [
+        "offers",
+        "links",
+        "reporting",
+        "payouts"
+      ],
+      "costStatus": "UNKNOWN",
+      "licenseStatus": "UNKNOWN",
+      "acceptanceStatus": "CANDIDATE",
+      "notes": ""
+    },
+    {
+      "name": "Whop",
+      "category": "paid_clipping",
+      "roles": [
+        "paid_clipping"
+      ],
+      "capabilities": [
+        "campaigns",
+        "submissions",
+        "payouts"
+      ],
+      "costStatus": "UNKNOWN",
+      "licenseStatus": "UNKNOWN",
+      "acceptanceStatus": "CANDIDATE",
+      "notes": "Paid clipping remains in Clipping Studio."
+    },
+    {
+      "name": "Content Rewards",
+      "category": "paid_clipping",
+      "roles": [
+        "paid_clipping"
+      ],
+      "capabilities": [
+        "campaigns",
+        "submissions",
+        "payouts"
+      ],
+      "costStatus": "UNKNOWN",
+      "licenseStatus": "UNKNOWN",
+      "acceptanceStatus": "CANDIDATE",
+      "notes": "Paid clipping remains in Clipping Studio."
+    },
+    {
+      "name": "Clipster",
+      "category": "paid_clipping",
+      "roles": [
+        "paid_clipping"
+      ],
+      "capabilities": [
+        "campaigns",
+        "submissions",
+        "payouts"
+      ],
+      "costStatus": "UNKNOWN",
+      "licenseStatus": "UNKNOWN",
+      "acceptanceStatus": "CANDIDATE",
+      "notes": "Paid clipping remains in Clipping Studio."
+    },
+    {
+      "name": "KICK Bounties",
+      "category": "paid_clipping",
+      "roles": [
+        "paid_clipping"
+      ],
+      "capabilities": [
+        "campaigns",
+        "submissions",
+        "payouts"
+      ],
+      "costStatus": "UNKNOWN",
+      "licenseStatus": "UNKNOWN",
+      "acceptanceStatus": "CANDIDATE",
+      "notes": "Paid clipping remains in Clipping Studio."
+    },
+    {
+      "name": "Speekly",
+      "category": "ugc_platform",
+      "roles": [
+        "ugc_jobs"
+      ],
+      "capabilities": [
+        "briefs",
+        "submissions",
+        "payouts"
+      ],
+      "costStatus": "UNKNOWN",
+      "licenseStatus": "UNKNOWN",
+      "acceptanceStatus": "CANDIDATE",
+      "notes": ""
+    },
+    {
+      "name": "Skeepers",
+      "category": "ugc_platform",
+      "roles": [
+        "ugc_jobs"
+      ],
+      "capabilities": [
+        "briefs",
+        "submissions",
+        "payouts"
+      ],
+      "costStatus": "UNKNOWN",
+      "licenseStatus": "UNKNOWN",
+      "acceptanceStatus": "CANDIDATE",
+      "notes": ""
+    },
+    {
+      "name": "Influee",
+      "category": "ugc_platform",
+      "roles": [
+        "ugc_jobs"
+      ],
+      "capabilities": [
+        "briefs",
+        "submissions",
+        "payouts"
+      ],
+      "costStatus": "UNKNOWN",
+      "licenseStatus": "UNKNOWN",
+      "acceptanceStatus": "CANDIDATE",
+      "notes": ""
+    },
+    {
+      "name": "Billo",
+      "category": "ugc_platform",
+      "roles": [
+        "ugc_jobs"
+      ],
+      "capabilities": [
+        "briefs",
+        "submissions",
+        "payouts"
+      ],
+      "costStatus": "UNKNOWN",
+      "licenseStatus": "UNKNOWN",
+      "acceptanceStatus": "CANDIDATE",
+      "notes": ""
+    },
+    {
+      "name": "JoinBrands",
+      "category": "ugc_platform",
+      "roles": [
+        "ugc_jobs"
+      ],
+      "capabilities": [
+        "briefs",
+        "submissions",
+        "payouts"
+      ],
+      "costStatus": "UNKNOWN",
+      "licenseStatus": "UNKNOWN",
+      "acceptanceStatus": "CANDIDATE",
+      "notes": ""
+    },
+    {
+      "name": "Insense",
+      "category": "ugc_platform",
+      "roles": [
+        "ugc_jobs"
+      ],
+      "capabilities": [
+        "briefs",
+        "submissions",
+        "payouts"
+      ],
+      "costStatus": "UNKNOWN",
+      "licenseStatus": "UNKNOWN",
+      "acceptanceStatus": "CANDIDATE",
+      "notes": ""
+    },
+    {
+      "name": "Collabstr",
+      "category": "ugc_platform",
+      "roles": [
+        "ugc_jobs"
+      ],
+      "capabilities": [
+        "briefs",
+        "submissions",
+        "payouts"
+      ],
+      "costStatus": "UNKNOWN",
+      "licenseStatus": "UNKNOWN",
+      "acceptanceStatus": "CANDIDATE",
+      "notes": ""
+    },
+    {
+      "name": "Fiverr",
+      "category": "ugc_platform",
+      "roles": [
+        "ugc_jobs"
+      ],
+      "capabilities": [
+        "briefs",
+        "submissions",
+        "payouts"
+      ],
+      "costStatus": "UNKNOWN",
+      "licenseStatus": "UNKNOWN",
+      "acceptanceStatus": "CANDIDATE",
+      "notes": ""
+    },
+    {
+      "name": "Upwork",
+      "category": "ugc_platform",
+      "roles": [
+        "ugc_jobs"
+      ],
+      "capabilities": [
+        "briefs",
+        "submissions",
+        "payouts"
+      ],
+      "costStatus": "UNKNOWN",
+      "licenseStatus": "UNKNOWN",
+      "acceptanceStatus": "CANDIDATE",
+      "notes": ""
+    },
+    {
+      "name": "TikTok One",
+      "category": "ugc_platform",
+      "roles": [
+        "ugc_jobs"
+      ],
+      "capabilities": [
+        "briefs",
+        "submissions",
+        "payouts"
+      ],
+      "costStatus": "UNKNOWN",
+      "licenseStatus": "UNKNOWN",
+      "acceptanceStatus": "CANDIDATE",
+      "notes": ""
+    },
+    {
+      "name": "FFmpeg",
+      "category": "local_tool",
+      "roles": [
+        "production"
+      ],
+      "capabilities": [
+        "transcode",
+        "probe",
+        "trim",
+        "render",
+        "audio_extract",
+        "subtitles_burnin"
+      ],
+      "costStatus": "FREE_LOCAL",
+      "licenseStatus": "OSS_LICENSE_REVIEW_REQUIRED",
+      "acceptanceStatus": "IMPLEMENTED_UNVERIFIED",
+      "notes": "Local binary runtime not verified this run."
+    },
+    {
+      "name": "Whisper",
+      "category": "local_tool",
+      "roles": [
+        "production"
+      ],
+      "capabilities": [
+        "transcription",
+        "language_detect"
+      ],
+      "costStatus": "FREE_LOCAL",
+      "licenseStatus": "OSS_LICENSE_REVIEW_REQUIRED",
+      "acceptanceStatus": "IMPLEMENTED_UNVERIFIED",
+      "notes": "whisper.cpp adapter present; runtime unverified."
+    },
+    {
+      "name": "ClipForge",
+      "category": "local_service",
+      "roles": [
+        "production"
+      ],
+      "capabilities": [
+        "clip_edit",
+        "tts_proxy",
+        "overlay",
+        "variant_matrix"
+      ],
+      "costStatus": "FREE_SELF_HOSTED",
+      "licenseStatus": "REVIEW_REQUIRED",
+      "acceptanceStatus": "ADAPTER_IMPLEMENTED",
+      "notes": "Separate service; not live verified."
+    },
+    {
+      "name": "Agnes",
+      "category": "local_service",
+      "roles": [
+        "production"
+      ],
+      "capabilities": [
+        "video_generation",
+        "studio_tasks"
+      ],
+      "costStatus": "FREE_LOCAL_GATED",
+      "licenseStatus": "REVIEW_REQUIRED",
+      "acceptanceStatus": "PARTIALLY_IMPLEMENTED_BLOCKED",
+      "notes": "Disabled by default; loopback-only; upstream/legal/RLS blockers."
+    },
+    {
+      "name": "HyperFrames",
+      "category": "local_tool",
+      "roles": [
+        "production"
+      ],
+      "capabilities": [
+        "frame_interpolation",
+        "render_pipeline"
+      ],
+      "costStatus": "FREE_LOCAL_GATED",
+      "licenseStatus": "REVIEW_REQUIRED",
+      "acceptanceStatus": "NOT_IN_MAINLINE",
+      "notes": "Worktrees exist; not merged/verified."
+    },
+    {
+      "name": "Remotion",
+      "category": "local_tool",
+      "roles": [
+        "production"
+      ],
+      "capabilities": [
+        "programmatic_render",
+        "templates"
+      ],
+      "costStatus": "FREE_LOCAL_GATED",
+      "licenseStatus": "REVIEW_REQUIRED",
+      "acceptanceStatus": "IMPLEMENTED_UNVERIFIED",
+      "notes": "License/provenance/activation blockers."
+    },
+    {
+      "name": "Auto-Editor",
+      "category": "local_tool",
+      "roles": [
+        "production"
+      ],
+      "capabilities": [
+        "silence_cut",
+        "auto_edit"
+      ],
+      "costStatus": "FREE_LOCAL",
+      "licenseStatus": "OSS_LICENSE_REVIEW_REQUIRED",
+      "acceptanceStatus": "CANDIDATE",
+      "notes": ""
+    },
+    {
+      "name": "PySceneDetect",
+      "category": "local_tool",
+      "roles": [
+        "production"
+      ],
+      "capabilities": [
+        "scene_detect"
+      ],
+      "costStatus": "FREE_LOCAL",
+      "licenseStatus": "OSS_LICENSE_REVIEW_REQUIRED",
+      "acceptanceStatus": "CANDIDATE",
+      "notes": ""
+    },
+    {
+      "name": "Vizard",
+      "category": "external_service",
+      "roles": [
+        "production"
+      ],
+      "capabilities": [
+        "clipping",
+        "captions"
+      ],
+      "costStatus": "UNKNOWN",
+      "licenseStatus": "UNKNOWN",
+      "acceptanceStatus": "CANDIDATE",
+      "notes": ""
+    },
+    {
+      "name": "OpusClip",
+      "category": "external_service",
+      "roles": [
+        "production"
+      ],
+      "capabilities": [
+        "clipping",
+        "shorts"
+      ],
+      "costStatus": "UNKNOWN",
+      "licenseStatus": "UNKNOWN",
+      "acceptanceStatus": "CANDIDATE",
+      "notes": ""
+    },
+    {
+      "name": "Klap",
+      "category": "external_service",
+      "roles": [
+        "production"
+      ],
+      "capabilities": [
+        "clipping"
+      ],
+      "costStatus": "UNKNOWN",
+      "licenseStatus": "UNKNOWN",
+      "acceptanceStatus": "CANDIDATE",
+      "notes": ""
+    },
+    {
+      "name": "CutPro",
+      "category": "external_service",
+      "roles": [
+        "production"
+      ],
+      "capabilities": [
+        "clipping"
+      ],
+      "costStatus": "UNKNOWN",
+      "licenseStatus": "UNKNOWN",
+      "acceptanceStatus": "CANDIDATE",
+      "notes": ""
+    },
+    {
+      "name": "2short.ai",
+      "category": "external_service",
+      "roles": [
+        "production"
+      ],
+      "capabilities": [
+        "clipping"
+      ],
+      "costStatus": "UNKNOWN",
+      "licenseStatus": "UNKNOWN",
+      "acceptanceStatus": "CANDIDATE",
+      "notes": ""
+    },
+    {
+      "name": "vidyo.ai/quso.ai",
+      "category": "external_service",
+      "roles": [
+        "production"
+      ],
+      "capabilities": [
+        "clipping"
+      ],
+      "costStatus": "UNKNOWN",
+      "licenseStatus": "UNKNOWN",
+      "acceptanceStatus": "CANDIDATE",
+      "notes": ""
+    },
+    {
+      "name": "Submagic",
+      "category": "external_service",
+      "roles": [
+        "production"
+      ],
+      "capabilities": [
+        "captions",
+        "shorts"
+      ],
+      "costStatus": "UNKNOWN",
+      "licenseStatus": "UNKNOWN",
+      "acceptanceStatus": "CANDIDATE",
+      "notes": ""
+    },
+    {
+      "name": "CapCut",
+      "category": "external_service",
+      "roles": [
+        "production"
+      ],
+      "capabilities": [
+        "editing"
+      ],
+      "costStatus": "UNKNOWN",
+      "licenseStatus": "UNKNOWN",
+      "acceptanceStatus": "CANDIDATE",
+      "notes": ""
+    },
+    {
+      "name": "VEED",
+      "category": "external_service",
+      "roles": [
+        "production"
+      ],
+      "capabilities": [
+        "editing"
+      ],
+      "costStatus": "UNKNOWN",
+      "licenseStatus": "UNKNOWN",
+      "acceptanceStatus": "CANDIDATE",
+      "notes": ""
+    },
+    {
+      "name": "Descript",
+      "category": "external_service",
+      "roles": [
+        "production"
+      ],
+      "capabilities": [
+        "editing",
+        "transcription"
+      ],
+      "costStatus": "UNKNOWN",
+      "licenseStatus": "UNKNOWN",
+      "acceptanceStatus": "CANDIDATE",
+      "notes": ""
+    },
+    {
+      "name": "StreamLadder",
+      "category": "external_service",
+      "roles": [
+        "production"
+      ],
+      "capabilities": [
+        "stream_clipping"
+      ],
+      "costStatus": "UNKNOWN",
+      "licenseStatus": "UNKNOWN",
+      "acceptanceStatus": "CANDIDATE",
+      "notes": ""
+    },
+    {
+      "name": "Eklipse",
+      "category": "external_service",
+      "roles": [
+        "production"
+      ],
+      "capabilities": [
+        "stream_clipping"
+      ],
+      "costStatus": "UNKNOWN",
+      "licenseStatus": "UNKNOWN",
+      "acceptanceStatus": "CANDIDATE",
+      "notes": ""
+    },
+    {
+      "name": "Powder",
+      "category": "external_service",
+      "roles": [
+        "production"
+      ],
+      "capabilities": [
+        "gaming_clipping"
+      ],
+      "costStatus": "UNKNOWN",
+      "licenseStatus": "UNKNOWN",
+      "acceptanceStatus": "CANDIDATE",
+      "notes": ""
+    },
+    {
+      "name": "RunComfy",
+      "category": "external_service",
+      "roles": [
+        "production"
+      ],
+      "capabilities": [
+        "comfyui_cloud",
+        "model_api",
+        "serverless_gpu"
+      ],
+      "costStatus": "PAID_OR_CREDIT_GATED",
+      "licenseStatus": "UNKNOWN",
+      "acceptanceStatus": "CANDIDATE",
+      "notes": "No paid/cloud execution without owner approval."
+    },
+    {
+      "name": "YouTube",
+      "category": "source_or_publishing",
+      "roles": [
+        "source",
+        "publishing"
+      ],
+      "capabilities": [
+        "ingest",
+        "metadata",
+        "publish_optional"
+      ],
+      "costStatus": "UNKNOWN",
+      "licenseStatus": "TERMS_REVIEW_REQUIRED",
+      "acceptanceStatus": "CANDIDATE",
+      "notes": "No live publishing/ingest claimed."
+    },
+    {
+      "name": "Twitch",
+      "category": "source_or_publishing",
+      "roles": [
+        "source",
+        "publishing"
+      ],
+      "capabilities": [
+        "ingest",
+        "metadata",
+        "publish_optional"
+      ],
+      "costStatus": "UNKNOWN",
+      "licenseStatus": "TERMS_REVIEW_REQUIRED",
+      "acceptanceStatus": "CANDIDATE",
+      "notes": "No live publishing/ingest claimed."
+    },
+    {
+      "name": "KICK",
+      "category": "source_or_publishing",
+      "roles": [
+        "source",
+        "publishing"
+      ],
+      "capabilities": [
+        "ingest",
+        "metadata",
+        "publish_optional"
+      ],
+      "costStatus": "UNKNOWN",
+      "licenseStatus": "TERMS_REVIEW_REQUIRED",
+      "acceptanceStatus": "CANDIDATE",
+      "notes": "No live publishing/ingest claimed."
+    },
+    {
+      "name": "TikTok",
+      "category": "source_or_publishing",
+      "roles": [
+        "source",
+        "publishing"
+      ],
+      "capabilities": [
+        "ingest",
+        "metadata",
+        "publish_optional"
+      ],
+      "costStatus": "UNKNOWN",
+      "licenseStatus": "TERMS_REVIEW_REQUIRED",
+      "acceptanceStatus": "CANDIDATE",
+      "notes": "No live publishing/ingest claimed."
+    },
+    {
+      "name": "Instagram",
+      "category": "source_or_publishing",
+      "roles": [
+        "source",
+        "publishing"
+      ],
+      "capabilities": [
+        "ingest",
+        "metadata",
+        "publish_optional"
+      ],
+      "costStatus": "UNKNOWN",
+      "licenseStatus": "TERMS_REVIEW_REQUIRED",
+      "acceptanceStatus": "CANDIDATE",
+      "notes": "No live publishing/ingest claimed."
+    },
+    {
+      "name": "Facebook",
+      "category": "source_or_publishing",
+      "roles": [
+        "source",
+        "publishing"
+      ],
+      "capabilities": [
+        "ingest",
+        "metadata",
+        "publish_optional"
+      ],
+      "costStatus": "UNKNOWN",
+      "licenseStatus": "TERMS_REVIEW_REQUIRED",
+      "acceptanceStatus": "CANDIDATE",
+      "notes": "No live publishing/ingest claimed."
+    },
+    {
+      "name": "Vimeo",
+      "category": "source_or_publishing",
+      "roles": [
+        "source",
+        "publishing"
+      ],
+      "capabilities": [
+        "ingest",
+        "metadata",
+        "publish_optional"
+      ],
+      "costStatus": "UNKNOWN",
+      "licenseStatus": "TERMS_REVIEW_REQUIRED",
+      "acceptanceStatus": "CANDIDATE",
+      "notes": "No live publishing/ingest claimed."
+    },
+    {
+      "name": "Dailymotion",
+      "category": "source_or_publishing",
+      "roles": [
+        "source",
+        "publishing"
+      ],
+      "capabilities": [
+        "ingest",
+        "metadata",
+        "publish_optional"
+      ],
+      "costStatus": "UNKNOWN",
+      "licenseStatus": "TERMS_REVIEW_REQUIRED",
+      "acceptanceStatus": "CANDIDATE",
+      "notes": "No live publishing/ingest claimed."
+    },
+    {
+      "name": "X",
+      "category": "source_or_publishing",
+      "roles": [
+        "source",
+        "publishing"
+      ],
+      "capabilities": [
+        "ingest",
+        "metadata",
+        "publish_optional"
+      ],
+      "costStatus": "UNKNOWN",
+      "licenseStatus": "TERMS_REVIEW_REQUIRED",
+      "acceptanceStatus": "CANDIDATE",
+      "notes": "No live publishing/ingest claimed."
+    },
+    {
+      "name": "Google Drive",
+      "category": "source_or_publishing",
+      "roles": [
+        "source",
+        "publishing"
+      ],
+      "capabilities": [
+        "ingest",
+        "metadata",
+        "publish_optional"
+      ],
+      "costStatus": "UNKNOWN",
+      "licenseStatus": "TERMS_REVIEW_REQUIRED",
+      "acceptanceStatus": "CANDIDATE",
+      "notes": "No live publishing/ingest claimed."
+    },
+    {
+      "name": "Lokaler Speicher",
+      "category": "source_or_publishing",
+      "roles": [
+        "source",
+        "storage"
+      ],
+      "capabilities": [
+        "ingest",
+        "metadata",
+        "publish_optional"
+      ],
+      "costStatus": "FREE_LOCAL",
+      "licenseStatus": "N/A",
+      "acceptanceStatus": "CANDIDATE",
+      "notes": "No live publishing/ingest claimed."
+    },
+    {
+      "name": "ChatGPT",
+      "category": "mcp_client_profile",
+      "roles": [
+        "northbound_client"
+      ],
+      "capabilities": [
+        "mcp_connect",
+        "tool_discovery"
+      ],
+      "costStatus": "UNKNOWN",
+      "licenseStatus": "TERMS_REVIEW_REQUIRED",
+      "acceptanceStatus": "CANDIDATE",
+      "notes": ""
+    },
+    {
+      "name": "Codex",
+      "category": "mcp_client_profile",
+      "roles": [
+        "northbound_client"
+      ],
+      "capabilities": [
+        "mcp_connect",
+        "tool_discovery"
+      ],
+      "costStatus": "UNKNOWN",
+      "licenseStatus": "TERMS_REVIEW_REQUIRED",
+      "acceptanceStatus": "CANDIDATE",
+      "notes": ""
+    },
+    {
+      "name": "Claude",
+      "category": "mcp_client_profile",
+      "roles": [
+        "northbound_client"
+      ],
+      "capabilities": [
+        "mcp_connect",
+        "tool_discovery"
+      ],
+      "costStatus": "UNKNOWN",
+      "licenseStatus": "TERMS_REVIEW_REQUIRED",
+      "acceptanceStatus": "CANDIDATE",
+      "notes": ""
+    },
+    {
+      "name": "Claude Code/Desktop",
+      "category": "mcp_client_profile",
+      "roles": [
+        "northbound_client"
+      ],
+      "capabilities": [
+        "mcp_connect",
+        "tool_discovery"
+      ],
+      "costStatus": "UNKNOWN",
+      "licenseStatus": "TERMS_REVIEW_REQUIRED",
+      "acceptanceStatus": "CANDIDATE",
+      "notes": ""
+    },
+    {
+      "name": "Cursor",
+      "category": "mcp_client_profile",
+      "roles": [
+        "northbound_client"
+      ],
+      "capabilities": [
+        "mcp_connect",
+        "tool_discovery"
+      ],
+      "costStatus": "UNKNOWN",
+      "licenseStatus": "TERMS_REVIEW_REQUIRED",
+      "acceptanceStatus": "CANDIDATE",
+      "notes": ""
+    },
+    {
+      "name": "VS Code",
+      "category": "mcp_client_profile",
+      "roles": [
+        "northbound_client"
+      ],
+      "capabilities": [
+        "mcp_connect",
+        "tool_discovery"
+      ],
+      "costStatus": "UNKNOWN",
+      "licenseStatus": "TERMS_REVIEW_REQUIRED",
+      "acceptanceStatus": "CANDIDATE",
+      "notes": ""
+    },
+    {
+      "name": "OpenCode",
+      "category": "mcp_client_profile",
+      "roles": [
+        "northbound_client"
+      ],
+      "capabilities": [
+        "mcp_connect",
+        "tool_discovery"
+      ],
+      "costStatus": "UNKNOWN",
+      "licenseStatus": "TERMS_REVIEW_REQUIRED",
+      "acceptanceStatus": "CANDIDATE",
+      "notes": ""
+    },
+    {
+      "name": "Generic MCP",
+      "category": "mcp_client_profile",
+      "roles": [
+        "northbound_client"
+      ],
+      "capabilities": [
+        "mcp_connect",
+        "tool_discovery"
+      ],
+      "costStatus": "UNKNOWN",
+      "licenseStatus": "TERMS_REVIEW_REQUIRED",
+      "acceptanceStatus": "CANDIDATE",
+      "notes": ""
+    },
+    {
+      "name": "100partnerprogramme.de",
+      "category": "discovery_source",
+      "roles": [
+        "discovery"
+      ],
+      "capabilities": [
+        "partner_program_discovery"
+      ],
+      "costStatus": "UNKNOWN",
+      "licenseStatus": "TERMS_REVIEW_REQUIRED",
+      "acceptanceStatus": "CANDIDATE",
+      "notes": "Discovery source only; no integration claimed."
+    }
+  ],
+  "normalizationNotes": [
+    "Provider identities are separated by name+category. Overlaps (e.g. Fiverr affiliate vs UGC platform, TikTok source vs shop) kept as distinct role entries; integration layer must use canonical provider_id + role binding.",
+    "No duplicate name+category entries allowed."
+  ]
+}

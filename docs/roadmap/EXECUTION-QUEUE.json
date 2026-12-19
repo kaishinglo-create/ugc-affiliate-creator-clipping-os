@@ -1,0 +1,131 @@
+{
+  "version": "4.0",
+  "generatedAt": "2026-12-19T19:15:00Z",
+  "initialAuditQueue": [
+    "INT-001",
+    "INT-002",
+    "DB-001",
+    "SEC-001",
+    "SEC-002",
+    "TEST-001",
+    "ENG-001",
+    "BIZ-002",
+    "INT-003",
+    "UI-001"
+  ],
+  "queue": [
+    {
+      "order": 1,
+      "id": "INT-001",
+      "dependsOn": [],
+      "phase": "INITIAL_AUDIT_QUEUE"
+    },
+    {
+      "order": 2,
+      "id": "INT-002",
+      "dependsOn": [
+        "INT-001"
+      ],
+      "phase": "INITIAL_AUDIT_QUEUE"
+    },
+    {
+      "order": 3,
+      "id": "DB-001",
+      "dependsOn": [
+        "INT-001",
+        "INT-002"
+      ],
+      "phase": "INITIAL_AUDIT_QUEUE"
+    },
+    {
+      "order": 4,
+      "id": "SEC-001",
+      "dependsOn": [
+        "INT-001"
+      ],
+      "phase": "INITIAL_AUDIT_QUEUE"
+    },
+    {
+      "order": 5,
+      "id": "SEC-002",
+      "dependsOn": [
+        "DB-001",
+        "INT-001"
+      ],
+      "phase": "INITIAL_AUDIT_QUEUE"
+    },
+    {
+      "order": 6,
+      "id": "TEST-001",
+      "dependsOn": [
+        "INT-001",
+        "DB-001",
+        "SEC-001"
+      ],
+      "phase": "INITIAL_AUDIT_QUEUE"
+    },
+    {
+      "order": 7,
+      "id": "ENG-001",
+      "dependsOn": [
+        "SEC-001"
+      ],
+      "phase": "INITIAL_AUDIT_QUEUE"
+    },
+    {
+      "order": 8,
+      "id": "BIZ-002",
+      "dependsOn": [
+        "TEST-001",
+        "ENG-001",
+        "SEC-002"
+      ],
+      "phase": "INITIAL_AUDIT_QUEUE"
+    },
+    {
+      "order": 9,
+      "id": "INT-003",
+      "dependsOn": [
+        "INT-001",
+        "SEC-001"
+      ],
+      "phase": "INITIAL_AUDIT_QUEUE"
+    },
+    {
+      "order": 10,
+      "id": "UI-001",
+      "dependsOn": [
+        "INT-001",
+        "INT-003"
+      ],
+      "phase": "INITIAL_AUDIT_QUEUE"
+    }
+  ],
+  "finalPackageOrder": [
+    "FINAL-01",
+    "FINAL-02",
+    "FINAL-03",
+    "FINAL-04",
+    "FINAL-05",
+    "FINAL-06",
+    "FINAL-07",
+    "FINAL-08",
+    "FINAL-09",
+    "FINAL-10",
+    "FINAL-11",
+    "FINAL-12",
+    "FINAL-13",
+    "FINAL-14",
+    "FINAL-15",
+    "FINAL-16",
+    "FINAL-17",
+    "FINAL-18",
+    "FINAL-19",
+    "FINAL-20"
+  ],
+  "notes": [
+    "Initial audit queue preserved exactly as specified.",
+    "Do not start new feature work before queue and FINAL-01..05 prerequisites are satisfied.",
+    "Do not skip blocked mandatory gates."
+  ]
+}
