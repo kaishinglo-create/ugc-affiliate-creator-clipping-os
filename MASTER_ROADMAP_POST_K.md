@@ -519,6 +519,8 @@ P0-Abnahme: vier KPI-Karten, feste aufklappbare Desktop-Sidebar, rechter einklap
 
 P1/P2-Abnahme: Quellenstatus korrekt, keine Cross-Workspace-Daten, keine doppelten Jobs bei Wiederholung, STOP/Budget/Rollen/Approval negativ getestet, Vorlagen versioniert und reproduzierbar, Ergebnisprüfung mit Evidenz. P3: Sandbox/Mock-Verträge, Konflikt- und Retry-Tests; Live-Zugang separat EXTERNAL_BLOCKED bis verifiziert. T prüft alle Pakete mit bestehenden Gates. Reihenfolge P0 → L.0/L.9/L.10 (nach Abhängigkeiten) → P1/P2 in zugeordneten Phasen → optional P3 → T. Keine zweite Queue, Scheduler, Agentenregistry, DB oder Freigabeinfrastruktur. STOP, Free-only und separate Freigaben bleiben unverändert.
 
+## 2026-12-14 — Second Production (lokal)
+Verbesserungen in N/P/L/S/T dokumentiert. Full-HD 1080x1920 portrait 30ssegmentiert lokal erfolgreich (Varianten-A); Audio weiterhin BLOCKED; keine Publishing- oder Produktionsfreigabe. PRODUCTION_QUALITY_VERIFIED bleibt false.
 
 ## Statusabgleich 2026-12-12 — Runtime und Fix-Triage
 

@@ -41,7 +41,8 @@ async function check(name, fn) {
   }
 }
 
-const browser = await chromium.launch({ headless: true, args: ['--no-sandbox'] });
+const executablePath = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH || undefined;
+const browser = await chromium.launch({ headless: true, args: ['--no-sandbox'], ...(executablePath ? { executablePath } : {}) });
 const page = await browser.newPage();
 const consoleErrors = [];
 async function openView(view) {
@@ -64,7 +65,7 @@ try {
   await page.locator('#signup-form input[name="workspaceName"]').fill('Phase G UI');
   await page.locator('#signup-form input[name="workspaceSlug"]').fill(slug);
   await page.locator('#signup-form button[type="submit"]').click();
-  await page.locator('#page .heading h1').first().waitFor({ timeout: 20_000 });
+  await page.locator('.owner-kpis').first().waitFor({ state: 'visible', timeout: 20_000 });
 
   await check('02 badge reports workspace data, not live data', async () => {
     await page.waitForFunction(() => {
@@ -78,13 +79,16 @@ try {
   for (const [index, [view, title]] of tabs.entries()) {
     await check(`${String(index + 3).padStart(2, '0')} tab ${view} renders real ${title} view`, async () => {
       await openView(view);
-      await page.waitForFunction((expected) => {
+      await page.waitForFunction(({ expected, view }) => {
         const crumb = document.querySelector('#crumb');
-        const heading = document.querySelector('#page h1');
         const badge = document.querySelector('#live-badge');
-        return crumb && heading && badge && crumb.textContent.trim() === expected
-          && heading.textContent.trim().length > 0 && !badge.textContent.includes('LOADING');
-      }, title, { timeout: 15_000 });
+        // The owner command center renders KPI cards instead of a legacy h1.
+        const ready = view === 'overview'
+          ? Boolean(document.querySelector('#page .owner-kpis'))
+          : Boolean(document.querySelector('#page h1')?.textContent.trim());
+        return crumb && badge && ready && crumb.textContent.trim() === expected
+          && !badge.textContent.includes('LOADING');
+      }, { expected: view === 'overview' ? 'Kommandozentrale' : title, view }, { timeout: 15_000 });
       const text = await page.locator('#page').innerText();
       const badge = (await page.locator('#live-badge').innerText()).trim();
       ok(text.length > 40, 'view body empty');
@@ -123,10 +127,14 @@ try {
     ok(text.includes('Only real supplied commissions'), 'commission honesty notice missing');
   });
   await check('22 Phase H campaigns cross-links revenue without adding a tab', async () => {
+    const navInventory = () => page.locator('button.nav[data-view]').evaluateAll(els => els.map(e => e.dataset.view).sort().join(','));
+    const before = await navInventory();
     await openView('campaigns');
     ok(await page.locator('[data-testid="h5-campaign-affiliate-links"]').count() === 1, 'campaign links panel missing');
     ok(await page.locator('[data-testid="h5-campaign-revenue-link"]').count() === 1, 'revenue cross-link missing');
-    ok(await page.locator('button.nav[data-view]').count() === 17, 'unexpected navigation inventory');
+    // The cross-link must not add a navigation entry; compare the inventory
+    // before/after instead of a stale fixed count from the old flat nav.
+    ok(before.length > 0 && (await navInventory()) === before, 'unexpected navigation inventory change');
   });
   await check('23 no browser page errors during full tab tour', async () => {
     ok(consoleErrors.length === 0, `${consoleErrors.length} error(s): ${consoleErrors[0] || ''}`);

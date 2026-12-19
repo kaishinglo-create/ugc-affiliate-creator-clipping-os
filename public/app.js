@@ -23,7 +23,7 @@ const state = {
   authMessage: ""
 };
 
-const titles = {setup:"Einrichtung",overview:"Overview",radar:"Product Radar",creators:"Creators",campaigns:"Campaigns",scripts:"Script Studio",clipping:"Clipping Studio",youtube:"YouTube Intelligence",phaseg:"Phase G Studio",content:"Content Factory",calendar:"Publishing Calendar",analytics:"Analytics & Revenue",agents:"Agent Control",integrations:"Integrations","api-integrations":"API Integration Center","ai-chat":"AI Chat","agent-browser":"Agent Browser"};
+const titles = {setup:"Einrichtung",overview:"Kommandozentrale",radar:"Product Radar",creators:"Creators",campaigns:"Campaigns",scripts:"Script Studio",clipping:"Clipping Studio","ai-video-studio":"AI Video Studio",youtube:"YouTube Intelligence",phaseg:"Phase G Studio",content:"Content Factory",calendar:"Publishing Calendar",analytics:"Analytics & Revenue",agents:"Agent Control",integrations:"Integrations","api-integrations":"API Integration Center","ai-chat":"AI Chat","agent-browser":"Agent Browser",strategy:"Strategie & Ziele",decisions:"Entscheidungen",risks:"Risiken",business:"Geschäftsbereiche",kdp:"KDP",jobs:"Aufgaben & Prozesse",assets:"Ressourcen",knowledge:"Lernen & Wissen",system:"Systemkontrolle",audit:"Protokolle & Audit",help:"Hilfe & Dokumentation",autonomous:"Autonome Ausführung"};
 const CONTROL_FALLBACK_URL = "http://127.0.0.1:3031/";
 const WORKFLOW_ACTIONS = ["echo", "delay"];
 const MEDIA_LANGUAGES = ["de", "en", "auto"];
@@ -50,7 +50,11 @@ function heading(title, desc, action) { return '<div class="heading"><div><div c
 function button(text, action, primary) { return '<button class="btn '+(primary?"primary":"")+'" data-action="'+action+'">'+text+'</button>'; }
 function stat(label, value, note, symbol) { return '<article class="stat"><div class="stat-label">'+label+'<span class="symbol">'+symbol+'</span></div><div class="value">'+value+'</div><div class="sub">'+note+'</div></article>'; }
 
+// Guards against stale in-flight auth requests clobbering a newer session
+// (e.g. boot's unauthenticated /api/auth/me resolving after signup succeeded).
+let sessionEpoch = 0;
 function clearSession() {
+  sessionEpoch += 1;
   state.user = null;
   state.data.ownerSnapshot = null;
   state.chat = null;
@@ -72,6 +76,7 @@ function apiError(res, payload, status) {
 
 async function api(path, opts) {
   opts = opts || {};
+  const epochAtStart = sessionEpoch;
   const asBlob = opts.asBlob === true;
   // Only declare JSON when a body exists; Fastify rejects a bare JSON header
   // without a body (this broke /api/auth/logout).
@@ -86,8 +91,10 @@ async function api(path, opts) {
     try { payload = await res.json(); } catch {}
     // An expired session is an auth transition, not stale data. Do not let the
     // caller paint an error banner over data that no longer belongs to a user.
-    const loginRequest = path === "/api/auth/login" || path === "/api/auth/signup";
-    if (res.status === 401 && !loginRequest) {
+    // Authentication probes are expected to answer 401 when signed out; they
+    // must never clear a newer session or force the login screen on their own.
+    const loginRequest = path === "/api/auth/login" || path === "/api/auth/signup" || path === "/api/auth/me";
+    if (res.status === 401 && !loginRequest && epochAtStart === sessionEpoch) {
       clearSession();
       renderAuth();
     }
@@ -160,15 +167,18 @@ function updateControlLink() {
   if (!link) return;
   const status = state.data.controlStatus;
   const url = status && typeof status.url === "string" && /^https?:\/\//.test(status.url) ? status.url : CONTROL_FALLBACK_URL;
-  link.href = url;
+  if ('href' in link) link.href = url;
+  link.dataset.controlUrl = url;
   link.title = status && status.reachable
     ? "MECE Control Center (reachable; URL from /api/control/status)"
     : "MECE Control Center (separate loopback service; default URL, status not confirmed)";
 }
 
 async function loadMe() {
+  const epochAtStart = sessionEpoch;
   try {
     const r = await api("/api/auth/me");
+    if (epochAtStart !== sessionEpoch) return false;
     state.user = r.user;
     state.workspaces = r.workspaces || [];
     if (!state.workspaces.some((w)=>w.id===state.workspaceId)) state.workspaceId = state.workspaces.length ? state.workspaces[0].id : null;
@@ -178,6 +188,7 @@ async function loadMe() {
     updateProfile();
     return true;
   } catch (e) {
+    if (epochAtStart !== sessionEpoch) return false;
     if (e && e.status !== 401) { state.user = null; state.workspaces = []; }
     updateProfile();
     return false;
@@ -242,12 +253,17 @@ async function handleRecovery(e) {
 }
 
 async function afterAuth() {
+  const epochAtStart = sessionEpoch;
   const ok = await loadMe();
+  if (epochAtStart !== sessionEpoch) return;
   if (!ok) { renderAuth(); return; }
+  sessionEpoch += 1; // invalidate in-flight pre-auth loads
   state.error = null;
   await loadProductCount();
   await loadControlStatus();
-  await loadView("setup");
+  // Default landing is Kommandozentrale (overview). Setup remains available
+  // via navigation; do not force the Setup/Einrichtung view after auth.
+  await loadView("overview");
 }
 
 async function handleLogin(e) {
@@ -281,11 +297,30 @@ async function doLogout() {
     return;
   }
   clearSession();
+  authMode = "login";
   state.authMessage = "Signed out.";
   renderAuth();
 }
 
+async function loadCrossBusinessTruth() {
+  try {
+    const [readModel, margin] = await Promise.all([
+      api("/api/revenue/read-model").catch(() => null),
+      api("/api/revenue/margin").catch(() => null),
+    ]);
+    state.data.crossBusiness = {
+      readModel: readModel?.readModel ?? null,
+      margin: margin?.margin ?? null,
+      available: Boolean(readModel?.readModel && margin?.margin),
+    };
+  } catch (e) {
+    if (e && e.status === 401) throw e;
+    state.data.crossBusiness = { readModel: null, margin: null, available: false };
+  }
+}
+
 async function loadView(view) {
+  const epochAtStart = sessionEpoch;
   if (state.view === "ai-chat" && state.chat && $("#chat-message")) {
     chatThread(state.chat, state.chat.selected).draft = $("#chat-message").value;
   }
@@ -354,6 +389,7 @@ async function loadView(view) {
       case "content": state.data.contentPosts = (await api("/api/content-posts")).posts || []; break;
       case "scripts": state.data.ideas = (await api("/api/ideas")).ideas || []; break;
       case "clipping": await loadClippingData(); break;
+      case "ai-video-studio": await loadAiVideoStudio(); break;
       case "youtube": await loadDiscoveryData(); break;
       case "calendar": {
         const [tasks, publishing] = await Promise.all([
@@ -365,6 +401,52 @@ async function loadView(view) {
         break;
       }
       case "agent-browser": state.data.browser = await loadBrowserData(); break;
+      case "decisions": {
+        const approvals = await api("/api/approvals").catch(()=>({approvals:[]}));
+        state.data.approvals = approvals.approvals || approvals.items || [];
+        break;
+      }
+      case "risks": {
+        const [incidents, sec] = await Promise.all([api("/api/incidents").catch(()=>({incidents:[]})), api("/api/security/events").catch(()=>({events:[]}))]);
+        state.data.incidents = incidents.incidents || incidents.items || [];
+        state.data.securityEvents = sec.events || sec.items || [];
+        break;
+      }
+      case "audit": {
+        const sec = await api("/api/security/events").catch(()=>({events:[]}));
+        state.data.securityEvents = sec.events || sec.items || [];
+        break;
+      }
+      case "autonomous": {
+        const r = await api("/api/autonomous/status").catch(()=>null);
+        state.data.autonomous = r || null;
+        break;
+      }
+      case "assets": {
+        const a = await api("/api/assets").catch(()=>({assets:[]}));
+        state.data.assets = a.assets || a.items || [];
+        break;
+      }
+      case "jobs": {
+        const [engine, ops, history] = await Promise.all([
+          api("/api/engine/status").catch(()=>null),
+          api("/api/system/operations").catch(()=>null),
+          api("/api/system/operations/history").catch(()=>({available:false,samples:[]}))
+        ]);
+        state.data.engine = engine; state.data.operations = ops; state.data.operationsHistory = history;
+        break;
+      }
+      case "system": await loadAgentsData(); break;
+      case "business":
+        await loadCrossBusinessTruth();
+        break;
+      case "strategy":
+      case "kdp":
+      case "help":
+        break;
+      case "knowledge":
+        await loadKnowledge();
+        break;
     }
   } catch (e) {
     // 401 already switched to the login screen inside api(). Never call it
@@ -373,6 +455,14 @@ async function loadView(view) {
     state.error = errorText(e);
     toast("Error: " + errorText(e));
   } finally {
+    // A newer auth transition or a newer view must not be overwritten by a
+    // stale in-flight load (e.g. boot's overview finishing after signup).
+    if (epochAtStart !== sessionEpoch || view !== state.view) {
+      // Never leave the shell stuck in the loading state; a newer load/auth
+      // transition will re-render with authoritative data.
+      if (view === state.view) { state.loading = false; render(); }
+      return;
+    }
     if (state.user && workspace === state.workspaceId) {
       const read = path => api(path).catch(() => null);
       const [stop, status, summary, incidents, operations, revenue, agents, agentTasks] = await Promise.all([
@@ -529,30 +619,11 @@ async function loadAnalyticsData() {
   state.data.affiliateLinks = links;
 }
 
-function loadingBlock() { return state.loading ? '<p class="sub">Loading…</p>' : ''; }
+function loadingBlock() { return state.loading && state.view !== 'overview' ? '<p class="sub">Loading…</p>' : ''; }
 
 function overview() {
-  const s = state.data.systemStatus;
-  const o = state.data.ops || state.data.summary;
-  const workspaceCards = [
-    ["UGC Affiliate", "Research → Produkte → Links → Creatives → Publishing → Conversions", "cyan", "radar"],
-    ["Clipping Studio", "Discovery → Kandidaten → Analyse → Clips → Review → Export", "violet", "clipping"],
-    ["Creator Revenue", "Channel → Content → Uploads → Live → Community → Analytics", "green", "youtube"],
-    ["Amazon KDP", "Research → Inhalt → Layout → Qualität → Upload → Reports", "gold", "content"]
-  ];
-  const plugins = ["Research & Quellen", "Browser & Discovery", "Video-Produktion", "Build & Design", "Voiceover & Musik", "Clipping & Transkription", "Publishing Scheduler", "Analytics & Reports", "Affiliate & Kampagnen", "Skillbibliothek", "Automatisierung & Selbstheilung", "Multi-Account & Datenschutz"];
-  const workspaceHtml = workspaceCards.map(([name, flow, tone, view]) => '<button class="workspace-card '+tone+'" data-view="'+view+'"><div class="workspace-card-head"><span class="workspace-icon">'+(tone === "cyan" ? "⌁" : tone === "violet" ? "▣" : tone === "green" ? "▷" : "▤")+'</span><strong>'+name+'</strong><span class="workspace-arrow">↗</span></div><p>'+flow+'</p></button>').join("");
-  const pluginHtml = plugins.map((p, i) => '<span class="plugin-chip p'+(i % 4)+'">'+esc(p)+'</span>').join("");
-  return ownerCockpit.overview(state.data.ownerSnapshot?.workspaceId === state.workspaceId && !state.loading ? state.data.ownerSnapshot : null, esc) + '<details class="owner-legacy"><summary>Plugin-Ökosystem und bisherige Übersicht</summary><section class="neon-hero"><div class="hero-kicker">ZENTRALE STEUERUNG · LOKALE KI-PLATTFORM</div><div class="hero-title-row"><div><h1>PLUGIN-ÖKOSYSTEM</h1><p>Gemeinsame, wiederverwendbare KI-Plugins für alle 4 Workspaces</p></div><div class="hero-orb"><span>UGC</span><b>OS</b><small>CEO · Agenten · Freigaben · Audit-Log</small></div></div><div class="workspace-grid">'+workspaceHtml+'</div><div class="plugin-ribbon"><strong>Geteilte Plugin-Power</strong><span>◆ Einheitlich</span><span>◆ Wiederverwendbar</span><span>◆ Zentral gesteuert</span><span>◆ In alle Workflows integriert</span></div><div class="plugin-list">'+pluginHtml+'</div></section>' +
-  heading("Deine zentrale Steuerung","Live-Daten aus dem Backend. Produkte, Creator, Kampagnen und Aufgaben werden in PostgreSQL gespeichert.", button("Aktualisieren","refresh",true)) +
-  '<div class="stats">' +
-    stat("Datenbank", s ? s.status : "—", s ? "Version "+s.version : "wird geprüft", "◈") +
-    stat("Workflows", o && o.summary ? o.summary.workflows : "—", "Gespeichert", "⌁") +
-    stat("Offene Incidents", o && o.summary ? o.summary.incidents : "—", "Systemgesundheit", "⚠") +
-    stat("Content-Ideen", o && o.summary ? o.summary.ideas : "—", "Gespeichert", "✦") +
-  '</div>' +
-  '<div class="notice">Frontend mit Backend verbunden. Daten werden in PostgreSQL persistiert. Integrationen zeigen den echten Status aus <code>/api/integrations</code>.</div>' +
-  '</details>' + loadingBlock();
+  // Command center is primary. Legacy/secondary functions remain reachable via sidebar "Weitere Module".
+  return ownerCockpit.overview(state.data.ownerSnapshot?.workspaceId === state.workspaceId && !state.loading ? state.data.ownerSnapshot : null, esc);
 }
 
 function radar() {
@@ -876,7 +947,7 @@ function agents() {
       (!task.orchestrationId && task.status === "queued" ? ' <button class="btn" type="button" data-action="agent-task-run" data-id="'+esc(task.id)+'">Orchestrierung starten</button>' : '')+
       (ready?'<button class="btn" type="button" data-action="agent-task-run-manual" data-id="'+esc(task.id)+'">Ausführen</button>':'')+'</p>'+
       (task.error?'<p role="alert">'+esc(task.error)+'</p>':'')+
-      (output?'<details><summary>'+esc(label)+'</summary><pre style="white-space:pre-wrap;overflow-wrap:anywhere">'+esc(JSON.stringify(output,null,2))+'</pre></details>':'')+
+      (output?'<details><summary>'+esc(label)+'</summary><pre class="pre-wrap">'+esc(JSON.stringify(output,null,2))+'</pre></details>':'')+
       '</article>';
   }).join("");
   const specialists = agents.filter(a=>a.enabled && ["finance", "affiliate-monitoring"].includes(a.role));
@@ -1138,7 +1209,7 @@ function mediaPanel() {
     '<form id="media-upload-form" class="field-grid"><div class="field full"><label>Video/audio file</label><input id="media-file" name="file" type="file" accept="video/*,audio/*" required></div><div class="field"><button class="btn primary" type="submit">Upload</button></div></form>' +
     '<form id="media-job-form" class="field-grid"><div class="field full"><label>Uploaded file name</label><input id="media-name" name="name" value="'+esc(assetName)+'" required></div><div class="field"><label>Language</label><select id="media-language" name="language">'+MEDIA_LANGUAGES.map((l) => '<option value="'+l+'"'+(l === "auto" ? ' selected' : '')+'>'+l+'</option>').join("")+'</select></div><div class="field"><button class="btn" type="submit">Start transcription job</button></div><div class="field"><button class="btn" type="button" data-action="media-preview">Preview file</button></div></form>' +
     '<div class="metrics"><div><small>Job</small><b>'+esc(job && job.id || "—")+'</b></div><div><small>Stage</small><b>'+stage+'</b></div><div><small>Progress</small><b>'+progress+'</b></div></div>' + controls +
-    (media.previewUrl ? '<video controls style="max-width:100%" src="'+esc(media.previewUrl)+'"></video>' : '<p class="sub">No preview loaded. Preview uses GET /api/media/files/:name.</p>') +
+    (media.previewUrl ? '<video controls class="max-w-full" src="'+esc(media.previewUrl)+'"></video>' : '<p class="sub">No preview loaded. Preview uses GET /api/media/files/:name.</p>') +
     '<h3>Subtitle preview</h3><textarea id="media-subtitle-text" rows="5" readonly>'+esc(media.subtitles || "")+'</textarea>' +
     '<form id="media-highlights-form" class="field-grid"><div class="field full"><label>Keywords (comma separated)</label><input id="media-keywords" name="keywords"></div><div class="field"><button class="btn" type="submit">Detect highlights</button></div><div class="field"><button class="btn" type="button" data-action="media-subtitles">Write SRT</button></div></form>' +
     '<h3>Highlight selection</h3>'+highlights+
@@ -1218,7 +1289,7 @@ function agentBrowser() {
       '<div class="field"><button class="btn" data-action="browser-close-session">Close session</button></div>' +
     '</div>' +
     '<div class="panel"><h3>Tabs</h3>'+tabsHtml+'</div>' +
-    (screen && screen.base64 ? '<img alt="browser screenshot" style="max-width:100%;border:1px solid #333" src="data:'+esc(screen.mimeType||'image/png')+';base64,'+screen.base64+'">' : '<div class="panel">No screenshot (runtime may be blocked).</div>') +
+    (screen && screen.base64 ? '<img alt="browser screenshot" class="max-w-full border-subtle" src="data:'+esc(screen.mimeType||'image/png')+';base64,'+screen.base64+'">' : '<div class="panel">No screenshot (runtime may be blocked).</div>') +
     '</section>' +
     '<section class="panel"><h2>Page actions</h2><div class="field-grid">' +
       '<div class="field full"><label>Selector</label><input id="browser-selector" placeholder="css selector"></div>' +
@@ -1425,7 +1496,8 @@ function aiChat() {
   const tabs = chat.providers.map(item=>'<button type="button" class="btn '+(item.key===provider.key?"primary":"")+
     '" data-action="chat-provider" data-provider="'+esc(item.key)+'" aria-pressed="'+(item.key===provider.key)+'">'+esc(item.name)+'</button>').join("");
   const conversation = thread.messages.map(message=>'<article class="chat-message '+message.role+'"><strong>'+
-    esc(message.role === "user" ? "Du" : provider.name)+'</strong><p>'+esc(message.content)+'</p></article>').join("");
+    esc(message.role === "user" ? "Du" : provider.name)+'</strong><p>'+esc(message.content)+'</p></article>').join("") ||
+    '<p class="sub chat-empty-state">Noch keine Nachrichten in diesem Chat. Der Verlauf bleibt leer, bis du eine Nachricht sendest.</p>';
   const keyForm = '<details class="panel"'+(!provider.configured?' open':'')+'><summary>API-Key '+(provider.configured?'ändern':'hinterlegen')+
     '</summary><p><a href="'+esc(provider.portal)+'" target="_blank" rel="noopener noreferrer">API-Key beim Anbieter erstellen</a></p>'+
     '<form id="chat-key-form" data-provider="'+esc(provider.key)+'" class="field-grid"><div class="field full"><label for="chat-api-key">API-Key</label>'+
@@ -1481,7 +1553,384 @@ async function sendChatMessage(provider, message) {
   }
 }
 
-const views = {setup:setupCenter,overview,radar,creators,campaigns,scripts,clipping,youtube,phaseg,content,calendar,analytics,agents,integrations,"api-integrations":apiIntegrationCenter,"ai-chat":aiChat,"agent-browser":agentBrowser};
+
+function strategy() {
+  const d = state.data.ownerSnapshot || {};
+  const revenue = d.revenue?.totalCommissionCents;
+  const goals = Array.isArray(state.data.goals) ? state.data.goals : null;
+  return heading("Strategie & Ziele","Ziele und Kennzahlen aus echten Workspace-Daten. Keine erfundenen Zielwerte.", button("Aktualisieren","refresh",true)) +
+    '<div class="stats">'+
+      stat("Umsatz gesamt (IST)", revenue===undefined||revenue===null?"—": "€ "+(Number(revenue)/100).toLocaleString("de-DE",{maximumFractionDigits:0}), revenue===undefined||revenue===null?"UNBEKANNT":"Erfasste Provisionen","€")+
+      stat("Gewinn MTD","—","UNBEKANNT (keine Kostenbasis)","↗")+
+      stat("Zielerreichung","—","UNBEKANNT (keine Ziele erfasst)","◎")+
+      stat("Offene Freigaben", d.summary?.summary?.pendingApprovals ?? "—", "IST aus Summary","✓")+
+    '</div>' +
+    '<section class="panel"><h2>Ziele</h2>' + (goals && goals.length ? '<div class="table-wrap"><table class="table"><thead><tr><th>Ziel</th><th>Status</th><th>Wert</th></tr></thead><tbody>'+goals.map(g=>'<tr><td>'+esc(g.name||g.title||g.id)+'</td><td>'+esc(g.status||"—")+'</td><td>'+esc(g.targetValue??"—")+'</td></tr>').join("")+'</tbody></table></div>' : '<p class="sub">Keine Ziele im Backend gespeichert. Anzeige bleibt leer statt Beispielwerte zu zeigen.</p>') + '</section>' +
+    '<section class="panel"><h2>Strategie-Hinweise (datenbasiert)</h2><p class="sub">Empfehlungen werden nur aus verifizierten Workspace-Signalen abgeleitet. Bei fehlenden Daten: UNBEKANNT.</p><ul class="exception-list">'+
+      ((d.stop?.active===true)?'<li class="exception-item"><span class="dot red"></span><span>STOP aktiv — Strategieausführung blockiert.</span></li>':'')+
+      ((Number(d.summary?.summary?.pendingApprovals)>0)?'<li class="exception-item"><span class="dot orange"></span><span>Offene Freigaben blockieren operative Umsetzung.</span></li>':'')+
+      ((d.stop?.active!==true && !Number(d.summary?.summary?.pendingApprovals))?'<li class="exception-item"><span class="dot gray"></span><span>Keine kritischen Blocker aus den abgefragten Quellen.</span></li>':'')+
+    '</ul></section>' + loadingBlock();
+}
+function decisions() {
+  const rows = Array.isArray(state.data.approvals) ? state.data.approvals : [];
+  const pending = rows.filter(r => String(r.status||'').toLowerCase() === 'pending' || (!r.decidedAt && !r.status) || r.status==='PENDING');
+  const body = rows.length ? '<section class="panel"><div class="table-wrap"><table class="table"><thead><tr><th>Titel/Typ</th><th>Status</th><th>Erstellt</th><th>Aktion</th></tr></thead><tbody>'+rows.map(r=>{
+    const st = String(r.status||'pending');
+    const isPending = st.toLowerCase()==='pending';
+    return '<tr><td>'+esc(r.title||r.actionType||r.type||r.id)+'</td><td>'+tag(st, st==='approved'?'green':st==='rejected'?'red':'orange')+'</td><td>'+esc(r.createdAt?new Date(r.createdAt).toLocaleString():"—")+'</td><td>'+(isPending?'<button class="btn" data-action="approval-approve" data-id="'+esc(r.id)+'">Freigeben</button> <button class="btn" data-action="approval-reject" data-id="'+esc(r.id)+'">Ablehnen</button>':'—')+'</td></tr>';
+  }).join("")+'</tbody></table></div></section>' : '<section class="panel"><p class="sub">Keine Freigaben geladen. Leerer Zustand = keine erfassten Freigaben oder kein Zugriff.</p></section>';
+  return heading("Entscheidungen","Reale Freigaben aus /api/approvals. Aktionen nutzen bestehende Backend-Endpunkte.", button("Aktualisieren","refresh",true)) +
+    '<div class="stats">'+stat("Offen", pending.length, "IST", "✓")+stat("Gesamt", rows.length, "IST", "▤")+stat("Genehmigt", rows.filter(r=>String(r.status).toLowerCase()==='approved').length, "IST","✓")+stat("Abgelehnt", rows.filter(r=>String(r.status).toLowerCase()==='rejected').length, "IST","×")+'</div>' +
+    body + loadingBlock();
+}
+function risks() {
+  const incidents = Array.isArray(state.data.incidents) ? state.data.incidents : [];
+  const open = incidents.filter(i => i.status === 'open');
+  const body = incidents.length ? '<section class="panel"><div class="table-wrap"><table class="table"><thead><tr><th>Incident</th><th>Schweregrad</th><th>Status</th><th>Erkannt</th></tr></thead><tbody>'+incidents.map(i=>'<tr><td>'+esc(i.title||i.type||i.id)+'</td><td>'+esc(i.severity||"—")+'</td><td>'+tag(i.status||"open", i.status==='open'?'orange':'green')+'</td><td>'+esc(i.detectedAt?new Date(i.detectedAt).toLocaleString():"—")+'</td></tr>').join("")+'</tbody></table></div></section>' : '<section class="panel"><p class="sub">Keine Incidents geladen.</p></section>';
+  return heading("Risiken","Incidents und Sicherheitsereignisse aus realen Backend-Endpunkten.") +
+    '<div class="stats">'+stat("Offene Incidents", open.length, "IST", "⚠")+stat("Gesamt", incidents.length, "IST", "▤")+stat("STOP", (state.data.ownerSnapshot?.stop?.active===true?"AKTIV":state.data.ownerSnapshot?.stop?.active===false?"INAKTIV":"UNBEKANNT"), "Backend-Status", "■")+'</div>' +
+    body + loadingBlock();
+}
+function crossBusinessTruthPanel() {
+  const t = state.data.crossBusiness || {};
+  const rm = t.readModel;
+  const m = t.margin;
+  const cents = (v) => Number.isSafeInteger(v) ? "€ " + (v / 100).toLocaleString("de-DE", { maximumFractionDigits: 0 }) : "UNBEKANNT";
+  const rows = Array.isArray(rm?.sources) && rm.sources.length
+    ? rm.sources.map((s) => '<tr><td>' + esc(s.source) + '</td><td>' + esc(cents(s.amountCents)) + '</td><td>' + esc(s.status) + '</td><td>' + esc(s.amountState) + '</td></tr>').join('')
+    : '<tr><td colspan="4">Keine erfassten Umsätze — UNBEKANNT, keine simulierten Werte.</td></tr>';
+  return '<section class="panel cross-business-truth"><h2>Übergreifende Wahrheit: Umsatz &amp; Marge</h2>' +
+    '<p class="sub">Nur verifizierte Workspace-Daten aus /api/revenue/read-model und /api/revenue/margin. Fehlende Werte bleiben UNBEKANNT.</p>' +
+    '<div class="stats"><article class="stat"><div class="stat-label">Bestätigter Umsatz</div><div class="value">' + esc(cents(rm?.totalConfirmedCents)) + '</div></article>' +
+    '<article class="stat"><div class="stat-label">Bestätigte Kosten</div><div class="value">' + esc(cents(m?.costConfirmedCents)) + '</div></article>' +
+    '<article class="stat"><div class="stat-label">Marge</div><div class="value">' + esc(cents(m?.marginCents)) + '</div><div class="sub">' + esc(m?.marginState || 'UNBEKANNT') + '</div></article></div>' +
+    '<div class="table-wrap"><table class="table"><thead><tr><th>Quelle</th><th>Betrag</th><th>Status</th><th>Wert</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
+    (t.available ? '' : '<p class="sub">Backend-Verbund nicht verfügbar — keine Werte angezeigt.</p>') + '</section>';
+}
+
+function business() {
+  const d = state.data.ownerSnapshot || {};
+  const rev = d.revenue?.totalCommissionCents;
+  const revText = Number.isSafeInteger(rev) ? "€ "+(rev/100).toLocaleString("de-DE",{maximumFractionDigits:0}) : "—";
+  const card = (name,desc,metric,meta,view,statusCls,planned) => '<article class="panel business-card '+(planned?'planned':'')+'" data-view="'+esc(view)+'"><div class="b-head"><span class="b-name">'+esc(name)+'</span><span class="tag '+(planned?'gray':statusCls)+'">'+esc(planned?'GEPLANT':(statusCls==='green'?'Verbunden':'Status offen'))+'</span></div><p class="sub">'+esc(desc)+'</p><div class="b-metric '+(metric==='—'?'unknown':'')+'">'+esc(metric)+'</div><div class="b-sub">'+esc(meta)+'</div></article>';
+  return heading("Geschäftsübersicht","Reale Bereiche und Status. Keine erfundenen Umsätze.", button("Aktualisieren","refresh",true)) +
+    '<div class="owner-business grid-2">' +
+      card("UGC Affiliate","Produkte, Creators, Kampagnen, Affiliate-Links",revText, Number.isSafeInteger(rev)?"IST (erfasste Provisionen)":"UNBEKANNT","radar","green",false) +
+      card("Creator Revenue","YouTube/Creator-Workflows und Publishing", "—","UNBEKANNT (keine Kanaldaten verknüpft)","youtube","green",false) +
+      card("Clipping","Clipping-Workflows, Media-Jobs, Exporte","—","UNBEKANNT (keine Renditedaten)","clipping","green",false) +
+      card("Amazon KDP","KDP-Pipeline ist geplant und nicht verbunden.","—","GEPLANT · nicht verbunden · keine Daten","kdp","gray",true) +
+    '</div>' + crossBusinessTruthPanel() + loadingBlock();
+}
+function kdp() {
+  return heading("Amazon KDP","Geplanter Geschäftsbereich. Keine Fake-Daten, keine Verbindung vor Implementierung.") +
+    '<section class="panel"><span class="tag gray">GEPLANT</span><h2 class="mt-10">Noch nicht verbunden</h2><p class="sub">Amazon KDP ist in der Roadmap als geplanter Bereich markiert. Es werden keine Umsätze, Listings oder Veröffentlichungen angezeigt, solange keine verifizierte Integration existiert.</p></section>' +
+    '<div class="stats">'+stat("Status","GEPLANT","Nicht implementiert","▤")+stat("Umsatz","—","UNBEKANNT","€")+stat("Listings","—","UNBEKANNT","▤")+stat("Verbindung","—","Nicht verbunden","⚡")+'</div>' + loadingBlock();
+}
+function jobs() {
+  const q = state.data.engine?.queue?.counts || state.data.ops?.queue?.counts || {};
+  const queueKnown = (v) => v !== undefined && v !== null;
+  const queueUnknownNote = (!queueKnown(q.queued) && !queueKnown(q.running) && !queueKnown(q.retryWait) && !queueKnown(q.deadLetter))
+    ? '<p class="sub">Keine Queue-Zahlen vom Backend geliefert — die Werte bleiben UNBEKANNT, es werden keine Ersatzzahlen angezeigt.</p>'
+    : '';
+  return heading("Jobs & Prozesse","Echte Queue-/Engine-/Operations-Daten.", button("Aktualisieren","refresh",true)) +
+    enginePanel() + phaseJOperationsPanel() + phaseJHistoryPanel() +
+    '<section class="panel"><h2>Queue-Überblick</h2>' + queueUnknownNote + '<div class="stats">'+
+      stat("Queued", q.queued ?? "—",queueKnown(q.queued) ? "IST" : "UNBEKANNT","◷")+stat("Running", q.running ?? "—",queueKnown(q.running) ? "IST" : "UNBEKANNT","▶")+stat("Retry/Wait", q.retryWait ?? "—",queueKnown(q.retryWait) ? "IST" : "UNBEKANNT","↻")+stat("Dead letter", q.deadLetter ?? "—",queueKnown(q.deadLetter) ? "IST" : "UNBEKANNT","⚠")+
+    '</div></section>' + loadingBlock();
+}
+function assets() {
+  const assets = Array.isArray(state.data.assets) ? state.data.assets : [];
+  return heading("Ressourcen & Assets","Persistierte Assets aus /api/assets.", button("Aktualisieren","refresh",true)) +
+    '<div class="stats">'+stat("Assets", assets.length, "IST", "◫")+stat("Workflows", (state.data.workflows||[]).length || "—", "geladen wenn vorhanden","⚙")+stat("Posts", (state.data.contentPosts||[]).length || "—", "geladen wenn vorhanden","✳")+'</div>' +
+    (assets.length ? '<section class="panel"><div class="table-wrap"><table class="table"><thead><tr><th>Name</th><th>Typ</th><th>Status</th></tr></thead><tbody>'+assets.map(a=>'<tr><td>'+esc(a.name||a.title||a.id)+'</td><td>'+esc(a.type||a.kind||"—")+'</td><td>'+esc(a.status||"—")+'</td></tr>').join("")+'</tbody></table></div></section>' : '<section class="panel"><p class="sub">Keine Assets geladen. Leerer Zustand = keine erfassten Assets oder Endpoint nicht verfügbar.</p></section>') + loadingBlock();
+}
+function knowledge() { return knowledgePanel() + loadingBlock(); }
+function system() {
+  return heading("Systemkontrolle","STOP, Runtime, Sicherheit und Betrieb. Nur echte Backend-Zustände.") +
+    '<div class="notice">STOP nutzt den bestehenden Backend-Kill-Switch. Keine kosmetische UI.</div>' +
+    phaseIHealthPanel() + phaseJOperationsPanel() + enginePanel() + aiPanel() + loadingBlock();
+}
+function audit() {
+  const events = Array.isArray(state.data.securityEvents) ? state.data.securityEvents : [];
+  return heading("Audit & Protokolle","Sicherheits- und Betriebsereignisse aus dem Workspace.", button("Aktualisieren","refresh",true)) +
+    (events.length ? '<section class="panel"><div class="table-wrap"><table class="table"><thead><tr><th>Zeit</th><th>Typ</th><th>Ergebnis</th></tr></thead><tbody>'+events.slice(0,100).map(e=>'<tr><td>'+esc(e.createdAt?new Date(e.createdAt).toLocaleString():"—")+'</td><td>'+esc(e.type||e.action||"—")+'</td><td>'+esc(e.result||e.status||"—")+'</td></tr>').join("")+'</tbody></table></div></section>' : '<section class="panel"><p class="sub">Keine Audit-Ereignisse geladen. Endpoint /api/security/events wird beim Öffnen abgefragt.</p></section>') + loadingBlock();
+}
+function help() {
+  return heading("Hilfe & Dokumentation","Betriebsdokumentation und sichere Nutzung des Owner Cockpits.") +
+    '<section class="panel"><h2>Sicherheit</h2><ul class="exception-list"><li class="exception-item"><span class="dot red"></span><span>STOP blockiert autonome Ausführung über den echten Backend-Kill-Switch.</span></li><li class="exception-item"><span class="dot orange"></span><span>Freigaben sind erforderlich, bevor sensible Aktionen ausgeführt werden.</span></li><li class="exception-item"><span class="dot gray"></span><span>Keine bezahlten Provider, kein Publishing, keine Produktion ohne explizite Freigabe.</span></li></ul></section>' +
+    '<section class="panel"><h2>Wahrheitsregeln</h2><p class="sub">Kennzahlen werden nur als IST/UNBEKANNT/BLOCKIERT/GEPLANT angezeigt. Leere Zustände bleiben leer. Keine Beispielumsätze als echte Daten.</p></section>' +
+    '<section class="panel"><h2>Navigation</h2><p class="sub">Die sechs Hauptgruppen entsprechen der Design-Referenz: Kommandozentrale, Freigaben, Geschäftsbereiche, Betrieb, Wissen &amp; Assistent, Governance.</p></section>' + loadingBlock();
+}
+function autonomous() {
+  const a = state.data.autonomous || {};
+  const s = a.state || {};
+  const p = a.plan || {};
+  const action = (name, label, primary) => '<button class="btn ' + (primary ? 'primary ' : '') + 'ghost" data-action="autonomous-' + name + '">' + esc(label) + '</button>';
+  return heading("Autonome Ausführung", "Lokaler Runner, standardmäßig deaktiviert. STOP und Freigaben bleiben bindend.") +
+    '<div class="notice">Keine produktive Autonomie ohne Owner-Freigabe. Der Runner führt nur explizit erlaubte, kostenlose Befehle aus.</div>' +
+    '<div class="stats">' +
+      stat("Modus", esc(s.mode || "UNBEKANNT"), s.enabled ? "AKTIV" : "INAKTIV", "gray", "agents", "gray") +
+      stat("Revision", Number.isFinite(p.stateRevision) ? String(p.stateRevision) : "—", p.valid ? "Controller gültig" : "UNBEKANNT", "gray", "jobs", "gray") +
+      stat("Nächste Aufgabe", esc(p.next?.id || "—"), p.next?.actionable ? "ausführbar" : "nicht ausführbar", "gray", "agents", "gray") +
+      stat("Checkpoint", esc(String(s.lastCheckpoint || "—").slice(0, 40)), s.lastCheckpoint ? "vorhanden" : "keiner", "gray", "goal", "gray") +
+    '</div>' +
+    '<section class="panel"><h2>Steuerung</h2><p class="sub">' +
+      'Freigabe: ' + esc(p.ownerAutonomyApproval ? "nicht erforderlich" : "nicht erteilt / nicht abgefragt") +
+      ' · STOP: ' + esc(p.stopActive ? "AKTIV" : "nicht aktiv") +
+      ' · Budgetprofile: ' + esc(p.budgetStatus || "UNBEKANNT") +
+      ' · RAM frei: ' + (Number.isFinite(p.resources?.freeMB) ? esc(p.resources.freeMB + " MB") : "UNBEKANNT") + '</p>' +
+      '<div class="panel-actions">' + action("dry-run", "Dry-run", true) + action("run-once", "Einzelaufgabe") + action("pause", "Pause") + action("resume", "Resume") + action("start", "Start (OWNER)") + action("stop", "Stop (OWNER)") + '</div>' +
+    '</section>' +
+    '<section class="panel"><h2>Letzte Läufe</h2>' +
+      (Array.isArray(s.lastRuns) && s.lastRuns.length
+        ? '<div class="table-wrap"><table class="table"><thead><tr><th>Zeit</th><th>Aufgabe</th><th>Ergebnis</th><th>Versuch</th></tr></thead><tbody>' + s.lastRuns.map(r => '<tr><td>' + esc(String(r.at || "").slice(0, 19)) + '</td><td>' + esc(r.taskId || "—") + '</td><td>' + esc(r.classification || "—") + '</td><td>' + esc(String(r.attempts || 1)) + '</td></tr>').join("") + '</tbody></table></div>'
+        : '<p class="sub">Noch keine Runner-Läufe in dieser Umgebung.</p>') + '</section>' + loadingBlock();
+}
+
+async function loadAiVideoStudio() {
+  const root = $("#page");
+  root.innerHTML = `
+  <div class="heading"><div><p class="eyebrow">VIDEO PRODUCTION</p><h1>AI Video Studio — Agnes</h1><p>Real backend wiring. No fake generation, no fake costs.</p></div>
+  <div class="decision-actions"><span class="tag blue" id="agnes-mode-badge">FREE-ONLY / NOT CONFIGURED</span><button class="btn" id="agnes-refresh">Aktualisieren</button></div></div>
+  <div class="studio-grid studio-grid">
+    <section class="panel"><h2><span class="panel-icon">⚙</span>Project & Config</h2>
+      <div class="field"><label>Project</label><select id="agnes-project-select"><option value="">(new / unsaved)</option></select></div>
+      <div class="field"><label>Project name</label><input id="agnes-project" placeholder="Project name"></div>
+      <div class="field"><label>Brief / Script</label><textarea id="agnes-prompt" rows="7" placeholder="Hook, product benefit, CTA, style..."></textarea></div>
+      <div class="field"><label>Type</label><select id="agnes-kind"><option value="simple">simple / Text-to-Video</option><option value="creative">creative</option><option value="manuscript">manuscript</option><option value="poetry">poetry</option><option value="anchor">anchor</option></select></div>
+      <div class="field"><label>Format</label><select id="agnes-aspect"><option value="9:16">9:16</option><option value="16:9">16:9</option><option value="1:1">1:1</option></select></div>
+      <p class="sub">Only real backend actions. Provider/cost remains server-side; default is free-only/not configured.</p>
+      <div class="panel-actions"><button class="btn" id="agnes-save-project">Save Project</button><button class="btn primary" id="agnes-create">Create Task</button></div>
+      <div id="agnes-create-result" class="sub mt-8"></div>
+    </section>
+    <section class="panel"><h2><span class="panel-icon">▣</span>Canvas / Preview</h2>
+      <div id="agnes-canvas" class="agnes-canvas">
+        <div id="agnes-canvas-empty"><div class="agnes-empty-title">No media loaded</div><div class="sub">Import a completed Agnes result to preview it here. No placeholder video.</div></div>
+        <video id="agnes-preview" controls playsinline class="agnes-preview"></video>
+      </div>
+      <div class="agnes-grid-3 mt-10">
+        <div class="notice"><b>Selected clip</b><div class="sub" id="agnes-selected-clip">none</div></div>
+        <div class="notice"><b>Trim/Export</b><div class="sub">Uses existing FFmpeg media jobs.</div></div>
+        <div class="notice"><b>Persistence</b><div class="sub">Project/meta saved in DB; media in workspace store.</div></div>
+      </div>
+      <div class="agnes-grid-4">
+        <div class="field m-0"><label>Start (s)</label><input id="agnes-trim-start" type="number" min="0" step="0.1" value="0"></div>
+        <div class="field m-0"><label>End (s)</label><input id="agnes-trim-end" type="number" min="0" step="0.1" value="5"></div>
+        <div class="field m-0"><label>Output name</label><input id="agnes-export-name" placeholder="export-clip.mp4"></div>
+        <button class="btn" id="agnes-export-trim">Export trim</button>
+      </div>
+      <div id="agnes-export-result" class="sub mt-8"></div>
+    </section>
+    <section class="panel"><h2><span class="panel-icon">◉</span>Agent / Live</h2>
+      <div id="agnes-status" class="notice">Loading status…</div>
+      <div class="status-lines mt-10">
+        <div class="status-line"><span class="status-icon green">●</span><div><div class="status-label">Service</div><div class="status-text" id="agnes-service-state">unknown</div></div></div>
+        <div class="status-line"><span class="status-icon orange">●</span><div><div class="status-label">Provider</div><div class="status-text" id="agnes-provider-state">not configured (free-only default)</div></div></div>
+        <div class="status-line"><span class="status-icon blue">●</span><div><div class="status-label">Queue/Jobs</div><div class="status-text" id="agnes-queue-state">—</div></div></div>
+      </div>
+      <div class="panel-actions"><button class="btn" id="agnes-test">Check connection</button></div>
+      <p class="sub">Live data comes from real backend endpoints. No simulated agent runs.</p>
+    </section>
+  </div>
+  <section class="panel mt-16"><h2><span class="panel-icon">▤</span>Timeline / Editor</h2>
+    <div class="notice">Functional timeline uses real imported media refs. Reorder/split/trim actions persist in project meta and exports use existing FFmpeg jobs.</div>
+    <div class="panel-actions panel-actions m-8-0"><button class="btn" id="agnes-undo">Undo</button><button class="btn" id="agnes-redo">Redo</button><button class="btn" id="agnes-split-clip">Split at playhead</button><button class="btn" id="agnes-delete-clip">Remove selected</button></div>
+    <div id="agnes-timeline" class="agnes-timeline"></div>
+  </section>
+  <section class="panel mt-16"><h2><span class="panel-icon">▦</span>Tasks / Generation Queue</h2><div id="agnes-tasks" class="table-wrap"><p class="sub">Not loaded.</p></div></section>`;
+
+  let currentProject = null;
+  let clips = []; // {id,name,url,taskId,duration?,inSec,outSec}
+  let selectedClipId = null;
+  let history = [];
+  let historyIdx = -1;
+
+  function pushHistory() {
+    const snap = JSON.stringify({clips, selectedClipId, name: $("#agnes-project")?.value||'', brief: $("#agnes-prompt")?.value||''});
+    history = history.slice(0, historyIdx + 1);
+    history.push(snap);
+    if (history.length > 50) history.shift();
+    historyIdx = history.length - 1;
+  }
+  function restoreHistory(idx) {
+    if (idx < 0 || idx >= history.length) return;
+    historyIdx = idx;
+    const s = JSON.parse(history[idx]);
+    clips = s.clips || [];
+    selectedClipId = s.selectedClipId || null;
+    if ($("#agnes-project")) $("#agnes-project").value = s.name || '';
+    if ($("#agnes-prompt")) $("#agnes-prompt").value = s.brief || '';
+    renderTimeline(); renderPreview();
+  }
+
+  function selectedClip() { return clips.find(c => c.id === selectedClipId) || null; }
+  function renderPreview() {
+    const clip = selectedClip();
+    const v = $("#agnes-preview");
+    const empty = $("#agnes-canvas-empty");
+    $("#agnes-selected-clip").textContent = clip ? `${clip.name} (${clip.inSec ?? 0}s–${clip.outSec ?? 'end'}s)` : 'none';
+    if (clip && clip.url) {
+      v.classList.add('is-visible'); empty.hidden = true;
+      if (v.dataset.src !== clip.url) { v.src = clip.url; v.dataset.src = clip.url; }
+    } else {
+      v.classList.remove('is-visible'); empty.hidden = false; v.removeAttribute('src'); v.dataset.src='';
+    }
+  }
+  function renderTimeline() {
+    const el = $("#agnes-timeline");
+    const tracks = ['Video','Audio','Voiceover','Subtitles','Overlay'];
+    el.innerHTML = tracks.map((t,i) => {
+      const row = i === 0 ? (clips.length ? clips.map((c,idx) => `<button class="btn ${c.id===selectedClipId?'primary':''}" data-clip="${esc(c.id)}" class="btn clip-chip">${idx+1}. ${esc(c.name)}${c._split?' (split)':''}</button>`).join('') : '<span class="sub">No clips yet — import a completed Agnes task result.</span>')
+        : `<span class="sub">No ${t.toLowerCase()} track data (real track available after media/import/export).</span>`;
+      return `<div class="agnes-track-row"><div class="agnes-track-label">${t}</div><div class="agnes-track-content">${row}</div></div>`;
+    }).join('');
+    el.querySelectorAll('[data-clip]').forEach(btn => btn.addEventListener('click', () => { selectedClipId = btn.dataset.clip; renderTimeline(); renderPreview(); }));
+  }
+
+  async function loadProjects() {
+    try {
+      const r = await api('/api/studio/agnes/projects');
+      const sel = $("#agnes-project-select");
+      const current = sel.value;
+      sel.innerHTML = '<option value="">(new / unsaved)</option>' + (r.projects||[]).map(p=>`<option value="${esc(p.id)}">${esc(p.name)} (${p._count?.scenes||0}s/${p._count?.jobs||0}j)</option>`).join('');
+      if (current) sel.value = current;
+    } catch {}
+  }
+
+  async function saveProject() {
+    const name = $("#agnes-project")?.value?.trim() || 'Untitled Video Project';
+    const brief = $("#agnes-prompt")?.value || '';
+    const meta = { clips, selectedClipId, aspect: $("#agnes-aspect")?.value || '9:16', kind: $("#agnes-kind")?.value || 'simple' };
+    const payload = { name, brief, meta };
+    let r;
+    if (currentProject?.id) r = await api(`/api/studio/agnes/projects/${encodeURIComponent(currentProject.id)}`, { method:'PUT', body: JSON.stringify(payload) });
+    else r = await api('/api/studio/agnes/projects', { method:'POST', body: JSON.stringify(payload) });
+    currentProject = r.project;
+    $("#agnes-project-select").value = currentProject.id;
+    toast('Project saved');
+    await loadProjects();
+    $("#agnes-project-select").value = currentProject.id;
+  }
+
+  async function openProject(id) {
+    if (!id) { currentProject = null; clips=[]; selectedClipId=null; renderTimeline(); renderPreview(); return; }
+    const r = await api(`/api/studio/agnes/projects/${encodeURIComponent(id)}`);
+    currentProject = r.project;
+    $("#agnes-project").value = currentProject.name || '';
+    $("#agnes-prompt").value = currentProject.brief || '';
+    const meta = currentProject.meta || {};
+    clips = Array.isArray(meta.clips) ? meta.clips : [];
+    selectedClipId = meta.selectedClipId || (clips[0]?.id || null);
+    if (meta.aspect) $("#agnes-aspect").value = meta.aspect;
+    if (meta.kind) $("#agnes-kind").value = meta.kind;
+    history=[]; historyIdx=-1; pushHistory();
+    renderTimeline(); renderPreview();
+  }
+
+  async function refresh() {
+    const statusEl = $("#agnes-status");
+    const tasksEl = $("#agnes-tasks");
+    try {
+      const s = await api("/api/studio/agnes/status");
+      $("#agnes-mode-badge").textContent = s.configured ? `AGNES ${String(s.status).toUpperCase()}` : 'FREE-ONLY / NOT CONFIGURED';
+      statusEl.textContent = `Status: ${s.status}${s.detail ? " (" + s.detail + ")" : ""}`;
+      $("#agnes-service-state").textContent = `${s.status} (baseUrlConfigured=${s.baseUrlConfigured})`;
+      $("#agnes-provider-state").textContent = s.configured ? 'Agnes service configured; real provider/cost must be verified before generation' : 'not configured (free-only default)';
+      await loadProjects().catch(()=>{});
+      if (!s.configured) {
+        $("#agnes-queue-state").textContent = 'blocked: AGNES_BASE_URL missing';
+        tasksEl.innerHTML = `<p class="sub">Agnes not configured. Set <code>AGNES_BASE_URL</code> server-side. No fake tasks.</p>`;
+        return;
+      }
+      const t = await api("/api/studio/agnes/tasks");
+      const rows = (t.tasks || []);
+      $("#agnes-queue-state").textContent = `${rows.length} task(s) from service`;
+      if (!rows.length) { tasksEl.innerHTML = `<p class="sub">No tasks.</p>`; return; }
+      tasksEl.innerHTML = `<table class="table"><thead><tr><th>ID</th><th>Status</th><th>Type</th><th>Updated</th><th>Action</th></tr></thead><tbody>${rows.map(x=>{
+        const st=String(x.status||'').toLowerCase();
+        const canImport=['completed','done','success','succeeded','finished'].includes(st);
+        return `<tr><td>${esc(x.id||'')}</td><td>${esc(x.status||'')}</td><td>${esc(x.type||'')}</td><td>${esc(x.updatedAt||x.createdAt||'')}</td><td>${canImport?`<button class="btn small" data-import="${esc(x.id||'')}" data-kind="${esc(x.type||'video')}">Import result</button>`:'<span class="sub">—</span>'}</td></tr>`;
+      }).join('')}</tbody></table>`;
+      tasksEl.querySelectorAll('[data-import]').forEach(btn => btn.addEventListener('click', async () => {
+        btn.disabled = true; btn.textContent = 'Importing…';
+        try {
+          const r = await api(`/api/studio/agnes/tasks/${encodeURIComponent(btn.dataset.import)}/import`, { method:'POST', body: JSON.stringify({}) });
+          const media = r.media;
+          const clip = { id: `clip_${Date.now()}_${Math.random().toString(36).slice(2,7)}`, name: media.name, url: media.url, taskId: btn.dataset.import, inSec: 0, outSec: null };
+          if (!clips.find(c => c.url === media.url)) clips.push(clip);
+          selectedClipId = clip.id;
+          pushHistory(); renderTimeline(); renderPreview();
+          toast(`Imported: ${media.name}${r.deduped?' (deduped)':''}`);
+          if (currentProject?.id) await saveProject().catch(()=>{});
+        } catch (e) { toast(`Import failed: ${e.message||e}`); }
+        finally { btn.disabled = false; btn.textContent = 'Import result'; }
+      }));
+    } catch (e) {
+      statusEl.textContent = `Error: ${e.message || e}`;
+    }
+  }
+
+  $("#agnes-refresh")?.addEventListener("click", refresh);
+  $("#agnes-test")?.addEventListener("click", refresh);
+  $("#agnes-save-project")?.addEventListener("click", () => saveProject().catch(e=>toast(`Save failed: ${e.message||e}`)));
+  $("#agnes-project-select")?.addEventListener("change", (e) => openProject(e.target.value).catch(err=>toast(`Load failed: ${err.message||err}`)));
+  $("#agnes-create")?.addEventListener("click", async () => {
+    const kind = $("#agnes-kind")?.value || "simple";
+    const prompt = $("#agnes-prompt")?.value || "";
+    const out = $("#agnes-create-result");
+    out.textContent = "Sending request…";
+    try {
+      const r = await api("/api/studio/agnes/tasks", { method:"POST", body: JSON.stringify({ kind, prompt, options: { aspect_ratio: $("#agnes-aspect")?.value || "9:16" } }) });
+      out.textContent = `Task created: ${r.task?.id || 'ok'} (${r.task?.status || 'unknown'})`;
+      toast(`Agnes task created: ${r.task?.id || 'ok'}`);
+      await refresh();
+    } catch (e) { out.textContent = `Error: ${e.message || e}`; toast(`Agnes error: ${e.message || e}`); }
+  });
+
+  $("#agnes-undo")?.addEventListener('click', () => restoreHistory(historyIdx - 1));
+  $("#agnes-redo")?.addEventListener('click', () => restoreHistory(historyIdx + 1));
+  $("#agnes-delete-clip")?.addEventListener('click', async () => {
+    if (!selectedClipId) return;
+    clips = clips.filter(c => c.id !== selectedClipId);
+    selectedClipId = clips[0]?.id || null;
+    pushHistory(); renderTimeline(); renderPreview();
+    if (currentProject?.id) await saveProject().catch(()=>{});
+  });
+  $("#agnes-split-clip")?.addEventListener('click', async () => {
+    const clip = selectedClip(); if (!clip) return toast('Select a clip first');
+    const v = $("#agnes-preview");
+    const t = Number.isFinite(v?.currentTime) ? v.currentTime : Number($("#agnes-trim-start")?.value || 0);
+    const left = { ...clip, id: `clip_${Date.now()}_a`, outSec: t, _split: true };
+    const right = { ...clip, id: `clip_${Date.now()}_b`, inSec: t, _split: true };
+    const idx = clips.findIndex(c => c.id === clip.id);
+    clips.splice(idx, 1, left, right);
+    selectedClipId = right.id;
+    pushHistory(); renderTimeline(); renderPreview();
+    if (currentProject?.id) await saveProject().catch(()=>{});
+  });
+  $("#agnes-export-trim")?.addEventListener('click', async () => {
+    const clip = selectedClip(); if (!clip) return toast('Select an imported clip first');
+    const start = Math.max(0, Number($("#agnes-trim-start")?.value || 0));
+    const end = Math.max(start + 0.1, Number($("#agnes-trim-end")?.value || (start + 5)));
+    const outputName = ($("#agnes-export-name")?.value || '').trim() || `export-${Date.now()}.mp4`;
+    const out = $("#agnes-export-result");
+    out.textContent = 'Creating real FFmpeg trim job…';
+    try {
+      const r = await api('/api/media/jobs', { method:'POST', body: JSON.stringify({ kind:'trim', input:{ sourceName: clip.name, outputName, startSeconds: start, endSeconds: end } }) });
+      out.textContent = `Job created: ${r.job?.id || 'ok'} status=${r.job?.status || 'queued'}. Check Media Jobs for output.`;
+      toast(`Export job created: ${r.job?.id || 'ok'}`);
+    } catch (e) { out.textContent = `Export failed: ${e.message || e}`; }
+  });
+
+  pushHistory();
+  renderTimeline(); renderPreview();
+  await refresh();
+}
+
+function aiVideoStudio() { return `<div id="ai-video-studio-root"></div>`; }
+const views = {setup:setupCenter,overview,radar,creators,campaigns,scripts,clipping,"ai-video-studio":aiVideoStudio,youtube,phaseg,content,calendar,analytics,agents,integrations,"api-integrations":apiIntegrationCenter,"ai-chat":aiChat,"agent-browser":agentBrowser,strategy,decisions,risks,business,kdp,jobs,assets,knowledge,system,audit,help,autonomous};
+
 
 function renderAuth() {
   ownerCockpit.shell(state.user, state.workspaces.find(w => w.id === state.workspaceId), state.loading ? null : state.data.ownerSnapshot);
@@ -1511,6 +1960,7 @@ function renderPage() {
   const page = $("#page");
   if (!page) { if (window && window.location) window.location.reload(); return; }
   page.hidden = false;
+  document.body.dataset.view = state.view || "";
   const errorBanner = state.error
     ? '<div class="notice" role="alert">Data could not be refreshed: '+esc(state.error)+'. Displayed values may be out of date.</div>'
     : '';
@@ -1522,9 +1972,10 @@ function renderPage() {
   const badge = $("#live-badge");
   if (badge) {
     badge.textContent = state.error ? '● STALE DATA' : state.loading ? '● LOADING' : '● WORKSPACE DATA';
-    badge.style.color = state.error ? '#ff8a8a' : '';
+    badge.classList.toggle('is-error', Boolean(state.error));
   }
   const crumb = $("#crumb"); if (crumb) crumb.textContent = titles[state.view]||"Overview";
+  const avTop = $("#profile-avatar-top"); if (avTop) { const n=(state.user?.name||state.user?.email||"—").trim(); avTop.textContent=(n.slice(0,1)||"—").toUpperCase(); }
   document.querySelectorAll(".nav[data-view]").forEach(b=>{b.classList.toggle("active",b.dataset.view===state.view);b.setAttribute("aria-current",b.dataset.view===state.view?"page":"false");});
   const sb = $("#sidebar"); if (sb) sb.classList.remove("open");
 }
@@ -1564,10 +2015,15 @@ async function browserScreenshot() {
 async function wireEvents() {
   document.addEventListener("click", async (e)=>{
     const target = e && e.target;
-    const v = target && target.closest ? target.closest("[data-view]") : null;
-    if (v) { e.preventDefault(); await loadView(v.dataset.view); return; }
+    // Actions take precedence over views: document.body carries data-view for
+    // styling, so a body-level view lookup would hijack every action click.
     const a = target && target.closest ? target.closest("[data-action]") : null;
+    // Actions take precedence over views: document.body carries data-view for
+    // styling, so a body-level view lookup would hijack every action click.
+    const v = (!a || !a.dataset.action) && target && target.closest ? target.closest("[data-view]") : null;
+    if (v && v !== document.body) { e.preventDefault(); await loadView(v.dataset.view); return; }
     if (!a) return;
+    e.preventDefault();
     const name = a.dataset.action;
     try {
       if (name === "stop-activate" || name === "stop-deactivate") {
@@ -1874,6 +2330,58 @@ async function wireEvents() {
         if (!$("#modal").open) $("#modal").showModal();
         return;
       }
+      if (name === "approval-approve" || name === "approval-reject") {
+        if (!state.user || !state.workspaceId) throw new Error("AUTH_REQUIRED");
+        const approvalId = a.dataset.id;
+        if (!approvalId) throw new Error("APPROVAL_ID_MISSING");
+        const approve = name === "approval-approve";
+        if (!window.confirm(approve
+          ? "Freigabe erteilen? Die Entscheidung ist endgültig und kann wartende Arbeit freigeben."
+          : "Freigabe ablehnen? Die Entscheidung ist endgültig.")) return;
+        let reason = null;
+        if (!approve) {
+          const input = window.prompt("Grund für die Ablehnung (optional):", "");
+          if (input === null) return;
+          reason = input.trim() ? input.trim().slice(0, 500) : null;
+        }
+        const workspace = state.workspaceId;
+        a.disabled = true;
+        try {
+          const payload = reason
+            ? { status: approve ? "approved" : "rejected", reason }
+            : { status: approve ? "approved" : "rejected" };
+          const result = await api("/api/approvals/" + encodeURIComponent(approvalId) + "/decide", { method:"POST", body: JSON.stringify(payload) });
+          if (workspace !== state.workspaceId || state.view !== "decisions") return;
+          const decided = result && result.approval && result.approval.status;
+          if (decided !== (approve ? "approved" : "rejected")) throw new Error("APPROVAL_DECISION_UNCONFIRMED");
+          await loadView("decisions");
+          toast(approve ? "Freigabe erteilt" : "Freigabe abgelehnt");
+        } finally { a.disabled = false; }
+        return;
+      }
+      if (name === "open-profile") {
+        if (!state.user) throw new Error("AUTH_REQUIRED");
+        const modal = $("#modal"), body = $("#modal-body");
+        if (!modal || !body) return;
+        const workspace = state.workspaces.find((w) => w.id === state.workspaceId) || null;
+        body.replaceChildren();
+        const title = document.createElement("h2"); title.textContent = "Profil";
+        const identity = document.createElement("p");
+        identity.textContent = (state.user.name || "—") + " · " + (state.user.email || "—");
+        const wsLine = document.createElement("p");
+        wsLine.textContent = "Workspace: " + (workspace ? workspace.name + (workspace.role ? " · " + workspace.role : "") : "UNBEKANNT");
+        const note = document.createElement("p"); note.className = "sub";
+        note.textContent = "Rollen und Workspace-Zugriff werden serverseitig geprüft.";
+        const actions = document.createElement("div"); actions.className = "panel-actions";
+        const settings = document.createElement("button"); settings.type = "button"; settings.className = "btn"; settings.textContent = "Einstellungen";
+        settings.addEventListener("click", async () => { modal.close(); await loadView("setup"); });
+        const signout = document.createElement("button"); signout.type = "button"; signout.className = "btn"; signout.textContent = "Abmelden";
+        signout.addEventListener("click", async () => { modal.close(); await doLogout(); });
+        actions.append(settings, signout);
+        body.append(title, identity, wsLine, note, actions);
+        if (!modal.open) modal.showModal();
+        return;
+      }
       if (name === "refresh") { await loadView(state.view); return; }
       if (name && name.startsWith("phaseg-")) {
         const query = (document.getElementById("phaseg-query") || {}).value || "creator workflow";
@@ -1963,6 +2471,16 @@ async function wireEvents() {
           if (res && res.authorizationUrl && window && window.location) window.location.href = res.authorizationUrl;
           return;
         }
+      }
+      if (name && name.startsWith("autonomous-")) {
+        const action = name.slice("autonomous-".length);
+        if (!window.confirm("Autonome Ausführung: " + action + " wirklich ausführen?")) return;
+        try {
+          await api("/api/autonomous/" + encodeURIComponent(action), { method: "POST", body: JSON.stringify({ confirm: true }) });
+          toast("Runner-Aktion ausgeführt: " + action);
+        } catch (e) { toast("Runner-Aktion blockiert: " + errorText(e)); }
+        await loadView("autonomous");
+        return;
       }
       if (name === "logout") { await doLogout(); return; }
       if (name === "h5-account-form") { h5Form("Add publishing account", "account", [{n:"platform",l:"Platform (youtube|tiktok|instagram)"},{n:"accountKey",l:"Account ID (YouTube channel ID / TikTok open_id / Instagram professional ID)"},{n:"displayName",l:"Display name",o:true}]); return; }
@@ -2534,7 +3052,6 @@ async function boot() {
   ownerCockpit.bind();
   wireEvents();
   installAutofill();
-  const prof = document.querySelector(".profile"); if (prof && !prof.querySelector("[data-action=logout]")) { const b=document.createElement("button"); b.className="btn"; b.dataset.action="logout"; b.textContent="Logout"; prof.appendChild(b); }
   const fragment = new URLSearchParams(window.location.hash.slice(1));
   if (fragment.has("resetToken")) {
     resetToken = fragment.get("resetToken") || "";
@@ -2544,12 +3061,16 @@ async function boot() {
     renderAuth();
     return;
   }
+  const epochAtStart = sessionEpoch;
   const ok = await loadMe();
+  if (epochAtStart !== sessionEpoch) return;
   if (!ok) { renderAuth(); return; }
+  sessionEpoch += 1; // invalidate in-flight pre-auth loads
   updateProfile();
   await loadProductCount();
   await loadControlStatus();
-  await loadView("setup");
+  // Restore into command center by default; setup is reachable from nav.
+  await loadView("overview");
 }
 
 boot();

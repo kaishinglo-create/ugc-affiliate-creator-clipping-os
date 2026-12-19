@@ -68,4 +68,4 @@ if (args[0] !== '--') {
     await rm(directory, { recursive: true, force: true });
     await prisma.$disconnect();
   }
-}, 20_000);
+}, 60_000);

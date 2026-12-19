@@ -1,0 +1,13 @@
+{
+  "status": "PREPARED_NOT_PROVISIONED",
+  "note": "Bedarfsgesteuerter Render-Worker. Keine AWS-Ressourcen erzeugt, keine Kosten ausgelöst.",
+  "runtime": "on-demand spot/container, auto-terminate",
+  "maxRuntimeMinutes": 20,
+  "maxConcurrentRenders": 1,
+  "formats": ["remotion-1080p-h264", "ffmpeg-h264", "ffprobe-verify"],
+  "storage": "temporary workspace-scoped scratch, purge after artifact registration",
+  "jobTransfer": "claim via existing durable Job queue, workspace + lease fencing, STOP gate",
+  "costControl": "estimate, reserve, actual cost, remaining budget, hard stop on missing approval",
+  "requiredOwnerApprovals": ["aws_spend", "external_live_action", "production_release"],
+  "absent": ["aws_credentials", "paid_instance", "deployment"]
+}

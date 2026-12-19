@@ -1335,6 +1335,13 @@ export async function processPublishingJob(
       return { kind: 'final', result: fail('NOT_FOUND', 'Publishing job not found.', 404) };
     }
 
+    if (await isKillSwitchActive(workspaceId, tx)) {
+      return { kind: 'final', result: fail('KILL_SWITCH_ACTIVE', 'The kill switch is active; no publishing side effect was attempted.', 409) };
+    }
+    if (stopGateActive()) {
+      return { kind: 'final', result: fail('STOP_ACTIVE', 'STOP active; no publishing side effect was attempted.', 409) };
+    }
+
     const gate = await gateForJob(tx, workspaceId, job);
     if (!gate) {
       return {
