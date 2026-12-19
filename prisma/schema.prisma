@@ -98,12 +98,6 @@ model Workspace {
   memories             EnterpriseMemory[]
   knowledgeTransfers   KnowledgeTransfer[]
   decisionReplays      DecisionReplay[]
-  revenueEvents       RevenueEvent[]
-  costBuckets         CostBucket[]
-  fxRates             FxRate[]
-  revenueAdjustments  RevenueAdjustment[]
-  workLogs            WorkLog[]
-  budgetReservations  BudgetReservation[]
 
 }
 
@@ -1557,164 +1551,14 @@ model GenerationJob {
   @@index([workspaceId, externalId])
 }
 
-model VideoProject {
-  id          String   @id @default(cuid())
-  workspaceId String
-  campaignId  String?
-  productId   String?
-  name        String
-  brief       String?
-  status      String   @default("draft")
-  meta        Json?
-  createdBy   String?
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-  scenes      VideoScene[]
-  jobs        GenerationJob[]
 
-  @@index([workspaceId, createdAt])
-  @@index([workspaceId, campaignId])
-}
 
-model VideoScene {
-  id          String   @id @default(cuid())
-  workspaceId String
-  projectId   String
-  order       Int      @default(0)
-  kind        String   @default("scene")
-  prompt      String?
-  script      String?
-  status      String   @default("draft")
-  meta        Json?
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-  project     VideoProject @relation(fields: [projectId], references: [id], onDelete: Cascade)
-  jobs        GenerationJob[]
 
-  @@index([workspaceId, projectId])
-}
 
-model GenerationJob {
-  id            String   @id @default(cuid())
-  workspaceId   String
-  projectId     String?
-  sceneId       String?
-  provider      String   @default("agnes")
-  kind          String
-  status        String   @default("queued")
-  externalId    String?
-  prompt        String?
-  input         Json?
-  output        Json?
-  error         String?
-  idempotencyKey String?
-  createdBy     String?
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
-  project       VideoProject? @relation(fields: [projectId], references: [id], onDelete: SetNull)
-  scene         VideoScene?   @relation(fields: [sceneId], references: [id], onDelete: SetNull)
 
-  @@unique([workspaceId, idempotencyKey])
-  @@index([workspaceId, status])
-  @@index([workspaceId, projectId])
-  @@index([workspaceId, externalId])
-}
 
-model RevenueEvent {
-  id          String    @id @default(cuid())
-  workspaceId String
-  source      String
-  /// Optional business dimension: product:<id>, channel:<id>, customer:<id>, campaign:<id>
-  dimension   String?
-  amountCents Int?
-  currency    String?
-  status      String    @default("PENDING")
-  externalId  String?
-  recordedAt  DateTime  @default(now())
-  createdAt   DateTime  @default(now())
-  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
 
-  @@unique([workspaceId, externalId])
-  @@index([workspaceId, source, status])
-  @@index([workspaceId, recordedAt])
-}
 
-model RevenueAdjustment {
-  id             String    @id @default(cuid())
-  workspaceId    String
-  revenueEventId String?
-  kind           String
-  amountCents    Int
-  currency       String
-  status         String    @default("PENDING")
-  externalId     String?
-  createdAt      DateTime  @default(now())
-  workspace      Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
-
-  @@unique([workspaceId, externalId])
-  @@index([workspaceId, kind, status])
-}
-
-model WorkLog {
-  id              String    @id @default(cuid())
-  workspaceId     String
-  agentId         String?
-  minutesWorked   Int
-  hourlyRateCents Int
-  description     String?
-  workDate        DateTime  @default(now())
-  externalId      String?
-  workspace       Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
-
-  @@unique([workspaceId, externalId])
-  @@index([workspaceId, agentId, workDate])
-}
-
-model CostBucket {
-  id          String    @id @default(cuid())
-  workspaceId String
-  category    String
-  dimension   String?
-  amountCents Int?
-  currency    String?
-  status      String    @default("PENDING")
-  externalId  String?
-  recordedAt  DateTime  @default(now())
-  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
-
-  @@unique([workspaceId, externalId])
-  @@index([workspaceId, category, status])
-}
-
-model BudgetReservation {
-  id          String    @id @default(cuid())
-  workspaceId String
-  key         String
-  amountCents Int
-  currency    String    @default("EUR")
-  status      String    @default("RESERVED")
-  provider    String?
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
-  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
-
-  @@unique([workspaceId, key])
-  @@index([workspaceId, status])
-}
-
-model FxRate {
-  id          String    @id @default(cuid())
-  workspaceId String
-  base        String
-  quote       String
-  rateMicros  Int
-  source      String
-  observedAt  DateTime  @default(now())
-  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
-
-  @@unique([workspaceId, base, quote])
-  @@index([workspaceId, observedAt])
-}
 
 model RenderBudgetReservation {
   id                 String   @id @default(cuid())
