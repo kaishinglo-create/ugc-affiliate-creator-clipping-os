@@ -20,3 +20,7 @@ docs/completion/*.log
 docs/completion/*.out
 docs/completion/heartbeat.txt
 docs/completion/model_cooldowns.txt
+
+# Nested SHK Office Edition workspace (separate project)
+/SHK-Office-Edition/
+

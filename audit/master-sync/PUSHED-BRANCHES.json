@@ -1,0 +1,531 @@
+{
+  "task": "UGC-MASTER-SYNC-011",
+  "status": "ISOLATED_CANDIDATE_CI_PENDING",
+  "main_sha": "12bc3efe564df253cd847f1b54c2f960614f1646",
+  "candidate_branch": "integration/ugc-master-canonical-sync-011",
+  "candidate_parent": "c875e80272eb0e5de790c78808097cc7159e237d",
+  "prs": [
+    {
+      "pr": 176,
+      "branch": "backup/ugc-docs-sync-010",
+      "original_snapshot_sha": "b2465f50996d3ade479563c30325f1bb0462b3bf",
+      "verified_head_sha": "635d1d855c68fccfc7909fa217d077eb200198ed",
+      "ci": [
+        {
+          "name": "Phase J monitoring",
+          "id": 50450204453,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CI",
+          "id": 50450204419,
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "pr": 175,
+      "branch": "backup/ugc-cell-f-sync-010",
+      "original_snapshot_sha": "b8840dc6e75274981fd4effb4fac8c742c51a58d",
+      "verified_head_sha": "c875e80272eb0e5de790c78808097cc7159e237d",
+      "ci": "REPAIR_PUSHED_CI_PENDING"
+    },
+    {
+      "pr": 174,
+      "branch": "backup/ugc-cell-a-sync-010",
+      "original_snapshot_sha": "5b4806b3028ebb25045fd5f26899c6074cbd4aad",
+      "verified_head_sha": "a940015c25f5686c2f6a75d6d8d18a2675a172da",
+      "ci": [
+        {
+          "name": "Phase J monitoring",
+          "id": 50450687175,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Package 02 DB Upgrade Fixture",
+          "id": 50450687117,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CI",
+          "id": 50450687128,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Owner Cockpit Acceptance",
+          "id": 50450687126,
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "pr": 173,
+      "branch": "backup/hf-02-resource-governance-a501c522-sync-008-1",
+      "original_snapshot_sha": "70aa8195dfd43e51b0a81437c57513b3cd5fb104",
+      "verified_head_sha": "70aa8195dfd43e51b0a81437c57513b3cd5fb104",
+      "ci": [
+        {
+          "name": "CI",
+          "id": 50449407318,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Phase J monitoring",
+          "id": 50449407395,
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "pr": 172,
+      "branch": "backup/ugc-owner-cockpit-sync-009-b1",
+      "original_snapshot_sha": "92949f92a9c68c37480d8640931c929c60a9f193",
+      "verified_head_sha": "aa08df89a4962f8dc5973c4b073ef5a53d2232d2",
+      "ci": [
+        {
+          "name": "Phase J monitoring",
+          "id": 50450885075,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Package 02 DB Upgrade Fixture",
+          "id": 50450885200,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CI",
+          "id": 50450885138,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Owner Cockpit Acceptance",
+          "id": 50450885089,
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "pr": 171,
+      "branch": "backup/ugc-owner-cockpit-closure-sync-009-1",
+      "original_snapshot_sha": "afb0a550a4c83ae038343fad9767ab7b3bd3ba40",
+      "verified_head_sha": "347130db4f598ca8c36b84e7a815ef40aa024de3",
+      "ci": [
+        {
+          "name": "Phase J monitoring",
+          "id": 50450098116,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CI",
+          "id": 50450098081,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Owner Cockpit Acceptance",
+          "id": 50450098084,
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "pr": 170,
+      "branch": "backup/ugc-smart-setup-sync-007",
+      "original_snapshot_sha": "8141f17775072edcedcde0d3f8a0552ca38c1a46",
+      "verified_head_sha": "29533e29af1ecd048a0e906ba6e1c394192772ba",
+      "ci": [
+        {
+          "name": "Phase J monitoring",
+          "id": 50450118152,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Package 02 DB Upgrade Fixture",
+          "id": 50450118131,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CI",
+          "id": 50450118146,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Owner Cockpit Acceptance",
+          "id": 50450118148,
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "pr": 143,
+      "branch": "feature/second-production-quality",
+      "original_snapshot_sha": "eef65e9d4d40475b57b3938c4cc7982e8c0b9a81",
+      "verified_head_sha": "2738b1e58dddd94912780ea46de3f7e213923bbc",
+      "ci": [
+        {
+          "name": "Phase J monitoring",
+          "id": 50451852268,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Owner Cockpit Acceptance",
+          "id": 50451852335,
+          "status": "in_progress",
+          "conclusion": null
+        },
+        {
+          "name": "Package 02 DB Upgrade Fixture",
+          "id": 50451852272,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CI",
+          "id": 50451852305,
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    }
+  ],
+  "backups": [
+    {
+      "ref": "integration/ugc-master-canonical-sync-001",
+      "sha": "4b2b39ab0799c652d65db042952a580b4c82a1e6"
+    },
+    {
+      "ref": "backup/ugc-my-video-source-sync-010-2",
+      "sha": "7e54b3bcfadd70c0b50d91a19ed20b2bf6c888fd"
+    },
+    {
+      "ref": "backup/ugc-unknown-resolved-sync-010",
+      "sha": "e31164ad8e0ed59a9f0bacf4611fee6c5d9e6e2e"
+    },
+    {
+      "ref": "backup/ugc-docs-closure-sync-010-1",
+      "sha": "82a0ce2d68d99e1918d56643d52d50c93ec3e432"
+    },
+    {
+      "ref": "backup/ugc-hyperframes-closure-sync-008-1",
+      "sha": "92c96fa4869f14bda79f4f658ee1319d833d02bd"
+    },
+    {
+      "ref": "backup/ugc-stash-recovery-sync-005",
+      "sha": "83b4b8d71f484f6284988e752e17c948d58fbdce"
+    },
+    {
+      "ref": "backup/ugc-sync-reports-006",
+      "sha": "e46273f57c3e5530447a8b469a85556ceb563f8d"
+    }
+  ],
+  "selected_overlay_paths": [
+    {
+      "path": "package.json",
+      "ref": "2738b1e58dddd94912780ea46de3f7e213923bbc"
+    },
+    {
+      "path": "prisma/schema.prisma",
+      "ref": "2738b1e58dddd94912780ea46de3f7e213923bbc"
+    },
+    {
+      "path": "tests/e2e/api-integrations.spec.ts",
+      "ref": "aa08df89a4962f8dc5973c4b073ef5a53d2232d2"
+    },
+    {
+      "path": "tests/e2e/mece.spec.ts",
+      "ref": "aa08df89a4962f8dc5973c4b073ef5a53d2232d2"
+    },
+    {
+      "path": "tests/e2e/ugc-smoke.spec.ts",
+      "ref": "aa08df89a4962f8dc5973c4b073ef5a53d2232d2"
+    },
+    {
+      "path": "tests/frontend-controls.test.ts",
+      "ref": "aa08df89a4962f8dc5973c4b073ef5a53d2232d2"
+    },
+    {
+      "path": "tests/owner-cockpit-group-contract.test.ts",
+      "ref": "aa08df89a4962f8dc5973c4b073ef5a53d2232d2"
+    },
+    {
+      "path": "tests/owner-cockpit-p0.test.ts",
+      "ref": "aa08df89a4962f8dc5973c4b073ef5a53d2232d2"
+    },
+    {
+      "path": "tests/owner-cockpit-stop-consistency.test.ts",
+      "ref": "aa08df89a4962f8dc5973c4b073ef5a53d2232d2"
+    },
+    {
+      "path": "tests/responsive-18x5-contract.test.ts",
+      "ref": "aa08df89a4962f8dc5973c4b073ef5a53d2232d2"
+    },
+    {
+      "path": "tests/role-matrix-contract.test.ts",
+      "ref": "aa08df89a4962f8dc5973c4b073ef5a53d2232d2"
+    },
+    {
+      "path": "playwright.config.ts",
+      "ref": "aa08df89a4962f8dc5973c4b073ef5a53d2232d2"
+    },
+    {
+      "path": "browser-runtime-host/cdp-server.mjs",
+      "ref": "29533e29af1ecd048a0e906ba6e1c394192772ba"
+    },
+    {
+      "path": "browser-runtime-host/server.mjs",
+      "ref": "29533e29af1ecd048a0e906ba6e1c394192772ba"
+    },
+    {
+      "path": "public/setup.css",
+      "ref": "29533e29af1ecd048a0e906ba6e1c394192772ba"
+    },
+    {
+      "path": "public/setup.html",
+      "ref": "29533e29af1ecd048a0e906ba6e1c394192772ba"
+    },
+    {
+      "path": "public/setup.js",
+      "ref": "29533e29af1ecd048a0e906ba6e1c394192772ba"
+    },
+    {
+      "path": "scripts/db-bootstrap-roles.mjs",
+      "ref": "29533e29af1ecd048a0e906ba6e1c394192772ba"
+    },
+    {
+      "path": "src/browser-gateway.ts",
+      "ref": "29533e29af1ecd048a0e906ba6e1c394192772ba"
+    },
+    {
+      "path": "src/smart-setup/catalog.ts",
+      "ref": "29533e29af1ecd048a0e906ba6e1c394192772ba"
+    },
+    {
+      "path": "src/smart-setup/discovery.ts",
+      "ref": "29533e29af1ecd048a0e906ba6e1c394192772ba"
+    },
+    {
+      "path": "src/smart-setup/routes.ts",
+      "ref": "29533e29af1ecd048a0e906ba6e1c394192772ba"
+    },
+    {
+      "path": "tests/browser-gateway-security-sprint04.test.ts",
+      "ref": "29533e29af1ecd048a0e906ba6e1c394192772ba"
+    },
+    {
+      "path": "tests/hyperframes-skills-library.test.ts",
+      "ref": "29533e29af1ecd048a0e906ba6e1c394192772ba"
+    },
+    {
+      "path": "tests/smart-setup.test.ts",
+      "ref": "29533e29af1ecd048a0e906ba6e1c394192772ba"
+    },
+    {
+      "path": "tests/sprint04-agnes-security.test.ts",
+      "ref": "29533e29af1ecd048a0e906ba6e1c394192772ba"
+    },
+    {
+      "path": "tests/sprint04-financial-worklog.test.ts",
+      "ref": "29533e29af1ecd048a0e906ba6e1c394192772ba"
+    },
+    {
+      "path": ".gitignore",
+      "ref": "backup/ugc-unknown-resolved-sync-010"
+    },
+    {
+      "path": "agent-harness/cli_anything/ugcos/README.md",
+      "ref": "backup/ugc-unknown-resolved-sync-010"
+    },
+    {
+      "path": "agent-harness/cli_anything/ugcos/__init__.py",
+      "ref": "backup/ugc-unknown-resolved-sync-010"
+    },
+    {
+      "path": "agent-harness/cli_anything/ugcos/__main__.py",
+      "ref": "backup/ugc-unknown-resolved-sync-010"
+    },
+    {
+      "path": "agent-harness/cli_anything/ugcos/core/__init__.py",
+      "ref": "backup/ugc-unknown-resolved-sync-010"
+    },
+    {
+      "path": "agent-harness/cli_anything/ugcos/core/api.py",
+      "ref": "backup/ugc-unknown-resolved-sync-010"
+    },
+    {
+      "path": "agent-harness/cli_anything/ugcos/core/session.py",
+      "ref": "backup/ugc-unknown-resolved-sync-010"
+    },
+    {
+      "path": "agent-harness/cli_anything/ugcos/skills/SKILL.md",
+      "ref": "backup/ugc-unknown-resolved-sync-010"
+    },
+    {
+      "path": "agent-harness/cli_anything/ugcos/tests/TEST.md",
+      "ref": "backup/ugc-unknown-resolved-sync-010"
+    },
+    {
+      "path": "agent-harness/cli_anything/ugcos/tests/__init__.py",
+      "ref": "backup/ugc-unknown-resolved-sync-010"
+    },
+    {
+      "path": "agent-harness/cli_anything/ugcos/tests/conftest.py",
+      "ref": "backup/ugc-unknown-resolved-sync-010"
+    },
+    {
+      "path": "agent-harness/cli_anything/ugcos/tests/test_core.py",
+      "ref": "backup/ugc-unknown-resolved-sync-010"
+    },
+    {
+      "path": "agent-harness/cli_anything/ugcos/tests/test_full_e2e.py",
+      "ref": "backup/ugc-unknown-resolved-sync-010"
+    },
+    {
+      "path": "agent-harness/cli_anything/ugcos/ugcos_cli.py",
+      "ref": "backup/ugc-unknown-resolved-sync-010"
+    },
+    {
+      "path": "agent-harness/cli_anything/ugcos/utils/__init__.py",
+      "ref": "backup/ugc-unknown-resolved-sync-010"
+    },
+    {
+      "path": "agent-harness/cli_anything/ugcos/utils/repl_skin.py",
+      "ref": "backup/ugc-unknown-resolved-sync-010"
+    },
+    {
+      "path": "agent-harness/cli_anything/ugcos/utils/ugcos_backend.py",
+      "ref": "backup/ugc-unknown-resolved-sync-010"
+    },
+    {
+      "path": "agent-harness/setup.py",
+      "ref": "backup/ugc-unknown-resolved-sync-010"
+    },
+    {
+      "path": "docker-compose.agnes.yml",
+      "ref": "backup/ugc-unknown-resolved-sync-010"
+    },
+    {
+      "path": "infra/aws-render-worker/README.md",
+      "ref": "backup/ugc-unknown-resolved-sync-010"
+    },
+    {
+      "path": "skills/api-mcp-contract-testing/SKILL.md",
+      "ref": "backup/ugc-unknown-resolved-sync-010"
+    },
+    {
+      "path": "skills/cli-anything-tool-discovery/SKILL.md",
+      "ref": "backup/ugc-unknown-resolved-sync-010"
+    },
+    {
+      "path": "skills/cli-anything-ugcos/SKILL.md",
+      "ref": "backup/ugc-unknown-resolved-sync-010"
+    },
+    {
+      "path": "skills/context-checkpoint-resume/SKILL.md",
+      "ref": "backup/ugc-unknown-resolved-sync-010"
+    },
+    {
+      "path": "skills/database-migration-rls/SKILL.md",
+      "ref": "backup/ugc-unknown-resolved-sync-010"
+    },
+    {
+      "path": "skills/evidence-collection/SKILL.md",
+      "ref": "backup/ugc-unknown-resolved-sync-010"
+    },
+    {
+      "path": "skills/free-only-enforcement/SKILL.md",
+      "ref": "backup/ugc-unknown-resolved-sync-010"
+    },
+    {
+      "path": "skills/fullstack-contract-check/SKILL.md",
+      "ref": "backup/ugc-unknown-resolved-sync-010"
+    },
+    {
+      "path": "skills/master-controller-execution/SKILL.md",
+      "ref": "backup/ugc-unknown-resolved-sync-010"
+    },
+    {
+      "path": "skills/master-execution/SKILL.md",
+      "ref": "backup/ugc-unknown-resolved-sync-010"
+    },
+    {
+      "path": "skills/phase-acceptance-gate/SKILL.md",
+      "ref": "backup/ugc-unknown-resolved-sync-010"
+    },
+    {
+      "path": "skills/production-readiness-acceptance/SKILL.md",
+      "ref": "backup/ugc-unknown-resolved-sync-010"
+    },
+    {
+      "path": "skills/repo-hygiene-check/SKILL.md",
+      "ref": "backup/ugc-unknown-resolved-sync-010"
+    },
+    {
+      "path": "skills/requirement-traceability/SKILL.md",
+      "ref": "backup/ugc-unknown-resolved-sync-010"
+    },
+    {
+      "path": "skills/root-cause-self-fix/SKILL.md",
+      "ref": "backup/ugc-unknown-resolved-sync-010"
+    },
+    {
+      "path": "skills/security-regression-check/SKILL.md",
+      "ref": "backup/ugc-unknown-resolved-sync-010"
+    },
+    {
+      "path": "skills/stop-approval-verification/SKILL.md",
+      "ref": "backup/ugc-unknown-resolved-sync-010"
+    },
+    {
+      "path": "skills/verifier-quality-gates/SKILL.md",
+      "ref": "backup/ugc-unknown-resolved-sync-010"
+    },
+    {
+      "path": "my-video/.prettierrc",
+      "ref": "backup/ugc-my-video-source-sync-010-2"
+    },
+    {
+      "path": "my-video/README.md",
+      "ref": "backup/ugc-my-video-source-sync-010-2"
+    },
+    {
+      "path": "my-video/render-poc.mjs",
+      "ref": "backup/ugc-my-video-source-sync-010-2"
+    }
+  ],
+  "manual_merge_paths": [
+    "src/index.ts",
+    "public/index.html"
+  ],
+  "excluded": [
+    "unknown-source media",
+    "node_modules",
+    "generated artifacts",
+    "third-party skills without proven license",
+    "stash replay",
+    "local-only evidence",
+    "conflicting canonical roadmap documents"
+  ],
+  "local_manifest_status": "REQUIRES_LOCAL_OPENCODE_RECONCILIATION",
+  "master11": "PARTIAL",
+  "master12": "PENDING",
+  "production_release": false
+}

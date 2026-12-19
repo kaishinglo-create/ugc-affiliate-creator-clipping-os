@@ -3,6 +3,8 @@
 // @ts-expect-error Playwright has no declaration at this relative path.
 import { defineConfig, devices } from './browser-runtime-host/node_modules/playwright/test.mjs';
 
+const executablePath = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH || undefined;
+
 export default defineConfig({
   testDir: './tests/e2e',
   testMatch: '**/*.spec.ts',
@@ -10,10 +12,18 @@ export default defineConfig({
   workers: 1,
   timeout: 45_000,
   expect: { timeout: 10_000 },
-  // Plain list output only: no HTML report that could persist secrets.
-  reporter: [['list']],
+  // List output by default; JSON report is written to test-results (gitignored)
+  // for machine-readable failure reporting without exposing an HTML UI.
+  reporter: [
+    ['list'],
+    ['json', { outputFile: 'test-results/playwright-results.json' }],
+  ],
+  outputDir: 'test-results/artifacts',
   use: {
     baseURL: 'http://127.0.0.1:3031',
+    trace: 'retain-on-failure',
+    screenshot: 'only-on-failure',
+    video: 'off',
   },
   projects: [
     {
@@ -21,7 +31,7 @@ export default defineConfig({
       use: {
         ...devices['Desktop Chrome'],
         headless: true,
-        launchOptions: { args: ['--no-sandbox'] },
+        launchOptions: { args: ['--no-sandbox'], ...(executablePath ? { executablePath } : {}) },
       },
     },
   ],
