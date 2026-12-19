@@ -70,6 +70,8 @@ type AttributionBucket = {
   otherCents: number;
 };
 
+export type CurrencyTotal = { currency: string; count: number; amountCents: number; commissionCents: number; commissionCount: number };
+
 export type AttributionSummary = {
   clicks: number;
   conversions: number;
@@ -82,7 +84,10 @@ export type AttributionSummary = {
   approvedCents: number;
   paidCents: number;
   rejectedCents: number;
+  commissionCents: number;
+  commissionCount: number;
   statusTotals: Array<StatusTotal & { status: string }>;
+  byCurrency: CurrencyTotal[];
   byContent: AttributionBucketView[];
   byOffer: AttributionBucketView[];
 };
@@ -96,7 +101,10 @@ export type PayoutSummary = {
   unpaidCents: number;
   payableCents: number;
   paidCents: number;
+  commissionCents: number;
+  commissionCount: number;
   statusTotals: Array<StatusTotal & { status: string }>;
+  byCurrency: CurrencyTotal[];
 };
 
 export function isAffiliatePayoutAction(value: unknown): value is AffiliatePayoutAction {
@@ -138,6 +146,39 @@ function statusTotal(target: Map<string, StatusTotal>, status: string): StatusTo
   return target.get(status) ?? { count: 0, amountCents: 0 };
 }
 
+function currencyKey(currency: unknown): string {
+  const c = String(currency ?? '').trim().toUpperCase();
+  return c || 'UNKNOWN';
+}
+
+function addCurrencyTotal(target: Map<string, CurrencyTotal>, row: AffiliateConversionRow): void {
+  const key = currencyKey(row.currency);
+  const cur = target.get(key) ?? { currency: key, count: 0, amountCents: 0, commissionCents: 0, commissionCount: 0 };
+  cur.count += 1;
+  cur.amountCents += Number.isFinite(row.amountCents) ? row.amountCents : 0;
+  if (row.commissionCents !== null && row.commissionCents !== undefined && Number.isFinite(Number(row.commissionCents))) {
+    cur.commissionCents += Number(row.commissionCents);
+    cur.commissionCount += 1;
+  }
+  target.set(key, cur);
+}
+
+function finalizeCurrencyTotals(target: Map<string, CurrencyTotal>): CurrencyTotal[] {
+  return [...target.values()].sort((a, b) => a.currency.localeCompare(b.currency));
+}
+
+function commissionTotals(rows: AffiliateConversionRow[]): { commissionCents: number; commissionCount: number } {
+  let commissionCents = 0;
+  let commissionCount = 0;
+  for (const row of rows) {
+    if (row.commissionCents !== null && row.commissionCents !== undefined && Number.isFinite(Number(row.commissionCents))) {
+      commissionCents += Number(row.commissionCents);
+      commissionCount += 1;
+    }
+  }
+  return { commissionCents, commissionCount };
+}
+
 function roundRate(value: number): number {
   return Number(value.toFixed(4));
 }
@@ -158,6 +199,7 @@ function bucketList(buckets: Map<string, AttributionBucket>, keyName: 'contentId
 export function summarizeAttribution(clicks: AffiliateClickRow[], conversions: AffiliateConversionRow[]): AttributionSummary {
   const clickById = new Map(clicks.map((click) => [click.id, click]));
   const statusTotals = new Map<string, StatusTotal>();
+  const byCurrency = new Map<string, CurrencyTotal>();
   const byContent = new Map<string, AttributionBucket>();
   const byOffer = new Map<string, AttributionBucket>();
 
@@ -182,6 +224,7 @@ export function summarizeAttribution(clicks: AffiliateClickRow[], conversions: A
     const amountCents = Number.isFinite(conversion.amountCents) ? conversion.amountCents : 0;
     const status = String(conversion.status || 'pending');
     addStatusTotal(statusTotals, status, amountCents);
+    addCurrencyTotal(byCurrency, conversion);
 
     const click = conversion.clickId ? clickById.get(conversion.clickId) : undefined;
     if (!click) {
@@ -209,6 +252,7 @@ export function summarizeAttribution(clicks: AffiliateClickRow[], conversions: A
   const approved = statusTotal(statusTotals, 'approved');
   const paid = statusTotal(statusTotals, 'paid');
   const rejected = statusTotal(statusTotals, 'rejected');
+  const commission = commissionTotals(conversions);
 
   return {
     clicks: clicks.length,
@@ -222,9 +266,12 @@ export function summarizeAttribution(clicks: AffiliateClickRow[], conversions: A
     approvedCents: approved.amountCents,
     paidCents: paid.amountCents,
     rejectedCents: rejected.amountCents,
+    commissionCents: commission.commissionCents,
+    commissionCount: commission.commissionCount,
     statusTotals: [...statusTotals.entries()]
       .map(([status, totals]) => ({ status, ...totals }))
       .sort((a, b) => a.status.localeCompare(b.status)),
+    byCurrency: finalizeCurrencyTotals(byCurrency),
     byContent: bucketList(byContent, 'contentId'),
     byOffer: bucketList(byOffer, 'offerId'),
   };
@@ -232,9 +279,11 @@ export function summarizeAttribution(clicks: AffiliateClickRow[], conversions: A
 
 export function summarizePayouts(conversions: AffiliateConversionRow[]): PayoutSummary {
   const statusTotals = new Map<string, StatusTotal>();
+  const byCurrency = new Map<string, CurrencyTotal>();
   for (const conversion of conversions) {
     const amountCents = Number.isFinite(conversion.amountCents) ? conversion.amountCents : 0;
     addStatusTotal(statusTotals, String(conversion.status || 'pending'), amountCents);
+    addCurrencyTotal(byCurrency, conversion);
   }
 
   const pending = statusTotal(statusTotals, 'pending');
@@ -245,6 +294,7 @@ export function summarizePayouts(conversions: AffiliateConversionRow[]): PayoutS
   const other = [...statusTotals.entries()]
     .filter(([status]) => !knownStatuses.has(status))
     .reduce((sum, [, totals]) => ({ count: sum.count + totals.count, amountCents: sum.amountCents + totals.amountCents }), { count: 0, amountCents: 0 });
+  const commission = commissionTotals(conversions);
 
   return {
     pending,
@@ -255,9 +305,12 @@ export function summarizePayouts(conversions: AffiliateConversionRow[]): PayoutS
     unpaidCents: pending.amountCents + approved.amountCents,
     payableCents: approved.amountCents,
     paidCents: paid.amountCents,
+    commissionCents: commission.commissionCents,
+    commissionCount: commission.commissionCount,
     statusTotals: [...statusTotals.entries()]
       .map(([status, totals]) => ({ status, ...totals }))
       .sort((a, b) => a.status.localeCompare(b.status)),
+    byCurrency: finalizeCurrencyTotals(byCurrency),
   };
 }
 
@@ -356,6 +409,212 @@ function countDuplicateEvents(rows: Array<{ externalEventId?: string | null }>):
  * Revenue is approved + paid conversion amounts only. Commissions are added
  * only when the conversion actually carries a real commissionCents value.
  */
+
+export type ReconciliationIssue = {
+  type: string;
+  severity: 'info' | 'warning' | 'error';
+  conversionId?: string;
+  message: string;
+  evidence: Record<string, unknown>;
+};
+
+export type CurrencyStatusBucket = { count: number; amountCents: number; commissionCents: number; commissionCount: number };
+
+export type PayoutReconciliation = {
+  dataAvailable: boolean;
+  currencies: string[];
+  byCurrency: Array<{
+    currency: string;
+    conversions: number;
+    commissionMissingCount: number;
+    byStatus: Record<string, CurrencyStatusBucket>;
+  }>;
+  totals: {
+    conversions: number;
+    attributedConversions: number;
+    unattributedConversions: number;
+    unresolvedClickIds: number;
+    commissionCount: number;
+    commissionsMissingCount: number;
+    paidCount: number;
+    paidMissingReferenceCount: number;
+    payoutReferenceReuseCount: number;
+    /** Global money totals are intentionally not aggregated across currencies. */
+    amountCentsRecorded: 'NOT_AGGREGATED_CROSS_CURRENCY';
+    commissionCentsRecorded: 'NOT_AGGREGATED_CROSS_CURRENCY';
+    paidAmountCents: 'NOT_AGGREGATED_CROSS_CURRENCY';
+  };
+  issues: ReconciliationIssue[];
+  limitations: string[];
+};
+
+export function reconcileAffiliatePayouts(input: {
+  clicks: AffiliateClickRow[];
+  conversions: AffiliateConversionRow[];
+}): PayoutReconciliation {
+  const clicksById = new Map(input.clicks.map((c) => [c.id, c]));
+  const issues: ReconciliationIssue[] = [];
+  const byCurrency = new Map<string, {
+    currency: string;
+    conversions: number;
+    commissionMissingCount: number;
+    byStatus: Map<string, CurrencyStatusBucket>;
+  }>();
+  const refCounts = new Map<string, { reference: string; conversionIds: string[]; currencies: Set<string> }>();
+
+  let attributedConversions = 0;
+  let unattributedConversions = 0;
+  let unresolvedClickIds = 0;
+  let commissionCount = 0;
+  let commissionsMissingCount = 0;
+  let paidCount = 0;
+  let paidMissingReferenceCount = 0;
+
+  const ensureStatus = (row: { byStatus: Map<string, CurrencyStatusBucket> }, status: string) => {
+    const cur = row.byStatus.get(status) ?? { count: 0, amountCents: 0, commissionCents: 0, commissionCount: 0 };
+    row.byStatus.set(status, cur);
+    return cur;
+  };
+
+  for (const conv of input.conversions) {
+    const currency = currencyKey(conv.currency);
+    const row = byCurrency.get(currency) ?? { currency, conversions: 0, commissionMissingCount: 0, byStatus: new Map<string, CurrencyStatusBucket>() };
+    row.conversions += 1;
+    const amount = Number.isFinite(conv.amountCents) ? conv.amountCents : 0;
+    const status = String(conv.status || 'pending');
+    const bucket = ensureStatus(row, status);
+    bucket.count += 1;
+    bucket.amountCents += amount;
+
+    const hasCommission = conv.commissionCents !== null && conv.commissionCents !== undefined && Number.isFinite(Number(conv.commissionCents));
+    if (hasCommission) {
+      const commission = Number(conv.commissionCents);
+      bucket.commissionCents += commission;
+      bucket.commissionCount += 1;
+      commissionCount += 1;
+    } else {
+      commissionsMissingCount += 1;
+      row.commissionMissingCount += 1;
+      issues.push({
+        type: 'COMMISSION_MISSING',
+        severity: 'warning',
+        conversionId: conv.id,
+        message: 'Conversion has no commissionCents; commission not verifiable.',
+        evidence: { conversionId: conv.id, currency, amountCents: amount, status },
+      });
+    }
+
+    if (status === 'paid') {
+      paidCount += 1;
+      const ref = String(conv.payoutReference ?? '').trim();
+      if (!ref) {
+        paidMissingReferenceCount += 1;
+        issues.push({
+          type: 'PAID_MISSING_REFERENCE',
+          severity: 'error',
+          conversionId: conv.id,
+          message: 'Paid conversion missing payout reference.',
+          evidence: { conversionId: conv.id, currency, amountCents: amount },
+        });
+      } else {
+        const entry = refCounts.get(ref) ?? { reference: ref, conversionIds: [], currencies: new Set<string>() };
+        entry.conversionIds.push(conv.id);
+        entry.currencies.add(currency);
+        refCounts.set(ref, entry);
+      }
+    }
+
+    if (conv.clickId) {
+      if (clicksById.has(conv.clickId)) attributedConversions += 1;
+      else {
+        unattributedConversions += 1;
+        unresolvedClickIds += 1;
+        issues.push({
+          type: 'UNRESOLVED_CLICK_ID',
+          severity: 'error',
+          conversionId: conv.id,
+          message: 'Conversion references clickId that is not present in workspace.',
+          evidence: { conversionId: conv.id, clickId: conv.clickId },
+        });
+      }
+    } else {
+      unattributedConversions += 1;
+      issues.push({
+        type: 'UNATTRIBUTED_CONVERSION',
+        severity: 'warning',
+        conversionId: conv.id,
+        message: 'Conversion has no clickId attribution.',
+        evidence: { conversionId: conv.id, currency, amountCents: amount },
+      });
+    }
+
+    if (!String(conv.currency ?? '').trim()) {
+      issues.push({
+        type: 'CURRENCY_UNKNOWN',
+        severity: 'warning',
+        conversionId: conv.id,
+        message: 'Conversion currency missing; grouped as UNKNOWN (not mixed into known currencies).',
+        evidence: { conversionId: conv.id, amountCents: amount, status },
+      });
+    }
+
+    byCurrency.set(currency, row);
+  }
+
+  let payoutReferenceReuseCount = 0;
+  for (const entry of refCounts.values()) {
+    if (entry.conversionIds.length > 1) {
+      payoutReferenceReuseCount += 1;
+      issues.push({
+        type: 'POTENTIAL_PAYOUT_REFERENCE_REUSE',
+        severity: 'warning',
+        message: 'Payout reference is reused by multiple conversions; may be a legitimate batch payout but is NOT_VERIFIED without provider evidence.',
+        evidence: {
+          reference: entry.reference,
+          conversionIds: entry.conversionIds,
+          count: entry.conversionIds.length,
+          currencies: [...entry.currencies].sort(),
+          verified: 'NOT_VERIFIED',
+        },
+      });
+    }
+  }
+
+  return {
+    dataAvailable: input.conversions.length > 0 || input.clicks.length > 0,
+    currencies: [...byCurrency.keys()].sort(),
+    byCurrency: [...byCurrency.values()].map((row) => ({
+      currency: row.currency,
+      conversions: row.conversions,
+      commissionMissingCount: row.commissionMissingCount,
+      byStatus: Object.fromEntries([...row.byStatus.entries()].sort((a, b) => a[0].localeCompare(b[0]))),
+    })).sort((a, b) => a.currency.localeCompare(b.currency)),
+    totals: {
+      conversions: input.conversions.length,
+      attributedConversions,
+      unattributedConversions,
+      unresolvedClickIds,
+      commissionCount,
+      commissionsMissingCount,
+      paidCount,
+      paidMissingReferenceCount,
+      payoutReferenceReuseCount,
+      amountCentsRecorded: 'NOT_AGGREGATED_CROSS_CURRENCY',
+      commissionCentsRecorded: 'NOT_AGGREGATED_CROSS_CURRENCY',
+      paidAmountCents: 'NOT_AGGREGATED_CROSS_CURRENCY',
+    },
+    issues,
+    limitations: [
+      'No external provider/payment confirmation available; reconciliation is based on recorded workspace data only.',
+      'Amounts/commissions are not aggregated across currencies; per-currency byStatus breakdown is authoritative.',
+      'UNKNOWN currency is reported separately and never mixed into known currencies.',
+      'Shared payout references may indicate batch payouts; treated as potential discrepancy and NOT_VERIFIED without provider evidence.',
+      'Partial payments are NOT_SUPPORTED by current data model (status is per conversion).',
+      'Expected-vs-provider-confirmed payout delta is NOT_VERIFIED without provider evidence.',
+    ],
+  };
+}
+
 export function summarizeAffiliateRevenue(input: {
   clicks: AffiliateClickRow[];
   conversions: AffiliateConversionRow[];

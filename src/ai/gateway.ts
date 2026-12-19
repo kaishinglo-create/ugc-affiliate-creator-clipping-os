@@ -265,15 +265,43 @@ export interface AIStatus {
   agents: { agentKey: string; departmentKey: string; model: string }[];
 }
 
-export async function getAIStatus(workspaceId: string): Promise<AIStatus> {
-  const provider = defaultProvider();
+export async function getAIStatus(workspaceId: string): Promise<AIStatus & { error?: string }> {
   const limit = dailyRequestLimit();
-  const used = await countTodayRequests(workspaceId);
+  const mode = agentMode();
+  let provider: AIProvider | null = null;
+  let providerName = String(process.env.AGENT_AI_PROVIDER ?? 'opencode-runtime').trim() || 'opencode-runtime';
+  let error: string | undefined;
+  try {
+    provider = defaultProvider();
+    providerName = provider.name;
+  } catch (e: any) {
+    // Fail closed: invalid/misconfigured provider never enables AI and never throws 500 from status.
+    error = typeof e?.message === 'string' && e.message ? e.message : 'AI_PROVIDER_INVALID';
+    provider = null;
+  }
+  let used = 0;
+  try {
+    used = await countTodayRequests(workspaceId);
+  } catch {
+    // Budget/count lookup failure must not turn a status endpoint into 500.
+    used = 0;
+    error = error ?? 'AI_STATUS_DEGRADED';
+  }
+  const configured = provider !== null && provider.configured && limit > 0 && mode !== 'off';
   return {
-    provider: provider.name,
-    configured: provider.configured && limit > 0,
-    mode: agentMode(),
+    provider: providerName,
+    configured,
+    mode,
+    ...(error ? { error } : {}),
     budget: { limit, used, remaining: Math.max(0, limit - used), window: 'utc_day' },
-    agents: AGENT_KEYS.map((key) => ({ agentKey: key, departmentKey: key, model: provider instanceof DirectPaidProvider ? (provider.approvedModel || 'NOT_CONFIGURED') : provider instanceof OpenCodeGoProvider ? (process.env.OPENCODE_GO_MODEL?.trim() || 'NOT_CONFIGURED') : resolveFreeAgentModel(key) ?? 'NOT_FREE_CONFIGURED' })),
+    agents: AGENT_KEYS.map((key) => ({
+      agentKey: key,
+      departmentKey: key,
+      model: provider instanceof DirectPaidProvider
+        ? (provider.approvedModel || 'NOT_CONFIGURED')
+        : provider instanceof OpenCodeGoProvider
+          ? (process.env.OPENCODE_GO_MODEL?.trim() || 'NOT_CONFIGURED')
+          : (resolveFreeAgentModel(key) ?? 'NOT_FREE_CONFIGURED'),
+    })),
   };
 }
