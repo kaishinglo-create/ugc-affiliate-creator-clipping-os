@@ -6,6 +6,7 @@ export default defineConfig({
     hookTimeout: 60000,
     include: ['tests/**/*.test.ts'],
     exclude: ['dist/**', 'node_modules/**'],
+    envFile: ['.env'],
     // Isolated STOP configuration: the repository STOP flag is never touched
     // by tests and remains authoritative for production runtime.
     setupFiles: ['./tests/setup-global-stop.ts'],

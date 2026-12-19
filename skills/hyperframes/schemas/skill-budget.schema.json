@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema#",
+  "title": "HyperFrames Skill Budget Schema",
+  "type": "object",
+  "required": ["maxSteps", "maxWallSeconds", "maxFilesRead", "maxFilesWritten", "maxOutputBytes"],
+  "properties": {
+    "maxSteps": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Maximum number of steps the skill can take"
+    },
+    "maxWallSeconds": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Maximum wall clock time in seconds"
+    },
+    "maxFilesRead": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Maximum number of files the skill can read"
+    },
+    "maxFilesWritten": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Maximum number of files the skill can write"
+    },
+    "maxOutputBytes": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Maximum output size in bytes"
+    }
+  },
+  "additionalProperties": false
+}

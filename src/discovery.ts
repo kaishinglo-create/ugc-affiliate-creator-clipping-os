@@ -394,7 +394,15 @@ export async function executeDiscovery(workspaceId: string, job: { id: string; l
         data: candidates.map(({ id, title, channel }) => ({ workspaceId, source: 'youtube', externalId: id, title, channel })),
         skipDuplicates: true,
       }) : { count: 0 };
-      await completeJob(job.id, lease, tx);
+      const { applied } = await completeJob(job.id, lease, tx);
+      if (!applied) {
+        await writeAuditEvent({
+          workspaceId, type: 'content_discovery_lease_lost', actor: workerId,
+          data: { jobId: job.id, reason: 'LEASE_LOST' },
+          tx,
+        }).catch(() => undefined);
+        return { outcome: 'failed' as const, nextCursor: null };
+      }
       await writeAuditEvent({
         workspaceId,
         type: 'content_discovery_completed',

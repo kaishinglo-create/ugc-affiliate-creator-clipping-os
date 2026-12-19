@@ -1,0 +1,140 @@
+{
+  "auditId": "HF-01",
+  "package": {
+    "name": "hyperframes",
+    "version": "0.10.46",
+    "license": "Apache-2.0",
+    "repository": {
+      "url": "git+https://github.com/heygen-com/hyperframes.git",
+      "type": "git",
+      "directory": "packages/cli"
+    },
+    "description": "Make videos with code and AI agents: write HTML, render MP4. Open source."
+  },
+  "source": {
+    "registry": "https://registry.npmjs.org",
+    "tarball": "https://registry.npmjs.org/hyperframes/-/hyperframes-0.10.46.tgz",
+    "shasum": "dd6a84bf4c988c1f5613cae6ae75ce7e6a0c1398",
+    "integrity": "sha512-MckyJzFvTk4r31/O9+Uq3+yNmQAzLgqvEFimCzM8C/SnCeM3lNn29l5Xgt/aMj4Cwa0pUjfi4kV4tp9bU9xTuw==",
+    "npmPackVerified": true
+  },
+  "sbom": {
+    "format": "CycloneDX-1.5",
+    "path": "docs/security/hyperframes/hyperframes-0.10.46.sbom.cdx.json",
+    "sha256": "68dc8163ae967d8a3a2763bf1359f0d495c13859280272a7041c31a6edc9de85",
+    "componentCount": 127
+  },
+  "dependencyAudit": {
+    "method": "npm install --package-lock-only --ignore-scripts --no-audit --no-fund + npm audit --json",
+    "vulnerabilities": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 0,
+      "critical": 0,
+      "total": 0
+    },
+    "dependencies": {
+      "prod": 70,
+      "dev": 0,
+      "optional": 58,
+      "peer": 0,
+      "peerOptional": 0,
+      "total": 127
+    },
+    "notes": [
+      "npm audit covers known advisories in npm advisory DB; not a full NVD/CVE sweep or proprietary scanner.",
+      "No package upgrades performed."
+    ]
+  },
+  "integrity": {
+    "lockfileGenerated": true,
+    "installScriptsInPackage": false,
+    "packageScripts": {
+      "dev": "tsx src/cli.ts",
+      "test": "vitest run",
+      "build": "bun run build:fonts && tsup && bun run build:runtime && bun run build:copy",
+      "typecheck": "node ../../node_modules/typescript-native/bin/tsc --rootDir ../.. --noEmit",
+      "build:copy": "node scripts/build-copy.mjs",
+      "pin:chrome": "bun scripts/pin-chrome.ts",
+      "build:fonts": "node scripts/build-fonts.mjs",
+      "bench:startup": "node scripts/bench-startup.mjs",
+      "build:runtime": "tsx scripts/build-runtime.ts",
+      "gen:agent-dirs": "tsx scripts/sync-agent-dirs.ts",
+      "gen:skills-manifest": "tsx scripts/gen-skills-manifest.ts"
+    },
+    "bin": {
+      "hyperframes": "bin/hyperframes.mjs",
+      "hyperframes-localize-fonts": "bin/hyperframes-localize-fonts.mjs"
+    }
+  },
+  "staticInspection": {
+    "findings": [
+      {
+        "id": "NET-001",
+        "severity": "medium",
+        "area": "network",
+        "evidence": "dist includes cloud/share/render/status/init modules; Dockerfile references GitHub ffmpeg release and Chrome for Testing; init references jsdelivr Tailwind CDN; giget/undici/open deps",
+        "risk": "external network access / supply-chain download when features used"
+      },
+      {
+        "id": "EXEC-001",
+        "severity": "high",
+        "area": "process",
+        "evidence": "child_process/spawn usage in dist; puppeteer-core/@puppeteer/browsers deps",
+        "risk": "subprocess/Chromium execution; must be isolated with resource limits"
+      },
+      {
+        "id": "DL-001",
+        "severity": "high",
+        "area": "supply-chain",
+        "evidence": "@puppeteer/browsers can download browser binaries; Dockerfile downloads ffmpeg",
+        "risk": "binary download supply chain; requires pinned/verified local binaries"
+      },
+      {
+        "id": "SECRET-001",
+        "severity": "medium",
+        "area": "secrets",
+        "evidence": "status/cloud code references HeyGen API key / cloud render callback",
+        "risk": "secret handling/data exfil if cloud features enabled; must be disabled for free-only/local"
+      },
+      {
+        "id": "FS-001",
+        "severity": "medium",
+        "area": "filesystem",
+        "evidence": "renderer/CLI reads/writes project/media/output files",
+        "risk": "path traversal/overwrite if uncontained; requires workspace path containment and no-clobber"
+      },
+      {
+        "id": "RUNTIME-001",
+        "severity": "high",
+        "area": "rendering",
+        "evidence": "Chromium-based HTML/JS rendering",
+        "risk": "malicious project JS execution during render; requires isolated runtime, no secrets, no unapproved network"
+      }
+    ]
+  },
+  "licenseCheck": {
+    "package": "Apache-2.0",
+    "dependencySpotCheck": "npm metadata inspected for direct deps; no copyleft signal observed in direct deps; full transitive license audit limited to metadata present in lockfile",
+    "status": "PASS_WITH_LIMITS"
+  },
+  "freeLocalUsability": {
+    "status": "CONDITIONAL",
+    "notes": [
+      "CLI package is Apache-2.0 and installable without paid license.",
+      "Local rendering requires Node>=22.19, Chromium/Chrome binary and ffmpeg availability; browser/ffmpeg download paths are network/supply-chain actions.",
+      "Cloud render/share/HeyGen/TTS/provider flows are external and not free-only verified; must remain disabled."
+    ]
+  },
+  "decision": {
+    "hf01SecurityAudit": "PASS_WITH_BLOCKERS",
+    "allowedNextStep": "HF-02 only in isolated local runtime with no cloud features, no secret env, pinned local chromium+ffmpeg, constrained FS/process, STOP/kill-switch/timeouts, and no package upgrades/downloads beyond approved audit evidence."
+  },
+  "blockers": [
+    "No full NVD/CVE sweep beyond npm audit (no approved external scanner).",
+    "No runtime sandbox proof yet (HF-02 required).",
+    "No pinned local Chromium/ffmpeg provenance verified inside this repo for HyperFrames execution.",
+    "Cloud/share/API-key features present; must be hard-disabled in adapter/runtime policy."
+  ]
+}

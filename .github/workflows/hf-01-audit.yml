@@ -1,0 +1,24 @@
+name: HF-01 supply chain audit
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Acquire metadata and audit without lifecycle scripts
+        run: bash scripts/hyperframes/audit-supply-chain.sh
+      - name: Retain audit evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: hf-01-evidence
+          path: hf-audit-output/
+          retention-days: 7
+          if-no-files-found: error

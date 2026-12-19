@@ -1,0 +1,55 @@
+{
+  "$id": "urn:ugc-os:hyperframes:hf.v1:QualityReport",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "version": {
+      "type": "string",
+      "const": "hf.v1"
+    },
+    "ok": {
+      "type": "boolean"
+    },
+    "ffprobe": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string"
+      },
+      "additionalProperties": {}
+    },
+    "checks": {
+      "default": [],
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "detail": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "ok"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "releaseIntent": {
+      "type": "string",
+      "const": "NOT_RELEASED"
+    }
+  },
+  "required": [
+    "version",
+    "ok",
+    "checks",
+    "releaseIntent"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,52 @@
+{
+  "id": "render-optimization",
+  "version": "1.0.0",
+  "title": "Render Optimization",
+  "description": "Profilwahl (Auflösung/FPS/Dauer) aus Budget, keine Qualitätsversprechen ohne Messung. Wählt optimale Render-Profil basierend auf verfügbarem Budget und Hardware-Fähigkeiten, gibt jedoch keine Qualitätsgarantien ab, ohne messbare Messung.",
+  "entrypoint": "SKILL.md",
+  "permissions": {
+    "network": "none",
+    "secrets": "none",
+    "filesystem": {
+      "read": ["workspace/**"],
+      "write": ["workspace/render-profiles/**"]
+    },
+    "tools": ["snapshot"],
+    "gsap": "forbidden"
+  },
+  "budget": {
+    "maxSteps": 4,
+    "maxWallSeconds": 30,
+    "maxFilesRead": 5,
+    "maxFilesWritten": 3,
+    "maxOutputBytes": 8388608
+  },
+  "inputs": [
+    {
+      "name": "availableBudget",
+      "type": "object",
+      "properties": {
+        "maxWallSeconds": {"type": "integer"},
+        "maxOutputBytes": {"type": "integer"},
+        "targetFPS": {"type": "integer"}
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "name": "renderProfile",
+      "type": "object"
+    },
+    {
+      "name": "optimizationReport",
+      "type": "object"
+    }
+  ],
+  "engines": ["hyperframes"],
+  "limitations": [
+    "Profilwahl basiert auf Budget-Beschränkungen nur",
+    "Keine Qualitätsversprechen ohne messbare Messung",
+    "Auflösung und FPS müssen mit Hardware-Fähigkeiten übereinstimmen",
+    "Dauer wird aus Budget und Szenen-Layout berechnet"
+  ]
+}

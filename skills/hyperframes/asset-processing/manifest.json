@@ -1,0 +1,51 @@
+{
+  "id": "asset-processing",
+  "version": "1.0.0",
+  "title": "Asset Processing",
+  "description": "Process only workspace-local assets using local tools (ffmpeg/ffprobe). No cloud storage access, no external file systems. Only handles assets that already exist in the workspace directory structure.",
+  "entrypoint": "SKILL.md",
+  "permissions": {
+    "network": "none",
+    "secrets": "none",
+    "filesystem": {
+      "read": ["workspace/assets/**"],
+      "write": ["workspace/assets/processed/**"]
+    },
+    "tools": ["ffprobe", "ffmpeg"],
+    "gsap": "forbidden"
+  },
+  "budget": {
+    "maxSteps": 7,
+    "maxWallSeconds": 120,
+    "maxFilesRead": 15,
+    "maxFilesWritten": 10,
+    "maxOutputBytes": 52428800
+  },
+  "inputs": [
+    {
+      "name": "sourceAssets",
+      "type": "array",
+      "items": {
+        "type": "string",
+        "description": "Paths to source assets relative to workspace"
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "name": "processedAssets",
+      "type": "object"
+    },
+    {
+      "name": "assetMetadata",
+      "type": "object"
+    }
+  ],
+  "engines": ["hyperframes"],
+  "limitations": [
+    "Workspace-local assets only - no cloud or external file system access",
+    "Only ffmpeg/ffprobe local tools permitted",
+    "No network fetch, no cloud storage, no external URLs",
+    "All input assets must exist in workspace/assets/ before processing"
+  ]
+}

@@ -1,9 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 const mocks = vi.hoisted(()=>({
-  exists:vi.fn(), transaction:vi.fn(), kill:vi.fn(), audit:vi.fn(), refresh:vi.fn(),
+  stat:vi.fn(), transaction:vi.fn(), kill:vi.fn(), audit:vi.fn(), refresh:vi.fn(),
   tx:{$queryRaw:vi.fn(),auditEvent:{count:vi.fn(),findFirst:vi.fn()},publishingAccountCredential:{findMany:vi.fn()}}
 }));
-vi.mock('node:fs',async importOriginal=>({...await importOriginal<typeof import('node:fs')>(),existsSync:mocks.exists}));
+const enoent = () => Object.assign(new Error('ENOENT'), { code: 'ENOENT' });
+vi.mock('node:fs',async importOriginal=>({...await importOriginal<typeof import('node:fs')>(),statSync:mocks.stat}));
 vi.mock('../lib/db.js',()=>({withWorkspaceTransaction:mocks.transaction}));
 vi.mock('../lib/security.js',()=>({isKillSwitchActive:mocks.kill}));
 vi.mock('../lib/audit.js',()=>({writeAuditEvent:mocks.audit}));
@@ -14,7 +15,7 @@ describe('account refresh scheduler safeguards',()=>{
   beforeEach(()=>{
     vi.resetAllMocks();
     vi.stubEnv('ACCOUNT_REFRESH_ENABLED','1');
-    mocks.exists.mockReturnValue(false);
+    mocks.stat.mockImplementation(()=>{ throw enoent(); }); // STOP absent
     mocks.transaction.mockImplementation(async (_id,fn)=>fn(mocks.tx));
     mocks.kill.mockResolvedValue(false);
     mocks.tx.auditEvent.count.mockResolvedValue(0);
@@ -26,9 +27,24 @@ describe('account refresh scheduler safeguards',()=>{
     vi.stubEnv('ACCOUNT_REFRESH_ENABLED','0');
     expect((await runAccountRefreshScan('ws')).stopped).toBe(true);
     vi.stubEnv('ACCOUNT_REFRESH_ENABLED','1');
-    mocks.exists.mockReturnValue(true);
+    mocks.stat.mockReturnValue({} as any); // STOP present
     expect((await runAccountRefreshScan('ws')).stopped).toBe(true);
     expect(mocks.transaction).not.toHaveBeenCalled();
+  });
+  it('fails closed when STOP state cannot be determined (EACCES/EPERM/unexpected)',async()=>{
+    for (const code of ['EACCES','EPERM','EIO']) {
+      vi.resetAllMocks();
+      vi.stubEnv('ACCOUNT_REFRESH_ENABLED','1');
+      mocks.stat.mockImplementation(()=>{ throw Object.assign(new Error(code), { code }); });
+      mocks.transaction.mockImplementation(async (_id,fn)=>fn(mocks.tx));
+      mocks.kill.mockResolvedValue(false);
+      mocks.tx.auditEvent.count.mockResolvedValue(0);
+      mocks.tx.auditEvent.findFirst.mockResolvedValue(null);
+      mocks.tx.publishingAccountCredential.findMany.mockResolvedValue([]);
+      expect((await runAccountRefreshScan('ws')).stopped).toBe(true);
+      expect(mocks.transaction).not.toHaveBeenCalled();
+      expect(mocks.refresh).not.toHaveBeenCalled();
+    }
   });
   it('does not call provider under kill switch or exhausted budget',async()=>{
     mocks.kill.mockResolvedValue(true);

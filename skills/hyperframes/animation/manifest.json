@@ -1,0 +1,47 @@
+{
+  "id": "animation",
+  "version": "1.0.0",
+  "title": "Animation",
+  "description": "CSS/WAAPI-seekable animations only. GSAP is explicitly forbidden in this version. All animations must be keyframe-based or use CSS transitions that can be seeked on a paused timeline. This skill generates animation markup that integrates with HyperFrames' frame-by-frame timeline rendering.",
+  "entrypoint": "SKILL.md",
+  "permissions": {
+    "network": "none",
+    "secrets": "none",
+    "filesystem": {
+      "read": ["workspace/assets/**"],
+      "write": ["workspace/styles/**"]
+    },
+    "tools": [],
+    "gsap": "forbidden"
+  },
+  "budget": {
+    "maxSteps": 8,
+    "maxWallSeconds": 60,
+    "maxFilesRead": 5,
+    "maxFilesWritten": 4,
+    "maxOutputBytes": 5242880
+  },
+  "inputs": [
+    {
+      "name": "animationSpec",
+      "type": "object"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "animationMarkup",
+      "type": "string"
+    },
+    {
+      "name": "keyframes",
+      "type": "object"
+    }
+  ],
+  "engines": ["hyperframes"],
+  "limitations": [
+    "GSAP explicitly forbidden - use CSS keyframes or WAAPI only",
+    "All animations must be timeline-seekable",
+    "No `Date.now()`, unseeded Math.random(), timers, or repeat: -1",
+    "No CSS transform on elements that GSAP would transform - animate child transforms instead"
+  ]
+}
