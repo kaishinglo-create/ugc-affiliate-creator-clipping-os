@@ -1615,3 +1615,9 @@ Internal single-shot adapter, tests and skill added on feature branch. Not wired
 
 - Added ten local planning/QA skills and an `hf.v1` machine-readable manifest, reusing HF-04 composition, timeline, layer, animation, audio, caption, and quality-report contract names. Each skill declares inputs, outputs, free-only limits, rights/safety boundaries, and a no-network/API/execution boundary. No runtime, rendering, publishing, external API, DB, or production activity was performed.
 - Added `tests/hyperframes-skills.test.ts`. Python 3 structural manifest/document validation and `git diff --check` passed. Reused the existing dependencies through a temporary symlink, verified its target, and removed only that symlink. Focused Vitest passed (1 file, 3 tests); focused TypeScript check of the new test and HF-04 contract passed. Full project typecheck remains blocked by missing generated Prisma client imports and cascading implicit-any errors in existing files; no install, DB use, or client generation was performed. Changes committed locally after focused validation; no full-project typecheck or production acceptance is claimed.
+
+
+## 2026-12-19 — SYNC-014 reconciliation candidate
+
+- KDP verified commit 3fa33b2e7c84789086999e25961954858c70dd5e: CI 50469423392 passed (228 test files, 1018 tests), lint and isolated browser acceptance. The prepared KDP migration remains unapplied; no production authorization.
+- Main reconciliation and historical documentation preservation are in a distinct CI-pending draft candidate. See audit/master-sync/SYNC-014-PR-RECONCILIATION.md. STOP_ACTIVE / FREE_ONLY / NO_DEPLOY / NO_MAIN_MERGE.

@@ -1,0 +1,120 @@
+{
+  "generatedAt": "2026-12-13",
+  "skills": [
+    {
+      "id": "api-mcp-contract-testing",
+      "files": 1,
+      "versioned": false,
+      "tested": true
+    },
+    {
+      "id": "cli-anything-tool-discovery",
+      "files": 1,
+      "versioned": false,
+      "tested": false
+    },
+    {
+      "id": "cli-anything-ugcos",
+      "files": 1,
+      "versioned": false,
+      "tested": false
+    },
+    {
+      "id": "context-checkpoint-resume",
+      "files": 1,
+      "versioned": false,
+      "tested": false
+    },
+    {
+      "id": "database-migration-rls",
+      "files": 1,
+      "versioned": false,
+      "tested": false
+    },
+    {
+      "id": "evidence-collection",
+      "files": 1,
+      "versioned": false,
+      "tested": false
+    },
+    {
+      "id": "free-only-enforcement",
+      "files": 1,
+      "versioned": false,
+      "tested": false
+    },
+    {
+      "id": "fullstack-contract-check",
+      "files": 1,
+      "versioned": false,
+      "tested": false
+    },
+    {
+      "id": "master-controller-execution",
+      "files": 1,
+      "versioned": false,
+      "tested": false
+    },
+    {
+      "id": "master-execution",
+      "files": 1,
+      "versioned": false,
+      "tested": false
+    },
+    {
+      "id": "phase-acceptance-gate",
+      "files": 1,
+      "versioned": false,
+      "tested": false
+    },
+    {
+      "id": "production-readiness-acceptance",
+      "files": 1,
+      "versioned": false,
+      "tested": false
+    },
+    {
+      "id": "repo-hygiene-check",
+      "files": 1,
+      "versioned": false,
+      "tested": false
+    },
+    {
+      "id": "requirement-traceability",
+      "files": 1,
+      "versioned": false,
+      "tested": false
+    },
+    {
+      "id": "root-cause-self-fix",
+      "files": 1,
+      "versioned": false,
+      "tested": false
+    },
+    {
+      "id": "security-regression-check",
+      "files": 1,
+      "versioned": false,
+      "tested": false
+    },
+    {
+      "id": "stop-approval-verification",
+      "files": 1,
+      "versioned": false,
+      "tested": false
+    },
+    {
+      "id": "verifier-quality-gates",
+      "files": 1,
+      "versioned": false,
+      "tested": false
+    }
+  ],
+  "coverageGaps": [
+    "voice",
+    "avatar",
+    "translation",
+    "compliance",
+    "rights-management"
+  ]
+}

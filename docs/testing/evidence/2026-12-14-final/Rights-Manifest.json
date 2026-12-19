@@ -1,0 +1,17 @@
+{
+  "generatedAt": "2026-12-14",
+  "status": "LOCAL_ASSETS_ONLY_THIRD_PARTY_CONTENT_BLOCKED",
+  "assets": [
+    {"path": "my-video/public/assets/showcase/owner-cockpit.png", "origin": "local UGC OS UI screenshot from Review Package V3", "rights": "own generated workspace UI, no third-party media", "sensitiveScan": "PASS"},
+    {"path": "my-video/public/assets/showcase/agents.png", "origin": "local UGC OS UI screenshot", "rights": "own generated", "sensitiveScan": "PASS"},
+    {"path": "my-video/public/assets/showcase/business.png", "origin": "local UGC OS UI screenshot", "rights": "own generated", "sensitiveScan": "PASS"},
+    {"path": "my-video/public/assets/showcase/workflow.png", "origin": "local UGC OS UI screenshot", "rights": "own generated", "sensitiveScan": "PASS"},
+    {"path": "my-video/public/assets/showcase/content-production.png", "origin": "local UGC OS UI screenshot", "rights": "own generated", "sensitiveScan": "PASS"},
+    {"path": "my-video/public/assets/showcase/financial.png", "origin": "local UGC OS UI screenshot", "rights": "own generated, no fabricated revenue displayed", "sensitiveScan": "PASS"}
+  ],
+  "audio": {"present": false, "externalProvider": null, "licenseReview": "BLOCKED"},
+  "providersReviewed": [
+    {"name": "music-cli", "url": "https://github.com/luongnv89/music-cli", "codeLicense": "MIT", "modelWeightsLicense": "UNVERIFIED", "commercialUse": "BLOCKED_PENDING_WEIGHT_LICENSE_REVIEW", "hardware": "AI extra ~5GB; MiniMax ~24GB VRAM", "network": "model download / optional paid GMI Cloud", "decision": "not installed, not used"}
+  ],
+  "decision": "Release for local evaluation allowed; external commercial publication blocked until rights review is complete."
+}

@@ -4,7 +4,9 @@ import { AbsoluteFill, interpolate, useCurrentFrame, useVideoConfig } from 'remo
 /** Scale typography/padding from the 1920x1080 design grid to the active render profile. */
 export const useLayoutScale = (): number => {
   const { width, height } = useVideoConfig();
-  return Math.min(width / 1920, height / 1080);
+  return height > width
+    ? Math.min(width / 1080, height / 1920)
+    : Math.min(width / 1920, height / 1080);
 };
 
 export const TOKENS = { bg: '#060813', card: '#15182A', primary: '#9164FA', accent: '#A855F7', light: '#C084FC', success: '#34D399', text: '#FFFFFF' };

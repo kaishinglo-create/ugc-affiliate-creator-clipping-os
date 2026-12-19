@@ -1,0 +1,160 @@
+{
+  "generatedAt": "2026-12-13",
+  "providers": [
+    {
+      "id": "youtube_google",
+      "name": "Google Cloud / YouTube Data API",
+      "authType": "api_key/oauth depending on catalog",
+      "status": "NOT_CONFIGURED",
+      "credentialsPresent": false,
+      "externallyVerified": false,
+      "costModel": "provider-dependent, not measured",
+      "freeLocalAlternative": "ollama_local/opencode_free",
+      "ownerAction": "set credentials or authorize OAuth if needed"
+    },
+    {
+      "id": "youtube_analytics",
+      "name": "YouTube Analytics API",
+      "authType": "api_key/oauth depending on catalog",
+      "status": "NOT_CONFIGURED",
+      "credentialsPresent": false,
+      "externallyVerified": false,
+      "costModel": "provider-dependent, not measured",
+      "freeLocalAlternative": "ollama_local/opencode_free",
+      "ownerAction": "set credentials or authorize OAuth if needed"
+    },
+    {
+      "id": "tiktok",
+      "name": "TikTok Developer API",
+      "authType": "api_key/oauth depending on catalog",
+      "status": "NOT_CONFIGURED",
+      "credentialsPresent": false,
+      "externallyVerified": false,
+      "costModel": "provider-dependent, not measured",
+      "freeLocalAlternative": "ollama_local/opencode_free",
+      "ownerAction": "set credentials or authorize OAuth if needed"
+    },
+    {
+      "id": "instagram_meta",
+      "name": "Instagram / Meta Graph API",
+      "authType": "api_key/oauth depending on catalog",
+      "status": "NOT_CONFIGURED",
+      "credentialsPresent": false,
+      "externallyVerified": false,
+      "costModel": "provider-dependent, not measured",
+      "freeLocalAlternative": "ollama_local/opencode_free",
+      "ownerAction": "set credentials or authorize OAuth if needed"
+    },
+    {
+      "id": "ollama_cloud",
+      "name": "Ollama Cloud",
+      "authType": "api_key/oauth depending on catalog",
+      "status": "NOT_CONFIGURED",
+      "credentialsPresent": false,
+      "externallyVerified": false,
+      "costModel": "provider-dependent, not measured",
+      "freeLocalAlternative": "ollama_local/opencode_free",
+      "ownerAction": "set credentials or authorize OAuth if needed"
+    },
+    {
+      "id": "ollama_local",
+      "name": "Ollama Local",
+      "authType": "api_key/oauth depending on catalog",
+      "status": "NOT_CONFIGURED",
+      "credentialsPresent": false,
+      "externallyVerified": false,
+      "costModel": "provider-dependent, not measured",
+      "freeLocalAlternative": "local",
+      "ownerAction": "set credentials or authorize OAuth if needed"
+    },
+    {
+      "id": "opencode_free",
+      "name": "OpenCode Free Provider",
+      "authType": "api_key/oauth depending on catalog",
+      "status": "NOT_CONFIGURED",
+      "credentialsPresent": false,
+      "externallyVerified": false,
+      "costModel": "provider-dependent, not measured",
+      "freeLocalAlternative": "local",
+      "ownerAction": "set credentials or authorize OAuth if needed"
+    },
+    {
+      "id": "api_anything_mcp",
+      "name": "API Anything MCP",
+      "authType": "api_key/oauth depending on catalog",
+      "status": "NOT_CONFIGURED",
+      "credentialsPresent": false,
+      "externallyVerified": false,
+      "costModel": "provider-dependent, not measured",
+      "freeLocalAlternative": "ollama_local/opencode_free",
+      "ownerAction": "set credentials or authorize OAuth if needed"
+    },
+    {
+      "id": "affiliate_networks",
+      "name": "Affiliate Networks",
+      "authType": "api_key/oauth depending on catalog",
+      "status": "NOT_CONFIGURED",
+      "credentialsPresent": false,
+      "externallyVerified": false,
+      "costModel": "provider-dependent, not measured",
+      "freeLocalAlternative": "ollama_local/opencode_free",
+      "ownerAction": "set credentials or authorize OAuth if needed"
+    },
+    {
+      "id": "external_analytics",
+      "name": "External Analytics Provider",
+      "authType": "api_key/oauth depending on catalog",
+      "status": "NOT_CONFIGURED",
+      "credentialsPresent": false,
+      "externallyVerified": false,
+      "costModel": "provider-dependent, not measured",
+      "freeLocalAlternative": "ollama_local/opencode_free",
+      "ownerAction": "set credentials or authorize OAuth if needed"
+    },
+    {
+      "id": "yaps",
+      "name": "Yaps Video Clipping",
+      "authType": "api_key/oauth depending on catalog",
+      "status": "NOT_CONFIGURED",
+      "credentialsPresent": false,
+      "externallyVerified": false,
+      "costModel": "provider-dependent, not measured",
+      "freeLocalAlternative": "ollama_local/opencode_free",
+      "ownerAction": "set credentials or authorize OAuth if needed"
+    },
+    {
+      "id": "clippingmini",
+      "name": "ClippingMini Bookmarks",
+      "authType": "api_key/oauth depending on catalog",
+      "status": "NOT_CONFIGURED",
+      "credentialsPresent": false,
+      "externallyVerified": false,
+      "costModel": "provider-dependent, not measured",
+      "freeLocalAlternative": "ollama_local/opencode_free",
+      "ownerAction": "set credentials or authorize OAuth if needed"
+    },
+    {
+      "id": "klap",
+      "name": "Klap",
+      "authType": "api_key/oauth depending on catalog",
+      "status": "NOT_CONFIGURED",
+      "credentialsPresent": false,
+      "externallyVerified": false,
+      "costModel": "provider-dependent, not measured",
+      "freeLocalAlternative": "ollama_local/opencode_free",
+      "ownerAction": "set credentials or authorize OAuth if needed"
+    },
+    {
+      "id": "opusclip",
+      "name": "AI Producer by OpusClip",
+      "authType": "api_key/oauth depending on catalog",
+      "status": "NOT_CONFIGURED",
+      "credentialsPresent": false,
+      "externallyVerified": false,
+      "costModel": "provider-dependent, not measured",
+      "freeLocalAlternative": "ollama_local/opencode_free",
+      "ownerAction": "set credentials or authorize OAuth if needed"
+    }
+  ],
+  "note": "No secrets shown. Status from local config absence; no live connection test performed."
+}

@@ -74,9 +74,11 @@ function projectRoot(payload: RemotionRenderPayload): string {
 export function buildRemotionRenderPlan(payload: RemotionRenderPayload) {
   const profile = RENDER_PROFILES[payload.profile];
   const outFile = `${payload.outputName}.mp4`;
+  const outputPath = workspaceMediaPathSafe(payload.outputName);
   return {
     compositionId: payload.compositionId,
     outputFile: outFile,
+    outputPath,
     profile,
     frameRange: payload.frameRange ?? null,
     codec: 'h264' as const,
