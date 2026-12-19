@@ -1,0 +1,593 @@
+diff --git a/public/app.js b/public/app.js
+index b6673f9..9bbac86 100644
+--- a/public/app.js
++++ b/public/app.js
+@@ -23,7 +23,7 @@ const state = {
+   authMessage: ""
+ };
+ 
+-const titles = {setup:"Einrichtung",overview:"Overview",radar:"Product Radar",creators:"Creators",campaigns:"Campaigns",scripts:"Script Studio",clipping:"Clipping Studio",youtube:"YouTube Intelligence",phaseg:"Phase G Studio",content:"Content Factory",calendar:"Publishing Calendar",analytics:"Analytics & Revenue",agents:"Agent Control",integrations:"Integrations","api-integrations":"API Integration Center","ai-chat":"AI Chat","agent-browser":"Agent Browser"};
++const titles = {overview:"Kommandozentrale",analytics:"Analysen & Reports",strategy:"Strategie & Ziele",decisions:"Entscheidungen",risks:"Risiken",calendar:"Publishing & Kalender",business:"Geschäftsübersicht",radar:"UGC Affiliate",youtube:"Creator Revenue",clipping:"Clipping",kdp:"Amazon KDP",agents:"KI-Mitarbeiter",jobs:"Jobs & Prozesse",assets:"Ressourcen & Assets",knowledge:"Wissen & Skills","ai-chat":"KI-Assistent",system:"Systemkontrolle","api-integrations":"MCP & Integrationen",setup:"Einstellungen",audit:"Audit & Protokolle",help:"Hilfe & Dokumentation",creators:"Creators",campaigns:"Campaigns",scripts:"Script Studio",phaseg:"Phase G Studio",content:"Content Factory",integrations:"Integrations","agent-browser":"Agent Browser"};
+ const CONTROL_FALLBACK_URL = "http://127.0.0.1:3031/";
+ const WORKFLOW_ACTIONS = ["echo", "delay"];
+ const MEDIA_LANGUAGES = ["de", "en", "auto"];
+@@ -136,7 +136,7 @@ function initials(text) {
+ 
+ function updateProfile() {
+   const user = state.user;
+-  const workspace = state.workspaces[0];
++  const workspace = state.workspaces.find((w) => w.id === state.workspaceId) || state.workspaces[0] || null;
+   const name = user ? (user.name || user.email || "Workspace user") : "Not signed in";
+   const detail = user
+     ? (workspace ? workspace.name + (workspace.role ? " · " + workspace.role : "") : (state.workspaceId ? "Workspace " + state.workspaceId : "No workspace selected"))
+@@ -543,16 +543,7 @@ function overview() {
+   const plugins = ["Research & Quellen", "Browser & Discovery", "Video-Produktion", "Build & Design", "Voiceover & Musik", "Clipping & Transkription", "Publishing Scheduler", "Analytics & Reports", "Affiliate & Kampagnen", "Skillbibliothek", "Automatisierung & Selbstheilung", "Multi-Account & Datenschutz"];
+   const workspaceHtml = workspaceCards.map(([name, flow, tone, view]) => '<button class="workspace-card '+tone+'" data-view="'+view+'"><div class="workspace-card-head"><span class="workspace-icon">'+(tone === "cyan" ? "⌁" : tone === "violet" ? "▣" : tone === "green" ? "▷" : "▤")+'</span><strong>'+name+'</strong><span class="workspace-arrow">↗</span></div><p>'+flow+'</p></button>').join("");
+   const pluginHtml = plugins.map((p, i) => '<span class="plugin-chip p'+(i % 4)+'">'+esc(p)+'</span>').join("");
+-  return ownerCockpit.overview(state.data.ownerSnapshot?.workspaceId === state.workspaceId && !state.loading ? state.data.ownerSnapshot : null, esc) + '<details class="owner-legacy"><summary>Plugin-Ökosystem und bisherige Übersicht</summary><section class="neon-hero"><div class="hero-kicker">ZENTRALE STEUERUNG · LOKALE KI-PLATTFORM</div><div class="hero-title-row"><div><h1>PLUGIN-ÖKOSYSTEM</h1><p>Gemeinsame, wiederverwendbare KI-Plugins für alle 4 Workspaces</p></div><div class="hero-orb"><span>UGC</span><b>OS</b><small>CEO · Agenten · Freigaben · Audit-Log</small></div></div><div class="workspace-grid">'+workspaceHtml+'</div><div class="plugin-ribbon"><strong>Geteilte Plugin-Power</strong><span>◆ Einheitlich</span><span>◆ Wiederverwendbar</span><span>◆ Zentral gesteuert</span><span>◆ In alle Workflows integriert</span></div><div class="plugin-list">'+pluginHtml+'</div></section>' +
+-  heading("Deine zentrale Steuerung","Live-Daten aus dem Backend. Produkte, Creator, Kampagnen und Aufgaben werden in PostgreSQL gespeichert.", button("Aktualisieren","refresh",true)) +
+-  '<div class="stats">' +
+-    stat("Datenbank", s ? s.status : "—", s ? "Version "+s.version : "wird geprüft", "◈") +
+-    stat("Workflows", o && o.summary ? o.summary.workflows : "—", "Gespeichert", "⌁") +
+-    stat("Offene Incidents", o && o.summary ? o.summary.incidents : "—", "Systemgesundheit", "⚠") +
+-    stat("Content-Ideen", o && o.summary ? o.summary.ideas : "—", "Gespeichert", "✦") +
+-  '</div>' +
+-  '<div class="notice">Frontend mit Backend verbunden. Daten werden in PostgreSQL persistiert. Integrationen zeigen den echten Status aus <code>/api/integrations</code>.</div>' +
+-  '</details>' + loadingBlock();
++  return ownerCockpit.overview(state.data.ownerSnapshot?.workspaceId === state.workspaceId && !state.loading ? state.data.ownerSnapshot : null) + loadingBlock();
+ }
+ 
+ function radar() {
+@@ -1481,7 +1472,7 @@ async function sendChatMessage(provider, message) {
+   }
+ }
+ 
+-const views = {setup:setupCenter,overview,radar,creators,campaigns,scripts,clipping,youtube,phaseg,content,calendar,analytics,agents,integrations,"api-integrations":apiIntegrationCenter,"ai-chat":aiChat,"agent-browser":agentBrowser};
++const views = {setup:setupCenter,overview,radar,creators,campaigns,scripts,clipping,youtube,phaseg,content,calendar,analytics,agents,integrations,"api-integrations":apiIntegrationCenter,"ai-chat":aiChat,"agent-browser":agentBrowser,strategy,decisions,risks,business,kdp,jobs,assets,knowledge,system,audit,help};
+ 
+ function renderAuth() {
+   ownerCockpit.shell(state.user, state.workspaces.find(w => w.id === state.workspaceId), state.loading ? null : state.data.ownerSnapshot);
+diff --git a/public/dashboard.js b/public/dashboard.js
+index fd24562..0c80926 100644
+--- a/public/dashboard.js
++++ b/public/dashboard.js
+@@ -1,63 +1,152 @@
+ /* Owner Cockpit presentation helpers. Authentication, API and routing remain in app.js. */
+ globalThis.ownerCockpit = (() => {
++  function text(id, value) { const el = document.getElementById(id); if (el) el.textContent = value; }
+   function shell(session, workspace, snapshot) {
+-    const set = (id, value) => { const el = document.getElementById(id); if (el) el.textContent = value; };
+     const data = session && snapshot && snapshot.workspaceId === workspace?.id ? snapshot : null;
+-    set("owner-workspace", "Workspace: " + (session && workspace ? workspace.name : "UNBEKANNT"));
+-    set("owner-stop", "STOP: " + (data?.stop?.active === true ? "AKTIV" : data?.stop?.active === false ? "NICHT AKTIV" : "UNBEKANNT"));
+-    set("owner-health", "System: " + (data?.status?.db === true ? "DB erreichbar" : data?.status?.db === false ? "DB gestört" : "UNBEKANNT"));
++    const wsName = session && workspace ? workspace.name : "UNBEKANNT";
++    text("owner-workspace", "Workspace: " + wsName);
++    text("nav-workspace-name", session && workspace ? wsName : "—");
++    const stopState = data?.stop?.active === true ? "AKTIV" : data?.stop?.active === false ? "NICHT AKTIV" : "UNBEKANNT";
++    text("owner-stop", "STOP: " + stopState);
++    const dbOk = data?.status?.db === true;
++    const dbBad = data?.status?.db === false;
++    text("owner-health", "System: " + (dbOk ? "DB erreichbar" : dbBad ? "DB gestört" : "UNBEKANNT"));
+     const stop = document.getElementById("owner-stop");
+     if (stop) stop.dataset.truth = data?.stop?.active === false ? "clear" : "warning";
+-    // Show/hide STOP control buttons based on stop state
+-    const control_container = document.getElementById('owner-stop-control');
+-    const btn_deactivate = document.getElementById('stop-deactivate');
+-    const btn_activate = document.getElementById('stop-activate');
+-
+-    if (control_container && btn_deactivate && btn_activate) {
+-      const is_active = data?.stop?.active === true;
+-      const is_inactive = data?.stop?.active === false;
+-
++    const control = document.getElementById('owner-stop-control');
++    const btnDeactivate = document.getElementById('stop-deactivate');
++    const btnActivate = document.getElementById('stop-activate');
++    if (control && btnDeactivate && btnActivate) {
++      const isActive = data?.stop?.active === true;
++      const isInactive = data?.stop?.active === false;
+       const role = session && workspace ? workspace.role : null;
+-      const can_activate = role === 'OWNER' || role === 'ADMIN';
+-      const can_deactivate = role === 'OWNER';
+-      btn_deactivate.hidden = !(is_active && can_deactivate);
+-      btn_activate.hidden = !(is_inactive && can_activate);
+-      control_container.hidden = btn_deactivate.hidden && btn_activate.hidden;
++      const canActivate = role === 'OWNER' || role === 'ADMIN';
++      const canDeactivate = role === 'OWNER';
++      btnDeactivate.hidden = !(isActive && canDeactivate);
++      btnActivate.hidden = !(isInactive && canActivate);
++      control.hidden = btnDeactivate.hidden && btnActivate.hidden;
++    }
++    const badge = document.getElementById('live-badge');
++    if (badge && session) badge.textContent = data ? '● LIVE' : '● LADEN';
++    const greet = document.getElementById('greeting');
++    if (greet) {
++      const hour = new Date().getHours();
++      const g = hour < 12 ? 'Guten Morgen' : hour < 18 ? 'Guten Tag' : 'Guten Abend';
++      const name = session?.name || (session?.email ? session.email.split('@')[0] : 'Owner');
++      const crumb = document.getElementById('crumb');
++      const crumbText = crumb ? crumb.textContent : 'Kommandozentrale';
++      greet.innerHTML = g + ', ' + esc(name) + ' <span>/</span> <b id="crumb">' + esc(crumbText) + '</b>';
+     }
+   }
++  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
++
+   function bind() {
+     const toggle = document.getElementById("owner-assistant-toggle");
+     const panel = document.getElementById("owner-assistant");
+-    if (toggle && panel) toggle.addEventListener("click", () => {
+-      panel.hidden = !panel.hidden;
+-      toggle.setAttribute("aria-expanded", String(!panel.hidden));
+-    });
+-    if (panel && toggle) panel.addEventListener("click", e => {
+-      if (e.target.closest("[data-view]")) { panel.hidden = true; toggle.setAttribute("aria-expanded", "false"); }
++    const close = document.getElementById("assistant-close");
++    const setOpen = (open) => { if (!panel) return; panel.hidden = !open; toggle?.setAttribute("aria-expanded", String(open)); };
++    if (toggle && panel) toggle.addEventListener("click", () => setOpen(panel.hidden));
++    if (close) close.addEventListener("click", () => setOpen(false));
++    if (panel) panel.addEventListener("click", e => {
++      if (e.target.closest("[data-view]")) { if (window.innerWidth < 1100) setOpen(false); }
+     });
++    const send = document.getElementById('assistant-quick-send');
++    const input = document.getElementById('assistant-quick-input');
++    const goChat = () => {
++      const q = input ? input.value.trim() : '';
++      if (q) try { sessionStorage.setItem('ugc_assistant_draft', q); } catch {}
++      const btn = panel?.querySelector('[data-view="ai-chat"]');
++      if (btn) btn.click(); else window.location.hash = '#ai-chat';
++    };
++    if (send) send.addEventListener('click', goChat);
++    if (input) input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); goChat(); } });
+   }
+-  function overview(snapshot, escape) {
++
++  function money(cents) {
++    if (!Number.isSafeInteger(cents)) return { text: '—', note: 'UNBEKANNT', cls: 'unknown' };
++    return { text: '€ ' + (cents / 100).toLocaleString('de-DE', {minimumFractionDigits:0, maximumFractionDigits:0}), note: 'IST (erfasste Provisionen)', cls: '' };
++  }
++
++  function overview(snapshot) {
+     const d = snapshot || {};
+-    const count = v => Number.isInteger(v) && v >= 0 ? escape(v) + " · IST" : "— · UNBEKANNT";
+-    const commission = d.revenue?.totalCommissionCents;
+-    const commissionLabel = Number.isSafeInteger(commission) ? escape((commission / 100).toFixed(2)) + " · IST (100 Cent = 1 Währungseinheit)" : "— · UNBEKANNT";
+     const approvals = d.summary?.summary?.pendingApprovals;
+-    const incidents = Array.isArray(d.incidents?.incidents) ? d.incidents.incidents.filter(x => x.status === "open") : null;
++    const incidents = Array.isArray(d.incidents?.incidents) ? d.incidents.incidents.filter(x => x.status === 'open') : null;
+     const dead = d.operations?.operations?.jobs?.deadLetter;
++    const revenueCents = d.revenue?.totalCommissionCents;
++    const revenue = money(revenueCents);
++    const agentsArr = Array.isArray(d.agents?.agents) ? d.agents.agents : null;
++    const tasksArr = Array.isArray(d.agentTasks?.tasks) ? d.agentTasks.tasks : null;
++    const workflows = d.summary?.summary?.workflows;
++    const ideas = d.summary?.summary?.ideas;
++
+     const exceptions = [];
+-    if (d.stop?.active !== false) exceptions.push(d.stop?.active === true ? "STOP aktiv – keine autonome Ausführung freigeben." : "STOP-Status unbekannt – keine Freigabe ableiten.");
+-    if (Number.isInteger(approvals) && approvals > 0) exceptions.push(approvals + " offene Freigaben");
+-    if (Number.isInteger(dead) && dead > 0) exceptions.push(dead + " Dead-letter Jobs");
+-    if (incidents?.length) exceptions.push(incidents.length + " offene Incidents");
+-    if (!Number.isInteger(approvals) || !Number.isInteger(dead) || !incidents) exceptions.push("Ausnahmedaten unvollständig – UNBEKANNT");
+-    const kpis = '<div class="stats owner-kpis">'+[["Umsatz MTD","—","UNBEKANNT","€"],["Gewinn MTD","—","UNBEKANNT","↗"],["Zielerreichung","—","UNBEKANNT","◎"],["Aktive KI-Mitarbeiter","—","UNBEKANNT","◇"]].map(([label,value,note,symbol])=>'<article class="stat"><div class="stat-label">'+label+'<span class="symbol" aria-hidden="true">'+symbol+'</span></div><div class="value">'+value+'</div><div class="sub">'+note+'</div></article>').join("")+'</div>';
+-    const situation = '<section class="panel owner-exceptions"><h2>Aktuelle Lage · Exception Inbox</h2>' + (exceptions.length ? '<ul>'+exceptions.map(x=>'<li>'+escape(x)+'</li>').join("")+'</ul>' : '<p>Keine Ausnahmen in den abgefragten Daten.</p>') + '<button class="btn" data-view="agents">Betrieb prüfen</button></section>';
+-    const decisions = '<section class="panel"><h2>Entscheidungszentrale</h2><div class="owner-decision-count"><strong>'+count(approvals)+'</strong><span>Offene Freigaben</span></div><p>Dead-letter Jobs: '+count(dead)+'</p><p>Offene Incidents: '+count(incidents?.length)+'</p><p>Workflows: '+count(d.summary?.summary?.workflows)+'</p><p>Einzelfreigaben werden im bestehenden Freigabeprozess geprüft.</p><button class="btn" data-view="calendar">Publishing-Freigaben</button></section>';
+-    const businesses = '<section class="panel"><h2>Geschäftsbereiche</h2><div class="owner-business">'+[["UGC Affiliate","radar"],["Creator Revenue","youtube"],["Clipping","clipping"]].map(([label,view])=>'<button class="btn" data-view="'+view+'">'+label+' · Details</button>').join("")+'<div class="stat">Amazon KDP · GEPLANT</div></div></section>';
+-    const agents = Array.isArray(d.agents?.agents) ? d.agents.agents.length : null;
+-    const tasks = Array.isArray(d.agentTasks?.tasks) ? d.agentTasks.tasks.length : null;
+-    const team = '<div class="grid owner-command-row"><section class="panel"><h2>KI-Mitarbeiter</h2><p>Erfasste Agenten: '+count(agents)+'</p><div class="owner-team-empty"><span class="owner-ring" aria-hidden="true"></span><div><strong>Aktive Ausführung</strong><p>— · UNBEKANNT</p></div></div><button class="btn" data-view="agents">Agentenübersicht</button></section><section class="panel"><h2>Aufgaben und Ziele</h2><p>Erfasste Agentenaufgaben: '+count(tasks)+'</p><p>Zielerreichung und heutige Fälligkeiten: — · UNBEKANNT</p><button class="btn" data-view="agents">Agentenaufgaben</button> <button class="btn" data-view="calendar">Kalender</button> <button class="btn" data-view="ai-chat">KI-Assistent</button></section></div>';
+-    return '<section class="owner-command"><div class="heading"><div><h1>Kommandozentrale</h1><p>Workspace-Daten und operative Entscheidungen</p></div><button class="btn" data-action="refresh">Aktualisieren</button></div>'+kpis+'<div class="grid owner-command-row"><section class="panel"><h2>Geschäftsentwicklung</h2><p>Erfasste Affiliate-Provisionen (gesamt, nicht MTD): '+commissionLabel+'</p><div class="owner-chart-empty" role="img" aria-label="Keine bestätigte Zeitreihe verfügbar"><span>Umsatz- und Gewinnverlauf</span><strong>Keine bestätigte Zeitreihe</strong><small>UNBEKANNT · Keine Beispieldaten</small></div><button class="btn" data-view="analytics">Analysen öffnen</button></section>'+situation+'</div><div class="grid owner-command-row">'+decisions+businesses+'</div>'+team+'<section class="panel owner-quick"><h2>Schnellzugriff</h2><div><button class="btn" data-view="radar">Produkt-Radar</button><button class="btn" data-view="campaigns">Kampagnen</button><button class="btn" data-view="calendar">Freigaben</button><button class="btn" data-view="ai-chat">KI-Assistent</button></div></section></section>';
++    if (d.stop?.active !== false) exceptions.push({sev: d.stop?.active === true ? 'red' : 'orange', text: d.stop?.active === true ? 'STOP aktiv — keine autonome Ausführung freigeben.' : 'STOP-Status unbekannt — keine Freigabe ableiten.'});
++    if (Number.isInteger(approvals) && approvals > 0) exceptions.push({sev:'orange', text: approvals + ' offene Freigaben warten auf Entscheidung.'});
++    if (Number.isInteger(dead) && dead > 0) exceptions.push({sev:'red', text: dead + ' Dead-letter Jobs benötigen Prüfung.'});
++    if (incidents?.length) exceptions.push({sev:'orange', text: incidents.length + ' offene Incidents.'});
++    if (!Number.isInteger(approvals) || !Number.isInteger(dead) || !incidents) exceptions.push({sev:'gray', text: 'Ausnahmedaten unvollständig — UNBEKANNT.'});
++
++    const kpi = (label, value, note, noteCls, icon) =>
++      '<article class="stat"><div class="stat-label">'+esc(label)+'<span class="symbol" aria-hidden="true">'+icon+'</span></div><div class="value '+(value==='—'?'unknown':'')+'">'+esc(value)+'</div><div class="owner-kpi-meta '+esc(noteCls||'gray')+'">'+esc(note)+'</div></article>';
++
++    const activeAgents = agentsArr ? agentsArr.filter(a => a.enabled && a.status === 'active').length : null;
++    const kpis = '<div class="stats owner-kpis">' +
++      kpi('Umsatz MTD', revenue.text, revenue.note, revenue.cls ? 'gray' : 'green', '€') +
++      kpi('Gewinn MTD', '—', 'UNBEKANNT (keine Kostenbasis verknüpft)', 'gray', '↗') +
++      kpi('Zielerreichung', '—', 'UNBEKANNT (keine Ziele erfasst)', 'gray', '◎') +
++      kpi('Aktive KI-Mitarbeiter', activeAgents === null ? '—' : String(activeAgents), activeAgents === null ? 'UNBEKANNT' : 'IST (aktiv/enabled)', activeAgents === null ? 'gray' : 'green', '◉') +
++      '</div>';
++
++    const chart = '<div class="owner-chart-empty" role="img" aria-label="Keine bestätigte Zeitreihe verfügbar"><span>Umsatz- und Gewinnverlauf</span><strong>Keine bestätigte Zeitreihe</strong><small>UNBEKANNT · Keine Beispieldaten. Verbinde Analytics-Snapshots, um Verläufe anzuzeigen.</small></div>' +
++      '<div class="chart-legend"><span><span class="legend-dot purple"></span>Umsatz</span><span><span class="legend-dot green"></span>Gewinn</span></div>';
++
++    const exceptionHtml = '<section class="panel owner-exceptions"><h2>Aktuelle Lage</h2>' +
++      (exceptions.length ? '<ul class="exception-list">' + exceptions.slice(0,5).map(x => '<li class="exception-item"><span class="dot '+x.sev+'"></span><span>'+esc(x.text)+'</span></li>').join('') + '</ul>' : '<div class="exception-empty">Keine Ausnahmen in den abgefragten Daten.</div>') +
++      '<div style="margin-top:12px"><button class="btn" data-view="system">Betrieb prüfen</button></div></section>';
++
++    const decisionItems = [];
++    if (Number.isInteger(approvals) && approvals > 0) decisionItems.push({title: approvals + ' offene Freigaben', meta:'Publishing/Workflow/Approval-Queue', view:'decisions', sev:'orange'});
++    if (Number.isInteger(dead) && dead > 0) decisionItems.push({title: dead + ' Dead-letter Jobs', meta:'Betrieb / Job-Queue', view:'jobs', sev:'red'});
++    if (incidents?.length) incidents.slice(0,3).forEach(i => decisionItems.push({title: i.title || i.type || 'Incident', meta:'Sicherheit/Betrieb', view:'risks', sev:'red'}));
++    const decisions = '<section class="panel"><h2>Entscheidungszentrale</h2>' +
++      (decisionItems.length ? '<div class="decision-list">' + decisionItems.map(it => '<div class="decision-item"><div><div class="decision-title">'+esc(it.title)+'</div><div class="decision-meta">'+esc(it.meta)+'</div></div><div class="decision-actions"><span class="tag '+(it.sev==='red'?'red':'orange')+'">Offen</span><button class="btn" data-view="'+esc(it.view)+'">Öffnen</button></div></div>').join('') + '</div>' : '<div class="exception-empty">Keine offenen Entscheidungen erkannt. <span class="sub">(nur abgefragte Quellen)</span></div>') +
++      '</section>';
++
++    const biz = (name, status, statusCls, metric, sub, view, planned) =>
++      '<button class="business-card '+(planned?'planned':'')+'" data-view="'+esc(view)+'"><div class="b-head"><span class="b-name">'+esc(name)+'</span><span class="tag '+esc(statusCls)+'">'+esc(status)+'</span></div><div class="b-metric '+(metric==='—'?'unknown':'')+'">'+esc(metric)+'</div><div class="b-sub">'+esc(sub)+'</div></button>';
++    const businesses = '<section class="panel"><h2>Geschäftsbereiche</h2><div class="owner-business">' +
++      biz('UGC Affiliate', revenueCents !== undefined ? 'Verbunden' : 'Status offen', revenueCents !== undefined ? 'green' : 'gray', revenue.text, revenue.note, 'radar', false) +
++      biz('Creator Revenue', 'Verbunden', 'green', '—', 'UNBEKANNT (keine Kanaldaten)', 'youtube', false) +
++      biz('Clipping', 'Verbunden', 'green', '—', 'UNBEKANNT (keine Renditedaten)', 'clipping', false) +
++      biz('Amazon KDP', 'Geplant', 'gray', '—', 'GEPLANT · nicht verbunden', 'kdp', true) +
++      '</div></section>';
++
++    const totalAgents = agentsArr ? agentsArr.length : null;
++    const taskCount = tasksArr ? tasksArr.length : null;
++    const runningTasks = tasksArr ? tasksArr.filter(t => t.status === 'running' || t.status === 'in_progress').length : null;
++    const team = '<section class="panel"><h2>KI-Mitarbeiter</h2><div class="team-stats"><div class="team-stat"><b>'+(activeAgents===null?'—':activeAgents)+'</b><span>Aktiv</span></div><div class="team-stat"><b>'+(totalAgents===null?'—':totalAgents)+'</b><span>Erfasst gesamt</span></div></div>' +
++      (agentsArr && agentsArr.length ? '<div class="sub">Agenten werden aus /api/agents geladen. Keine erfundenen Aktivitäten.</div>' : '<div class="exception-empty">Keine Agenten geladen oder keine erfasst.</div>') +
++      '<div style="margin-top:12px"><button class="btn" data-view="agents">Agentenübersicht</button></div></section>';
++
++    const taskRows = (tasksArr || []).slice(0,5).map(t => {
++      const st = t.status || 'unknown';
++      const pillCls = st === 'completed' || st === 'done' ? 'green' : (st === 'running' || st === 'in_progress' ? 'blue' : (st === 'blocked' ? 'orange' : ''));
++      return '<li class="task-row"><span class="task-check" aria-hidden="true"></span><span class="task-name">'+esc(t.title || t.name || t.id || 'Task')+'</span><span class="task-pill '+pillCls+'">'+esc(st)+'</span></li>';
++    }).join('');
++    const goals = '<section class="panel"><h2>Aufgaben &amp; Ziele</h2>' +
++      '<div class="sub" style="margin-bottom:10px">Erfasste Aufgaben: '+(taskCount===null?'— UNBEKANNT':taskCount)+' · Laufend: '+(runningTasks===null?'—':runningTasks)+'</div>' +
++      (taskRows ? '<ul class="task-list">'+taskRows+'</ul>' : '<div class="exception-empty">Keine Agent-Tasks geladen.</div>') +
++      '<div style="margin-top:14px"><div class="sub">Zielerreichung</div><div class="progress-bar" aria-label="Zielerreichung unbekannt"><span style="width:0%"></span></div><div class="sub" style="margin-top:6px">— UNBEKANNT (keine Ziele erfasst)</div></div>' +
++      '<div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-view="strategy">Ziele</button><button class="btn" data-view="agents">Alle Aufgaben</button></div></section>';
++
++    return '<section class="owner-command">' +
++      '<div class="heading"><div><h1>Kommandozentrale</h1><p>Workspace-Daten und operative Entscheidungen. Keine erfundenen Kennzahlen.</p></div><button class="btn" data-action="refresh">Aktualisieren</button></div>' +
++      kpis +
++      '<div class="owner-command-row"><section class="panel"><h2>Geschäftsentwicklung</h2><div class="sub">Erfasste Affiliate-Provisionen (gesamt, nicht MTD): '+esc(revenue.text)+' · '+esc(revenue.note)+'</div>'+chart+'<div style="margin-top:12px"><button class="btn" data-view="analytics">Analysen öffnen</button></div></section>'+exceptionHtml+'</div>' +
++      '<div class="owner-command-row">'+decisions+businesses+'</div>' +
++      '<div class="owner-command-row bottom">'+team+goals+'</div>' +
++      '</section>';
+   }
++
+   return { shell, bind, overview };
+ })();
+diff --git a/scripts/autonomous-controller.mjs b/scripts/autonomous-controller.mjs
+index a4e1609..c752c41 100644
+--- a/scripts/autonomous-controller.mjs
++++ b/scripts/autonomous-controller.mjs
+@@ -199,8 +199,25 @@ function stopCommand() {
+   process.stdout.write(`stop requested (${STOP_FILE})\n`);
+ }
+ 
++// Only a definitive missing file means "clear". Any other filesystem error is
++// ambiguous and must fail closed so an unreadable STOP flag never authorizes
++// autonomous work.
++function stopPathPresent(file) {
++  try {
++    fs.statSync(file);
++    return true;
++  } catch (error) {
++    if (error?.code === 'ENOENT' || error?.code === 'ENOTDIR') return false;
++    throw error;
++  }
++}
++
+ function stopFlagPresent() {
+-  return fs.existsSync(STOP_FILE) || fs.existsSync(LEGACY_STOP_FILE);
++  try {
++    return stopPathPresent(STOP_FILE) || stopPathPresent(LEGACY_STOP_FILE);
++  } catch {
++    return true;
++  }
+ }
+ 
+ function writeHeartbeat() {
+diff --git a/src/agent-registry.ts b/src/agent-registry.ts
+index caaf837..ddef944 100644
+--- a/src/agent-registry.ts
++++ b/src/agent-registry.ts
+@@ -64,6 +64,9 @@ export const AGENT_REGISTRY: Readonly<Record<string, AgentRegistryEntry>> = Obje
+ 
+ export const HIERARCHY_AGENT_KEYS = Object.freeze(['ceo', 'coo', ...DEPARTMENT_KEYS]);
+ 
++/** All authoritative agent keys, suitable for runtime Zod enum validation. */
++export const ALL_AGENT_KEYS = ['ceo', 'coo', ...DEPARTMENT_KEYS, 'finance', 'affiliate-monitoring'] as const;
++
+ export function registryEntry(key: string): AgentRegistryEntry | null {
+   return AGENT_REGISTRY[key] ?? null;
+ }
+diff --git a/src/ai/gateway.ts b/src/ai/gateway.ts
+index b7c93ed..c37981b 100644
+--- a/src/ai/gateway.ts
++++ b/src/ai/gateway.ts
+@@ -265,15 +265,36 @@ export interface AIStatus {
+   agents: { agentKey: string; departmentKey: string; model: string }[];
+ }
+ 
+-export async function getAIStatus(workspaceId: string): Promise<AIStatus> {
+-  const provider = defaultProvider();
++export async function getAIStatus(workspaceId: string): Promise<AIStatus & { error?: string }> {
+   const limit = dailyRequestLimit();
+-  const used = await countTodayRequests(workspaceId);
++  const mode = agentMode();
++  let provider: AIProvider | null = null;
++  let providerName = String(process.env.AGENT_AI_PROVIDER ?? 'opencode-runtime').trim() || 'opencode-runtime';
++  let error: string | undefined;
++  try {
++    provider = defaultProvider();
++    providerName = provider.name;
++  } catch (e: any) {
++    // Fail closed: invalid/misconfigured provider never enables AI and never throws 500 from status.
++    error = typeof e?.message === 'string' && e.message ? e.message : 'AI_PROVIDER_INVALID';
++    provider = null;
++  }
++  const used = await countTodayRequests(workspaceId).catch(() => 0);
++  const configured = provider !== null && provider.configured && limit > 0 && mode !== 'off';
+   return {
+-    provider: provider.name,
+-    configured: provider.configured && limit > 0,
+-    mode: agentMode(),
++    provider: providerName,
++    configured,
++    mode,
++    ...(error ? { error } : {}),
+     budget: { limit, used, remaining: Math.max(0, limit - used), window: 'utc_day' },
+-    agents: AGENT_KEYS.map((key) => ({ agentKey: key, departmentKey: key, model: provider instanceof DirectPaidProvider ? (provider.approvedModel || 'NOT_CONFIGURED') : provider instanceof OpenCodeGoProvider ? (process.env.OPENCODE_GO_MODEL?.trim() || 'NOT_CONFIGURED') : resolveFreeAgentModel(key) ?? 'NOT_FREE_CONFIGURED' })),
++    agents: AGENT_KEYS.map((key) => ({
++      agentKey: key,
++      departmentKey: key,
++      model: provider instanceof DirectPaidProvider
++        ? (provider.approvedModel || 'NOT_CONFIGURED')
++        : provider instanceof OpenCodeGoProvider
++          ? (process.env.OPENCODE_GO_MODEL?.trim() || 'NOT_CONFIGURED')
++          : (resolveFreeAgentModel(key) ?? 'NOT_FREE_CONFIGURED'),
++    })),
+   };
+ }
+diff --git a/src/browser-gateway.ts b/src/browser-gateway.ts
+index 581ee4b..7753d2c 100644
+--- a/src/browser-gateway.ts
++++ b/src/browser-gateway.ts
+@@ -1,5 +1,6 @@
+ import { writeAuditEvent } from '../lib/audit.js';
+ import { withWorkspaceTransaction } from '../lib/db.js';
++import { stopGateActive } from './stop-gate.js';
+ import { lookup } from 'node:dns';
+ import { isIP } from 'node:net';
+ 
+@@ -459,6 +460,10 @@ export class BrowserGateway {
+   }
+ 
+   private assertController(session: BrowserSession, actorType: 'human' | 'agent', actorId: string): void {
++    // STOP blocks every controller-driven browser side effect. An existing
++    // control grant does not survive a raised STOP flag; no action may be
++    // executed through this gateway until the flag is cleared again.
++    if (stopGateActive()) throw new Error('STOP_ACTIVE');
+     const refreshed = this.refreshController(session);
+     if (refreshed.controllerState === 'SESSION_LOCKED') throw new Error('SESSION_LOCKED');
+     if (refreshed.controllerState === 'SESSION_DISCONNECTED') throw new Error('SESSION_DISCONNECTED');
+diff --git a/src/improvement-engine.ts b/src/improvement-engine.ts
+index 258938a..9dd6883 100644
+--- a/src/improvement-engine.ts
++++ b/src/improvement-engine.ts
+@@ -34,7 +34,13 @@ export async function refreshImprovements(input: {
+       // so real suggestions can no longer be silently skipped.
+       const title = String((suggestion as any).title ?? (suggestion as any).reason ?? (suggestion as any).summary ?? '').slice(0, 300);
+       if (!title) continue;
+-      const evidence = (suggestion as any).evidence ?? (suggestion as any);
++      const rawEvidence = (suggestion as any).evidence ?? (suggestion as any);
++      // Keep the analyser's recommended remediation in the persisted evidence so
++      // the advisory is not lost between suggestion and improvement task.
++      const suggestedAction = String((suggestion as any).suggestedAction ?? '').slice(0, 1000);
++      const evidence = suggestedAction && rawEvidence && typeof rawEvidence === 'object' && !Array.isArray(rawEvidence)
++        ? { ...rawEvidence, suggestedAction }
++        : rawEvidence;
+       const existing: any = await tx.improvementTask.findFirst({
+         where: { workspaceId: input.workspaceId, title, status: { in: ['proposed', 'prioritized', 'in_sandbox', 'awaiting_human', 'accepted_for_handoff', 'review_rejected'] } },
+       });
+diff --git a/src/index.ts b/src/index.ts
+index 03612ab..c032109 100644
+--- a/src/index.ts
++++ b/src/index.ts
+@@ -15,7 +15,7 @@ import { writeAuditEvent } from '../lib/audit.js';
+ import { redactError, redactText } from '../lib/redaction.js';
+ import { resolvePublicFile } from '../lib/static-files.js';
+ import { mediaUploadLimitBytes } from './media-workspace.js';
+-import { REPORT_AGENTS, type ReportAgentKey } from './agent-registry.js';
++import { ALL_AGENT_KEYS, REPORT_AGENTS, type ReportAgentKey } from './agent-registry.js';
+ import { readAffiliateMonitoring, readFinancialReport } from './report-agents.js';
+ import { chatInput, ChatProviderError, sendProviderChat } from './chat-providers.js';
+ import { executeManualAgentTask, manualAgentAction } from './manual-agent-tasks.js';
+@@ -1425,7 +1425,7 @@ app.post('/api/ai/agent-setup', async (req, reply) => {
+     const available = [...new Set(overview.rows.filter(row => row.enabled && row.versionStatus === 'ACTIVE' && row.outcome === 'passed').map(row => row.capability))].slice(0,100);
+     const schema = z.object({
+       name: z.string().min(1).max(120),
+-      role: z.enum(['affiliate-monitoring','analytics','ceo','coo','creative','finance','growth','publishing','qa','research','security','strategy','video']),
++      role: z.enum(ALL_AGENT_KEYS),
+       instructions: z.string().min(1).max(4000),
+       tasks: z.array(z.string().min(1).max(300)).min(1).max(12),
+       skills: z.array(z.string().refine(value => available.includes(value))).max(20),
+@@ -1453,7 +1453,7 @@ app.post('/api/ai/autofill', async (req, reply) => {
+     || typeof body.form !== 'string') return reply.code(400).send({ error: 'INVALID_AUTOFILL_REQUEST' });
+   const { z } = await import('zod');
+   const schemas = {
+-    'agent-form': z.object({ name: z.string().min(1).max(120), role: z.enum(['affiliate-monitoring','analytics','ceo','coo','creative','finance','growth','publishing','qa','research','security','strategy','video']) }).strict(),
++    'agent-form': z.object({ name: z.string().min(1).max(120), role: z.enum(ALL_AGENT_KEYS) }).strict(),
+     'discovery-form': z.object({ query: z.string().min(1).max(500) }).strict(),
+     'media-highlights-form': z.object({ keywords: z.string().max(500) }).strict(),
+     'entry-form:product': z.object({ name: z.string().min(1).max(120), category: z.string().min(1).max(120) }).strict(),
+@@ -1602,7 +1602,7 @@ app.post('/api/agents/configuration-drafts', async (req, reply) => {
+   const { z } = await import('zod');
+   const schema = z.object({
+     name: z.string().trim().min(1).max(120),
+-    role: z.enum(['affiliate-monitoring','analytics','ceo','coo','creative','finance','growth','publishing','qa','research','security','strategy','video']),
++    role: z.enum(ALL_AGENT_KEYS),
+     instructions: z.string().min(1).max(4000),
+     tasks: z.array(z.string().min(1).max(300)).min(1).max(12),
+     skills: z.array(z.string().min(1).max(200)).max(20),
+@@ -1732,7 +1732,7 @@ app.patch('/api/agents/:id/configuration-draft', async (req, reply) => {
+     confirm: z.literal(true),
+     profile: z.object({
+       name: z.string().trim().min(1).max(120),
+-      role: z.enum(['affiliate-monitoring','analytics','ceo','coo','creative','finance','growth','publishing','qa','research','security','strategy','video']),
++      role: z.enum(ALL_AGENT_KEYS),
+       instructions: z.string().min(1).max(4000),
+       tasks: z.array(z.string().min(1).max(300)).min(1).max(12),
+       skills: z.array(z.string().min(1).max(200)).max(20),
+@@ -4780,7 +4780,20 @@ app.get('/api/ai/status', async (req, reply) => {
+   const ctx = await requireAuthWorkspace(req, reply);
+   if (!ctx) return;
+   const { getAIStatus } = await import('./ai/gateway.js');
+-  return getAIStatus(ctx.workspaceId);
++  try {
++    return await getAIStatus(ctx.workspaceId);
++  } catch (err: any) {
++    req.log.error({ err: redactError(err) }, 'ai status failed');
++    // Fail closed but do not crash the endpoint: report disabled/unavailable state.
++    return reply.code(200).send({
++      provider: String(process.env.AGENT_AI_PROVIDER ?? 'unknown'),
++      configured: false,
++      mode: 'off',
++      error: 'AI_STATUS_UNAVAILABLE',
++      budget: { limit: 0, used: 0, remaining: 0, window: 'utc_day' },
++      agents: [],
++    });
++  }
+ });
+ 
+ app.post('/api/ollama/chat', { config: { rateLimit: { max: 20, timeWindow: '1 minute' } } }, async (req, reply) => {
+diff --git a/src/mcp-cgroup-limits.ts b/src/mcp-cgroup-limits.ts
+index bc6545a..b5987da 100644
+--- a/src/mcp-cgroup-limits.ts
++++ b/src/mcp-cgroup-limits.ts
+@@ -10,6 +10,16 @@ import { accessSync, constants } from 'node:fs';
+ 
+ type Launch = { command: string; args: string[] };
+ 
++/**
++ * Only isolated, non-secret environment keys may be serialized into systemd-run
++ * arguments (visible in the process list). Anything else is dropped so a future
++ * caller passing process.env cannot leak SESSION_JWT_SECRET / OLLAMA_API_KEY.
++ */
++const MCP_ENV_ALLOWLIST = new Set([
++  'HOME', 'TMPDIR', 'XDG_CONFIG_HOME', 'XDG_CACHE_HOME', 'XDG_DATA_HOME',
++  'PATH', 'LANG', 'LC_ALL',
++]);
++
+ export function mcpCgroupLaunch(
+   launch: Launch,
+   env: NodeJS.ProcessEnv,
+@@ -26,7 +36,7 @@ export function mcpCgroupLaunch(
+     throw new Error('MCP_CGROUP_LIMITS_UNAVAILABLE');
+   }
+   const cleanEnv = Object.entries(env)
+-    .filter((entry): entry is [string, string] => typeof entry[1] === 'string')
++    .filter((entry): entry is [string, string] => MCP_ENV_ALLOWLIST.has(entry[0]) && typeof entry[1] === 'string')
+     .map(([key, value]) => `${key}=${value}`);
+   return {
+     command: runner,
+diff --git a/src/recovery-engine.ts b/src/recovery-engine.ts
+index 39d9bd6..c9a4054 100644
+--- a/src/recovery-engine.ts
++++ b/src/recovery-engine.ts
+@@ -5,12 +5,12 @@
+  * -> Audit -> Rollback. Only actions owned by this application are permitted;
+  * foreign processes and foreign database transactions are never terminated.
+  */
+-import { existsSync } from 'node:fs';
++
+ import { z } from 'zod';
+ import { withWorkspaceTransaction } from '../lib/db.js';
+ import { writeAuditEvent } from '../lib/audit.js';
+ import { isKillSwitchActive } from '../lib/security.js';
+-import { stopGateActive } from './stop-gate.js';
++import { stopGateActive, stopPathExists } from './stop-gate.js';
+ 
+ export type RecoveryAction = 'report_only' | 'clear_stale_lease' | 'promote_due_retry_wait';
+ 
+@@ -83,7 +83,7 @@ export function recoveryStopped() {
+   if (!String(process.env.UGC_STOP_FILE || '').trim() && String(process.env.PHASE_K_RECOVERY_STOP_FILE || '').trim()) {
+     const stopFile = String(process.env.PHASE_K_RECOVERY_STOP_FILE);
+     try {
+-      return existsSync(stopFile) || existsSync('docs/completion/CONTROLLER_STOP_REQUESTED');
++      return stopPathExists(stopFile) || stopPathExists('docs/completion/CONTROLLER_STOP_REQUESTED');
+     } catch {
+       return true;
+     }
+diff --git a/src/stop-gate.ts b/src/stop-gate.ts
+index 8c1841c..11a0437 100644
+--- a/src/stop-gate.ts
++++ b/src/stop-gate.ts
+@@ -10,7 +10,7 @@
+  *
+  * Fail-closed: any filesystem error is treated as STOP active.
+  */
+-import { existsSync } from 'node:fs';
++import { statSync } from 'node:fs';
+ 
+ export const REPOSITORY_STOP_FILE = 'docs/completion/controller/STOP';
+ export const LEGACY_STOP_FILE = 'docs/completion/CONTROLLER_STOP_REQUESTED';
+@@ -30,12 +30,28 @@ function configuredStopFile(): { path: string; isolated: boolean } {
+   return { path: REPOSITORY_STOP_FILE, isolated: false };
+ }
+ 
++/**
++ * Resolve whether a STOP path exists. Only a definitive ENOENT/ENOTDIR means
++ * "clear". Any other filesystem error (EACCES, ELOOP, EIO, ...) is ambiguous
++ * and is rethrown so callers fail closed instead of treating an unreadable STOP
++ * flag as authority to execute autonomous work.
++ */
++export function stopPathExists(path: string): boolean {
++  try {
++    statSync(path);
++    return true;
++  } catch (error: any) {
++    if (error?.code === 'ENOENT' || error?.code === 'ENOTDIR') return false;
++    throw error;
++  }
++}
++
+ /** Synchronous, cheap and side-effect free. Safe to call immediately before I/O. */
+ export function stopGateStatus(): StopGateStatus {
+   const checkedAt = new Date().toISOString();
+   const { path, isolated } = configuredStopFile();
+   try {
+-    if (existsSync(path) || (!isolated && existsSync(LEGACY_STOP_FILE))) {
++    if (stopPathExists(path) || (!isolated && stopPathExists(LEGACY_STOP_FILE))) {
+       return { active: true, source: path, checkedAt, reason: 'STOP_FILE_PRESENT' };
+     }
+     return { active: false, source: path, checkedAt, reason: 'STOP_CLEARED' };
+diff --git a/tests/mcp-cgroup-limits.test.ts b/tests/mcp-cgroup-limits.test.ts
+index 67879dd..46459bc 100644
+--- a/tests/mcp-cgroup-limits.test.ts
++++ b/tests/mcp-cgroup-limits.test.ts
+@@ -16,6 +16,21 @@ describe('K.2 optional cgroup resource profile', () => {
+     expect(launch.args.slice(-5)).toEqual(['/usr/bin/env', '-i', 'HOME=/tmp/private', '/usr/bin/node', '/srv/server.mjs']);
+   });
+ 
++  it('never serializes secret env keys into systemd-run arguments', () => {
++    const launch = mcpCgroupLaunch(
++      { command: '/usr/bin/node', args: ['/srv/server.mjs'] },
++      { HOME: '/tmp/private', PATH: '/usr/bin', SESSION_JWT_SECRET: 'secret-value', OLLAMA_API_KEY: 'api-key', DATABASE_URL: 'postgres://user:pass@host/db' },
++      'required', 'linux', () => {},
++    );
++    const argv = launch.args.join(' ');
++    expect(argv).toContain('HOME=/tmp/private');
++    expect(argv).toContain('PATH=/usr/bin');
++    expect(argv).not.toContain('SESSION_JWT_SECRET');
++    expect(argv).not.toContain('OLLAMA_API_KEY');
++    expect(argv).not.toContain('DATABASE_URL');
++    expect(argv).not.toContain('secret-value');
++  });
++
+   it('fails closed when the required profile is unavailable', () => {
+     expect(() => mcpCgroupLaunch({ command: 'x', args: [] }, {}, 'required', 'linux', () => { throw new Error('missing'); }))
+       .toThrow('MCP_CGROUP_LIMITS_UNAVAILABLE');
+diff --git a/tests/phase-l-runtime-effectiveness.test.ts b/tests/phase-l-runtime-effectiveness.test.ts
+index 0bd5dc5..0ed607b 100644
+--- a/tests/phase-l-runtime-effectiveness.test.ts
++++ b/tests/phase-l-runtime-effectiveness.test.ts
+@@ -92,6 +92,8 @@ describe('Phase L runtime effectiveness', () => {
+     const refreshed = await refreshImprovements({ workspaceId, actor: 'test-operator' });
+     expect(refreshed.created).toBeGreaterThan(0);
+     expect(refreshed.tasks.some((task: any) => typeof task.title === 'string' && task.title.length > 0)).toBe(true);
++    // The analyser's recommended remediation must survive into the task evidence.
++    expect(refreshed.tasks.some((task: any) => task.evidence && typeof (task.evidence as any).suggestedAction === 'string' && (task.evidence as any).suggestedAction.length > 0)).toBe(true);
+ 
+     const replay = await simulateDecision(workspaceId, {
+       tasks: [

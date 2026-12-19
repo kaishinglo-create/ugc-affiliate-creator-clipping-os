@@ -1,0 +1,13 @@
+diff --git a/lib/auth.ts b/lib/auth.ts
+index 8b8a3c6..2ae6dcf 100644
+--- a/lib/auth.ts
++++ b/lib/auth.ts
+@@ -1,7 +1,7 @@
+ import { randomBytes, createHash } from 'node:crypto';
+ import bcrypt from 'bcryptjs';
+ import { SignJWT, jwtVerify } from 'jose';
+-import { prisma } from './db.js';
++import { prisma, type PrismaTransactionClient, type PrismaClient } from './db.js';
+ 
+ const SESSION_COOKIE = 'ugc_session';
+ const SESSION_TTL_SECONDS = 60 * 60 * 24 * 7;

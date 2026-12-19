@@ -1,0 +1,396 @@
+diff --git a/MASTER_ROADMAP.json b/MASTER_ROADMAP.json
+index 07eaadc..5c658fd 100644
+--- a/MASTER_ROADMAP.json
++++ b/MASTER_ROADMAP.json
+@@ -1,6 +1,6 @@
+ {
+   "phase": "I",
+-  "status": "phase_i_ready_for_commit",
++  "status": "phase_i_main_integration_complete_external_live_pending",
+   "title": "Live Publishing, Affiliate Monetization & Analytics",
+   "branch": "feature/phase-i-self-healing-self-improving",
+   "baseSha": "55d28c4e210fcbe9b9877fda090cf796ade8c280",
+@@ -14,8 +14,8 @@
+     "externalUploads": "forbidden_without_separate_approval"
+   },
+   "tests": {
+-    "testFiles": 88,
+-    "tests": 362
++    "testFiles": 89,
++    "tests": 369
+   },
+   "localGates": {
+     "typecheck": "pass",
+@@ -61,24 +61,24 @@
+     "report": "PHASE_G_FINAL_ACCEPTANCE_REPORT.md"
+   },
+   "nextPhase": {
+-    "status": "prepared_not_started",
++    "status": "ready_to_start",
+     "phase": "J",
+-    "handoff": "PHASE_J_PREPARATION.md"
++    "handoff": "PHASE_J_MASTERPROMPT.md"
+   },
+   "nextPhaseStatus": "prepared_not_started",
+   "nextPhasePreparation": "PHASE_I_PREPARATION.md",
+-  "mainSha": "5c4104595d0e23e1fefbd3bc352f532e855d712f",
+-  "localMainSha": "5c4104595d0e23e1fefbd3bc352f532e855d712f",
+-  "remoteMainSha": "5c4104595d0e23e1fefbd3bc352f532e855d712f",
+-  "mergeCommit": "5c4104595d0e23e1fefbd3bc352f532e855d712f",
++  "mainSha": "ebc621d7fe2c1ccfbb1fd89994cb97c32c5083f7",
++  "localMainSha": "ebc621d7fe2c1ccfbb1fd89994cb97c32c5083f7",
++  "remoteMainSha": "ebc621d7fe2c1ccfbb1fd89994cb97c32c5083f7",
++  "mergeCommit": "ebc621d7fe2c1ccfbb1fd89994cb97c32c5083f7",
+   "pr": {
+-    "number": 33,
++    "number": 34,
+     "state": "MERGED",
+-    "headRefOid": "b1ef97886fb26b61565e7813fe2339489d3ad657",
++    "headRefOid": "ed0e6668335ed23e3ba36eeb1b3a5c9c7d7a7c41",
+     "mergeable": "MERGEABLE",
+     "mergeStateStatus": "CLEAN"
+   },
+-  "postMergeCiRun": 46086634835,
++  "postMergeCiRun": 46106460791,
+   "migrations": 45,
+   "qualityGates": {
+     "typecheck": "pass",
+diff --git a/MASTER_ROADMAP.md b/MASTER_ROADMAP.md
+index e0fb4b9..cd9818b 100644
+--- a/MASTER_ROADMAP.md
++++ b/MASTER_ROADMAP.md
+@@ -109,9 +109,21 @@
+   Architekturen und Abnahmekriterien unter `docs/autonomous-build/`.
+   Reale Phase-G/H-Zwischenfälle INC-PH-01..06 sind die Startfälle.
+ 
++## Phase I — Main-Integration (2026-11-28)
++
++- PR #34 gemergt als `ebc621d7fe2c1ccfbb1fd89994cb97c32c5083f7`; lokales und
++  entferntes `main` identisch, Post-Merge-CI `46106460791` SUCCESS.
++- 369/369 Tests in 89 Dateien, 45 Migrationen; Sandbox fail-closed,
++  INC-PH-01..06 per Fault-Injection geprüft. Bericht:
++  `PHASE_I_MAIN_INTEGRATION_REPORT.md`.
++- Status: **PHASE_I_MAIN_INTEGRATION_COMPLETE**,
++  **PHASE_I_EXTERNAL_LIVE_VERIFICATION_PENDING**.
++
+ ## Phase J – Autonomous 24/7 operation
+ 
+-- Planned, not started.
++- **PHASE_J_READY_TO_START** — vollständig vorbereitet
++  (`PHASE_J_MASTERPROMPT.md`, `PHASE_J_TASKS.json`, Architektur-, Security- und
++  Abnahmedokumente), nicht implementiert, kein Controller-Start.
+ 
+ ## Phase K – Production acceptance
+ 
+diff --git a/PROGRESS.json b/PROGRESS.json
+index fff5e4d..39eaaa2 100644
+--- a/PROGRESS.json
++++ b/PROGRESS.json
+@@ -1,6 +1,6 @@
+ {
+   "phase": "I",
+-  "status": "phase_i_ready_for_commit",
++  "status": "phase_i_main_integration_complete_external_live_pending",
+   "branch": "feature/phase-i-self-healing-self-improving",
+   "baseSha": "55d28c4e210fcbe9b9877fda090cf796ade8c280",
+   "headSha": "55d28c4e210fcbe9b9877fda090cf796ade8c280",
+@@ -51,8 +51,8 @@
+     "restarted": false
+   },
+   "tests": {
+-    "testFiles": 88,
+-    "tests": 362
++    "testFiles": 89,
++    "tests": 369
+   },
+   "localGates": {
+     "typecheck": "pass",
+@@ -111,24 +111,24 @@
+     "tests": "327 passed (327)"
+   },
+   "nextPhase": {
+-    "status": "prepared_not_started",
++    "status": "ready_to_start",
+     "phase": "J",
+-    "handoff": "PHASE_J_PREPARATION.md"
++    "handoff": "PHASE_J_MASTERPROMPT.md"
+   },
+   "nextPhaseStatus": "prepared_not_started",
+   "nextPhasePreparation": "PHASE_I_PREPARATION.md",
+-  "mainSha": "5c4104595d0e23e1fefbd3bc352f532e855d712f",
+-  "localMainSha": "5c4104595d0e23e1fefbd3bc352f532e855d712f",
+-  "remoteMainSha": "5c4104595d0e23e1fefbd3bc352f532e855d712f",
+-  "mergeCommit": "5c4104595d0e23e1fefbd3bc352f532e855d712f",
++  "mainSha": "ebc621d7fe2c1ccfbb1fd89994cb97c32c5083f7",
++  "localMainSha": "ebc621d7fe2c1ccfbb1fd89994cb97c32c5083f7",
++  "remoteMainSha": "ebc621d7fe2c1ccfbb1fd89994cb97c32c5083f7",
++  "mergeCommit": "ebc621d7fe2c1ccfbb1fd89994cb97c32c5083f7",
+   "pr": {
+-    "number": 33,
++    "number": 34,
+     "state": "MERGED",
+-    "headRefOid": "b1ef97886fb26b61565e7813fe2339489d3ad657",
++    "headRefOid": "ed0e6668335ed23e3ba36eeb1b3a5c9c7d7a7c41",
+     "mergeable": "MERGEABLE",
+     "mergeStateStatus": "CLEAN"
+   },
+-  "postMergeCiRun": 46086634835,
++  "postMergeCiRun": 46106460791,
+   "migrations": 45,
+   "qualityGates": {
+     "typecheck": "pass",
+diff --git a/docs/autonomous-build/STATE.md b/docs/autonomous-build/STATE.md
+index 7c2fea2..dca005b 100644
+--- a/docs/autonomous-build/STATE.md
++++ b/docs/autonomous-build/STATE.md
+@@ -1,5 +1,19 @@
+ # STATE
+ 
++## Phase I — Main-Integration abgeschlossen (2026-11-28)
++
++- PR #34 freigegeben und regulär gemergt: Merge-Commit
++  `ebc621d7fe2c1ccfbb1fd89994cb97c32c5083f7`. Lokales/entferntes `main`
++  identisch, Arbeitsbaum sauber.
++- Post-Merge-CI `46106460791` SUCCESS; PR-CI auf finalem Head `ed0e666`:
++  `46105339407` SUCCESS.
++- Main-Abnahme: Typecheck/ESLint/Build PASS, 45 Migrationen, Secret-Scan
++  4×522 → 0 Treffer, isolierter qa:full-Lauf auf `main` (siehe
++  `PHASE_I_MAIN_INTEGRATION_REPORT.md`).
++- Phase J vollständig vorbereitet, nicht gestartet; Controller/Supervisor
++  gestoppt, STOP-Flag gesetzt. Kein Deployment/Publishing/Controller-Neustart.
++- Status: **PHASE_I_MAIN_INTEGRATION_COMPLETE**, **PHASE_J_READY_TO_START**.
++
+ ## Phase I — lokale Implementierung abgeschlossen (2026-11-28)
+ 
+ - Branch `feature/phase-i-self-healing-self-improving`, Baseline `main` `5c41045`.
+diff --git a/docs/completion/EXTERNAL_BLOCKERS.txt b/docs/completion/EXTERNAL_BLOCKERS.txt
+index 2a8c31a..6bbcf88 100644
+--- a/docs/completion/EXTERNAL_BLOCKERS.txt
++++ b/docs/completion/EXTERNAL_BLOCKERS.txt
+@@ -194,3 +194,9 @@ Weiterhin ausschließlich extern blockiert: echte Provider-/Plattform-Credential
+ OAuth-App-Reviews, Discovery-MCP, `OLLAMA_API_KEY`, Deployment-Credentials sowie
+ die echte Free-Quota-Ausführung des Sandbox-Coding-Agenten mit OpenCode CLI.
+ Die Sandbox ist standardmäßig deaktiviert; kein Paid-Fallback, kein Fake-Erfolg.
++
++Stand nach Phase-I-Main-Integration: Phase I ist in `main` integriert
++(`ebc621d`). Externe Blocker betreffen ausschließlich echte Live-Verifikation
++und den späteren Dauerbetrieb: Plattform-Credentials, OAuth-App-Reviews,
++Discovery-MCP, `OLLAMA_API_KEY`, Deployment-Credentials und die Freigabe zum
++Start von Controller/Supervisor in Phase J. STOP-Flag bleibt gesetzt.
+diff --git a/docs/completion/NEXT_SESSION.md b/docs/completion/NEXT_SESSION.md
+index 36c5dee..8112a00 100644
+--- a/docs/completion/NEXT_SESSION.md
++++ b/docs/completion/NEXT_SESSION.md
+@@ -261,3 +261,11 @@ bash scripts/controller-watchdog.sh                 # respektiert Cooldowns
+   nächster autorisierter Schritt: Commit-Freigabe für Phase I.
+ - `PHASE_I_FINAL_ACCEPTANCE_REPORT.md`, `PHASE_I_FEATURE_MATRIX.md`,
+   `PHASE_I_SECURITY_AUDIT.md` und `PHASE_J_PREPARATION.md` sind vorhanden.
++
++## Stand 2026-11-28 — Phase I in main
++
++- PR #34 gemergt (`ebc621d`), Post-Merge-CI `46106460791` SUCCESS.
++- Phase J vollständig vorbereitet (`PHASE_J_MASTERPROMPT.md`,
++  `PHASE_J_TASKS.json`, Architektur-/Governance-/Abnahmedokus), nicht gestartet.
++- Nächster autorisierter Schritt: Phase-J-Freigabe. Controller/Supervisor
++  bleiben gestoppt, STOP-Flag gesetzt. Kein Deployment/Publishing.
+diff --git a/prisma/schema.prisma b/prisma/schema.prisma
+index d46306f..6c2331a 100644
+--- a/prisma/schema.prisma
++++ b/prisma/schema.prisma
+@@ -52,6 +52,8 @@ model Workspace {
+   recoveryRuns         RecoveryRun[]
+   improvementTasks     ImprovementTask[]
+   sandboxRuns          SandboxRun[]
++  runtimeInstances     RuntimeInstance[]
++  runtimeEvents        RuntimeEvent[]
+   creators             Creator[]
+   brands               Brand[]
+   campaigns            Campaign[]
+@@ -1150,3 +1152,37 @@ model SandboxRun {
+ 
+   @@index([workspaceId, status])
+ }
++
++model RuntimeInstance {
++  id             String    @id @default(cuid())
++  workspaceId    String
++  instanceId     String
++  role           String
++  pid            Int
++  pidStartTime   String
++  status         String    @default("starting")
++  startedAt      DateTime  @default(now())
++  lastHeartbeatAt DateTime?
++  stoppedAt      DateTime?
++  metadata       Json?
++  createdAt      DateTime  @default(now())
++  updatedAt      DateTime  @updatedAt
++  workspace      Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
++
++  @@unique([workspaceId, instanceId])
++  @@index([workspaceId, status])
++}
++
++model RuntimeEvent {
++  id         String   @id @default(cuid())
++  workspaceId String
++  instanceId String?
++  type       String
++  severity   String   @default("info")
++  data       Json
++  createdAt  DateTime @default(now())
++  workspace  Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
++
++  @@index([workspaceId, createdAt])
++  @@index([workspaceId, type])
++}
+diff --git a/public/app.js b/public/app.js
+index a0df5b3..05161e3 100644
+--- a/public/app.js
++++ b/public/app.js
+@@ -12,7 +12,7 @@ const state = {
+     controlStatus: null, media: null,
+     apiIntegrations: [], apiIntegrationHealth: null, apiIntegrationDetail: null,
+     publishingOverview: null, affiliateRevenue: null, affiliateLinks: [], analyticsSources: null,
+-    incidents: [], recoveries: [], improvements: [], sandboxes: []
++    incidents: [], recoveries: [], improvements: [], sandboxes: [], runtimeDashboard: null
+   },
+   loading: false,
+   error: null,
+@@ -319,7 +319,7 @@ async function loadView(view) {
+ }
+ 
+ async function loadAgentsData() {
+-  const [agents, tasks, engine, ai, publishing, incidents, recoveries, improvements, sandboxes] = await Promise.all([
++  const [agents, tasks, engine, ai, publishing, incidents, recoveries, improvements, sandboxes, dashboard] = await Promise.all([
+     api("/api/agents").then((r)=>r.agents || []),
+     api("/api/agent-tasks").then((r)=>r.tasks || []),
+     api("/api/engine/status").catch(()=>null),
+@@ -328,7 +328,8 @@ async function loadAgentsData() {
+     api("/api/incidents").then((r)=>r.incidents || []).catch(()=>[]),
+     api("/api/recoveries").then((r)=>r.recoveries || []).catch(()=>[]),
+     api("/api/improvements").then((r)=>r.improvements || []).catch(()=>[]),
+-    api("/api/sandboxes").then((r)=>r.sandboxes || []).catch(()=>[])
++    api("/api/sandboxes").then((r)=>r.sandboxes || []).catch(()=>[]),
++    api("/api/runtime/dashboard").then((r)=>r.dashboard || null).catch(()=>null)
+   ]);
+   state.data.agents = agents;
+   state.data.agentTasks = tasks;
+@@ -339,6 +340,7 @@ async function loadAgentsData() {
+   state.data.recoveries = recoveries;
+   state.data.improvements = improvements;
+   state.data.sandboxes = sandboxes;
++  state.data.runtimeDashboard = dashboard;
+ }
+ 
+ async function loadClippingData() {
+@@ -589,6 +591,29 @@ function analytics() {
+   analyticsSourcesPanel() + affiliateRevenuePanel() + loadingBlock();
+ }
+ 
++function phaseJRuntimePanel() {
++  const d = state.data.runtimeDashboard;
++  if (!d) return '<section class="panel" data-testid="h5j-runtime"><p class="sub">Runtime data unavailable.</p></section>';
++  const res = d.resourceProfile || {};
++  const models = d.freeModelContext || {};
++  const queue = Array.isArray(d.queue) ? d.queue : [];
++  const instances = d.instances || [];
++  const events = d.events || [];
++  const stats = '<section class="panel" data-testid="h5j-runtime"><h2>Runtime / 24/7 Readiness</h2><div class="stats">'+
++    stat("CPU", esc(res.cpuCount||"—"), esc(res.platform||"—"), "⚙")+
++    stat("FREE MEM", esc(Math.round((res.freeMemoryBytes||0)/1048576))+" MB", "measured", "▤")+
++    stat("QUEUE", String(queue.reduce((n,x)=>n+(Number(x.count)||0),0)), "persisted", "◷")+
++    stat("INSTANCES", String(instances.length), "DB state only", "◇")+
++    '</div><p class="sub">Free models configured: '+esc(models.allowlistConfigured?"yes":"no")+' · live execution verified: no · STOP-Flag: '+esc(models.controller&&models.controller.stopFlag?"present":"unknown")+'</p>'+
++    '<p class="sub">No productive controller start, no deployment, no fake uptime. Unsupported: '+esc((res.unsupported||[]).join(", "))+'</p></section>';
++  const inst = h5Table("Runtime Instances", "h5j-instances", ["ID","Role","PID","Status","Heartbeat"],
++    instances.map((i)=>'<tr><td>'+esc(i.instanceId)+'</td><td>'+esc(i.role)+'</td><td>'+esc(i.pid)+'</td><td>'+tag(i.status)+'</td><td>'+esc(i.lastHeartbeatAt||"—")+'</td></tr>'));
++  const q = h5Table("Runtime Queue", "h5j-queue", ["Status","Count"], queue.map((x)=>'<tr><td>'+tag(x.status)+'</td><td>'+esc(x.count)+'</td></tr>'));
++  const ev = h5Table("Runtime Events", "h5j-events", ["Type","Severity","At"],
++    events.map((e)=>'<tr><td>'+esc(e.type)+'</td><td>'+tag(e.severity)+'</td><td>'+esc(e.createdAt)+'</td></tr>'));
++  return stats + inst + q + ev;
++}
++
+ function phaseIHealthPanel() {
+   const incidents = state.data.incidents || [];
+   const recoveries = state.data.recoveries || [];
+@@ -655,6 +680,7 @@ function agents() {
+   const agentOptions = agents.map(a=>'<option value="'+esc(a.id)+'">'+esc(a.name)+'</option>').join("");
+   return heading("Agent Control","Persisted agents/tasks from /api/agents and /api/agent-tasks plus publishing agent status.") +
+   enginePanel() +
++  phaseJRuntimePanel() +
+   phaseIHealthPanel() +
+   publishingOverviewPanel() +
+   aiPanel() +
+diff --git a/src/index.ts b/src/index.ts
+index 737c74d..ed8acbe 100644
+--- a/src/index.ts
++++ b/src/index.ts
+@@ -3045,6 +3045,67 @@ app.get('/api/phase-g/pipeline/:id', async (req, reply) => {
+   return { job: publicMediaJob(job) };
+ });
+ 
++/* Phase J: central runtime state (DB only; no productive process control). */
++app.get('/api/runtime/dashboard', async (req, reply) => {
++  const ctx = await requireAuthWorkspace(req, reply);
++  if (!ctx) return;
++  const { runtimeDashboard } = await import('./runtime-context.js');
++  return { dashboard: await runtimeDashboard(ctx.workspaceId) };
++});
++
++app.get('/api/runtime/instances', async (req, reply) => {
++  const ctx = await requireAuthWorkspace(req, reply);
++  if (!ctx) return;
++  const { runtimeStatus } = await import('./runtime-supervisor.js');
++  return { runtime: await runtimeStatus(ctx.workspaceId) };
++});
++
++app.post('/api/runtime/instances', async (req, reply) => {
++  const ctx = await requireAuthWorkspace(req, reply);
++  if (!ctx || !requireOperatorRole(ctx, reply)) return;
++  const body = (req.body ?? {}) as any;
++  const { registerInstance } = await import('./runtime-supervisor.js');
++  try {
++    const instance = await registerInstance({
++      workspaceId: ctx.workspaceId,
++      role: String(body.role ?? 'worker').slice(0, 100),
++      instanceId: String(body.instanceId ?? '').trim().slice(0, 128),
++      pid: Number.isInteger(Number(body.pid)) && body.pid !== undefined ? Number(body.pid) : process.pid,
++      actor: ctx.userId,
++    });
++    return reply.code(201).send({ instance, processSignalSent: false });
++  } catch (error: any) {
++    return reply.code(error?.statusCode ?? 400).send({ error: String(error?.message ?? 'INVALID_INPUT') });
++  }
++});
++
++app.post('/api/runtime/instances/:id/heartbeat', async (req, reply) => {
++  const ctx = await requireAuthWorkspace(req, reply);
++  if (!ctx || !requireOperatorRole(ctx, reply)) return;
++  const { heartbeat } = await import('./runtime-supervisor.js');
++  const instance = await heartbeat({ workspaceId: ctx.workspaceId, instanceId: String((req.params as any)?.id ?? '') });
++  if (!instance) return reply.code(404).send({ error: 'INSTANCE_NOT_FOUND' });
++  return { instance };
++});
++
++app.post('/api/runtime/instances/:id/stop', async (req, reply) => {
++  const ctx = await requireAuthWorkspace(req, reply);
++  if (!ctx || !requireOperatorRole(ctx, reply)) return;
++  const { stopInstance } = await import('./runtime-supervisor.js');
++  try {
++    return { instance: await stopInstance({ workspaceId: ctx.workspaceId, instanceId: String((req.params as any)?.id ?? ''), actor: ctx.userId, reason: (req.body as any)?.reason }), processSignalSent: false };
++  } catch (error: any) {
++    return reply.code(error?.statusCode ?? 400).send({ error: String(error?.message ?? 'INVALID_INPUT') });
++  }
++});
++
++app.post('/api/runtime/resume', async (req, reply) => {
++  const ctx = await requireAuthWorkspace(req, reply);
++  if (!ctx || !requireOperatorRole(ctx, reply)) return;
++  const { resumeAfterReboot } = await import('./runtime-supervisor.js');
++  return { resume: await resumeAfterReboot({ workspaceId: ctx.workspaceId, actor: ctx.userId }) };
++});
++
+ /* Phase I: system health, incidents, recovery, improvements and sandboxes. */
+ app.get('/api/system/health', async (req, reply) => {
+   const ctx = await requireAuthWorkspace(req, reply);

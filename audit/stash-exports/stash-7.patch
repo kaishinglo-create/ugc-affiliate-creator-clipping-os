@@ -1,0 +1,71 @@
+diff --git a/public/dashboard.js b/public/dashboard.js
+index b5e8d66..678d287 100644
+--- a/public/dashboard.js
++++ b/public/dashboard.js
+@@ -74,7 +74,8 @@ const api = (path, opts) => {
+       throw err;
+     }
+     if (asBlob) return res.blob();
+-    if (res.status === 24) return null;
++    if (res.status === 204) return null; // 204 No Content
++    if (res.status === 24) return null; // Custom status handling
+     const ct = res.headers.get('content-type') || '';
+     if (ct.includes('application/json')) return res.json();
+     return res.text();
+@@ -114,18 +115,40 @@ async function init() {
+ 
+   if (!auth || !page || !sidebar) return;
+ 
+-  // Initialize DOM references
++  // Initialize DOM references - $ is the global DOM element reference object
++  // used throughout the cockpit for accessing DOM nodes by ID
+   $ = {
+     auth,
+     page,
+     sidebar,
+     liveBadge,
+     crumb,
+-    // Cockpit elements
+-    pillsPrimary: $('#pills-primary'),
+-    pillsSecondary: $('#pills-secondary'),
++    
++
++// DOM Reference Object $:
++// Global reference to key DOM elements used throughout the cockpit.
++// Initialized in init() after DOMContentLoaded.
++// Structure:
++//   $ = {
++//     auth: HTMLElement,
++//     page: HTMLElement,
++//     sidebar: HTMLElement,
++//     liveBadge: HTMLElement,
++//     crumb: HTMLElement,
++//     pillsPrimary: HTMLCollection | null,   // Populated after pill rendering
++//     pillsSecondary: HTMLCollection | null, // Populated after pill rendering
++//   };
++// All properties are safely accessed with null checks before use.
++// Missing properties (e.g. during early init) are handled by the
++// if (!$ || !$.pillsPrimary || !$.pillsSecondary) return; guard at line 154.
++// Cockpit elements - initialized per view
++    pillsPrimary: null,
++    pillsSecondary: null,
+   };
+ 
++  // Ensure pills are attached after DOM is ready
++  attachPillElements();
++
+   // Check auth
+   const me = await api('/api/auth/me').catch(() => { state.user = null; return null; });
+   if (!me || me.error === 'NOT_AUTHENTICATED') {
+@@ -160,7 +183,10 @@ function buildNavigationPills() {
+     { id: 'businessen', label: 'Businessen', category: 'primary' },
+     { id: 'betrieb', label: 'Betrieb', category: 'primary' },
+     { id: 'wissen', label: 'Wissen & Assistent', category: 'primary' },
+-    { id: 'governance', label: 'Governance', category: 'primary' }
++    { id: 'governance', label: 'Governance', category: 'primary' },
++    { id: 'setup', label: 'Setup', category: 'primary' },
++    { id: 'api-integrations', label: 'API-Integrationen', category: 'primary' },
++    { id: 'phaseg', label: 'Phase G', category: 'primary' }
+   ];
+ 
+   // Secondary pills - contextual actions (populated per view)
