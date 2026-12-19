@@ -160,25 +160,13 @@ function requireRole(req: any, reply: any, roles: readonly string[]): boolean {
 const READ_ROLES = ['OWNER','ADMIN','MEMBER','VIEWER'] as const;
 const WRITE_ROLES = ['OWNER','ADMIN'] as const;
 
-async function readAuth(req: any, reply: any, deps: any): Promise<any | null> {
-  const ctx = await deps.requireAuthWorkspace(req, reply);
-  if (!ctx) return null;
-  if (!requireRole(req, reply, READ_ROLES)) return null;
-  return ctx;
-}
-async function writeAuth(req: any, reply: any, deps: any): Promise<any | null> {
-  const ctx = await deps.requireAuthWorkspace(req, reply);
-  if (!ctx) return null;
-  if (!requireRole(req, reply, WRITE_ROLES)) return null;
-  return ctx;
-}
-
 export function registerKdpRoutes(app: any, deps: {
   requireAuthWorkspace: (req: any, reply: any) => Promise<any>;
   withWorkspaceTransaction: (workspaceId: string, fn: (tx: any) => Promise<any>) => Promise<any>;
 }): void {
   app.get('/api/kdp/overview', async (req: any, reply: any) => {
-    const ctx = await readAuth(req, reply, deps); if (!ctx) return;
+    const ctx = await deps.requireAuthWorkspace(req, reply);
+    if (!ctx || !requireRole(req, reply, READ_ROLES)) return;
     const workspaceId = String(req.workspaceId);
     return deps.withWorkspaceTransaction(workspaceId, async (tx) => {
       const state = await readState(tx, workspaceId);
@@ -189,13 +177,15 @@ export function registerKdpRoutes(app: any, deps: {
   });
 
   app.get('/api/kdp/projects', async (req: any, reply: any) => {
-    const ctx = await readAuth(req, reply, deps); if (!ctx) return;
+    const ctx = await deps.requireAuthWorkspace(req, reply);
+    if (!ctx || !requireRole(req, reply, READ_ROLES)) return;
     const workspaceId = String(req.workspaceId);
     return deps.withWorkspaceTransaction(workspaceId, async (tx) => ({ ok: true, workspaceId, projects: (await readState(tx, workspaceId)).projects }));
   });
 
   app.post('/api/kdp/projects', async (req: any, reply: any) => {
-    const ctx = await writeAuth(req, reply, deps); if (!ctx) return;
+    const ctx = await deps.requireAuthWorkspace(req, reply);
+    if (!ctx || !requireRole(req, reply, WRITE_ROLES)) return;
     const workspaceId = String(req.workspaceId);
     const body = asObj(req.body);
     const title = asStr(body.title, 200);
@@ -212,7 +202,8 @@ export function registerKdpRoutes(app: any, deps: {
   });
 
   app.get('/api/kdp/projects/:id', async (req: any, reply: any) => {
-    const ctx = await readAuth(req, reply, deps); if (!ctx) return;
+    const ctx = await deps.requireAuthWorkspace(req, reply);
+    if (!ctx || !requireRole(req, reply, READ_ROLES)) return;
     const workspaceId = String(req.workspaceId);
     const id = asStr(req.params?.id, 100);
     return deps.withWorkspaceTransaction(workspaceId, async (tx) => {
@@ -223,7 +214,8 @@ export function registerKdpRoutes(app: any, deps: {
   });
 
   app.patch('/api/kdp/projects/:id', async (req: any, reply: any) => {
-    const ctx = await writeAuth(req, reply, deps); if (!ctx) return;
+    const ctx = await deps.requireAuthWorkspace(req, reply);
+    if (!ctx || !requireRole(req, reply, WRITE_ROLES)) return;
     const workspaceId = String(req.workspaceId);
     const id = asStr(req.params?.id, 100);
     const body = asObj(req.body);
@@ -254,7 +246,8 @@ export function registerKdpRoutes(app: any, deps: {
   });
 
   app.post('/api/kdp/projects/:id/chapters', async (req: any, reply: any) => {
-    const ctx = await writeAuth(req, reply, deps); if (!ctx) return;
+    const ctx = await deps.requireAuthWorkspace(req, reply);
+    if (!ctx || !requireRole(req, reply, WRITE_ROLES)) return;
     const workspaceId = String(req.workspaceId);
     const id = asStr(req.params?.id, 100);
     const body = asObj(req.body);
@@ -271,7 +264,8 @@ export function registerKdpRoutes(app: any, deps: {
   });
 
   app.post('/api/kdp/projects/:id/exports', async (req: any, reply: any) => {
-    const ctx = await writeAuth(req, reply, deps); if (!ctx) return;
+    const ctx = await deps.requireAuthWorkspace(req, reply);
+    if (!ctx || !requireRole(req, reply, WRITE_ROLES)) return;
     if (currentStop()) throw err('STOP active; no export side effect was attempted.', 409, 'STOP_ACTIVE');
     const workspaceId = String(req.workspaceId);
     const id = asStr(req.params?.id, 100);
@@ -289,7 +283,8 @@ export function registerKdpRoutes(app: any, deps: {
   });
 
   app.post('/api/kdp/projects/:id/compliance-check', async (req: any, reply: any) => {
-    const ctx = await writeAuth(req, reply, deps); if (!ctx) return;
+    const ctx = await deps.requireAuthWorkspace(req, reply);
+    if (!ctx || !requireRole(req, reply, WRITE_ROLES)) return;
     const workspaceId = String(req.workspaceId);
     const id = asStr(req.params?.id, 100);
     const body = asObj(req.body);
@@ -308,7 +303,8 @@ export function registerKdpRoutes(app: any, deps: {
   });
 
   app.post('/api/kdp/projects/:id/owner-approval', async (req: any, reply: any) => {
-    const ctx = await writeAuth(req, reply, deps); if (!ctx) return;
+    const ctx = await deps.requireAuthWorkspace(req, reply);
+    if (!ctx || !requireRole(req, reply, WRITE_ROLES)) return;
     const workspaceId = String(req.workspaceId);
     const id = asStr(req.params?.id, 100);
     const body = asObj(req.body);
@@ -328,13 +324,15 @@ export function registerKdpRoutes(app: any, deps: {
   });
 
   app.get('/api/kdp/royalties', async (req: any, reply: any) => {
-    const ctx = await readAuth(req, reply, deps); if (!ctx) return;
+    const ctx = await deps.requireAuthWorkspace(req, reply);
+    if (!ctx || !requireRole(req, reply, READ_ROLES)) return;
     const workspaceId = String(req.workspaceId);
     return deps.withWorkspaceTransaction(workspaceId, async (tx) => ({ ok: true, workspaceId, royalties: (await readState(tx, workspaceId)).royalties, truth: 'IST_NUR_MANUELL_IMPORTIERT_ODER_FIXTURE' }));
   });
 
   app.post('/api/kdp/royalties/import', async (req: any, reply: any) => {
-    const ctx = await writeAuth(req, reply, deps); if (!ctx) return;
+    const ctx = await deps.requireAuthWorkspace(req, reply);
+    if (!ctx || !requireRole(req, reply, WRITE_ROLES)) return;
     const workspaceId = String(req.workspaceId);
     const body = asObj(req.body);
     const amountCents = asIntOrNull(body.amountCents, -1_000_000_000, 1_000_000_000);

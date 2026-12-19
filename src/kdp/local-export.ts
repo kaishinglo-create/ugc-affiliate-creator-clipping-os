@@ -146,7 +146,9 @@ export function exportFixtureBook(outDir: string, book: BookFixture): { artifact
     const manifestBuf = Buffer.from(JSON.stringify(manifest, null, 2));
     assertStopCleared('write_manifest');
     fs.writeFileSync(tmpManifest, manifestBuf);
-    // atomic-ish finalize only after all writes
+    // Re-check STOP after the last temporary write, before any final artifact is exposed.
+    assertStopCleared('finalize');
+    // These renames are sequential; this is not a transactional multi-file commit.
     fs.renameSync(tmpPdf, pdfPath);
     fs.renameSync(tmpEpub, epubPath);
     fs.renameSync(tmpManifest, manifestPath);

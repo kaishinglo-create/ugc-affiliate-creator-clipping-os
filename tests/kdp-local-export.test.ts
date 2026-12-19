@@ -1,6 +1,7 @@
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, afterEach, vi } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
+import os from 'node:os';
 import { exportFixtureBook, renderMinimalPdf, renderMinimalEpub } from '../src/kdp/local-export.js';
 
 describe('KDP local deterministic export (fixture)', () => {
@@ -48,7 +49,7 @@ describe('KDP local deterministic export (fixture)', () => {
     expect(() => renderMinimalEpub(book)).toThrow(/STOP/);
   });
 
-  it('blocks mid-flight when STOP becomes active before next export', () => {
+  it('blocks the next export when STOP becomes active between exports', () => {
     const stopFile = path.join('/tmp/opencode', `kdp-stop-midflight-${Date.now()}.flag`);
     fs.mkdirSync(path.dirname(stopFile), { recursive: true });
     process.env.UGC_STOP_FILE = stopFile; // cleared (file absent)
@@ -56,10 +57,34 @@ describe('KDP local deterministic export (fixture)', () => {
     const book = { title: 'Fixture', author: 'UGC OS', language: 'de', chapters: [{ title: 'A', body: 'Text A' }] };
     const r = exportFixtureBook(out, book);
     expect(r.artifacts.length).toBe(2);
-    // activate STOP mid-flight
+    // activate STOP between exports
     fs.writeFileSync(stopFile, 'STOP');
     const out2 = path.join('/tmp/opencode', `kdp-midflight-blocked-${Date.now()}`);
     expect(() => exportFixtureBook(out2, book)).toThrow(/STOP/);
     expect(fs.existsSync(out2)).toBe(false);
   });
+
+  it('blocks finalization and removes temporary files if STOP activates during the manifest write', () => {
+    const testDir = fs.mkdtempSync(path.join(os.tmpdir(), 'kdp-finalize-stop-'));
+    const stopFile = path.join(testDir, 'STOP');
+    const out = path.join(testDir, 'export');
+    process.env.UGC_STOP_FILE = stopFile;
+    const originalWrite = fs.writeFileSync.bind(fs);
+    const spy = vi.spyOn(fs, 'writeFileSync').mockImplementation((...args: Parameters<typeof fs.writeFileSync>) => {
+      originalWrite(...args);
+      if (String(args[0]) === path.join(out, 'manifest.json.tmp')) {
+        originalWrite(stopFile, 'STOP');
+      }
+    });
+    try {
+      const book = { title: 'Fixture', author: 'UGC OS', language: 'de', chapters: [{ title: 'A', body: 'Text' }] };
+      expect(() => exportFixtureBook(out, book)).toThrow(/STOP_ACTIVE/);
+      expect(fs.existsSync(stopFile)).toBe(true);
+      expect(fs.readdirSync(out)).toEqual([]);
+    } finally {
+      spy.mockRestore();
+      fs.rmSync(testDir, { recursive: true, force: true });
+    }
+  });
+
 });

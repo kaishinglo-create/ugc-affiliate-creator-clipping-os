@@ -67,4 +67,40 @@ describe('KDP foundation routes contract', () => {
     expect(status).toBe(403);
     expect(payload.error).toBe('INSUFFICIENT_ROLE');
   });
+
+  it('rejects unauthenticated access on every KDP route before workspace access', async () => {
+    const { app, routes } = createMockApp();
+    let txCalls = 0;
+    registerKdpRoutes(app, {
+      requireAuthWorkspace: async (_req: any, reply: any) => { reply.code(401).send({ error: 'UNAUTHENTICATED' }); return null; },
+      withWorkspaceTransaction: async () => { txCalls++; throw new Error('UNEXPECTED_WORKSPACE_ACCESS'); },
+    });
+    expect(routes).toHaveLength(11);
+    for (const route of routes) {
+      let status = 0;
+      const reply = { code: (s: number) => { status = s; return { send: () => {} }; } };
+      await route.handler({ params: { id: 'foreign-project' }, body: {} }, reply);
+      expect(status, route.method + ' ' + route.path).toBe(401);
+    }
+    expect(txCalls).toBe(0);
+  });
+
+  it('rejects all mutation routes for a viewer before workspace access', async () => {
+    const { app, routes } = createMockApp();
+    let txCalls = 0;
+    registerKdpRoutes(app, {
+      requireAuthWorkspace: async (req: any) => { req.workspaceId = 'w1'; req.auth = { role: 'VIEWER' }; return { workspaceId: 'w1', role: 'VIEWER' }; },
+      withWorkspaceTransaction: async () => { txCalls++; throw new Error('UNEXPECTED_WORKSPACE_ACCESS'); },
+    });
+    const mutations = routes.filter((r) => r.method !== 'GET');
+    expect(mutations).toHaveLength(7);
+    for (const route of mutations) {
+      let status = 0;
+      const reply = { code: (s: number) => { status = s; return { send: () => {} }; } };
+      await route.handler({ params: { id: 'p1' }, body: {} }, reply);
+      expect(status, route.method + ' ' + route.path).toBe(403);
+    }
+    expect(txCalls).toBe(0);
+  });
+
 });
