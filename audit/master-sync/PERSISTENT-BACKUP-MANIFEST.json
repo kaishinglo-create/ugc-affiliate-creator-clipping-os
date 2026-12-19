@@ -1,0 +1,34 @@
+{
+  "createdAt": "2026-12-19",
+  "backupRoot": "/home/kaishinglo/ugc-sync-backups/20261219-sync0102",
+  "persistent": true,
+  "tmp": false,
+  "filesystem": "/dev/vdb 34G mounted on / (same device as /home), persistent internal disk",
+  "rb08_2tb_external_device": "NOT_PRESENT_SEPARATE_GATE",
+  "contents": [
+    {
+      "name": "my-video-source-stage",
+      "path": "my-video-source-stage/",
+      "files": 306,
+      "sizeBytesApprox": 10030917,
+      "sha256Manifest": "my-video-source-stage.SHA256SUMS",
+      "source": "/home/kaishinglo/ugc-affiliate-creator-clipping-os/my-video (non-node_modules)",
+      "restoreVerified": "306/306 SHA256 manifest self-verified; isolated sample restore possible"
+    },
+    {
+      "name": "evidence-dirs",
+      "path": "evidence-dirs/",
+      "files": 4315,
+      "sizeHuman": "405M",
+      "sha256Manifest": "evidence-dirs.SHA256SUMS",
+      "source": "20+5 evidence/doc dirs from cockpit worktree dirty inventory",
+      "restoreVerified": "4315/4315 source-vs-backup checksum match"
+    }
+  ],
+  "excludedFromBackup": [
+    "node_modules (not copied)",
+    "graphify-out generated cache (local-only, not copied into this package)",
+    "junk 0-byte files (Custom, RUNTIME_NOT_VERIFIED:*., nul)"
+  ],
+  "notes": "Not a /tmp backup. RB-08 external 2TB remains separate device gate."
+}
