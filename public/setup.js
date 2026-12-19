@@ -194,15 +194,15 @@ function loadLocalDraft() {
       state.draft = normalizeDraft(parsed);
       state.hadLocalDraft = true;
     }
-  } catch (err) { /* storage unavailable: continue with in-memory draft */ }
+  } catch { /* storage unavailable: continue with in-memory draft */ }
 }
 function mirrorDraft() {
   try {
     localStorage.setItem(DRAFT_KEY, JSON.stringify(state.draft));
-  } catch (err) { /* storage unavailable: draft stays in memory only */ }
+  } catch { /* storage unavailable: draft stays in memory only */ }
 }
 function workspaceId() {
-  try { return localStorage.getItem(WORKSPACE_KEY) || null; } catch (err) { return null; }
+  try { return localStorage.getItem(WORKSPACE_KEY) || null; } catch { return null; }
 }
 function draftHasContent() {
   var d = state.draft;
@@ -318,7 +318,7 @@ function copyText(text, btn) {
     ta.style.left = '-9999px';
     document.body.appendChild(ta);
     ta.select();
-    try { document.execCommand('copy'); } catch (err) { /* clipboard unavailable */ }
+    try { document.execCommand('copy'); } catch { /* clipboard unavailable */ }
     document.body.removeChild(ta);
     done();
   }
@@ -1072,7 +1072,7 @@ function resetFilters() {
   if (statusSelect) statusSelect.value = '';
   refreshFilteredTools();
 }
-function handleAction(actionEl, event) {
+function handleAction(actionEl) {
   var action = actionEl.getAttribute('data-action');
   if (action === 'nav') {
     var target = actionEl.getAttribute('data-target-view');
@@ -1086,7 +1086,7 @@ function handleAction(actionEl, event) {
     state.data.plan = null;
     state.filters = { category: '', status: '', search: '' };
     state.toolDetail = null;
-    try { localStorage.removeItem(DRAFT_KEY); } catch (err) { /* ignore */ }
+    try { localStorage.removeItem(DRAFT_KEY); } catch { /* ignore */ }
     mirrorDraft();
     setSaveStatus('Lokaler Entwurf zurückgesetzt. Ein serverseitig gespeicherter Stand bleibt unveraendert, bis du erneut speicherst.', 'ok');
     updateChrome();
