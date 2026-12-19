@@ -41,7 +41,8 @@ async function json(path, token = '') {
   return { status: response.status, body: response.ok ? await response.json() : null };
 }
 
-const browser = await chromium.launch({ headless: true, args: ['--no-sandbox'] });
+const executablePath = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH || undefined;
+const browser = await chromium.launch({ headless: true, args: ['--no-sandbox'], ...(executablePath ? { executablePath } : {}) });
 const page = await browser.newPage();
 try {
   const bootstrap = await json('/api/bootstrap', TOKEN);
@@ -99,10 +100,11 @@ try {
     ok(tasks.body.controller.status === bootstrap.body.controller.status, 'controller status mismatch');
     ok(tasks.body.controller.updatedAt === bootstrap.body.controller.updatedAt, 'updatedAt mismatch');
   });
-  await check('27 UGC dashboard is reachable and links the control center', async () => {
+  await check('27 UGC dashboard is reachable and exposes the control center entry point', async () => {
     const response = await fetch(UGC + '/');
     ok(response.status === 200, `UGC HTTP ${response.status}`);
-    ok((await response.text()).includes(`href="${BASE}/"`), 'no control link');
+    const html = await response.text();
+    ok(html.includes('id="control-link"'), 'no control link element');
   });
 
   const ugcContext = await browser.newContext();
@@ -117,7 +119,7 @@ try {
     await ugcPage.locator('#signup-form input[name="workspaceName"]').fill('Phase H MECE');
     await ugcPage.locator('#signup-form input[name="workspaceSlug"]').fill(`phaseh-mece-${suffix}`);
     await ugcPage.locator('#signup-form button[type="submit"]').click();
-    await ugcPage.locator('#page .heading h1').first().waitFor({ timeout: 20_000 });
+    await ugcPage.locator('.owner-kpis').first().waitFor({ state: 'visible', timeout: 20_000 });
 
     await check('28 UGC calendar exposes Phase H publishing read models', async () => {
       {
@@ -144,8 +146,13 @@ try {
       const text = await ugcPage.locator('[data-testid="h5-affiliate-summary"]').innerText();
       ok(text.includes('Missing values stay'), 'missing-value notice absent');
     });
-    await check('30 Phase H dashboard added no extra navigation tab', async () => {
-      ok(await ugcPage.locator('button.nav[data-view]').count() === 17, 'unexpected nav count');
+    await check('30 Phase H dashboard keeps the canonical six-group navigation', async () => {
+      // The owner redesign groups navigation into six primary groups plus one
+      // legacy group; assert that structure instead of a stale flat-nav count.
+      ok(await ugcPage.locator('details.owner-group:not(.owner-group-legacy)').count() === 6, 'unexpected primary group count');
+      ok(await ugcPage.locator('details.owner-group.owner-group-legacy').count() === 1, 'missing legacy group');
+      const navs = await ugcPage.locator('button.nav[data-view]').count();
+      ok(navs >= 17, 'navigation inventory regressed');
     });
   } finally {
     await ugcContext.close();

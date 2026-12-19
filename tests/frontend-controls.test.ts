@@ -136,6 +136,8 @@ function createHarness(responses: Responses = {}) {
   const documentStub: any = {
     getElementById(id: string): any { return elements.get(id) || null; },
     body: {
+      dataset: {},
+      classList: { add() {}, remove() {}, toggle() {}, contains() { return false; } },
       get innerHTML() { return ''; },
       set innerHTML(_value: string) { throw new Error('document.body.innerHTML must not be replaced'); },
     },

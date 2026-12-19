@@ -36,6 +36,20 @@ describe('owner cockpit STOP frontend consistency', () => {
     expect(app).not.toContain("const workspace = state.workspaces[0];");
   });
 
+  it('lands on overview/Kommandozentrale after auth and session restore; setup remains accessible', () => {
+    // afterAuth() and boot() must default to overview (command center), not setup.
+    const afterAuth = app.slice(app.indexOf('async function afterAuth()'), app.indexOf('async function handleLogin('));
+    expect(afterAuth).toContain('await loadView("overview")');
+    expect(afterAuth).not.toContain('await loadView("setup")');
+    const boot = app.slice(app.indexOf('async function boot()'));
+    expect(boot).toContain('await loadView("overview")');
+    // setup remains reachable via nav and explicit actions
+    expect(app).toContain('case "setup":');
+    const html = readFileSync('public/index.html', 'utf8');
+    expect(html).toContain('data-view="setup"');
+    expect(html).toContain('data-view="overview"');
+  });
+
   it('fails closed in source when snapshot is missing/stale/unknown for current workspace', () => {
     expect(dash).toContain('snapshot.workspaceId === workspace.id');
     // German UI labels are present in the runtime-rendered string

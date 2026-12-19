@@ -58,6 +58,14 @@ describe('Phase G manual release gate', () => {
     const root = workspaceMediaRoot(workspaceId);
     await writeFile(path.join(root, 'clip.mp4'), 'authorized clip bytes');
 
+    // Rights fact is stored-source authoritative (not caller-supplied). UNKNOWN source must fail closed.
+    await withWorkspaceTransaction(workspaceId, (tx: any) => tx.mediaSource.updateMany({ where: { workspaceId, name: 'clip.mp4' }, data: { rightsStatus: 'UNKNOWN' } }));
+    await expect(requestClipRelease({ workspaceId, clipName: 'clip.mp4', rightsStatus: 'AUTHORIZED' }))
+      .rejects.toThrow('RIGHTS_NOT_VERIFIED');
+    const approvalCount = await withWorkspaceTransaction(workspaceId, (tx: any) => tx.approval.count({ where: { workspaceId } }));
+    expect(approvalCount).toBe(0);
+
+    await withWorkspaceTransaction(workspaceId, (tx: any) => tx.mediaSource.updateMany({ where: { workspaceId, name: 'clip.mp4' }, data: { rightsStatus: 'AUTHORIZED' } }));
     // Caller-supplied rightsStatus is ignored; stored AUTHORIZED fact is used.
     const passing = await requestClipRelease({
       workspaceId, clipName: 'clip.mp4', rightsStatus: 'UNKNOWN', requestedBy: 'operator-1',
@@ -65,6 +73,8 @@ describe('Phase G manual release gate', () => {
     expect(passing.passed).toBe(true);
     expect(passing.approval).toMatchObject({ status: 'pending', entityType: 'media_clip', entityId: 'clip.mp4' });
     const reportCount = await withWorkspaceTransaction(workspaceId, (tx: any) => tx.qualityReport.count({ where: { workspaceId } }));
+    // one failed evaluation is not persisted by requestClipRelease because rights fail-closed before evaluateClip.
+    expect(reportCount).toBe(1);
     expect(reportCount).toBe(1);
 
     // When stored rights are not authorized, release is rejected fail-closed.

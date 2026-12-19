@@ -1,0 +1,81 @@
+{
+  "at": "2026-12-14T02:44:32.335Z",
+  "gate": "QUALITY_GATE_2_0",
+  "results": [
+    {
+      "file": "UGC-OS-Showcase-A.mp4",
+      "exists": true,
+      "checks": {
+        "resolution": "1080x1920",
+        "aspectRatio": "9:16",
+        "fps": "30/1",
+        "frames": 900,
+        "durationSeconds": 30,
+        "codec": "h264",
+        "decode": true,
+        "blackFrames": "NONE",
+        "frozenFrames": "NONE",
+        "audio": {
+          "codec": "aac",
+          "channels": 1,
+          "sampleRate": "44100"
+        },
+        "audioClipping": "NOT_MEASURED",
+        "subtitles": "BURNED_IN_VISUAL_CHECK_REQUIRED",
+        "safeZones": "VISUAL_CHECK_REQUIRED",
+        "rights": "SEE_RIGHTS_MANIFEST"
+      },
+      "status": "PASS"
+    },
+    {
+      "file": "UGC-OS-Showcase-B.mp4",
+      "exists": true,
+      "checks": {
+        "resolution": "1080x1920",
+        "aspectRatio": "9:16",
+        "fps": "30/1",
+        "frames": 900,
+        "durationSeconds": 30,
+        "codec": "h264",
+        "decode": true,
+        "blackFrames": "NONE",
+        "frozenFrames": "NONE",
+        "audio": {
+          "codec": "aac",
+          "channels": 1,
+          "sampleRate": "44100"
+        },
+        "audioClipping": "NOT_MEASURED",
+        "subtitles": "BURNED_IN_VISUAL_CHECK_REQUIRED",
+        "safeZones": "VISUAL_CHECK_REQUIRED",
+        "rights": "SEE_RIGHTS_MANIFEST"
+      },
+      "status": "PASS"
+    },
+    {
+      "file": "UGC-OS-Showcase-C.mp4",
+      "exists": true,
+      "checks": {
+        "resolution": "1080x1920",
+        "aspectRatio": "9:16",
+        "fps": "30/1",
+        "frames": 900,
+        "durationSeconds": 30,
+        "codec": "h264",
+        "decode": true,
+        "blackFrames": "NONE",
+        "frozenFrames": "NONE",
+        "audio": {
+          "codec": "aac",
+          "channels": 1,
+          "sampleRate": "44100"
+        },
+        "audioClipping": "NOT_MEASURED",
+        "subtitles": "BURNED_IN_VISUAL_CHECK_REQUIRED",
+        "safeZones": "VISUAL_CHECK_REQUIRED",
+        "rights": "SEE_RIGHTS_MANIFEST"
+      },
+      "status": "PASS"
+    }
+  ]
+}
