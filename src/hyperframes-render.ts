@@ -17,6 +17,11 @@ import { workspaceMediaRoot } from './media-workspace.js';
 import { loadManifest, verifyManifest } from './hyperframes-manifest.js';
 import { hyperframesRenderPayloadSchema } from './hyperframes-contract.js';
 import { runHyperframesRender } from './hyperframes-runtime.js';
+import {
+  hyperframesBudgetDecision,
+  releaseHyperframesBudget,
+  settleHyperframesBudgetTx,
+} from './hyperframes-budget-reservations.js';
 
 const SAFE_NAME = /^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/;
 const HYPERFRAMES_RUNTIME_MANIFEST_PATH = 'docs/security/hyperframes/runtime-manifest.local-crostini.json';
@@ -164,11 +169,17 @@ export async function executeHyperframesRenderJob(
 ): Promise<{ outcome: 'succeeded' | 'retry' | 'failed'; error?: string }> {
   const leaseId = String(job.leaseId ?? '');
   const jobId = String(job.id);
-  const attempts = Number.isFinite(Number(job.attempts)) ? Number(job.attempts) : null;
+  const attempts = Number.isSafeInteger(Number(job.attempts)) && Number(job.attempts) > 0
+    ? Number(job.attempts)
+    : null;
   const parsed = hyperframesJobPayloadSchema.safeParse(getJobInput(job.payload));
   if (!parsed.success) {
     await failJob(jobId, { error: 'INVALID_INPUT', retryable: false }, { workspaceId, workerId, leaseId } as any, undefined).catch(() => undefined);
     return { outcome: 'failed', error: 'INVALID_INPUT' };
+  }
+  if (attempts === null) {
+    await failJob(jobId, { error: 'INVALID_ATTEMPT', retryable: false }, { workspaceId, workerId, leaseId } as any, undefined).catch(() => undefined);
+    return { outcome: 'failed', error: 'INVALID_ATTEMPT' };
   }
   const input = parsed.data;
   const heartbeat = async () => {
@@ -216,12 +227,7 @@ export async function executeHyperframesRenderJob(
       checkKillSwitchActive: async () => withWorkspaceTransaction(workspaceId, (tx: any) => isKillSwitchActive(workspaceId, tx)),
       isLeaseValid: leaseValid,
       onHeartbeat: heartbeat,
-      // B1 (persistent budget reservation) is not implemented yet: fail closed
-      // instead of pretending a budget was granted.
-      getBudgetDecision: async () => ({
-        allowed: false,
-        reason: 'RESOURCE_BUDGET_RESERVATION_UNAVAILABLE',
-      }),
+      getBudgetDecision: () => hyperframesBudgetDecision(workspaceId, jobId, attempts),
       manifestPath,
       requiredManifestBinaries: required,
       ffprobePath: manifest.binaries.ffprobe?.path ?? undefined,
@@ -232,9 +238,18 @@ export async function executeHyperframesRenderJob(
 
     if (!result.ok) {
       const error = String(result.error ?? 'RENDER_FAILED');
-      if (error === 'LEASE_LOST') return { outcome: 'failed', error };
+      if (error === 'LEASE_LOST') {
+        await releaseHyperframesBudget(workspaceId, jobId, attempts);
+        return { outcome: 'failed', error };
+      }
       await failJob(jobId, { error, retryable: false }, { workspaceId, workerId, leaseId } as any, undefined).catch(() => undefined);
       return { outcome: 'failed', error };
+    }
+
+    await assertCanExecute(workspaceId);
+    if (!(await leaseValid())) {
+      await releaseHyperframesBudget(workspaceId, jobId, attempts);
+      return { outcome: 'failed', error: 'LEASE_LOST' };
     }
 
     // B5 + B4: the fenced completion carries the output registration and the
@@ -246,6 +261,7 @@ export async function executeHyperframesRenderJob(
       leaseId,
       data: { ...result, releaseIntent: 'NOT_RELEASED' },
       onApplied: async (tx) => {
+        await settleHyperframesBudgetTx(tx, workspaceId, jobId, attempts, Number(result.bytes ?? 0));
         await registerHyperframesRenderOutput({
           tx,
           workspaceId,
@@ -258,6 +274,7 @@ export async function executeHyperframesRenderJob(
       },
     });
     if (!completion.applied) {
+      await releaseHyperframesBudget(workspaceId, jobId, attempts);
       await writeAuditEvent({
         workspaceId,
         userId: null,
@@ -278,7 +295,10 @@ export async function executeHyperframesRenderJob(
     return { outcome: 'succeeded' };
   } catch (e: any) {
     const error = String(e?.code ?? e?.message ?? e);
-    if (error === 'LEASE_LOST') return { outcome: 'failed', error };
+    if (error === 'LEASE_LOST') {
+      await releaseHyperframesBudget(workspaceId, jobId, attempts).catch(() => undefined);
+      return { outcome: 'failed', error };
+    }
     const retryable = error !== 'STOP_ACTIVE' && error !== 'KILL_SWITCH_ACTIVE' && !error.startsWith('RUNTIME_NOT_VERIFIED');
     await failJob(jobId, { error, retryable }, { workspaceId, workerId, leaseId } as any, undefined).catch(() => undefined);
     return { outcome: retryable ? 'retry' : 'failed', error };

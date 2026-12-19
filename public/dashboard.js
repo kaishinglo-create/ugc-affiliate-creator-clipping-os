@@ -67,7 +67,9 @@ globalThis.ownerCockpit = (() => {
     const setOpen = (open) => { if (!panel) return; panel.hidden = !open; toggles.forEach(t=>t.setAttribute("aria-expanded", String(open))); };
     if (panel && window.innerWidth >= 1200) setOpen(true);
     toggles.forEach(t => t.addEventListener("click", (e) => { e.preventDefault(); setOpen(panel.hidden); }));
-    if (close) close.addEventListener("click", () => setOpen(false));
+    const hide = () => { setOpen(false); toggles[0]?.focus(); };
+    if (close) close.addEventListener("click", hide);
+    if (panel) panel.addEventListener("keydown", e => { if (e.key === "Escape") hide(); });
     if (panel) panel.addEventListener("click", e => { if (e.target.closest("[data-view]")) { if (window.innerWidth < 1200) setOpen(false); } });
     const send = document.getElementById('assistant-quick-send');
     const input = document.getElementById('assistant-quick-input');

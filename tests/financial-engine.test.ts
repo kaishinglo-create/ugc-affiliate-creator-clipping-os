@@ -70,6 +70,18 @@ describe('financial engine (isolated local DB)', () => {
     expect(report.costByAgent['video-agent']).toBe(5000);
     expect(report.roiPercent).toBeLessThan(0);
     expect(report.breakEvenCents).toBeGreaterThan(0);
+
+    // Recognized income/expense are not cash until explicitly settled.
+    await withWorkspaceTransaction(ws, async (tx: any) => {
+      await tx.revenueEvent.updateMany({ where: { workspaceId: ws, externalId: `usd-${id}` }, data: { status: 'PAID' } });
+      await tx.revenueAdjustment.updateMany({ where: { workspaceId: ws, externalId: `refund-${id}` }, data: { status: 'PAID' } });
+      await tx.costBucket.updateMany({ where: { workspaceId: ws, externalId: `cost-${id}` }, data: { status: 'PAID' } });
+    });
+    const settled = await getFinancialReport(ws);
+    expect(settled.revenue.paidCents).toBe(7200);
+    expect(settled.costs.paidExpenseCents).toBe(1000);
+    expect(settled.cashflowCents).toBe(6200);
+    expect(settled.realizedProfitCents).toBe(-800);
   });
 
   it('rejects duplicate adjustments via unique externalId', async () => {

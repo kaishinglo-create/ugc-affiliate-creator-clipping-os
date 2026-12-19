@@ -40,10 +40,13 @@ describe('B-004 affiliate click contracts', () => {
     const key = `b004-click-${Date.now()}`;
     const first = await app.inject({ method: 'POST', url: '/api/analytics/clicks', headers: h(cookieA, wsA), payload: { contentId: 'content-b004', idempotencyKey: key } });
     expect(first.statusCode).toBe(201);
-    const dup = await app.inject({ method: 'POST', url: '/api/analytics/clicks', headers: h(cookieA, wsA), payload: { contentId: 'content-other', idempotencyKey: key } });
+    const dup = await app.inject({ method: 'POST', url: '/api/analytics/clicks', headers: h(cookieA, wsA), payload: { contentId: 'content-b004', idempotencyKey: key } });
     expect(dup.statusCode).toBe(200);
     expect(dup.json().duplicate).toBe(true);
     expect(dup.json().click.id).toBe(first.json().click.id);
+    const conflict = await app.inject({ method: 'POST', url: '/api/analytics/clicks', headers: h(cookieA, wsA), payload: { contentId: 'content-other', idempotencyKey: key } });
+    expect(conflict.statusCode).toBe(409);
+    expect(conflict.json().code).toBe('CONFLICTING_CLICK_PAYLOAD');
   });
 
   it('foreign workspace denied on clicks and revenue; B revenue has no A clicks', async () => {

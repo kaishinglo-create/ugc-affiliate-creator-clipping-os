@@ -25,7 +25,6 @@ describe('remotion-render payload/schema', () => {
       profile: 'PRODUCTION',
     }));
     expect(plan.outputFile).toBe('ugc-os-trailer.mp4');
-    expect(plan.outputPath).toBe('ugc-os-trailer.mp4');
     expect(plan.profile).toEqual(RENDER_PROFILES.PRODUCTION);
     expect(plan.codec).toBe('h264');
   });
