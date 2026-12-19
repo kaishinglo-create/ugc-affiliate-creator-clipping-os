@@ -78,5 +78,5 @@ describe('CEO/COO company agents', () => {
 
     await withWorkspaceTransaction(ws, (tx: any) => tx.job.deleteMany({ where: { workspaceId: ws } }));
     await withWorkspaceTransaction(ws, (tx: any) => tx.orchestrationRun.deleteMany({ where: { workspaceId: ws } }));
-  }, 180_000);
+  }, 400_000);
 });

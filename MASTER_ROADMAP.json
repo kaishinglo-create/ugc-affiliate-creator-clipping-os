@@ -442,6 +442,12 @@
     ],
     "implementationAuthorized": false
   },
+  "secondProductionQualityUpgrade": {
+    "status": "LOCAL_VERIFIED_NOT_PRODUCTION",
+    "controllerRevision": 304,
+    "fullHd": "SHORT_AND_FULL_SEGMENT_VERIFIED_LOCAL",
+    "qualityGate": "2.0",
+    "audio": "BLOCKED_NO_VERIFIED_GERMAN_TTS"
   "currentVerification": {
     "observedDate": "2026-12-12",
     "mainSha": "9a8ba39138cd53b878672a7dbe22bbf956b49b46",

@@ -5229,13 +5229,6 @@ app.get('/studio/clipforge', async (req, reply) => {
   return serveFile(req, reply, 'clipforge-studio.html');
 });
 
-app.get('/studio/remotion', async (req, reply) => {
-  return serveFile(req, reply, 'studio/remotion/index.html');
-});
-app.get('/studio/remotion/', async (req, reply) => {
-  return serveFile(req, reply, 'studio/remotion/index.html');
-});
-
 // SPA fallback: serve any file from public/, or index.html for the SPA.
 app.get('/:file*', async (req, reply) => {
   const relPath = (req.params as any)['file*'] || 'index.html';

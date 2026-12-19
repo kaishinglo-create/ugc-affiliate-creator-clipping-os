@@ -47,6 +47,13 @@ model Workspace {
   affiliateClicks      AffiliateClick[]
   affiliateConversions AffiliateConversion[]
   affiliateLinks       AffiliateLink[]
+  revenueEvents       RevenueEvent[]
+  costBuckets         CostBucket[]
+  fxRates             FxRate[]
+  revenueAdjustments  RevenueAdjustment[]
+  workLogs            WorkLog[]
+  budgetReservations  BudgetReservation[]
+  mediaReservations   MediaReservation[]
   publishingAccounts   PublishingAccount[]
   publishingSchedules  PublishingSchedule[]
   incidents            Incident[]
@@ -83,7 +90,6 @@ model Workspace {
   apiIntegrationEvents ApiIntegrationEvent[]
   oauthAuthorizations  OAuthAuthorization[]
   mediaSources         MediaSource[]
-  mediaReservations    MediaReservation[]
   researchReports      ResearchReport[]
   qualityReports       QualityReport[]
   skills               Skill[]
@@ -383,6 +389,134 @@ model AnalyticsSnapshot {
   workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
 
   @@index([workspaceId, metric])
+}
+
+/// Upstream media buffer reservation ledger (restored from origin/main).
+model MediaBufferQuota {
+  id            String   @id
+  reservedBytes BigInt   @default(0)
+  updatedAt     DateTime @default(now())
+}
+
+/// A workspace-owned claim against the shared media pool, not evidence of upload or provisioned storage.
+model MediaReservation {
+  id             String   @id @default(cuid())
+  workspaceId    String
+  idempotencyKey String
+  reservedBytes  Int
+  status         String   @default("RESERVED")
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  workspace      Workspace @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+
+  @@unique([workspaceId, idempotencyKey])
+  @@index([workspaceId, status])
+}
+
+/// Explicit FX rates with source and observation timestamp. Missing rate must
+/// be reported as UNKNOWN; no implicit conversion is ever performed.
+model FxRate {
+  id          String    @id @default(cuid())
+  workspaceId String
+  base        String
+  quote       String
+  rateMicros  Int
+  source      String
+  observedAt  DateTime  @default(now())
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@unique([workspaceId, base, quote])
+  @@index([workspaceId, observedAt])
+}
+
+/// Retractable revenue movements: refunds, cancellations, affiliate returns.
+model RevenueAdjustment {
+  id             String    @id @default(cuid())
+  workspaceId    String
+  revenueEventId String?
+  kind           String
+  amountCents    Int
+  currency       String
+  status         String    @default("PENDING")
+  externalId     String?
+  createdAt      DateTime  @default(now())
+  workspace      Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@unique([workspaceId, externalId])
+  @@index([workspaceId, kind, status])
+}
+
+/// Working-time tracking with configurable internal hourly rate (cents/hour).
+model WorkLog {
+  id              String    @id @default(cuid())
+  workspaceId     String
+  agentId         String?
+  minutesWorked   Int
+  hourlyRateCents Int
+  description     String?
+  workDate        DateTime  @default(now())
+  externalId      String?
+  workspace       Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@unique([workspaceId, externalId])
+  @@index([workspaceId, agentId, workDate])
+}
+
+/// Cross-business revenue read model source rows. Amounts are optional:
+/// missing values are reported as UNKNOWN, never as fabricated revenue.
+/// MT-056: persisted per-workspace cost buckets. NULL amount = UNKNOWN cost,
+/// never a fabricated zero. Used only for confirmed, real cost rows.
+/// Transactional budget reservations for simulated/free test execution only.
+/// Production profiles stay inactive; no real money is spent by this module.
+model BudgetReservation {
+  id          String    @id @default(cuid())
+  workspaceId String
+  key         String
+  amountCents Int
+  currency    String    @default("EUR")
+  status      String    @default("RESERVED")
+  provider    String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@unique([workspaceId, key])
+  @@index([workspaceId, status])
+}
+
+model CostBucket {
+  id          String    @id @default(cuid())
+  workspaceId String
+  category    String
+  dimension   String?
+  amountCents Int?
+  currency    String?
+  status      String    @default("PENDING")
+  externalId  String?
+  recordedAt  DateTime  @default(now())
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@unique([workspaceId, externalId])
+  @@index([workspaceId, category, status])
+}
+
+model RevenueEvent {
+  id          String    @id @default(cuid())
+  workspaceId String
+  source      String
+  /// Optional business dimension: product:<id>, channel:<id>, customer:<id>, campaign:<id>
+  dimension   String?
+  amountCents Int?
+  currency    String?
+  status      String    @default("PENDING")
+  externalId  String?
+  recordedAt  DateTime  @default(now())
+  createdAt   DateTime  @default(now())
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@unique([workspaceId, externalId])
+  @@index([workspaceId, source, status])
+  @@index([workspaceId, recordedAt])
 }
 
 model AffiliateClick {
@@ -1359,21 +1493,68 @@ model PasswordResetToken {
   @@index([userId])
 }
 
+/// Agnes AI Video Studio (foundation). Additive, workspace-scoped. No external side effects.
+model VideoProject {
+  id          String   @id @default(cuid())
+  workspaceId String
+  campaignId  String?
+  productId   String?
+  name        String
+  brief       String?
+  status      String   @default("draft")
+  meta        Json?
+  createdBy   String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  scenes      VideoScene[]
+  jobs        GenerationJob[]
 
-// A reservation is a workspace-owned claim against one shared cloud media pool.
-// Reserving is NOT evidence that an object was uploaded or that storage is provisioned.
-model MediaReservation {
-  id             String   @id @default(cuid())
-  workspaceId    String
-  idempotencyKey String
-  reservedBytes  Int
-  status         String   @default("RESERVED")
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
-  workspace      Workspace @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  @@index([workspaceId, createdAt])
+  @@index([workspaceId, campaignId])
+}
+
+model VideoScene {
+  id          String   @id @default(cuid())
+  workspaceId String
+  projectId   String
+  order       Int      @default(0)
+  kind        String   @default("scene")
+  prompt      String?
+  script      String?
+  status      String   @default("draft")
+  meta        Json?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  project     VideoProject @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  jobs        GenerationJob[]
+
+  @@index([workspaceId, projectId])
+}
+
+model GenerationJob {
+  id            String   @id @default(cuid())
+  workspaceId   String
+  projectId     String?
+  sceneId       String?
+  provider      String   @default("agnes")
+  kind          String
+  status        String   @default("queued")
+  externalId    String?
+  prompt        String?
+  input         Json?
+  output        Json?
+  error         String?
+  idempotencyKey String?
+  createdBy     String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  project       VideoProject? @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  scene         VideoScene?   @relation(fields: [sceneId], references: [id], onDelete: SetNull)
 
   @@unique([workspaceId, idempotencyKey])
   @@index([workspaceId, status])
+  @@index([workspaceId, projectId])
+  @@index([workspaceId, externalId])
 }
 
 model VideoProject {
