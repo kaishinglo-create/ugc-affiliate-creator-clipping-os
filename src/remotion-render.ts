@@ -465,7 +465,7 @@ export async function executeRemotionRenderJob(
           profile: parsed.data.profile,
           outputPath: result.outputPath ?? null,
           bytes: result.bytes ?? null,
-          durationSeconds: result.durationSeconds ?? null,
+          sha256: result.sha256 ?? null,
           durationSeconds: result.durationSeconds ?? null,
           mediaSourceId: result.mediaSourceId ?? null,
           releaseStatus: 'NOT_RELEASED',

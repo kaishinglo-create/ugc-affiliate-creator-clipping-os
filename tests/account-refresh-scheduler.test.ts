@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-import { rmSync, writeFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 const mocks = vi.hoisted(()=>({
   stat:vi.fn(), transaction:vi.fn(), kill:vi.fn(), audit:vi.fn(), refresh:vi.fn(),
@@ -14,15 +12,9 @@ vi.mock('../src/api-integration-center/service.js',()=>({refreshPublishingAccoun
 import { runAccountRefreshScan } from '../src/account-refresh-scheduler.js';
 
 describe('account refresh scheduler safeguards',()=>{
-  let stopFile = '';
   beforeEach(()=>{
     vi.resetAllMocks();
     vi.stubEnv('ACCOUNT_REFRESH_ENABLED','1');
-    // Deterministic clear state: isolated missing STOP path (ENOENT => clear),
-    // independent of any repo STOP flag. The gate probes via statSync
-    // (fail-closed), so mocking existsSync alone cannot simulate STOP.
-    vi.stubEnv('UGC_STOP_FILE', `/tmp/opencode/acct-refresh-no-stop-${randomUUID()}`);
-    mocks.exists.mockReturnValue(false);
     mocks.stat.mockImplementation(()=>{ throw enoent(); }); // STOP absent
     mocks.transaction.mockImplementation(async (_id,fn)=>fn(mocks.tx));
     mocks.kill.mockResolvedValue(false);
@@ -30,14 +22,11 @@ describe('account refresh scheduler safeguards',()=>{
     mocks.tx.auditEvent.findFirst.mockResolvedValue(null);
     mocks.tx.publishingAccountCredential.findMany.mockResolvedValue([]);
   });
-  afterEach(()=>{ vi.unstubAllEnvs(); if(stopFile) rmSync(stopFile,{force:true}); stopFile=''; });
+  afterEach(()=>vi.unstubAllEnvs());
   it('does not access DB when disabled or STOP is present',async()=>{
     vi.stubEnv('ACCOUNT_REFRESH_ENABLED','0');
     expect((await runAccountRefreshScan('ws')).stopped).toBe(true);
     vi.stubEnv('ACCOUNT_REFRESH_ENABLED','1');
-    stopFile = `/tmp/opencode/acct-refresh-stop-${randomUUID()}`;
-    writeFileSync(stopFile, '');
-    vi.stubEnv('UGC_STOP_FILE', stopFile);
     mocks.stat.mockReturnValue({} as any); // STOP present
     expect((await runAccountRefreshScan('ws')).stopped).toBe(true);
     expect(mocks.transaction).not.toHaveBeenCalled();

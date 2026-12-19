@@ -6,7 +6,6 @@ import { basename } from 'node:path';
 import { withWorkspaceTransaction } from '../lib/db.js';
 import { workspaceMediaPath } from './media-workspace.js';
 import { stopGateActive } from './stop-gate.js';
-import { evaluateClip, type QualityEvaluation } from './quality-gate.js';
 import { clipChecksum, evaluateClip, type QualityEvaluation } from './quality-gate.js';
 
 function assertMediaStop(scope: string): void {
@@ -37,13 +36,11 @@ export async function requestClipRelease(input: {
   const clipName = String(input.clipName ?? '');
   // Replace the caller-supplied rights assertion with the stored source fact.
   const { assertMediaRights } = await import('./media-ingest.js');
-  const source = await assertMediaRights(input.workspaceId, clipName);
   const verifiedSource = await assertMediaRights(input.workspaceId, clipName);
   const clipPath = workspaceMediaPath(input.workspaceId, clipName);
   const evaluation = await evaluateClip({
     workspaceId: input.workspaceId,
     clipPath,
-    rightsStatus: source.rightsStatus,
     rightsStatus: verifiedSource.rightsStatus,
     jobId: input.jobId,
     minWidth: input.minWidth,
