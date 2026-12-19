@@ -89,7 +89,6 @@ model Workspace {
   apiIntegrationEvents ApiIntegrationEvent[]
   oauthAuthorizations  OAuthAuthorization[]
   mediaSources         MediaSource[]
-  mediaReservations    MediaReservation[]
   researchReports      ResearchReport[]
   qualityReports       QualityReport[]
   skills               Skill[]
@@ -391,6 +390,7 @@ model MediaBufferQuota {
   updatedAt     DateTime @default(now())
 }
 
+/// A workspace-owned claim against the shared media pool, not evidence of upload or provisioned storage.
 model MediaReservation {
   id             String   @id @default(cuid())
   workspaceId    String
@@ -1547,19 +1547,4 @@ model GenerationJob {
   @@index([workspaceId, status])
   @@index([workspaceId, projectId])
   @@index([workspaceId, externalId])
-
-// A reservation is a workspace-owned claim against one shared cloud media pool.
-// Reserving is NOT evidence that an object was uploaded or that storage is provisioned.
-model MediaReservation {
-  id             String   @id @default(cuid())
-  workspaceId    String
-  idempotencyKey String
-  reservedBytes  Int
-  status         String   @default("RESERVED")
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
-  workspace      Workspace @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
-
-  @@unique([workspaceId, idempotencyKey])
-  @@index([workspaceId, status])
 }
