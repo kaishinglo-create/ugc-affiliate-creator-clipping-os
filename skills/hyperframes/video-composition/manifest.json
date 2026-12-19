@@ -1,0 +1,50 @@
+{
+  "id": "video-composition",
+  "version": "1.0.0",
+  "title": "Video Composition",
+  "description": "Generate HTML-based video composition with data attributes for local assets only. Creates the structured HTML layout that HyperFrames will render to video, using local assets from the workspace.",
+  "entrypoint": "SKILL.md",
+  "permissions": {
+    "network": "none",
+    "secrets": "none",
+    "filesystem": {
+      "read": ["workspace/assets/**", "workspace/compositions/**"],
+      "write": ["workspace/compositions/**", "workspace/output/**"]
+    },
+    "tools": ["snapshot", "lint"],
+    "gsap": "forbidden"
+  },
+  "budget": {
+    "maxSteps": 10,
+    "maxWallSeconds": 120,
+    "maxFilesRead": 10,
+    "maxFilesWritten": 8,
+    "maxOutputBytes": 10485760
+  },
+  "inputs": [
+    {
+      "name": "sceneLayout",
+      "type": "object"
+    },
+    {
+      "name": "trackStructure",
+      "type": "object"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "htmlComposition",
+      "type": "string"
+    },
+    {
+      "name": "assetMap",
+      "type": "object"
+    }
+  ],
+  "engines": ["hyperframes"],
+  "limitations": [
+    "Local assets only - no cloud media fetch",
+    "HTML structure with data-attributes for timing",
+    "No GSAP animation - CSS/WAAPI only"
+  ]
+}

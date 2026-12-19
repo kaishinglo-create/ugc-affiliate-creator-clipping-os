@@ -1,7 +1,7 @@
 import 'dotenv/config';
 import { randomUUID } from 'node:crypto';
 import { describe, expect, it, vi } from 'vitest';
-import { prisma } from '../lib/db.js';
+import { prisma, withWorkspaceTransaction } from '../lib/db.js';
 import { AIConfigurationError } from '../src/ai/errors.js';
 import { assertFreeModel, isFreeModel, FREE_MODEL_IDS } from '../src/ai/free-models.js';
 import { defaultProvider, reserveRequest } from '../src/ai/gateway.js';
@@ -49,7 +49,7 @@ describe('free-only runtime enforcement', () => {
     ]);
     expect(results.filter((r) => r.status === 'fulfilled')).toHaveLength(2);
     expect(results.filter((r) => r.status === 'rejected')).toHaveLength(1);
-    const count = await prisma.auditEvent.count({ where: { workspaceId, type: 'ai_request' } });
+    const count = await withWorkspaceTransaction(workspaceId, (tx: any) => tx.auditEvent.count({ where: { workspaceId, type: 'ai_request' } }));
     expect(count).toBe(2);
     await prisma.workspace.delete({ where: { id: workspaceId } });
     vi.unstubAllEnvs();

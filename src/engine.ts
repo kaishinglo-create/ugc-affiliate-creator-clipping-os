@@ -22,7 +22,7 @@ import { writeAuditEvent } from '../lib/audit.js';
 import { isKillSwitchActive } from '../lib/security.js';
 import {
   claimDueJobs,
-  completeJob,
+  completeJobFenced,
   failJob,
   heartbeatJob,
   recoverExpiredJobs,
@@ -32,6 +32,7 @@ import { discoveryEnabled, enqueueDueDiscoverySchedules, executeDiscovery } from
 import { enqueueDuePublishingSchedules, recoverStalePublishingSchedules } from './publishing.js';
 import { executePhaseGPipelineJob } from './phase-g-pipeline.js';
 import { executeRemotionRenderJob } from './remotion-render.js';
+import { executeHyperframesRenderJob } from './hyperframes-render.js';
 import { runOrchestration } from './orchestration.js';
 import { newSpan, trace } from './qa-trace.js';
 import { stopGateActive } from './stop-gate.js';
@@ -127,22 +128,36 @@ async function readRunStatus(workspaceId: string, runId: string): Promise<string
  * Settle a job after dispatch. The workflow executor updates the job row for the
  * run it settles, so this only forces a terminal state when the executor left the
  * job RUNNING (for example because the run had already completed earlier).
+ *
+ * Returns whether the fenced transition actually applied. `applied === false`
+ * means this worker no longer owns the job (expired/stolen lease): the caller
+ * must not report success, because the job row is still RUNNING and the crash
+ * recovery path owns it now.
  */
-async function settleJob(workspaceId: string, job: any, outcome: EngineOutcome, workerId: string, error?: string): Promise<void> {
+/**
+ * Outcome of a settlement attempt: `applied === false` means the fenced
+ * transition did not land (stale/expired lease) and the caller must not report
+ * success.
+ */
+type SettleResult = { applied: boolean; reason?: 'LEASE_LOST' | 'ALREADY_SETTLED' };
+
+async function settleJob(workspaceId: string, job: any, outcome: EngineOutcome, workerId: string, error?: string): Promise<SettleResult> {
   const current: any = await withWorkspaceTransaction(workspaceId, (tx) => tx.job.findUnique({ where: { id: job.id } }));
-  if (!current || current.status !== 'RUNNING') return;
+  if (!current || current.status !== 'RUNNING') return { applied: true, reason: 'ALREADY_SETTLED' };
+  const leaseId = current.leaseId ?? job.leaseId;
   if (outcome === 'succeeded') {
-    await completeJob(job.id, { workspaceId, leaseId: current.leaseId ?? job.leaseId, workerId });
-    return;
+    const completion = await completeJobFenced(job.id, { workspaceId, leaseId, workerId });
+    return completion.applied ? { applied: true } : { applied: false, reason: 'LEASE_LOST' };
   }
   if (outcome === 'failed') {
-    await failJob(job.id, { error: error ?? 'WORKFLOW_RUN_FAILED', retryable: false }, { workspaceId, leaseId: current.leaseId ?? job.leaseId, workerId });
-    return;
+    const settled: any = await failJob(job.id, { error: error ?? 'WORKFLOW_RUN_FAILED', retryable: false }, { workspaceId, leaseId, workerId });
+    return settled?.status && settled.status !== 'RUNNING' ? { applied: true } : { applied: false, reason: 'LEASE_LOST' };
   }
   if (outcome === 'retry') {
-    await failJob(job.id, { error: error ?? 'WORKFLOW_RUN_INCOMPLETE', retryable: true }, { workspaceId, leaseId: current.leaseId ?? job.leaseId, workerId });
-    return;
+    const settled: any = await failJob(job.id, { error: error ?? 'WORKFLOW_RUN_INCOMPLETE', retryable: true }, { workspaceId, leaseId, workerId });
+    return settled?.status && settled.status !== 'RUNNING' ? { applied: true } : { applied: false, reason: 'LEASE_LOST' };
   }
+  return { applied: true };
 }
 
 async function executeWorkflowJob(workspaceId: string, job: any, workerId: string, leaseTtlMs: number): Promise<{ outcome: EngineOutcome; error?: string }> {
@@ -151,7 +166,7 @@ async function executeWorkflowJob(workspaceId: string, job: any, workerId: strin
   const leaseId = job.leaseId ? String(job.leaseId) : null;
 
   if (!runId) {
-    await failJob(job.id, { error: 'JOB_PAYLOAD_MISSING_RUN_ID', retryable: false }, { workspaceId, workerId });
+    await failJob(job.id, { error: 'JOB_PAYLOAD_MISSING_RUN_ID', retryable: false }, { workspaceId, workerId, leaseId: leaseId ?? undefined });
     return { outcome: 'failed', error: 'JOB_PAYLOAD_MISSING_RUN_ID' };
   }
 
@@ -159,12 +174,13 @@ async function executeWorkflowJob(workspaceId: string, job: any, workerId: strin
   // row is reconciled so the queue stops carrying stale work.
   const statusBefore = await readRunStatus(workspaceId, runId);
   if (statusBefore === null || statusBefore === undefined) {
-    await failJob(job.id, { error: 'WORKFLOW_RUN_NOT_FOUND', retryable: false }, { workspaceId, workerId });
+    await failJob(job.id, { error: 'WORKFLOW_RUN_NOT_FOUND', retryable: false }, { workspaceId, workerId, leaseId: leaseId ?? undefined });
     return { outcome: 'failed', error: 'WORKFLOW_RUN_NOT_FOUND' };
   }
   if (statusBefore === 'succeeded' || statusBefore === 'failed' || statusBefore === 'cancelled') {
     const outcome = outcomeForRunStatus(statusBefore);
-    await settleJob(workspaceId, job, outcome, workerId, `WORKFLOW_RUN_ALREADY_${statusBefore.toUpperCase()}`);
+    const settled = await settleJob(workspaceId, job, outcome, workerId, `WORKFLOW_RUN_ALREADY_${statusBefore.toUpperCase()}`);
+    if (!settled.applied) return { outcome: 'failed', error: 'LEASE_LOST' };
     return { outcome };
   }
 
@@ -178,11 +194,14 @@ async function executeWorkflowJob(workspaceId: string, job: any, workerId: strin
   try {
     const executed: any = await executeRun(workspaceId, runId);
     const outcome = outcomeForRunStatus(executed?.status ?? (await readRunStatus(workspaceId, runId)));
-    await settleJob(workspaceId, job, outcome, workerId, executed?.error ? String(executed.error) : undefined);
+    const settled = await settleJob(workspaceId, job, outcome, workerId, executed?.error ? String(executed.error) : undefined);
+    // A fenced-out settlement must never look like success: the job is still
+    // RUNNING and belongs to crash recovery.
+    if (!settled.applied) return { outcome: 'failed', error: 'LEASE_LOST' };
     return { outcome, error: executed?.error ? String(executed.error) : undefined };
   } catch (error) {
     const message = sanitizeError(error);
-    await failJob(job.id, { error: message, retryable: true }, { workspaceId, workerId });
+    await failJob(job.id, { error: message, retryable: true }, { workspaceId, workerId, leaseId: leaseId ?? undefined });
     return { outcome: 'retry', error: message };
   } finally {
     clearInterval(keepalive);
@@ -214,6 +233,10 @@ async function executeClaimedJob(workspaceId: string, job: any, workerId: string
       const result = await executeRemotionRenderJob(workspaceId, job, workerId, leaseTtlMs);
       outcome = result.outcome;
       error = result.error;
+    } else if (job.type === 'HYPERFRAMES_RENDER') {
+      const result = await executeHyperframesRenderJob(workspaceId, job, workerId, leaseTtlMs);
+      outcome = result.outcome;
+      error = result.error;
     } else {
       // Other job types are owned by their own driver (orchestration owns
       // AGENT_TASK); leave the claim decision to them.
@@ -222,7 +245,7 @@ async function executeClaimedJob(workspaceId: string, job: any, workerId: string
   } catch (unexpected) {
     error = sanitizeError(unexpected);
     outcome = 'retry';
-    await failJob(job.id, { error, retryable: true }, { workspaceId, workerId, leaseId: job.leaseId }).catch(() => undefined);
+    await failJob(job.id, { error, retryable: true }, { workspaceId, workerId, leaseId: job.leaseId ?? undefined }).catch(() => undefined);
   }
 
   try {
@@ -340,8 +363,8 @@ export async function runEngineTick(opts: EngineTickOptions = {}): Promise<Engin
         limit: batchSize,
         leaseTtlMs,
         types: discoveryEnabled()
-          ? ['WORKFLOW_RUN', 'CONTENT_DISCOVERY', 'PHASE_G_PIPELINE', 'REMOTION_RENDER']
-          : ['WORKFLOW_RUN', 'PHASE_G_PIPELINE', 'REMOTION_RENDER'],
+          ? ['WORKFLOW_RUN', 'CONTENT_DISCOVERY', 'PHASE_G_PIPELINE', 'REMOTION_RENDER', 'HYPERFRAMES_RENDER']
+          : ['WORKFLOW_RUN', 'PHASE_G_PIPELINE', 'REMOTION_RENDER', 'HYPERFRAMES_RENDER'],
       });
       summary.claimed += claimed.length;
 

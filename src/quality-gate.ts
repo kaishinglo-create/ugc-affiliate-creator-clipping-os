@@ -9,7 +9,7 @@ import { withWorkspaceTransaction } from '../lib/db.js';
 import { probeMedia } from './video/clipping.js';
 
 /** Content checksum bound to a human approval; no metadata or filename is used. */
-async function clipChecksum(path: string): Promise<string | null> {
+export async function clipChecksum(path: string): Promise<string | null> {
   try {
     const hash = createHash('sha256');
     for await (const chunk of createReadStream(path)) hash.update(chunk as Buffer);
@@ -29,6 +29,7 @@ export interface QualityEvaluation {
   passed: boolean;
   checks: QualityCheck[];
   reportId?: string;
+  checksum?: string | null;
 }
 
 export async function evaluateClip(input: {
@@ -93,7 +94,7 @@ export async function evaluateClip(input: {
       checksJson: checks,
     },
   }));
-  return { passed, checks, reportId: report.id };
+  return { passed, checks, reportId: report.id, checksum: checksum ?? null };
 }
 
 export async function listQualityReports(workspaceId: string, take = 100): Promise<any[]> {

@@ -25,10 +25,34 @@ function hashToken(token: string) {
   return createHash('sha256').update(token).digest('hex');
 }
 
+export function isSessionStoreUnavailable(err: unknown): boolean {
+  const anyErr = err as { code?: unknown; message?: unknown; name?: unknown } | null;
+  const code = typeof anyErr?.code === 'string' ? anyErr.code : '';
+  const msg = typeof anyErr?.message === 'string' ? anyErr.message : '';
+  const name = typeof anyErr?.name === 'string' ? anyErr.name : '';
+  // Prisma pool/connection/timeout failures - do not retry blindly, do not leak details.
+  if (['P1001', 'P1002', 'P1008', 'P1017', 'P2024'].includes(code)) return true;
+  if (name.includes('PrismaClientInitializationError') || name.includes('PrismaClientKnownRequestError') || name.includes('PrismaClientUnknownRequestError') || name.includes('PrismaClientRustPanicError')) {
+    return /timed?\s*out|ETIMEDOUT|ECONNREFUSED|ECONNRESET|connection|pool/i.test(msg) || code.startsWith('P10') || code === 'P2024';
+  }
+  return /ETIMEDOUT|ECONNREFUSED|ECONNRESET/i.test(msg);
+}
+
 export async function createSession(userId: string) {
   const rawToken = randomBytes(32).toString('hex');
   const expiresAt = new Date(Date.now() + SESSION_TTL_SECONDS * 1000);
-  const session = await prisma.session.create({ data: { userId, tokenHash: hashToken(rawToken), expiresAt } });
+  let session: { id: string };
+  try {
+    session = await prisma.session.create({ data: { userId, tokenHash: hashToken(rawToken), expiresAt } });
+  } catch (err) {
+    if (isSessionStoreUnavailable(err)) {
+      const e = new Error('SESSION_STORE_UNAVAILABLE');
+      (e as any).statusCode = 503;
+      (e as any).cause = err;
+      throw e;
+    }
+    throw err;
+  }
   const jwt = await new SignJWT({ sid: session.id, tok: rawToken })
     .setProtectedHeader({ alg: 'HS256' })
     .setSubject(userId)

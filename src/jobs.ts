@@ -4,6 +4,7 @@ import { writeAuditEvent } from '../lib/audit.js';
 import { isKillSwitchActive } from '../lib/security.js';
 import { newSpan, trace } from './qa-trace.js';
 import { stopGateActive } from './stop-gate.js';
+import { releaseHyperframesBudgetTx, reserveHyperframesBudgetTx } from './hyperframes-budget-reservations.js';
 
 export const DEFAULT_JOB_MAX_ATTEMPTS = 3;
 export const DEFAULT_JOB_LEASE_TTL_MS = 30_000;
@@ -21,7 +22,7 @@ export type JobStatusValue =
   | 'DEAD_LETTER'
   | 'WAITING_FOR_APPROVAL';
 
-export type JobTypeValue = 'WORKFLOW_RUN' | 'AGENT_TASK' | 'CONTENT_DISCOVERY' | 'PHASE_G_PIPELINE' | 'REMOTION_RENDER';
+export type JobTypeValue = 'WORKFLOW_RUN' | 'AGENT_TASK' | 'CONTENT_DISCOVERY' | 'PHASE_G_PIPELINE' | 'REMOTION_RENDER' | 'HYPERFRAMES_RENDER';
 
 export interface CreateJobInput {
   workspaceId: string;
@@ -78,6 +79,25 @@ export interface JobActionOptions {
   workspaceId: string;
 }
 
+/**
+ * Result of a fenced terminal transition (currently `completeJobFenced`).
+ * `applied === false` means the fenced UPDATE matched no row (stale lease,
+ * expired lease, wrong owner or the job already reached a terminal state), so
+ * the caller must NOT report success and must NOT register side effects.
+ */
+export interface CompleteJobResult {
+  applied: boolean;
+  job: any;
+}
+
+export interface CompleteJobOptions extends JobActionOptions {
+  /**
+   * Runs inside the same transaction as the fenced transition and only when the
+   * fence applied to exactly one row. Throwing rolls the whole thing back.
+   */
+  onApplied?: (tx: any, job: any) => Promise<void>;
+}
+
 export interface RequeueOptions {
   actor?: string | null;
   reason?: string | null;
@@ -129,6 +149,45 @@ function leaseMatches(job: any, leaseId?: string | null, workerId?: string | nul
   return true;
 }
 
+/**
+ * Reserved top-level payload namespace for scheduler metadata.
+ *
+ * The Job table has no column for "how long may one attempt run"; only the
+ * absolute deadline `timeoutAt` exists. To arm that deadline at claim time (and
+ * not at enqueue time) the requested duration has to survive the queue → the
+ * reserved payload key is the only durable place available without a schema
+ * migration. Domain payloads keep their shape: consumers read `payload.input`
+ * (or their own keys) and a Zod object strips the unknown top-level key.
+ */
+const JOB_PAYLOAD_SCHEDULER_KEY = '__scheduler';
+
+function normalizeTimeoutMs(value: unknown): number | null {
+  const n = Number(value);
+  if (!Number.isFinite(n) || n <= 0) return null;
+  return Math.trunc(n);
+}
+
+function withSchedulerTimeout(payload: unknown, timeoutMs: number | null): unknown {
+  if (timeoutMs === null) return payload;
+  if (typeof payload !== 'object' || payload === null || Array.isArray(payload)) return payload;
+  return { ...(payload as Record<string, unknown>), [JOB_PAYLOAD_SCHEDULER_KEY]: { timeoutMs } };
+}
+
+/** Read the per-attempt timeout duration that `createJob` stored for the scheduler. */
+export function getJobSchedulerTimeoutMs(payload: unknown): number | null {
+  if (typeof payload !== 'object' || payload === null || Array.isArray(payload)) return null;
+  const meta = (payload as Record<string, unknown>)[JOB_PAYLOAD_SCHEDULER_KEY];
+  if (typeof meta !== 'object' || meta === null || Array.isArray(meta)) return null;
+  return normalizeTimeoutMs((meta as Record<string, unknown>).timeoutMs);
+}
+
+function withJobResult(payload: unknown, result: unknown): Record<string, unknown> {
+  if (typeof payload === 'object' && payload !== null && !Array.isArray(payload)) {
+    return { ...(payload as Record<string, unknown>), result };
+  }
+  return { input: payload, result };
+}
+
 function transitionAllowed(from: string, to: string): boolean {
   const transitions: Record<string, string[]> = {
     QUEUED: ['RUNNING', 'CANCELLED', 'FAILED'],
@@ -144,6 +203,7 @@ function transitionAllowed(from: string, to: string): boolean {
 }
 
 export async function createJob(input: CreateJobInput, transaction?: any): Promise<any> {
+  if (String(input.type) === 'CLIPFORGE_RENDER') throw new Error('CLIPFORGE_DISPATCH_DISABLED');
   const create = async (tx: any) => {
     if (input.idempotencyKey) {
       const existing = await tx.job.findUnique({
@@ -156,39 +216,97 @@ export async function createJob(input: CreateJobInput, transaction?: any): Promi
 
     const now = new Date();
     const runAt = input.runAt ? toNow(input.runAt) : now;
-    const timeoutAt = input.timeoutAt
-      ? toNow(input.timeoutAt)
-      : input.timeoutMs
-        ? new Date(now.getTime() + Math.max(1, Number(input.timeoutMs)))
-        : null;
+    // B3: the wall-clock deadline is armed by the CLAIM, never by the enqueue.
+    // An enqueue-time deadline burns the budget while the job waits in the queue
+    // and — because nothing used to reset it — left `timeoutAt < now` behind
+    // after a retry, which made the job permanently unclaimable (zombie).
+    // The requested duration is stored in the payload instead and re-armed for
+    // every attempt. An explicit absolute `timeoutAt` is translated into the
+    // equivalent duration from enqueue (no caller passes it today).
+    const requestedTimeoutMs = normalizeTimeoutMs(input.timeoutMs)
+      ?? (input.timeoutAt ? normalizeTimeoutMs(toNow(input.timeoutAt).getTime() - now.getTime()) : null);
+    const payload = withSchedulerTimeout(input.payload, requestedTimeoutMs);
 
+    // Workspace isolation: never allow cross-workspace references.
+    if (input.parentJobId) {
+      const parent = await tx.job.findFirst({ where: { id: input.parentJobId, workspaceId: input.workspaceId }, select: { id: true } });
+      if (!parent) throw new Error('JOB_PARENT_NOT_FOUND');
+    }
+    if (input.workflowRunId) {
+      const run = await tx.workflowRun.findFirst({ where: { id: input.workflowRunId, workspaceId: input.workspaceId }, select: { id: true } });
+      if (!run) throw new Error('WORKFLOW_RUN_NOT_FOUND');
+    }
+    if (input.agentTaskId) {
+      const task = await tx.agentTask.findFirst({ where: { id: input.agentTaskId, workspaceId: input.workspaceId }, select: { id: true } });
+      if (!task) throw new Error('AGENT_TASK_NOT_FOUND');
+    }
+
+    // Idempotency race: two concurrent tx may both miss the pre-check and
+    // collide on the unique (workspaceId,idempotencyKey). A plain catch is not
+    // enough in PostgreSQL because the constraint error aborts the transaction.
+    // Use a savepoint so we can recover by reading the existing row without
+    // poisoning the caller's outer transaction. No blind write retry.
+    const savepoint = input.idempotencyKey ? `job_idem_${randomUUID().replace(/-/g, '')}` : null;
+    let savepointCreated = false;
+    if (savepoint) {
+      try {
+        await tx.$executeRawUnsafe(`SAVEPOINT ${savepoint}`);
+        savepointCreated = true;
+      } catch (savepointErr) {
+        // Without a savepoint we cannot recover from a P2002 without risking an
+        // aborted-transaction follow-up query. Fail controlled before create.
+        const err = new Error('JOB_IDEMPOTENCY_SAVEPOINT_UNAVAILABLE');
+        (err as any).cause = savepointErr;
+        throw err;
+      }
+    }
     try {
-      return await tx.job.create({
+      const created = await tx.job.create({
         data: {
           workspaceId: input.workspaceId,
           type: input.type,
           category: input.category ?? null,
           status: 'QUEUED',
           priority: Number.isFinite(Number(input.priority)) ? Number(input.priority) : 0,
-          payload: input.payload,
+          payload,
           idempotencyKey: input.idempotencyKey ?? null,
           maxAttempts: input.maxAttempts && input.maxAttempts > 0 ? input.maxAttempts : DEFAULT_JOB_MAX_ATTEMPTS,
           parentJobId: input.parentJobId ?? null,
           workflowRunId: input.workflowRunId ?? null,
           agentTaskId: input.agentTaskId ?? null,
           runAt,
-          timeoutAt,
+          timeoutAt: null,
         },
       });
+      if (savepointCreated && savepoint) {
+        await tx.$executeRawUnsafe(`RELEASE SAVEPOINT ${savepoint}`);
+      }
+      return created;
     } catch (e: any) {
-      if (!transaction && input.idempotencyKey && (e?.code === 'P2002' || String(e?.message ?? '').includes('Unique constraint'))) {
-        const existing = await withWorkspaceTransaction(input.workspaceId, (tx2) =>
-          tx2.job.findUnique({
-            where: {
-              workspaceId_idempotencyKey: { workspaceId: input.workspaceId, idempotencyKey: input.idempotencyKey },
-            },
-          })
-        );
+      if (savepointCreated && savepoint) {
+        try {
+          await tx.$executeRawUnsafe(`ROLLBACK TO SAVEPOINT ${savepoint}`);
+          await tx.$executeRawUnsafe(`RELEASE SAVEPOINT ${savepoint}`);
+        } catch (savepointErr) {
+          // Do not run recovery queries on a possibly aborted transaction.
+          const err = new Error('JOB_IDEMPOTENCY_SAVEPOINT_RECOVERY_FAILED');
+          (err as any).cause = savepointErr;
+          (err as any).originalError = e;
+          throw err;
+        }
+      }
+      const isP2002 = e?.code === 'P2002' || String(e?.message ?? '').includes('Unique constraint');
+      const target = e?.meta?.target;
+      const targetFields = Array.isArray(target) ? target.map(String) : (typeof target === 'string' ? [target] : []);
+      const isIdempotencyConstraint = targetFields.length === 0
+        ? String(e?.message ?? '').includes('workspaceId_idempotencyKey')
+        : targetFields.includes('workspaceId') && targetFields.includes('idempotencyKey');
+      if (input.idempotencyKey && isP2002 && isIdempotencyConstraint && savepointCreated) {
+        const existing = await tx.job.findUnique({
+          where: {
+            workspaceId_idempotencyKey: { workspaceId: input.workspaceId, idempotencyKey: input.idempotencyKey },
+          },
+        });
         if (existing) return existing;
       }
       throw e;
@@ -247,8 +365,11 @@ export async function claimJob(workspaceId: string, workerId: string, opts: Clai
 export async function claimDueJobs(workspaceId: string, workerId: string, opts: ClaimJobsOptions = {}): Promise<any[]> {
   // STOP blocks every new claim. Settlement, heartbeat, cancellation and
   // crash recovery remain available so already-running work can shut down safely.
-  if (stopGateActive()) return [];
   const now = toNow(opts.now);
+  if (stopGateActive()) {
+    await withWorkspaceTransaction(workspaceId, tx => recoverWorkspaceExpiredJobs(tx, workspaceId, now));
+    return [];
+  }
   const limit = Math.max(1, Math.min(100, Number(opts.limit ?? 1) || 1));
   const leaseTtlMs = Math.max(1, Number(opts.leaseTtlMs ?? DEFAULT_JOB_LEASE_TTL_MS) || DEFAULT_JOB_LEASE_TTL_MS);
 
@@ -267,7 +388,7 @@ export async function claimDueJobs(workspaceId: string, workerId: string, opts: 
     // Second, immediate check closes the window between the first gate and
     // the write that takes ownership of a job.
     if (stopGateActive()) return [];
-    return tx.$queryRaw`
+    const claimed = await tx.$queryRaw<any[]>`
       UPDATE "Job" AS j
       SET status = 'RUNNING'::"JobStatus",
           "startedAt" = COALESCE(j."startedAt", ${now}),
@@ -275,12 +396,18 @@ export async function claimDueJobs(workspaceId: string, workerId: string, opts: 
           "leaseOwner" = ${workerId},
           "leaseExpiresAt" = ${leaseExpiresAt},
           "attempts" = j."attempts" + 1,
+          "timeoutAt" = CASE
+            WHEN jsonb_typeof(j."payload" -> '__scheduler' -> 'timeoutMs') = 'number'
+              THEN ${now}::timestamptz + ((j."payload" -> '__scheduler' ->> 'timeoutMs')::double precision * interval '1 millisecond')
+            ELSE NULL
+          END,
           "updatedAt" = ${now}
       WHERE j."id" IN (
         SELECT k."id"
         FROM "Job" AS k
         WHERE k."workspaceId" = ${workspaceId}
           AND (${typeFilter} = '' OR k."type"::text = ANY (string_to_array(${typeFilter}, ',')))
+          AND k."type"::text <> 'CLIPFORGE_RENDER'
           AND k."status"::text IN ('QUEUED', 'RETRY_WAIT')
           AND k."runAt" <= ${now}
           AND (k."leaseExpiresAt" IS NULL OR k."leaseExpiresAt" < ${now})
@@ -293,6 +420,56 @@ export async function claimDueJobs(workspaceId: string, workerId: string, opts: 
       )
       RETURNING j.*;
     `;
+    const accepted: any[] = [];
+    for (const job of claimed) {
+      if (job.type !== 'HYPERFRAMES_RENDER') {
+        accepted.push(job);
+        continue;
+      }
+      let reservation: Awaited<ReturnType<typeof reserveHyperframesBudgetTx>>;
+      try {
+        reservation = await reserveHyperframesBudgetTx(tx, workspaceId, job.id, Number(job.attempts), job.payload);
+      } catch (error) {
+        if (error instanceof Error && error.message === 'HYPERFRAMES_BUDGET_INPUT_INVALID') {
+          await tx.job.updateMany({
+            where: { id: job.id, workspaceId, status: 'RUNNING', leaseId, leaseOwner: workerId },
+            data: {
+              status: 'FAILED',
+              lastError: 'HYPERFRAMES_BUDGET_INPUT_INVALID',
+              finishedAt: now,
+              leaseId: null,
+              leaseOwner: null,
+              leaseExpiresAt: null,
+              heartbeatAt: null,
+              timeoutAt: null,
+              updatedAt: now,
+            },
+          });
+          continue;
+        }
+        throw error;
+      }
+      if (reservation.allowed) {
+        accepted.push(job);
+        continue;
+      }
+      // Quota exhaustion is a wait condition, not a render attempt. Undo this
+      // claim in the same transaction so attempts and leases remain truthful.
+      await tx.job.updateMany({
+        where: { id: job.id, workspaceId, status: 'RUNNING', leaseId, leaseOwner: workerId },
+        data: {
+          status: 'QUEUED',
+          attempts: Math.max(0, Number(job.attempts) - 1),
+          leaseId: null,
+          leaseOwner: null,
+          leaseExpiresAt: null,
+          heartbeatAt: null,
+          timeoutAt: null,
+          updatedAt: now,
+        },
+      });
+    }
+    return accepted;
   });
 
   return Array.isArray(rows) ? rows.map(normalizeLeaseResult) : [];
@@ -308,6 +485,21 @@ export async function recoverExpiredJobs(workspaceId: string, opts?: { now?: Dat
 }
 
 async function recoverWorkspaceExpiredJobs(tx: any, workspaceId: string, now: Date): Promise<void> {
+  const expired = await tx.$queryRaw<Array<{ id: string; attempts: number; type: string }>>`
+    SELECT id, attempts, type::text AS type FROM "Job"
+    WHERE "workspaceId" = ${workspaceId}
+      AND status = 'RUNNING'::"JobStatus"
+      AND (
+        ("leaseExpiresAt" IS NOT NULL AND "leaseExpiresAt" < ${now})
+        OR ("timeoutAt" IS NOT NULL AND "timeoutAt" < ${now})
+      )
+    FOR UPDATE
+  `;
+  for (const job of expired) {
+    if (job.type === 'HYPERFRAMES_RENDER' && Number(job.attempts) > 0) {
+      await releaseHyperframesBudgetTx(tx, workspaceId, job.id, Number(job.attempts));
+    }
+  }
   await tx.$executeRaw`
     UPDATE "Job"
     SET status = CASE WHEN attempts >= "maxAttempts" THEN 'DEAD_LETTER'::"JobStatus" ELSE 'RETRY_WAIT'::"JobStatus" END,
@@ -318,6 +510,7 @@ async function recoverWorkspaceExpiredJobs(tx: any, workspaceId: string, now: Da
         "leaseOwner" = NULL,
         "leaseExpiresAt" = NULL,
         "heartbeatAt" = NULL,
+        "timeoutAt" = NULL,
         "updatedAt" = ${now}
     WHERE "workspaceId" = ${workspaceId}
       AND status = 'RUNNING'::"JobStatus"
@@ -335,6 +528,7 @@ async function recoverWorkspaceExpiredJobs(tx: any, workspaceId: string, now: Da
         "leaseOwner" = NULL,
         "leaseExpiresAt" = NULL,
         "heartbeatAt" = NULL,
+        "timeoutAt" = NULL,
         "updatedAt" = ${now}
     WHERE "workspaceId" = ${workspaceId}
       AND status = 'RUNNING'::"JobStatus"
@@ -379,47 +573,82 @@ export async function heartbeatJob(jobId: string, leaseId: string, workerId: str
   return withJobTransaction(transaction, job.workspaceId, (tx) => tx.job.findUnique({ where: { id: jobId } }));
 }
 
-export async function completeJob(jobId: string, opts: JobActionOptions, transaction?: any): Promise<any> {
+/**
+ * Fenced completion. Returns `applied: true` only when the fenced UPDATE
+ * (id + workspace + status RUNNING + lease id/owner + unexpired lease) matched
+ * exactly one row. Callers MUST treat `applied: false` as LEASE_LOST: the job is
+ * still RUNNING (or already settled elsewhere) and nothing was written.
+ *
+ * `opts.onApplied` runs inside the same transaction, so side effects such as
+ * asset registration and success audit are atomic with the transition: either
+ * the fence applied and everything is recorded, or nothing is.
+ */
+export async function completeJobFenced(jobId: string, opts: CompleteJobOptions, transaction?: any): Promise<CompleteJobResult> {
   const requestedWorkspaceId = opts.workspaceId ?? null;
-  if (!requestedWorkspaceId) return null;
+  if (!requestedWorkspaceId) return { applied: false, job: null };
   const job = transaction
     ? await transaction.job.findFirst({ where: { id: jobId, workspaceId: requestedWorkspaceId } })
     : await readJob(jobId, requestedWorkspaceId);
-  if (!job) return null;
-  if (job.status === 'SUCCEEDED') return job;
+  if (!job) return { applied: false, job: null };
+  // Idempotent: an already succeeded job is a no-op, not a second success signal.
+  if (job.status === 'SUCCEEDED') return { applied: false, job };
   // A job that is waiting for an approval must be resumed through the approval
   // flow, not completed directly.
-  if (job.status === 'WAITING_FOR_APPROVAL') return job;
-  if (job.status !== 'RUNNING') return job;
+  if (job.status === 'WAITING_FOR_APPROVAL') return { applied: false, job };
+  if (job.status !== 'RUNNING') return { applied: false, job };
 
-  if (opts.leaseId && !leaseMatches(job, opts.leaseId, opts.workerId)) return job;
+  if (job.leaseId) {
+    if (!opts.leaseId || !leaseMatches(job, opts.leaseId, opts.workerId)) return { applied: false, job };
+  } else if (opts.leaseId && !leaseMatches(job, opts.leaseId, opts.workerId)) {
+    return { applied: false, job };
+  }
 
-  if (!transitionAllowed(job.status, 'SUCCEEDED')) return job;
+  if (!transitionAllowed(job.status, 'SUCCEEDED')) return { applied: false, job };
 
-  const where: any = { id: jobId, workspaceId: job.workspaceId, status: job.status };
+  const now = new Date();
+  const where: any = { id: jobId, workspaceId: job.workspaceId, status: 'RUNNING' };
   if (opts.leaseId) {
     where.leaseId = opts.leaseId;
+    // An expired lease may never complete a job (fencing, not only lease matching).
+    where.leaseExpiresAt = { gte: now };
     if (opts.workerId) where.leaseOwner = opts.workerId;
   }
 
-  const result: any = await withJobTransaction(transaction, job.workspaceId, (tx) =>
-    tx.job.updateMany({
+  return withJobTransaction(transaction, job.workspaceId, async (tx) => {
+    const result: any = await tx.job.updateMany({
       where,
       data: {
+        ...(opts.data === undefined ? {} : { payload: withJobResult(job.payload, opts.data) }),
         status: 'SUCCEEDED',
-        finishedAt: new Date(),
+        finishedAt: now,
         leaseId: null,
         leaseOwner: null,
         leaseExpiresAt: null,
         heartbeatAt: null,
-        updatedAt: new Date(),
+        updatedAt: now,
       },
-    })
-  );
-  if (result.count !== 1) {
-    return withJobTransaction(transaction, job.workspaceId, (tx) => tx.job.findUnique({ where: { id: jobId } }));
-  }
-  return withJobTransaction(transaction, job.workspaceId, (tx) => tx.job.findUnique({ where: { id: jobId } }));
+    });
+    const current = await tx.job.findUnique({ where: { id: jobId } });
+    if (result.count !== 1) return { applied: false, job: current };
+    if (opts.onApplied) await opts.onApplied(tx, current);
+    return { applied: true, job: current };
+  });
+}
+
+/**
+ * Backwards-compatible wrapper: returns an object with the job row (legacy contract)
+ * and the `applied` flag from the fenced transition. Callers must treat
+ * `applied === false` as LEASE_LOST: the job is still RUNNING and nothing was written.
+ * Prefer `completeJobFenced` wherever a swallowed fenced failure would be reported as
+ * success.
+ */
+export async function completeJob(jobId: string, opts: JobActionOptions, transaction?: any): Promise<any> {
+  const result = await completeJobFenced(jobId, opts as CompleteJobOptions, transaction);
+  // Backwards-compatible shape: legacy callers read job fields (status, payload,
+  // leaseOwner, ...) directly off the result, while fenced-aware callers read
+  // `{ applied, job }`. Return the job merged with both keys so neither breaks.
+  if (!result.job) return { applied: result.applied, job: null };
+  return { ...result.job, applied: result.applied, job: result.job };
 }
 
 export async function failJob(jobId: string, input: FailJobInput | string = {}, opts: JobActionOptions, transaction?: any): Promise<any> {
@@ -436,9 +665,17 @@ export async function failJob(jobId: string, input: FailJobInput | string = {}, 
   if (job.status === 'SUCCEEDED' || job.status === 'CANCELLED' || job.status === 'FAILED' || job.status === 'DEAD_LETTER') return job;
   if (job.status !== 'RUNNING' && job.status !== 'RETRY_WAIT') return job;
 
+  const now = new Date();
   const leaseId = mergedOpts.leaseId ?? normalizedInput.leaseId ?? normalizedInput.claimId ?? null;
   const workerId = mergedOpts.workerId ?? normalizedInput.workerId ?? normalizedInput.leaseOwner ?? null;
-  if (leaseId && !leaseMatches(job, leaseId, workerId)) return job;
+  if (job.status === 'RUNNING') {
+    if (!leaseId || !workerId || !job.leaseExpiresAt || new Date(job.leaseExpiresAt).getTime() <= now.getTime()) return job;
+  }
+  if (job.leaseId) {
+    if (!leaseId || !leaseMatches(job, leaseId, workerId)) return job;
+  } else if (leaseId && !leaseMatches(job, leaseId, workerId)) {
+    return job;
+  }
 
   const attempts = job.attempts;
   const maxAttempts = normalizedInput.maxAttempts ?? (mergedOpts as any).maxAttempts ?? job.maxAttempts;
@@ -446,7 +683,6 @@ export async function failJob(jobId: string, input: FailJobInput | string = {}, 
     ? false
     : (normalizedInput.retryable ?? true) && !normalizedInput.timeout;
   const error = sanitizeJobError(normalizedInput.error ?? mergedOpts.error ?? mergedOpts.reason ?? 'JOB_FAILED');
-  const now = new Date();
 
   if (job.status === 'RUNNING' && !transitionAllowed(job.status, retryable ? 'RETRY_WAIT' : 'FAILED')) {
     return job;
@@ -466,6 +702,10 @@ export async function failJob(jobId: string, input: FailJobInput | string = {}, 
     leaseOwner: null,
     leaseExpiresAt: null,
     heartbeatAt: null,
+    // B3: a requeued or dead job must not keep a deadline from a previous
+    // attempt. A stale `timeoutAt < now` makes the claim filter skip the job
+    // forever (RETRY_WAIT zombie). The claim re-arms a fresh deadline.
+    timeoutAt: null,
     updatedAt: now,
   };
 
@@ -475,16 +715,21 @@ export async function failJob(jobId: string, input: FailJobInput | string = {}, 
       fencedWhere.leaseId = leaseId;
       if (workerId) fencedWhere.leaseOwner = workerId;
     }
-    const terminalUpdate: any = await withJobTransaction(transaction, job.workspaceId, (tx) =>
-      tx.job.updateMany({
+    if (job.status === 'RUNNING') fencedWhere.leaseExpiresAt = { gt: now };
+    const terminalUpdate: any = await withJobTransaction(transaction, job.workspaceId, async (tx) => {
+      const update = await tx.job.updateMany({
         where: fencedWhere,
         data: {
           ...base,
           status: targetStatus,
           finishedAt: now,
         },
-      })
-    );
+      });
+      if (update.count === 1 && job.type === 'HYPERFRAMES_RENDER' && attempts > 0) {
+        await releaseHyperframesBudgetTx(tx, job.workspaceId, job.id, attempts);
+      }
+      return update;
+    });
     if (terminalUpdate.count !== 1) {
       return withJobTransaction(transaction, job.workspaceId, (tx) => tx.job.findUnique({ where: { id: jobId } }));
     }
@@ -503,8 +748,9 @@ export async function failJob(jobId: string, input: FailJobInput | string = {}, 
     retryWhere.leaseId = leaseId;
     if (workerId) retryWhere.leaseOwner = workerId;
   }
-  const retryUpdate: any = await withJobTransaction(transaction, job.workspaceId, (tx) =>
-    tx.job.updateMany({
+  if (job.status === 'RUNNING') retryWhere.leaseExpiresAt = { gt: now };
+  const retryUpdate: any = await withJobTransaction(transaction, job.workspaceId, async (tx) => {
+    const update = await tx.job.updateMany({
       where: retryWhere,
       data: {
         ...base,
@@ -512,8 +758,12 @@ export async function failJob(jobId: string, input: FailJobInput | string = {}, 
         runAt,
         finishedAt: null,
       },
-    })
-  );
+    });
+    if (update.count === 1 && job.type === 'HYPERFRAMES_RENDER' && attempts > 0) {
+      await releaseHyperframesBudgetTx(tx, job.workspaceId, job.id, attempts);
+    }
+    return update;
+  });
   if (retryUpdate.count !== 1) {
     return withJobTransaction(transaction, job.workspaceId, (tx) => tx.job.findUnique({ where: { id: jobId } }));
   }
@@ -542,8 +792,8 @@ export async function cancelJob(jobId: string, opts: JobActionOptions, transacti
     cancelWhere.leaseId = opts.leaseId;
     if (opts.workerId) cancelWhere.leaseOwner = opts.workerId;
   }
-  const cancelUpdate: any = await withJobTransaction(transaction, job.workspaceId, (tx) =>
-    tx.job.updateMany({
+  const cancelUpdate: any = await withJobTransaction(transaction, job.workspaceId, async (tx) => {
+    const update = await tx.job.updateMany({
       where: cancelWhere,
       data: {
         status: 'CANCELLED',
@@ -555,8 +805,12 @@ export async function cancelJob(jobId: string, opts: JobActionOptions, transacti
         lastError: opts.reason ? sanitizeJobError(opts.reason) : job.lastError,
         updatedAt: new Date(),
       },
-    })
-  );
+    });
+    if (update.count === 1 && job.type === 'HYPERFRAMES_RENDER' && job.attempts > 0) {
+      await releaseHyperframesBudgetTx(tx, job.workspaceId, job.id, job.attempts);
+    }
+    return update;
+  });
   if (cancelUpdate.count !== 1) {
     return withJobTransaction(transaction, job.workspaceId, (tx) => tx.job.findUnique({ where: { id: jobId } }));
   }
@@ -591,6 +845,9 @@ export async function markWaitingForApproval(jobId: string, opts: JobActionOptio
         leaseOwner: null,
         leaseExpiresAt: null,
         heartbeatAt: null,
+        // No attempt is running while waiting for approval; the claim re-arms
+        // the deadline for the next attempt.
+        timeoutAt: null,
         updatedAt: new Date(),
       },
     })
@@ -632,6 +889,7 @@ export async function resumeAfterApproval(jobId: string, opts: JobActionOptions)
         leaseOwner: null,
         leaseExpiresAt: null,
         heartbeatAt: null,
+        timeoutAt: null,
         updatedAt: new Date(),
       },
     })
@@ -710,6 +968,7 @@ export async function requeueDeadLetterJob(jobId: string, opts: RequeueOptions):
         leaseOwner: null,
         leaseExpiresAt: null,
         heartbeatAt: null,
+        timeoutAt: null,
         maxAttempts: opts.maxAttempts && opts.maxAttempts > 0 ? opts.maxAttempts : job.maxAttempts,
         updatedAt: new Date(),
       },
@@ -876,6 +1135,8 @@ export const JobType = {
   AGENT_TASK: 'AGENT_TASK',
   CONTENT_DISCOVERY: 'CONTENT_DISCOVERY',
   PHASE_G_PIPELINE: 'PHASE_G_PIPELINE',
+  REMOTION_RENDER: 'REMOTION_RENDER',
+  HYPERFRAMES_RENDER: 'HYPERFRAMES_RENDER',
 };
 
 export {
@@ -994,6 +1255,8 @@ export async function claimJobById(jobId: string, workerId: string, opts: ClaimJ
 
   const leaseId = randomUUID();
   const leaseExpiresAt = new Date(now.getTime() + leaseTtlMs);
+  // B3: the attempt deadline is armed by the claim (same rule as claimDueJobs).
+  const attemptTimeoutMs = getJobSchedulerTimeoutMs(job.payload);
   const result: any = await withJobTransaction(transaction, job.workspaceId, async (tx) => {
     // Second, immediate check closes the window between the gate above and the
     // write that takes ownership of a job.
@@ -1013,6 +1276,7 @@ export async function claimJobById(jobId: string, workerId: string, opts: ClaimJ
         leaseOwner: workerId,
         leaseExpiresAt,
         attempts: { increment: 1 },
+        timeoutAt: attemptTimeoutMs === null ? null : new Date(now.getTime() + attemptTimeoutMs),
         updatedAt: now,
       },
     });
