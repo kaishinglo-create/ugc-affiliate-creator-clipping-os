@@ -290,11 +290,11 @@ test('/api/tasks reflects the controller journal and runtime state, not legacy f
   }
 });
 
-test('UGC dashboard HTML links to the MECE control center', async ({ page }: Fixtures) => {
+test('UGC dashboard exposes the MECE control center entry point', async ({ page }: Fixtures) => {
   const response = await fetchWithRetry(`${UGC_BASE}/`);
   expect(response.status).toBe(200);
   const html = await response.text();
-  expect(html).toContain('href="http://127.0.0.1:3031/"');
+  expect(html).toContain('id="control-link"');
 
   const session = await createUgcSession();
   try {
@@ -305,9 +305,14 @@ test('UGC dashboard HTML links to the MECE control center', async ({ page }: Fix
       url: UGC_BASE,
     }]);
     await page.goto(`${UGC_BASE}/`);
-    const link = page.locator('a[href="http://127.0.0.1:3031/"]');
+    const link = page.locator('#control-link');
     await expect(link).toBeVisible();
-    await expect(link).toHaveAttribute('target', '_blank');
+    await expect(link).toHaveAttribute('data-view', 'system');
+    // The control status endpoint is auth-gated and reports reachability.
+    const status = await ugcGet('/api/control/status', session.cookie, session.workspaceId);
+    expect(status.status).toBe(200);
+    const body = await status.json();
+    expect(typeof body.reachable).toBe('boolean');
   } finally {
     await ugcLogout(session);
   }

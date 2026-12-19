@@ -1,0 +1,467 @@
+{
+  "phase": "K",
+  "status": "phase_k_local_acceptance_complete_external_blocked",
+  "title": "Operational resilience and observability",
+  "governance": {
+    "productionActivation": "FORBIDDEN",
+    "deployment": "FORBIDDEN",
+    "publishing": "FORBIDDEN",
+    "paidFallback": "FORBIDDEN"
+  },
+  "externalLiveVerification": "none",
+  "externalBlockers": [
+    "platform_credentials",
+    "oauth_app_approval",
+    "YOUTUBE_API_KEY",
+    "OLLAMA_API_KEY",
+    "public_host",
+    "deployment_credentials",
+    "real_affiliate_network_signature_scheme"
+  ],
+  "previousPhaseG": {
+    "status": "PHASE_G_MAIN_INTEGRATION_COMPLETE",
+    "mainSha": "45cacf5502783cfbd8f634f2d8dc7c52c8a84375",
+    "pr": 32,
+    "prState": "MERGED",
+    "ci": 45946760934,
+    "tests": "327 passed (327)",
+    "qaFullRuns": 3,
+    "report": "PHASE_G_FINAL_ACCEPTANCE_REPORT.md"
+  },
+  "nextPhase": {
+    "phase": "K",
+    "status": "in_progress"
+  },
+  "nextPhaseStatus": "in_progress",
+  "phaseJ": {
+    "verifiedMainSha": "39020032f4d44a9d8c86417345768d494d3c28d4",
+    "prRange": [
+      35,
+      48
+    ],
+    "technicalAcceptance": "complete",
+    "operationalVerification": "pending",
+    "postMergeCi": {
+      "runId": 46238996882,
+      "status": "in_progress_at_observation"
+    },
+    "report": "PHASE_J_ACCEPTANCE_REPORT.md",
+    "blockers": [
+      "production_soak",
+      "real_data_restore",
+      "external_provider_quotas",
+      "alert_delivery",
+      "local_runtime_verification"
+    ]
+  },
+  "previousPhaseSnapshot": {
+    "phase": "I",
+    "status": "phase_i_ready_for_commit",
+    "title": "Live Publishing, Affiliate Monetization & Analytics",
+    "branch": "feature/phase-i-self-healing-self-improving",
+    "baseSha": "55d28c4e210fcbe9b9877fda090cf796ade8c280",
+    "headSha": "55d28c4e210fcbe9b9877fda090cf796ade8c280",
+    "workingTree": "uncommitted",
+    "governance": {
+      "commitPushPrMergeDeployPublish": "FORBIDDEN_WITHOUT_SEPARATE_APPROVAL",
+      "controller": "stopped",
+      "stopFlag": "present",
+      "models": "free_only",
+      "externalUploads": "forbidden_without_separate_approval"
+    },
+    "tests": {
+      "testFiles": 88,
+      "tests": 362
+    },
+    "localGates": {
+      "typecheck": "pass",
+      "eslint": "pass_no_warnings",
+      "build": "pass",
+      "secretScan": {
+        "checkedValues": 4,
+        "filesScanned": 519,
+        "matches": 0
+      },
+      "databaseVerification": {
+        "outcome": "passed",
+        "checks": 7
+      }
+    },
+    "browserAcceptance": {
+      "playwright": "pending",
+      "meceBrowserCheck": "pending",
+      "frontendAcceptance": "pending",
+      "phaseGPipeline": "pending"
+    },
+    "externalLiveVerification": "none",
+    "externalBlockers": [
+      "platform_credentials",
+      "oauth_app_approval",
+      "YOUTUBE_API_KEY",
+      "OLLAMA_API_KEY",
+      "public_host",
+      "deployment_credentials",
+      "real_affiliate_network_signature_scheme"
+    ],
+    "featureMatrix": "PHASE_H_FEATURE_MATRIX.md",
+    "securityAudit": "PHASE_H_SECURITY_AUDIT.md",
+    "finalReport": "PHASE_I_FINAL_ACCEPTANCE_REPORT.md",
+    "previousPhaseG": {
+      "status": "PHASE_G_MAIN_INTEGRATION_COMPLETE",
+      "mainSha": "45cacf5502783cfbd8f634f2d8dc7c52c8a84375",
+      "pr": 32,
+      "prState": "MERGED",
+      "ci": 45946760934,
+      "tests": "327 passed (327)",
+      "qaFullRuns": 3,
+      "report": "PHASE_G_FINAL_ACCEPTANCE_REPORT.md"
+    },
+    "nextPhase": {
+      "status": "prepared_not_started",
+      "phase": "J",
+      "handoff": "PHASE_J_PREPARATION.md"
+    },
+    "nextPhaseStatus": "prepared_not_started",
+    "nextPhasePreparation": "PHASE_I_PREPARATION.md",
+    "mainSha": "5c4104595d0e23e1fefbd3bc352f532e855d712f",
+    "localMainSha": "5c4104595d0e23e1fefbd3bc352f532e855d712f",
+    "remoteMainSha": "5c4104595d0e23e1fefbd3bc352f532e855d712f",
+    "mergeCommit": "5c4104595d0e23e1fefbd3bc352f532e855d712f",
+    "pr": {
+      "number": 33,
+      "state": "MERGED",
+      "headRefOid": "b1ef97886fb26b61565e7813fe2339489d3ad657",
+      "mergeable": "MERGEABLE",
+      "mergeStateStatus": "CLEAN"
+    },
+    "postMergeCiRun": 46086634835,
+    "migrations": 45,
+    "qualityGates": {
+      "typecheck": "pass",
+      "eslint": "pass_no_warnings",
+      "build": "pass",
+      "qaFullRuns": [
+        "qa-full-2026-11-28T01-31-56-944Z-87083",
+        "qa-full-2026-11-28T01-44-48-061Z-89801"
+      ],
+      "playwright": "9/9",
+      "mece": "30/30",
+      "frontend": "23/23",
+      "secretScan": {
+        "checkedValues": 4,
+        "files": 515,
+        "matches": 0
+      }
+    }
+  },
+  "mainSha": "a159c83bf8d772ce391ffeb4bf2185f6807fd859",
+  "finalReport": "PHASE_J_ACCEPTANCE_REPORT.md",
+  "plannedExternalIntegrations": [
+    {
+      "id": "research-firecrawl",
+      "repository": "https://github.com/firecrawl/firecrawl",
+      "status": "planned_not_implemented",
+      "phase": "K.3",
+      "dependencies": [
+        "K.2 integration baseline"
+      ],
+      "scope": [
+        "provider-neutral research adapter",
+        "local-only operation",
+        "market and affiliate research",
+        "source provenance",
+        "MCP capability registration"
+      ],
+      "gates": [
+        "license and hardware review",
+        "SSRF and prompt injection protections",
+        "bounded requests and retries",
+        "real local smoke test",
+        "no paid fallback"
+      ]
+    },
+    {
+      "id": "selfhosted-app-center",
+      "repository": "https://github.com/awesome-selfhosted/awesome-selfhosted",
+      "status": "planned_not_implemented",
+      "phase": "post-K",
+      "scope": [
+        "tool discovery catalog",
+        "deduplicated capability inventory",
+        "license and security review",
+        "isolated installation and rollback",
+        "skill registry and API/MCP integration"
+      ],
+      "gates": [
+        "explicit installation approval",
+        "pinned versions",
+        "resource budgets",
+        "sandbox verification",
+        "no automatic unreviewed execution"
+      ]
+    },
+    {
+      "id": "autoclip",
+      "repository": "https://github.com/zhouxiaoka/autoclip",
+      "status": "planned_not_implemented",
+      "phase": "K.3.8-K.3.11",
+      "dependencies": [
+        "K.2 MCP integration",
+        "existing clipping inventory"
+      ],
+      "scope": [
+        "provider-neutral optional clipping engine",
+        "highlight ranking and speaker tracking",
+        "subtitle and template studio",
+        "authorized livestream clipping and cross-platform reuse"
+      ],
+      "gates": [
+        "pin version and review license dependencies",
+        "verify actual MCP tools and local model compatibility",
+        "isolated benchmark on identical authorized media",
+        "bounded resources and cancellation",
+        "no paid fallback or unauthorized publishing",
+        "artifact provenance and existing approval gates"
+      ]
+    }
+  ],
+  "localMainSha": "84728dd4d0cb8188539268521eb1dee54d12ed83",
+  "remoteMainSha": "84728dd4d0cb8188539268521eb1dee54d12ed83",
+  "tests": {
+    "testFiles": 117,
+    "tests": 446
+  },
+  "migrations": 50,
+  "phaseStatus": {
+    "I": "PHASE_I_MAIN_INTEGRATION_COMPLETE",
+    "J": "PHASE_J_TECHNICAL_ACCEPTANCE_COMPLETE / PHASE_J_OPERATIONAL_VERIFICATION_PENDING",
+    "K": "PHASE_K_GITHUB_INTEGRATION_COMPLETE / EXTERNAL_BLOCKED",
+    "L": "PHASE_L_LOCAL_ACCEPTANCE_COMPLETE"
+  },
+  "phaseEvidence": {
+    "J": {
+      "referenceMerge": "dccdbe853e95a4de7c71f1304ee01b90032736f4",
+      "ci": 46238308923,
+      "monitoringCi": 46238308901,
+      "restoreCi": 46234596516
+    },
+    "K": {
+      "preparation": "PHASE_K_PREPARATION.md",
+      "inventory": "PHASE_K1_CLOSEOUT.md",
+      "mergedPrs": "81-102,103",
+      "openPrs": [],
+      "integrationPr": 103,
+      "integrationPrHeadSha": "82955e69435bb05029c0e8105f5e56b591603c94",
+      "integrationMergeSha": "84728dd4d0cb8188539268521eb1dee54d12ed83",
+      "postMergeCi": 46531114625,
+      "pr100ClosedAsSuperseded": true,
+      "githubIntegrated": true,
+      "acceptance": [
+        "PHASE_K1_ACCEPTANCE.md",
+        "PHASE_K2_ACCEPTANCE.md",
+        "PHASE_K3_ACCEPTANCE.md",
+        "PHASE_K4_ACCEPTANCE.md",
+        "PHASE_K5_ACCEPTANCE.md",
+        "PHASE_K6_ACCEPTANCE.md",
+        "PHASE_K7_ACCEPTANCE.md",
+        "PHASE_K8_ACCEPTANCE.md"
+      ],
+      "freeze": "1950ec57084bc4573e89c09930145b4ce618fc5001fd9e1337f404783c2f6fc7"
+    },
+    "L": {
+      "status": "PHASE_L_LOCAL_ACCEPTANCE_COMPLETE",
+      "branch": "feature/phase-l",
+      "headSha": "f8f9263731d1e04bc1f3807a4fbf8aed59c2eed4",
+      "inventory": "PHASE_L_INVENTORY.md",
+      "plan": "PHASE_L_IMPLEMENTATION_PLAN.md",
+      "acceptance": "PHASE_L_ACCEPTANCE.md",
+      "freeze": "373ff469c8a92ea585be7dbbf97397f5d3daa5ea3a8897a20c3f1037a1c30772",
+      "tests": "474/474 in 123 files",
+      "qaFull": [
+        "qa-full-2026-12-01T01-10-57-973Z-105724",
+        "qa-full-2026-12-01T01-27-58-174Z-109029"
+      ],
+      "rls": "61 tables / 0 issues",
+      "githubPush": false,
+      "productionRelease": false
+    }
+  },
+  "controller": {
+    "status": "stopped",
+    "stopFlag": "present"
+  },
+  "k1": {
+    "status": "technical_acceptance_complete",
+    "evidence": "PHASE_K1_ACCEPTANCE.md",
+    "rls": {
+      "tables": 55,
+      "exceptions": 4,
+      "outcome": "passed"
+    },
+    "browser": {
+      "frontend": "23/23",
+      "mece": "30/30",
+      "playwright": "9/9"
+    },
+    "e2e": "24/24"
+  },
+  "k2": {
+    "status": "technical_acceptance_complete",
+    "evidence": "PHASE_K2_ACCEPTANCE.md",
+    "featureSuites": "34/34",
+    "fullSuite": "430/430",
+    "qaFull": [
+      "qa-full-2026-11-29T23-43-20-243Z-11521",
+      "qa-full-2026-11-29T23-56-37-232Z-14484"
+    ],
+    "openPr": 100
+  },
+  "k3": {
+    "status": "technical_acceptance_complete",
+    "evidence": "PHASE_K3_ACCEPTANCE.md",
+    "tests": "433/433",
+    "qaFull": [
+      "qa-full-2026-11-30T04-06-55-386Z-26543",
+      "qa-full-2026-11-30T04-20-55-686Z-29523"
+    ],
+    "browser": "9/9,30/30,23/23",
+    "freeze": "7c99bb15f6bc679f1d1406ea6fa8d764f0d5719011a86f47a59eeb499448a69a"
+  },
+  "k4": {
+    "status": "technical_acceptance_complete",
+    "evidence": "PHASE_K4_ACCEPTANCE.md",
+    "tests": "437/437",
+    "qaFull": [
+      "qa-full-2026-11-30T11-26-14-594Z-44849",
+      "qa-full-2026-11-30T11-41-02-219Z-47926"
+    ],
+    "freeze": "745cff4a560d2701a932dc3ef2575930e35a2af01248d4e08329de96f6fe0f01"
+  },
+  "k5": {
+    "status": "local_verified",
+    "evidence": "PHASE_K5_ACCEPTANCE.md",
+    "soak": {
+      "startedAt": "2026-11-30T15:02:27.061Z",
+      "finishedAt": "2026-11-30T15:32:55.120Z",
+      "created": 6863,
+      "completed": 7556,
+      "crashRecoveries": 843,
+      "deadLetter": 150,
+      "errors": 0,
+      "throughputPerSecond": 3.75,
+      "integrity": "all_true",
+      "pendingJobs": 0
+    },
+    "load": {
+      "jobs": 322,
+      "completed": 331,
+      "throughputPerSecond": 9.55,
+      "errors": 0
+    },
+    "restoreDrill": {
+      "migrations": 50,
+      "tables": "62/62",
+      "rpoProbeRows": 16,
+      "snapshotLagMs": 905,
+      "restoreAndVerifyMs": 4984,
+      "operationalRpoRto": "NOT_MEASURED"
+    }
+  },
+  "k6": {
+    "status": "local_verified",
+    "evidence": "PHASE_K6_ACCEPTANCE.md",
+    "tests": "4/4",
+    "rlsAudit": {
+      "tables": 55,
+      "issues": 0,
+      "role": "ugc_os_app",
+      "superuser": false,
+      "bypassrls": false
+    },
+    "secretScanFindings": 0,
+    "threatModel": "docs/security/THREAT_MODEL.md"
+  },
+  "k7": {
+    "status": "local_verified",
+    "evidence": "PHASE_K7_ACCEPTANCE.md",
+    "tests": "5/5",
+    "provider": "ollama-cloud",
+    "paidProviderDeps": 0,
+    "paidProviderEndpoints": 0,
+    "freeModelAllowlist": "scripts/free-models.json",
+    "externalQuotas": "NOT_MEASURED"
+  },
+  "k8": {
+    "status": "local_acceptance_complete",
+    "evidence": "PHASE_K8_ACCEPTANCE.md",
+    "runbook": "docs/operations/RUNBOOK.md",
+    "freeze": "1950ec57084bc4573e89c09930145b4ce618fc5001fd9e1337f404783c2f6fc7",
+    "tests": "446/446",
+    "qaFull": [
+      "qa-full-2026-11-30T16-12-51-788Z-65374",
+      "qa-full-2026-11-30T16-27-27-064Z-68504"
+    ],
+    "browser": "9/9,30/30,23/23",
+    "mediaRegression": "pass",
+    "securityScan": {
+      "checkedFiles": 567,
+      "checkedValues": 3,
+      "findings": 0
+    },
+    "ci": {
+      "headSha": "a159c83bf8d772ce391ffeb4bf2185f6807fd859",
+      "runId": 46315169349,
+      "conclusion": "success",
+      "coversLocalChanges": false
+    },
+    "externalLiveVerification": "none",
+    "productionApproval": "open"
+  },
+  "autonomousAI": {
+    "status": "planned_not_verified",
+    "date": "2026-12-07",
+    "scope": "Integrated Grok-Bot-inspired assistant; reuse existing runtime",
+    "roadmap": "MASTER_ROADMAP_POST_K.md",
+    "workPackages": {
+      "AAI.0": "L.0 governance",
+      "AAI.1": "L.9 memory and skills",
+      "AAI.2": "S agent runtime",
+      "AAI.3": "P/Q isolated computer and browser use",
+      "AAI.4": "S/Q proactive scheduling",
+      "AAI.5": "Q assistant UI",
+      "AAI.6": "M/N/O/R/S business autonomy",
+      "AAI.7": "T acceptance"
+    },
+    "gates": [
+      "STOP",
+      "free-only",
+      "workspace isolation",
+      "human publishing approval",
+      "no production activation",
+      "no duplicate runtime"
+    ],
+    "implementationAuthorized": false
+  },
+  "auditReconciliation": {
+    "auditId": "FULL_SYSTEM_AUDIT_2026-12-12",
+    "capturedUtc": "2026-12-12T10:23:54Z",
+    "branchObserved": "feature/dashboard-pixel-perfect-reference",
+    "headObserved": "5e8f8a40f8762f2e4160d148aabaa8f57f7bca0f",
+    "overall": "PARTIAL_NO_GO",
+    "notes": [
+      "Local dirty worktree (43 modified, 161 untracked).",
+      "Typecheck FAIL: src/remotion-adapters.ts priority not in schema.",
+      "Remotion targeted tests PASS 16/16.",
+      "Controller validate PASS (133 tasks).",
+      "GitHub run 48412379280 failed Extended browser acceptance."
+    ],
+    "reportDir": "docs/audit/FULL_SYSTEM_AUDIT_2026-12-12"
+  },
+  "secondProductionQualityUpgrade": {
+    "status": "LOCAL_VERIFIED_NOT_PRODUCTION",
+    "controllerRevision": 304,
+    "fullHd": "SHORT_AND_FULL_SEGMENT_VERIFIED_LOCAL",
+    "qualityGate": "2.0",
+    "audio": "BLOCKED_NO_VERIFIED_GERMAN_TTS"
+  }
+}

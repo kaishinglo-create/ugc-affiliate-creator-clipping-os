@@ -60,13 +60,13 @@ test('API Integration Center renders real provider data without secrets', async 
     await expect(page.locator('#login')).toBeHidden();
     // boot() finishes with an async loadView('overview') that can replace the
     // DOM after a nav click. Wait until that initial load has settled.
-    await expect(page.locator('#crumb')).toHaveText('Overview');
+    await expect(page.locator('#crumb')).toHaveText('Kommandozentrale');
     await page.waitForLoadState('networkidle');
 
     const nav = page.locator('button.nav[data-view="api-integrations"]');
     await expect(nav).toBeVisible();
     await nav.click();
-    await expect(page.locator('#crumb')).toHaveText('API Integration Center');
+    await expect(page.locator('#crumb')).toHaveText('API Integration Center', { timeout: 15_000 });
     const cards = page.locator('article.card[data-provider]');
     // The view title renders before the provider data resolves; wait for the
     // first real card instead of racing the async load (assertion unchanged).
@@ -75,8 +75,10 @@ test('API Integration Center renders real provider data without secrets', async 
     await expect(page.locator('body')).toContainText('CONNECTED is shown only after a successful official API call');
     await expect(page.locator('button[data-action="api-integration-test"]').first()).toBeVisible();
 
-    await page.locator('button[data-action="api-integration-detail"][data-provider="youtube_google"]').click();
-    await expect(page.locator('#page')).toContainText('Google Cloud / YouTube Data API');
+    const detailBtn = page.locator('button[data-action="api-integration-detail"][data-provider="youtube_google"]');
+    await expect(detailBtn).toBeVisible();
+    await detailBtn.click();
+    await expect(page.locator('#page')).toContainText('Google Cloud / YouTube Data API', { timeout: 15_000 });
     await expect(page.locator('#page')).toContainText('Manual steps');
     await expect(page.locator('#page')).toContainText('Required permissions');
     await expect(page.locator('#page')).toContainText('Developer portal');

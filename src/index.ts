@@ -30,9 +30,10 @@ import {
   summarizeAttribution,
   summarizePayouts,
 } from './affiliate.js';
-import { getBrowserGateway, validateBrowserUrl } from './browser-gateway.js';
-import { assertStopClear } from './stop-gate.js';
+import { getBrowserGateway, resolveBrowserActorFromBody, validateBrowserUrl } from './browser-gateway.js';
 import { createAgnesVideoServiceFromEnv } from './agnes-video-service.js';
+import { registerSmartSetupRoutes } from './smart-setup/routes.js';
+import { assertStopClear } from './stop-gate.js';
 import { createClipforgeAdapterFromEnv, clipforgeStatus, ClipforgeAdapter } from './video/clipforge-adapter.js';
 import { listVideoProviders, selectVideoProvider } from './video/provider-router.js';
 import { newSpan, trace } from './qa-trace.js';
@@ -361,6 +362,10 @@ app.addHook('onResponse', async (req: any, reply: any) => {
     // An audit write must never turn a completed request into a failure.
   }
 });
+
+// Smart Setup 2.0 (isolated integration candidate; read-only catalog/discovery
+// plus workspace-scoped configuration-draft persistence via OperationalPolicy).
+registerSmartSetupRoutes(app, { requireAuthWorkspace, withWorkspaceTransaction });
 
 app.post('/api/items', async (req, reply) => {
   const ctx = await requireAuthWorkspace(req, reply);
@@ -1417,8 +1422,13 @@ app.post('/api/financial/worklog', { config: { rateLimit: { max: 20, timeWindow:
   if (!b.externalId || !Number.isSafeInteger(b.minutesWorked) || b.minutesWorked <= 0 || !Number.isSafeInteger(b.hourlyRateCents) || b.hourlyRateCents < 0) {
     return reply.code(400).send({ error: 'INVALID_INPUT' });
   }
+  try { assertStopClear('financial.worklog'); } catch (err: any) { return reply.code(409).send({ error: err?.message ?? 'STOP_ACTIVE' }); }
   const { recordWorkLog } = await import('./financial-engine.js');
-  try { return reply.code(201).send({ workLog: await recordWorkLog(ctx.workspaceId, b) }); }
+  try {
+    const row = await recordWorkLog(ctx.workspaceId, b);
+    await writeAuditEvent({ workspaceId: ctx.workspaceId, userId: ctx.userId, actor: `user:${ctx.userId}`, type: 'financial.worklog', data: { externalId: b.externalId, minutesWorked: b.minutesWorked } }).catch(() => undefined);
+    return reply.code(201).send({ workLog: row });
+  }
   catch (e: any) { return reply.code(409).send({ error: 'DUPLICATE_OR_INVALID', detail: e?.code ?? null }); }
 });
 
@@ -4783,12 +4793,24 @@ function replyForBrowserError(reply: any, err: unknown): unknown {
   return reply.code(400).send({ error: msg });
 }
 
-function browserActorFromBody(body: any): { type: 'human' | 'agent'; id: string } | null {
-  if (!body || typeof body !== 'object') return null;
-  const type = body.actorType === 'agent' ? 'agent' : 'human';
-  const id = String(body.actorId ?? body.agentId ?? '').trim();
-  if (!id) return null;
-  return { type, id };
+/**
+ * Resolves the browser actor for a REST action (B-15). Human actors are always
+ * bound to the authenticated caller; an `actorType: 'agent'` claim is only
+ * accepted for a workspace-local, enabled agent whose role holds the specific
+ * browser permission. Invalid agent claims answer 403 instead of acting.
+ */
+async function browserActorFromBody(
+  ctx: { workspaceId: string; userId: string },
+  body: any,
+  action: string,
+  reply: any,
+): Promise<{ type: 'human' | 'agent'; id: string } | null> {
+  try {
+    return await resolveBrowserActorFromBody(browserGateway, { workspaceId: ctx.workspaceId, userId: ctx.userId, body, action });
+  } catch (err) {
+    reply.code(403).send({ error: (err as Error).message });
+    return null;
+  }
 }
 
 app.get('/api/browser/status', async (req, reply) => {
@@ -4836,7 +4858,8 @@ app.post('/api/browser/sessions/:id/navigate', async (req, reply) => {
   const ctx = await requireAuthWorkspace(req, reply);
   if (!ctx) return;
   const body = (req.body ?? {}) as any;
-  const actor = browserActorFromBody(body) ?? { type: 'human', id: ctx.userId };
+  const actor = await browserActorFromBody(ctx, body, 'navigate', reply);
+  if (!actor) return;
   try {
     const session = await browserGateway.navigate(ctx.workspaceId, (req.params as any).id, actor.type, actor.id, String(body.url ?? ''));
     return { session, result: (session as any).result };
@@ -4849,7 +4872,8 @@ app.post('/api/browser/sessions/:id/back', async (req, reply) => {
   const ctx = await requireAuthWorkspace(req, reply);
   if (!ctx) return;
   const body = (req.body ?? {}) as any;
-  const actor = browserActorFromBody(body) ?? { type: 'human', id: ctx.userId };
+  const actor = await browserActorFromBody(ctx, body, 'back', reply);
+  if (!actor) return;
   try {
     const session = await browserGateway.back(ctx.workspaceId, (req.params as any).id, actor.type, actor.id);
     return { session, result: (session as any).result };
@@ -4860,7 +4884,8 @@ app.post('/api/browser/sessions/:id/forward', async (req, reply) => {
   const ctx = await requireAuthWorkspace(req, reply);
   if (!ctx) return;
   const body = (req.body ?? {}) as any;
-  const actor = browserActorFromBody(body) ?? { type: 'human', id: ctx.userId };
+  const actor = await browserActorFromBody(ctx, body, 'forward', reply);
+  if (!actor) return;
   try {
     const session = await browserGateway.forward(ctx.workspaceId, (req.params as any).id, actor.type, actor.id);
     return { session, result: (session as any).result };
@@ -4871,7 +4896,8 @@ app.post('/api/browser/sessions/:id/reload', async (req, reply) => {
   const ctx = await requireAuthWorkspace(req, reply);
   if (!ctx) return;
   const body = (req.body ?? {}) as any;
-  const actor = browserActorFromBody(body) ?? { type: 'human', id: ctx.userId };
+  const actor = await browserActorFromBody(ctx, body, 'reload', reply);
+  if (!actor) return;
   try {
     const session = await browserGateway.reload(ctx.workspaceId, (req.params as any).id, actor.type, actor.id);
     return { session, result: (session as any).result };
@@ -4891,7 +4917,8 @@ app.post('/api/browser/sessions/:id/tabs', async (req, reply) => {
   const ctx = await requireAuthWorkspace(req, reply);
   if (!ctx) return;
   const body = (req.body ?? {}) as any;
-  const actor = browserActorFromBody(body) ?? { type: 'human', id: ctx.userId };
+  const actor = await browserActorFromBody(ctx, body, 'tabs:new', reply);
+  if (!actor) return;
   try {
     const result = await browserGateway.newTab(ctx.workspaceId, (req.params as any).id, actor.type, actor.id, typeof body.url === 'string' ? body.url : undefined);
     return { session: result, tab: (result as any).tab };
@@ -4902,7 +4929,8 @@ app.post('/api/browser/sessions/:id/tabs/:tabId/close', async (req, reply) => {
   const ctx = await requireAuthWorkspace(req, reply);
   if (!ctx) return;
   const body = (req.body ?? {}) as any;
-  const actor = browserActorFromBody(body) ?? { type: 'human', id: ctx.userId };
+  const actor = await browserActorFromBody(ctx, body, 'tabs:close', reply);
+  if (!actor) return;
   try {
     const session = await browserGateway.closeTab(ctx.workspaceId, (req.params as any).id, actor.type, actor.id, (req.params as any).tabId);
     return { session };
@@ -4931,7 +4959,8 @@ app.post('/api/browser/sessions/:id/click', async (req, reply) => {
   const ctx = await requireAuthWorkspace(req, reply);
   if (!ctx) return;
   const body = (req.body ?? {}) as any;
-  const actor = browserActorFromBody(body) ?? { type: 'human', id: ctx.userId };
+  const actor = await browserActorFromBody(ctx, body, 'click', reply);
+  if (!actor) return;
   try {
     const result = await browserGateway.click(ctx.workspaceId, (req.params as any).id, actor.type, actor.id, String(body.selector ?? ''));
     return result;
@@ -4942,7 +4971,8 @@ app.post('/api/browser/sessions/:id/type', async (req, reply) => {
   const ctx = await requireAuthWorkspace(req, reply);
   if (!ctx) return;
   const body = (req.body ?? {}) as any;
-  const actor = browserActorFromBody(body) ?? { type: 'human', id: ctx.userId };
+  const actor = await browserActorFromBody(ctx, body, 'type', reply);
+  if (!actor) return;
   try {
     const result = await browserGateway.type(ctx.workspaceId, (req.params as any).id, actor.type, actor.id, String(body.selector ?? ''), String(body.text ?? ''));
     return result;
@@ -4962,7 +4992,8 @@ app.post('/api/browser/sessions/:id/wait', async (req, reply) => {
   const ctx = await requireAuthWorkspace(req, reply);
   if (!ctx) return;
   const body = (req.body ?? {}) as any;
-  const actor = browserActorFromBody(body) ?? { type: 'human', id: ctx.userId };
+  const actor = await browserActorFromBody(ctx, body, 'wait', reply);
+  if (!actor) return;
   try {
     const result = await browserGateway.wait(ctx.workspaceId, (req.params as any).id, actor.type, actor.id, typeof body.selector === 'string' ? body.selector : undefined, typeof body.ms === 'number' ? body.ms : undefined);
     return result;
@@ -4973,7 +5004,8 @@ app.post('/api/browser/sessions/:id/download', async (req, reply) => {
   const ctx = await requireAuthWorkspace(req, reply);
   if (!ctx) return;
   const body = (req.body ?? {}) as any;
-  const actor = browserActorFromBody(body) ?? { type: 'human', id: ctx.userId };
+  const actor = await browserActorFromBody(ctx, body, 'download', reply);
+  if (!actor) return;
   try {
     const result = await browserGateway.download(ctx.workspaceId, (req.params as any).id, actor.type, actor.id, String(body.url ?? ''));
     return result;
@@ -5056,7 +5088,10 @@ app.post('/api/browser/mcp', async (req, reply) => {
   try {
     let result: unknown;
     const aType = args.actorType === 'agent' ? 'agent' : 'human';
-    const aId = String(args.actorId ?? ctx.userId);
+    // B-16: a human actor is always the authenticated caller; args.actorId is
+    // ignored. Agent actors must validate below (workspace-local, enabled, permission).
+    const requestedAgentId = String(args.agentId ?? args.actorId ?? '').trim();
+    const aId = aType === 'agent' ? requestedAgentId : ctx.userId;
     const permissionMap: Record<string, string> = {
       browser_open: 'session:create',
       browser_navigate: 'navigate',
@@ -5077,7 +5112,7 @@ app.post('/api/browser/mcp', async (req, reply) => {
       browser_release_control: 'control:release',
     };
     if (aType === 'agent') {
-      const agentId = String(args.agentId ?? aId);
+      const agentId = requestedAgentId;
       const agent = await browserGateway.validateAgent(ctx.workspaceId, agentId);
       if (!agent) throw new Error('AGENT_NOT_ALLOWED');
       const perm = permissionMap[tool];
@@ -5155,7 +5190,7 @@ app.post('/api/browser/mcp', async (req, reply) => {
       }
       case 'browser_release_control': {
         if (!sessionId) throw new Error('SESSION_REQUIRED');
-        result = await browserGateway.releaseControl(ctx.workspaceId, sessionId, String(args.actorId ?? ctx.userId));
+        result = await browserGateway.releaseControl(ctx.workspaceId, sessionId, aId);
         break;
       }
       default: throw new Error('UNKNOWN_TOOL');
@@ -5604,15 +5639,18 @@ app.delete('/api/api-integrations/:provider', { config: { rateLimit: { max: 20, 
     }
   });
 
-  app.post('/api/studio/agnes/tasks', async (req, reply) => {
+  app.post('/api/studio/agnes/tasks', { config: { rateLimit: { max: 10, timeWindow: '1 minute' } } }, async (req, reply) => {
     const ctx = await requireAuthWorkspace(req, reply);
-    if (!ctx) return;
+    if (!ctx || !requireOperatorRole(ctx, reply)) return;
     if (!agnes.isConfigured()) return reply.code(503).send({ error: 'AGNES_NOT_CONFIGURED' });
     try {
       assertStopClear(ctx.workspaceId);
     } catch (err: any) {
       return reply.code(409).send({ error: err?.message ?? 'STOP_ACTIVE' });
     }
+    const { isKillSwitchActive } = await import('../lib/security.js');
+    const killSwitchActive = await withWorkspaceTransaction(ctx.workspaceId, (tx: any) => isKillSwitchActive(ctx.workspaceId, tx));
+    if (killSwitchActive) return reply.code(409).send({ error: 'KILL_SWITCH_ACTIVE' });
     try {
       const task = await agnes.createTask((req.body ?? {}) as any);
       await writeAuditEvent({
@@ -5956,7 +5994,8 @@ process.on('SIGINT', () => { void shutdown(); });
 
 async function main() {
   const port = config.port;
-  await app.listen({ port, host: '0.0.0.0' });
+  // HOST override enables loopback-only test binds (default unchanged: 0.0.0.0).
+  await app.listen({ port, host: process.env.HOST?.trim() || '0.0.0.0' });
   // Autonomous execution: claim and run due work in the background.
   // Set AUTOMATION_ENGINE=off to run an API-only process.
   if (process.env.AUTOMATION_ENGINE !== 'off') {
