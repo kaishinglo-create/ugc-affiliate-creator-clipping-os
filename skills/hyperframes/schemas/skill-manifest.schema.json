@@ -1,0 +1,160 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema#",
+  "title": "HyperFrames Skill Manifest Schema",
+  "type": "object",
+  "required": ["id", "version", "title", "description", "entrypoint", "permissions", "budget", "inputs", "outputs", "engines", "limitations"],
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Unique skill identifier"
+    },
+    "version": {
+      "type": "string",
+      "description": "Semantic version string"
+    },
+    "title": {
+      "type": "string",
+      "description": "Human-readable skill title"
+    },
+    "description": {
+      "type": "string",
+      "description": "Description of what the skill does"
+    },
+    "entrypoint": {
+      "type": "string",
+      "description": "Path to the SKILL.md file (relative to skill root)"
+    },
+    "permissions": {
+      "type": "object",
+      "required": ["network", "secrets", "filesystem", "tools"],
+      "properties": {
+        "network": {
+          "enum": ["none"],
+          "description": "Network permission must be 'none'"
+        },
+        "secrets": {
+          "enum": ["none"],
+          "description": "Secrets permission must be 'none'"
+        },
+        "filesystem": {
+          "type": "object",
+          "required": ["read", "write"],
+          "properties": {
+            "read": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "description": "Glob patterns for readable files"
+              },
+              "description": "Filesystem read permissions"
+            },
+            "write": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "description": "Glob patterns for writable files"
+              },
+              "description": "Filesystem write permissions"
+            }
+          }
+        },
+        "tools": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "description": "Allowlisted tool names from HyperFrames CLI"
+          },
+          "description": "List of allowed CLI tool names"
+        },
+        "gsap": {
+          "enum": ["forbidden", "allowed"],
+          "description": "GSAP permission status"
+        }
+      },
+      "additionalProperties": false
+    },
+    "budget": {
+      "type": "object",
+      "required": ["maxSteps", "maxWallSeconds", "maxFilesRead", "maxFilesWritten", "maxOutputBytes"],
+      "properties": {
+        "maxSteps": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Maximum number of steps"
+        },
+        "maxWallSeconds": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Maximum wall time in seconds"
+        },
+        "maxFilesRead": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Maximum files read"
+        },
+        "maxFilesWritten": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Maximum files written"
+        },
+        "maxOutputBytes": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Maximum output bytes"
+        }
+      },
+      "additionalProperties": false
+    },
+    "inputs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "type"],
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Input name"
+          },
+          "type": {
+            "type": "string",
+            "description": "Input type"
+          }
+        }
+      },
+      "description": "List of input parameters"
+    },
+    "outputs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "type"],
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Output name"
+          },
+          "type": {
+            "type": "string",
+            "description": "Output type"
+          }
+        }
+      },
+      "description": "List of output results"
+    },
+    "engines": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Engine identifiers"
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "List of limitations"
+    }
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,59 @@
+{
+  "id": "audio-subtitles",
+  "version": "1.0.0",
+  "title": "Audio Subtitles",
+  "description": "Handle local audio files and subtitle artifacts. No TTS Cloud services. Only processes existing local audio files and generates subtitle tracks from existing transcripts or sidecar files. All processing is strictly local to the workspace.",
+  "entrypoint": "SKILL.md",
+  "permissions": {
+    "network": "none",
+    "secrets": "none",
+    "filesystem": {
+      "read": ["workspace/assets/audio/**", "workspace/assets/subtitles/**"],
+      "write": ["workspace/output/subtitles/**"]
+    },
+    "tools": ["snapshot", "ffprobe"],
+    "gsap": "forbidden"
+  },
+  "budget": {
+    "maxSteps": 6,
+    "maxWallSeconds": 90,
+    "maxFilesRead": 8,
+    "maxFilesWritten": 6,
+    "maxOutputBytes": 20971520
+  },
+  "inputs": [
+    {
+      "name": "audioFiles",
+      "type": "array",
+      "items": {
+        "type": "string",
+        "description": "Paths to local audio files relative to workspace"
+      }
+    },
+    {
+      "name": "subtitleSources",
+      "type": "array",
+      "items": {
+        "type": "string",
+        "description": "Paths to subtitle source files or transcripts"
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "name": "audioMap",
+      "type": "object"
+    },
+    {
+      "name": "subtitleTrack",
+      "type": "string"
+    }
+  ],
+  "engines": ["hyperframes"],
+  "limitations": [
+    "Local audio files only - no cloud TTS or audio fetch",
+    "Subtitle sources must be local files or existing transcripts",
+    "No TTS Cloud services or network audio retrieval",
+    "All processing done with local ffprobe/ffmpeg tools"
+  ]
+}

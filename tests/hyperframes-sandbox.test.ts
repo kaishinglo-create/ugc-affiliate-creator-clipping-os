@@ -53,6 +53,8 @@ describe('HF-02 sandbox (bwrap+prlimit)', () => {
     expect(cmd.args).toContain('--new-session');
     expect(cmd.args.join(' ')).toContain('--cpu=5');
     expect(cmd.args.join(' ')).toContain('--nproc=32');
+    expect(cmd.args.join(' ')).toContain('--fsize=10485760');
+    expect(cmd.args.join(' ')).toContain('--size 10485760 --tmpfs /tmp');
     // Must bind only the specific input file, not the whole workspace root.
     const joined = cmd.args.join('\n');
     expect(joined).toContain(`--ro-bind\n${inputFile}\n${inputFile}`);

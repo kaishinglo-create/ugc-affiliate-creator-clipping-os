@@ -1,0 +1,51 @@
+{
+  "id": "error-diagnosis",
+  "version": "1.0.0",
+  "title": "Error Diagnosis",
+  "description": "Fehlerklassen aus Evidence (STOP/KILL/MANIFEST/SANDBOX/RENDER_FAILED...), keine Ausführung. Extrahiert und klassifiziert Fehler aus HyperFrames Evidence-System, ohne irgendwelche Ausführung oder Side-Effects durchzuführen.",
+  "entrypoint": "SKILL.md",
+  "permissions": {
+    "network": "none",
+    "secrets": "none",
+    "filesystem": {
+      "read": ["workspace/evidence/**", "workspace/logs/**"],
+      "write": []
+    },
+    "tools": [],
+    "gsap": "forbidden"
+  },
+  "budget": {
+    "maxSteps": 3,
+    "maxWallSeconds": 15,
+    "maxFilesRead": 10,
+    "maxFilesWritten": 1,
+    "maxOutputBytes": 524288
+  },
+  "inputs": [
+    {
+      "name": "evidenceData",
+      "type": "object",
+      "properties": {
+        "evidence": {"type": "string", "description": "Path or content of evidence data"},
+        "errorClass": {"type": "string", "description": "Known error class identifier"}
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "name": "diagnosis",
+      "type": "object"
+    },
+    {
+      "name": "errorSummary",
+      "type": "string"
+    }
+  ],
+  "engines": ["hyperframes"],
+  "limitations": [
+    "Extrahiert nur - führt keine Fehlerbehandlung oder Recovery durch",
+    "Fehlerklassen stammen aus Evidence-System (STOP/KILL/MANIFEST/SANDBOX/RENDER_FAILED...)",
+    "Keine Ausführung von Fehlermeldungen oder Stacktraces",
+    "Nur Lese-Zugriff auf Evidence- und Log-Dateien"
+  ]
+}

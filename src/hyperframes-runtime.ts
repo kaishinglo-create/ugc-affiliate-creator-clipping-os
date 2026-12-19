@@ -6,6 +6,15 @@ import { mkdir, rm, stat, realpath } from 'node:fs/promises';
 import path from 'node:path';
 import { buildHyperframesCommand, hyperframesRenderPayloadSchema, type HyperframesRenderResult } from './hyperframes-contract.js';
 import { buildSandboxedCommand } from './hyperframes-sandbox.js';
+import {
+  addPidToCgroup,
+  checkCgroupHealth,
+  cleanupCgroup,
+  currentCgroupV2Root,
+  killCgroup,
+  prepareJobCgroup,
+  type JobCgroup,
+} from './hyperframes-resource-governance.js';
 import { loadManifest, verifyManifest } from './hyperframes-manifest.js';
 import { probeMp4, validateMp4Metadata } from './hyperframes-ffprobe.js';
 import { HYPERFRAMES_OPT_OUT_ENV, scanHtmlForRemoteRefs } from './hyperframes-freeonly-guard.js';
@@ -99,26 +108,65 @@ function pinnedRuntimeEnv(manifest: ReturnType<typeof loadManifest> | undefined)
   return out;
 }
 
-type RunMonitor = { code: number | null; signal: NodeJS.Signals | null; stdout: string; stderr: string; timedOut: boolean; aborted?: 'STOP_REQUESTED' | 'KILL_SWITCH_ACTIVE' | 'LEASE_LOST' | 'BUDGET_BLOCKED'; };
+type RunMonitor = { code: number | null; signal: NodeJS.Signals | null; stdout: string; stderr: string; timedOut: boolean; aborted?: 'STOP_REQUESTED' | 'KILL_SWITCH_ACTIVE' | 'LEASE_LOST' | 'BUDGET_BLOCKED' | 'OOM' | 'CPU_LIMIT_EXCEEDED' | 'OUTPUT_QUOTA_EXCEEDED' | 'RESOURCE_GOVERNANCE_FAILED'; };
+
+function writableBytes(paths: string[]): number {
+  let total = 0;
+  const pending = [...paths];
+  while (pending.length) {
+    const current = pending.pop()!;
+    let entries: fs.Dirent[];
+    try { entries = fs.readdirSync(current, { withFileTypes: true }); } catch (error) {
+      if ((error as NodeJS.ErrnoException).code === 'ENOENT') continue;
+      throw error;
+    }
+    for (const entry of entries) {
+      const abs = path.join(current, entry.name);
+      try {
+        const st = fs.lstatSync(abs);
+        if (st.isSymbolicLink()) total += st.size;
+        else if (st.isDirectory()) pending.push(abs);
+        else if (st.isFile()) total += st.size;
+      } catch (error) {
+        if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
+      }
+    }
+  }
+  return total;
+}
 
 async function runMonitoredProcess(cmd: string, args: string[], opts: {
   cwd: string; timeoutMs: number; heartbeatMs: number; spawnImpl: typeof spawn; env: NodeJS.ProcessEnv;
   isStopRequested: () => Promise<boolean> | boolean; checkKillSwitchActive: () => Promise<boolean> | boolean;
   isLeaseValid: () => Promise<boolean> | boolean; onHeartbeat: () => Promise<void> | void;
   getBudgetDecision: () => Promise<{ allowed: boolean; reason?: string }> | { allowed: boolean; reason?: string };
+  cgroup?: JobCgroup; maxCpuSeconds?: number; maxWritableBytes: number; writablePaths: string[];
 }): Promise<RunMonitor> {
   return await new Promise<RunMonitor>((resolve) => {
-    const child: ChildProcess = opts.spawnImpl(cmd, args, { cwd: opts.cwd, env: opts.env, stdio: ['ignore', 'pipe', 'pipe'], detached: true });
+    const launchArgs = opts.cgroup ? ['-c', 'kill -STOP "$$"; exec "$@"', 'hf-render', cmd, ...args] : args;
+    const child: ChildProcess = opts.spawnImpl(opts.cgroup ? '/bin/sh' : cmd, launchArgs, { cwd: opts.cwd, env: opts.env, stdio: ['ignore', 'pipe', 'pipe'], detached: true });
     let stdout = ''; let stderr = ''; let finished = false; let timedOut = false; let aborted: RunMonitor['aborted'];
     let killPhase: 'term' | 'kill' | null = null; let hardKillTimer: NodeJS.Timeout | null = null;
     const stopChild = (reason?: RunMonitor['aborted'], phase: 'term' | 'kill' = 'term') => {
       if (reason) aborted = aborted ?? reason;
       if (killPhase === 'kill') return;
       killPhase = phase;
+      if (opts.cgroup) {
+        try { killCgroup(opts.cgroup); } catch { aborted = 'RESOURCE_GOVERNANCE_FAILED'; }
+      }
       try { if (child.pid) process.kill(-child.pid, phase === 'kill' ? 'SIGKILL' : 'SIGTERM'); } catch { try { child.kill(phase === 'kill' ? 'SIGKILL' : 'SIGTERM'); } catch { /* gone */ } }
       if (phase === 'term' && !hardKillTimer) { hardKillTimer = setTimeout(() => stopChild(reason, 'kill'), 5_000); hardKillTimer.unref?.(); }
     };
     const timeout = setTimeout(() => { timedOut = true; stopChild(undefined, 'term'); }, opts.timeoutMs);
+    const resourceMonitor = setInterval(() => {
+      try {
+        if (opts.cgroup) {
+          const resourceFailure = checkCgroupHealth(opts.cgroup, { cpuMaxSeconds: opts.maxCpuSeconds! });
+          if (resourceFailure) return stopChild(resourceFailure);
+        }
+        if (writableBytes(opts.writablePaths) > opts.maxWritableBytes) stopChild('OUTPUT_QUOTA_EXCEEDED');
+      } catch { stopChild('RESOURCE_GOVERNANCE_FAILED'); }
+    }, 50);
     const heartbeat = setInterval(async () => {
       try {
         const [stop, kill, leaseOk] = await Promise.all([opts.isStopRequested(), opts.checkKillSwitchActive(), opts.isLeaseValid()]);
@@ -129,11 +177,21 @@ async function runMonitoredProcess(cmd: string, args: string[], opts: {
         await opts.onHeartbeat();
       } catch { stopChild('LEASE_LOST'); } // fail closed
     }, opts.heartbeatMs);
+    child.once('spawn', () => {
+      if (!opts.cgroup) return;
+      try {
+        if (!child.pid) throw new Error('CGROUP_CHILD_PID_MISSING');
+        addPidToCgroup(opts.cgroup, child.pid);
+        process.kill(child.pid, 'SIGCONT');
+      } catch {
+        stopChild('RESOURCE_GOVERNANCE_FAILED', 'kill');
+      }
+    });
     child.stdout?.on('data', (d) => { stdout = tail(stdout + String(d)); });
     child.stderr?.on('data', (d) => { stderr = tail(stderr + String(d)); });
     const done = (code: number | null, signal: NodeJS.Signals | null, err?: unknown) => {
       if (finished) return; finished = true;
-      clearTimeout(timeout); clearInterval(heartbeat); if (hardKillTimer) clearTimeout(hardKillTimer);
+      clearTimeout(timeout); clearInterval(heartbeat); clearInterval(resourceMonitor); if (hardKillTimer) clearTimeout(hardKillTimer);
       resolve({ code, signal, stdout, stderr: err ? tail(stderr + `\n${String(err)}`) : stderr, timedOut, aborted });
     };
     child.on('error', (e) => done(null, null, e));
@@ -200,7 +258,7 @@ export async function runHyperframesRender(input: unknown, opts: HyperframesRunt
     try {
       const manifest = loadManifest(opts.manifestPath);
       const required = opts.requiredManifestBinaries ?? ['hyperframes', 'ffmpeg', 'ffprobe', 'chromium', 'bwrap', 'prlimit', 'node'];
-      const mv = verifyManifest(manifest, required);
+      const mv = await verifyManifest(manifest, required);
       manifestEvidence = { verified: mv.ok, errors: mv.errors, required };
       if (!mv.ok) return finish({ ok: false, error: `RUNTIME_NOT_VERIFIED:${mv.errors.join(',')}`, evidence: { ...(baseEvidence as any), manifest: manifestEvidence } });
       verifiedManifest = manifest;
@@ -234,6 +292,7 @@ export async function runHyperframesRender(input: unknown, opts: HyperframesRunt
   const timeoutMs = Math.max(1_000, Math.min(opts.timeoutMs ?? payload.timeoutMs, 600_000));
   const maxOutputBytes = Math.max(1, Math.min(opts.maxOutputBytes ?? payload.maxOutputBytes, 500 * 1024 * 1024));
   const heartbeatMs = opts.heartbeatMs ?? 1_000;
+  const maxCpuSeconds = Math.ceil(timeoutMs / 1000);
 
   const enforceSandbox = opts.enforceSandbox !== false;
   let execCmd = bin;
@@ -243,7 +302,7 @@ export async function runHyperframesRender(input: unknown, opts: HyperframesRunt
     try {
       const sb = buildSandboxedCommand(bin, args, {
         workspaceRoot: root, inputFile: inputAbs, outputDir: outDir, homeDir: isolatedHome, tmpDir: isolatedTmp,
-        timeoutSeconds: Math.ceil(timeoutMs / 1000), maxCpuSeconds: Math.ceil(timeoutMs / 1000),
+        timeoutSeconds: maxCpuSeconds, maxCpuSeconds,
         maxMemoryBytes: 1024 * 1024 * 1024, maxPids: 128, maxOutputBytes, allowNetwork: false,
       });
       execCmd = sb.cmd; execArgs = sb.args; execEnv = sb.env;
@@ -254,8 +313,48 @@ export async function runHyperframesRender(input: unknown, opts: HyperframesRunt
   // Manifest-pinned browser/ffmpeg paths (only when absolute) for child env.
   execEnv = { ...execEnv, ...pinnedRuntimeEnv(verifiedManifest) };
 
-  const r = await runMonitoredProcess(execCmd, execArgs, { cwd: root, timeoutMs, heartbeatMs, spawnImpl: opts.spawnImpl ?? spawn, env: execEnv, isStopRequested: opts.isStopRequested, checkKillSwitchActive: opts.checkKillSwitchActive, isLeaseValid: opts.isLeaseValid, onHeartbeat: opts.onHeartbeat, getBudgetDecision: opts.getBudgetDecision });
-  const evidence: any = { ...baseEvidence, args: args.map((a) => (a === inputAbs ? '<input-html>' : a === tmpAbs ? '<tmp-output>' : a)), finishedAt: new Date().toISOString(), exitCode: r.code, signal: r.signal, timedOut: r.timedOut, stopRequested: r.aborted === 'STOP_REQUESTED', killSwitchActive: r.aborted === 'KILL_SWITCH_ACTIVE', leaseLost: r.aborted === 'LEASE_LOST', stdoutTail: r.stdout, stderrTail: r.stderr };
+  let cgroup: JobCgroup | undefined;
+  if (enforceSandbox) {
+    try {
+      cgroup = prepareJobCgroup(currentCgroupV2Root(), opts.jobId, {
+        cpuMax: '100000 100000',
+        cpuMaxSeconds: maxCpuSeconds,
+        memoryMaxBytes: 1024 * 1024 * 1024,
+        pidsMax: 128,
+      });
+    } catch (e: any) {
+      return finish({ ok: false, error: String(e?.code ?? e?.message ?? 'CGROUP_UNAVAILABLE'), evidence: baseEvidence });
+    }
+  }
+  let r: RunMonitor;
+  let cgroupCleanupError: string | undefined;
+  const writablePaths = [outDir, isolatedHome, isolatedTmp];
+  let maxWritableBytes: number;
+  try { maxWritableBytes = writableBytes(writablePaths) + maxOutputBytes; } catch (e: any) {
+    if (cgroup) {
+      try { cleanupCgroup(cgroup); } catch { /* no child has started */ }
+    }
+    return finish({ ok: false, error: `OUTPUT_QUOTA_UNAVAILABLE:${String(e?.code ?? e?.message ?? e)}`, evidence: baseEvidence });
+  }
+  try {
+    r = await runMonitoredProcess(execCmd, execArgs, {
+      cwd: root, timeoutMs, heartbeatMs, spawnImpl: opts.spawnImpl ?? spawn, env: execEnv,
+      isStopRequested: opts.isStopRequested, checkKillSwitchActive: opts.checkKillSwitchActive,
+      isLeaseValid: opts.isLeaseValid, onHeartbeat: opts.onHeartbeat, getBudgetDecision: opts.getBudgetDecision,
+      cgroup, maxCpuSeconds, maxWritableBytes, writablePaths,
+    });
+  } catch (e: any) {
+    r = { code: null, signal: null, stdout: '', stderr: String(e?.message ?? e), timedOut: false, aborted: cgroup ? 'RESOURCE_GOVERNANCE_FAILED' : undefined };
+  } finally {
+    if (cgroup) {
+      try { cleanupCgroup(cgroup); } catch (e: any) { cgroupCleanupError = String(e?.code ?? e?.message ?? 'CGROUP_CLEANUP_FAILED'); }
+    }
+  }
+  if (cgroupCleanupError) {
+    await rm(tmpAbs, { force: true }).catch(() => undefined);
+    return finish({ ok: false, error: cgroupCleanupError, evidence: { ...baseEvidence, stderrTail: cgroupCleanupError } });
+  }
+  const evidence: any = { ...baseEvidence, args: args.map((a) => (a === inputAbs ? '<input-html>' : a === tmpAbs ? '<tmp-output>' : a)), finishedAt: new Date().toISOString(), exitCode: r.code, signal: r.signal, timedOut: r.timedOut, stopRequested: r.aborted === 'STOP_REQUESTED', killSwitchActive: r.aborted === 'KILL_SWITCH_ACTIVE', leaseLost: r.aborted === 'LEASE_LOST', oomDetected: r.aborted === 'OOM', cpuLimitExceeded: r.aborted === 'CPU_LIMIT_EXCEEDED', outputQuotaExceeded: r.aborted === 'OUTPUT_QUOTA_EXCEEDED', resourceGovernanceFailed: r.aborted === 'RESOURCE_GOVERNANCE_FAILED', stdoutTail: r.stdout, stderrTail: r.stderr };
 
   if (r.aborted) { await rm(tmpAbs, { force: true }).catch(() => undefined); return { ok: false, error: r.aborted, evidence }; }
   if (r.timedOut) { await rm(tmpAbs, { force: true }).catch(() => undefined); return { ok: false, error: 'TIMEOUT', evidence }; }

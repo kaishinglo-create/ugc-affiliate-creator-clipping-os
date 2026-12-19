@@ -3,26 +3,30 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
-import { loadManifest, verifyManifest, verifyBinary, runtimeManifestSchema } from '../src/hyperframes-manifest.js';
+import { verifyManifest, verifyBinary, runtimeManifestSchema } from '../src/hyperframes-manifest.js';
 
 const manifestPath = path.join(process.cwd(), 'docs/security/hyperframes/runtime-manifest.local-crostini.json');
 
 describe('HF-02 runtime manifest verification', () => {
-  it('verifies a real file by SHA256 and blocks mismatch/missing/unapproved', () => {
+  it('verifies regular files by SHA256 and blocks mismatch, devices, missing, and unapproved binaries', async () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'hf-man-'));
     const bin = path.join(dir, 'tool');
     fs.writeFileSync(bin, 'hello');
     const sha = createHash('sha256').update('hello').digest('hex');
-    expect(verifyBinary('tool', { path: bin, version: '1', sha256: sha, source: 'test', status: 'VERIFIED_LOCAL', approved: true } as any).ok).toBe(true);
-    expect(verifyBinary('tool', { path: bin, version: '1', sha256: 'bad', source: 'test', status: 'VERIFIED_LOCAL' } as any).ok).toBe(false);
-    expect(verifyBinary('tool', { path: bin, version: '1', sha256: sha, source: 'test', status: 'VERIFIED_LOCAL', approved: false } as any).ok).toBe(false);
-    expect(verifyBinary('hyperframes', { path: null, version: '0.10.46', sha256: null, source: 'npm', status: 'MISSING_BLOCKED', approved: false } as any).ok).toBe(false);
+    expect((await verifyBinary('tool', { path: bin, version: '1', sha256: sha, source: 'test', status: 'VERIFIED_LOCAL', approved: true })).ok).toBe(true);
+    expect((await verifyBinary('tool', { path: bin, version: '1', sha256: 'bad', source: 'test', status: 'VERIFIED_LOCAL' })).ok).toBe(false);
+    expect((await verifyBinary('tool', { path: bin, version: '1', sha256: sha, source: 'test', status: 'VERIFIED_LOCAL', approved: false })).ok).toBe(false);
+    expect((await verifyBinary('hyperframes', { path: null, version: '0.10.46', sha256: null, source: 'npm', status: 'MISSING_BLOCKED', approved: false })).ok).toBe(false);
+    if (fs.existsSync('/dev/zero')) {
+      const device = await verifyBinary('tool', { path: '/dev/zero', version: '1', sha256: sha, source: 'test', status: 'VERIFIED_LOCAL' });
+      expect(device).toEqual({ ok: false, reason: 'tool:NOT_REGULAR_FILE' });
+    }
   });
 
-  it('local manifest parses with strict schema and blocks missing hyperframes', () => {
+  it('local manifest parses with strict schema and blocks missing hyperframes', async () => {
     const raw = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
     const m = runtimeManifestSchema.parse(raw);
-    const r = verifyManifest(m, ['hyperframes']);
+    const r = await verifyManifest(m, ['hyperframes']);
     expect(r.ok).toBe(false);
     expect(r.errors.join(' ')).toContain('MISSING_BLOCKED');
     // required structure present (no local hash verification in CI)
