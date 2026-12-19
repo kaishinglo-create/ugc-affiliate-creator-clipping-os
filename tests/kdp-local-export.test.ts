@@ -11,7 +11,10 @@ describe('KDP local deterministic export (fixture)', () => {
   });
 
   it('blocks export when STOP is active before writing artifacts', () => {
-    process.env.UGC_STOP_FILE = path.resolve('docs/completion/controller/STOP'); // active stop file
+    const stopFile = path.join('/tmp/opencode', `kdp-stop-${Date.now()}.flag`);
+    fs.mkdirSync(path.dirname(stopFile), { recursive: true });
+    fs.writeFileSync(stopFile, 'STOP');
+    process.env.UGC_STOP_FILE = stopFile; // isolated active STOP (CI-safe)
     const out = path.join('/tmp/opencode', `kdp-stop-block-${Date.now()}`);
     expect(() => exportFixtureBook(out, { title: 'Fixture', author: 'UGC OS', language: 'de', chapters: [{ title: 'A', body: 'Text A' }] }))
       .toThrow(/STOP/);
@@ -36,9 +39,27 @@ describe('KDP local deterministic export (fixture)', () => {
   });
 
   it('blocks direct render functions when STOP is active', () => {
-    process.env.UGC_STOP_FILE = path.resolve('docs/completion/controller/STOP');
+    const stopFile = path.join('/tmp/opencode', `kdp-stop-render-${Date.now()}.flag`);
+    fs.mkdirSync(path.dirname(stopFile), { recursive: true });
+    fs.writeFileSync(stopFile, 'STOP');
+    process.env.UGC_STOP_FILE = stopFile;
     const book = { title: 'Fixture', author: 'UGC OS', language: 'de', chapters: [{ title: 'A', body: 'Text A' }] };
     expect(() => renderMinimalPdf(book)).toThrow(/STOP/);
     expect(() => renderMinimalEpub(book)).toThrow(/STOP/);
+  });
+
+  it('blocks mid-flight when STOP becomes active before next export', () => {
+    const stopFile = path.join('/tmp/opencode', `kdp-stop-midflight-${Date.now()}.flag`);
+    fs.mkdirSync(path.dirname(stopFile), { recursive: true });
+    process.env.UGC_STOP_FILE = stopFile; // cleared (file absent)
+    const out = path.join('/tmp/opencode', `kdp-midflight-${Date.now()}`);
+    const book = { title: 'Fixture', author: 'UGC OS', language: 'de', chapters: [{ title: 'A', body: 'Text A' }] };
+    const r = exportFixtureBook(out, book);
+    expect(r.artifacts.length).toBe(2);
+    // activate STOP mid-flight
+    fs.writeFileSync(stopFile, 'STOP');
+    const out2 = path.join('/tmp/opencode', `kdp-midflight-blocked-${Date.now()}`);
+    expect(() => exportFixtureBook(out2, book)).toThrow(/STOP/);
+    expect(fs.existsSync(out2)).toBe(false);
   });
 });

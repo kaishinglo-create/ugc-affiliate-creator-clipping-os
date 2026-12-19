@@ -28,7 +28,7 @@ const read = (p) => fs.readFileSync(path.join(repoRoot, p), 'utf8');
 const appJs = read('public/app.js');
 const indexHtml = read('public/index.html');
 const dashboardJs = read('public/dashboard.js');
-const backendSrc = read('src/index.ts');
+const backendSrc = [read('src/index.ts'), read('src/kdp/routes.ts')].join('\n');
 
 const METHOD_RE = /\bmethod\s*:\s*["'](GET|POST|PUT|PATCH|DELETE)["']/i;
 

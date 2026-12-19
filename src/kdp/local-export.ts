@@ -50,17 +50,18 @@ export function renderMinimalPdf(book: BookFixture): Buffer {
     const contentObj = addObj(`<< /Length ${Buffer.byteLength(stream,'utf8')} >>\nstream\n${stream}\nendstream`);
     contentObjs.push(contentObj);
   }
-  // placeholder pages objects later
-  const pagesObjIndex = objects.length + 1; // will be added
+  // reserve pages tree object index: page objects come next, then pages tree, then catalog
+  const pagesTreeObjIndex = objects.length + contentObjs.length + 1;
   // create page objects
   for (const contentObj of contentObjs) {
-    const pageObj = addObj(`<< /Type /Page /Parent ${pagesObjIndex} 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 ${fontObj} 0 R >> >> /Contents ${contentObj} 0 R >>`);
+    const pageObj = addObj(`<< /Type /Page /Parent ${pagesTreeObjIndex} 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 ${fontObj} 0 R >> >> /Contents ${contentObj} 0 R >>`);
     pages.push(pageObj);
   }
   // pages tree
-  addObj(`<< /Type /Pages /Kids [${pages.map(n=>`${n} 0 R`).join(' ')}] /Count ${pages.length} >>`);
+  const actualPagesTreeObj = addObj(`<< /Type /Pages /Kids [${pages.map(n=>`${n} 0 R`).join(' ')}] /Count ${pages.length} >>`);
+  if (actualPagesTreeObj !== pagesTreeObjIndex) throw new Error('PDF_PAGES_TREE_INDEX_MISMATCH');
   // catalog
-  const catalogObj = addObj(`<< /Type /Catalog /Pages ${pagesObjIndex} 0 R >>`);
+  const catalogObj = addObj(`<< /Type /Catalog /Pages ${actualPagesTreeObj} 0 R >>`);
   // assemble
   let pdf = '%PDF-1.4\n%\xE2\xE3\xCF\xD3\n';
   const xref: number[] = [0];
@@ -121,20 +122,37 @@ function escapeXml(s:string){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;'
 
 export function exportFixtureBook(outDir: string, book: BookFixture): { artifacts: ExportArtifact[]; manifestPath: string; manifestSha256: string } {
   assertStopCleared('fixture_export');
-  fs.mkdirSync(outDir, { recursive: true });
   const pdf = renderMinimalPdf(book);
+  assertStopCleared('before_write_pdf');
   const epub = renderMinimalEpub(book);
+  assertStopCleared('before_write_epub');
+  fs.mkdirSync(outDir, { recursive: true });
   const pdfPath = path.join(outDir, 'book.pdf');
   const epubPath = path.join(outDir, 'book.epub');
-  fs.writeFileSync(pdfPath, pdf);
-  fs.writeFileSync(epubPath, epub);
-  const artifacts: ExportArtifact[] = [
-    { format:'PDF', filePath: pdfPath, sha256: sha256(pdf), bytes: pdf.length },
-    { format:'EPUB', filePath: epubPath, sha256: sha256(epub), bytes: epub.length },
-  ];
-  const manifest = { generatedAt: new Date().toISOString(), book: { title: book.title, author: book.author, language: book.language, chapterCount: book.chapters.length }, artifacts, note: 'LOCAL_ONLY deterministic fixture export. Not a KDP upload. Not print-certification proof.' };
-  const manifestBuf = Buffer.from(JSON.stringify(manifest, null, 2));
   const manifestPath = path.join(outDir, 'manifest.json');
-  fs.writeFileSync(manifestPath, manifestBuf);
-  return { artifacts, manifestPath, manifestSha256: sha256(manifestBuf) };
+  const tmpPdf = pdfPath + '.tmp';
+  const tmpEpub = epubPath + '.tmp';
+  const tmpManifest = manifestPath + '.tmp';
+  try {
+    assertStopCleared('write_pdf');
+    fs.writeFileSync(tmpPdf, pdf);
+    assertStopCleared('write_epub');
+    fs.writeFileSync(tmpEpub, epub);
+    const artifacts: ExportArtifact[] = [
+      { format:'PDF', filePath: pdfPath, sha256: sha256(pdf), bytes: pdf.length },
+      { format:'EPUB', filePath: epubPath, sha256: sha256(epub), bytes: epub.length },
+    ];
+    const manifest = { generatedAt: new Date().toISOString(), book: { title: book.title, author: book.author, language: book.language, chapterCount: book.chapters.length }, artifacts, note: 'LOCAL_ONLY deterministic fixture export. Not a KDP upload. Not print-certification proof.' };
+    const manifestBuf = Buffer.from(JSON.stringify(manifest, null, 2));
+    assertStopCleared('write_manifest');
+    fs.writeFileSync(tmpManifest, manifestBuf);
+    // atomic-ish finalize only after all writes
+    fs.renameSync(tmpPdf, pdfPath);
+    fs.renameSync(tmpEpub, epubPath);
+    fs.renameSync(tmpManifest, manifestPath);
+    return { artifacts, manifestPath, manifestSha256: sha256(manifestBuf) };
+  } catch (e) {
+    for (const f of [tmpPdf, tmpEpub, tmpManifest]) { try { fs.unlinkSync(f); } catch {} }
+    throw e;
+  }
 }

@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import path from 'node:path';
+import fs from 'node:fs';
 import { registerKdpRoutes } from '../src/kdp/routes.js';
 
 function createMockApp() {
@@ -19,8 +20,18 @@ const authDeps = {
 
 describe('KDP foundation routes contract', () => {
   const prev = process.env.UGC_STOP_FILE;
-  beforeEach(() => { process.env.UGC_STOP_FILE = path.resolve('docs/completion/controller/STOP'); });
-  afterEach(() => { if (prev === undefined) delete process.env.UGC_STOP_FILE; else process.env.UGC_STOP_FILE = prev; });
+  let stopFile: string;
+  beforeEach(() => {
+    stopFile = path.join('/tmp/opencode', `kdp-stop-${Date.now()}-${Math.random()}.flag`);
+    fs.mkdirSync(path.dirname(stopFile), { recursive: true });
+    fs.writeFileSync(stopFile, 'STOP');
+    process.env.UGC_STOP_FILE = stopFile; // isolated active STOP (CI-safe)
+  });
+  afterEach(() => {
+    if (prev === undefined) delete process.env.UGC_STOP_FILE;
+    else process.env.UGC_STOP_FILE = prev;
+    try { fs.unlinkSync(stopFile); } catch {}
+  });
 
   it('registers expected KDP API routes', () => {
     const { app, routes } = createMockApp();

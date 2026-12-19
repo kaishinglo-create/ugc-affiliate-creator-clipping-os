@@ -131,7 +131,12 @@ function sanitizeProject(raw: unknown): KdpProject | null {
 }
 
 async function readState(tx: any, workspaceId: string): Promise<KdpState> {
-  const row = await tx.operationalPolicy.findUnique({ where: { workspaceId_key: { workspaceId, key: STATE_KEY } } }).catch(() => null);
+  let row: any;
+  try {
+    row = await tx.operationalPolicy.findUnique({ where: { workspaceId_key: { workspaceId, key: STATE_KEY } } });
+  } catch (e) {
+    throw err('KDP state read failed', 503, 'KDP_STATE_READ_FAILED');
+  }
   return sanitizeState(row?.value ?? null);
 }
 
@@ -232,7 +237,12 @@ export function registerKdpRoutes(app: any, deps: {
       if (body.niche !== undefined) project.niche = asStr(body.niche, 120);
       if (body.keywords !== undefined) project.keywords = asStrArray(body.keywords);
       if (body.productType !== undefined && PRODUCT_TYPES.includes(body.productType as KdpProductType)) project.productType = body.productType as KdpProductType;
-      if (body.status !== undefined) { if (!PROJECT_STATUSES.includes(body.status as KdpProjectStatus)) throw err('invalid status'); project.status = body.status as KdpProjectStatus; }
+      if (body.status !== undefined) {
+        if (!PROJECT_STATUSES.includes(body.status as KdpProjectStatus)) throw err('invalid status');
+        const next = body.status as KdpProjectStatus;
+        if (next === 'APPROVED') throw err('APPROVED status requires owner approval workflow', 403, 'KDP_APPROVAL_REQUIRED');
+        project.status = next;
+      }
       if (body.manuscript !== undefined) { const m = asObj(body.manuscript); if ((['NOT_STARTED','DRAFT','READY'] as const).includes(m.status as any)) project.manuscript.status = m.status as any; if (m.wordCount !== undefined) project.manuscript.wordCount = asIntOrNull(m.wordCount, 0, 5_000_000); project.manuscript.updatedAt = nowIso(); }
       if (body.cover !== undefined) { const c = asObj(body.cover); if ((['NOT_STARTED','DRAFT','READY'] as const).includes(c.status as any)) project.cover.status = c.status as any; if (c.assetRef !== undefined) project.cover.assetRef = asStr(c.assetRef, 500) || null; if (c.notes !== undefined) project.cover.notes = asStr(c.notes, 500); }
       if (body.layout !== undefined) { const l = asObj(body.layout); if ((['NOT_STARTED','DRAFT','READY'] as const).includes(l.status as any)) project.layout.status = l.status as any; if (l.trimSize !== undefined) project.layout.trimSize = asStr(l.trimSize, 50) || null; if (l.notes !== undefined) project.layout.notes = asStr(l.notes, 500); }
@@ -289,7 +299,9 @@ export function registerKdpRoutes(app: any, deps: {
       const state = await readState(tx, workspaceId);
       const project = state.projects.find((p) => p.id === id);
       if (!project) throw err('KDP project not found', 404, 'KDP_NOT_FOUND');
-      const check: KdpCompliance = { id: randomUUID(), kind, status, notes: asStr(body.notes, 1000), checkedAt: nowIso() };
+      const rawNotes = asStr(body.notes, 1000);
+      const notes = status === 'PASS' ? `[SELF_REPORTED_NOT_VERIFIED] ${rawNotes}`.trim().slice(0,1000) : rawNotes;
+      const check: KdpCompliance = { id: randomUUID(), kind, status, notes, checkedAt: nowIso() };
       project.compliance.push(check); project.updatedAt = nowIso(); await writeState(tx, workspaceId, state); reply.code(201);
       return { ok: true, compliance: check, project };
     });
@@ -329,7 +341,9 @@ export function registerKdpRoutes(app: any, deps: {
     if (amountCents === null) throw err('amountCents ist erforderlich');
     return deps.withWorkspaceTransaction(workspaceId, async (tx) => {
       const state = await readState(tx, workspaceId);
-      const rec = { id: randomUUID(), projectId: asStr(body.projectId, 100) || null, period: asStr(body.period, 40) || 'UNKNOWN', market: asStr(body.market, 40) || 'UNKNOWN', currency: asStr(body.currency, 10) || 'EUR', amountCents, source: 'MANUAL_IMPORT' as const, createdAt: nowIso() };
+      const projectId = asStr(body.projectId, 100) || null;
+      if (projectId && !state.projects.some((p) => p.id === projectId)) throw err('projectId not found in workspace', 404, 'KDP_PROJECT_REF_NOT_FOUND');
+      const rec = { id: randomUUID(), projectId, period: asStr(body.period, 40) || 'UNKNOWN', market: asStr(body.market, 40) || 'UNKNOWN', currency: asStr(body.currency, 10) || 'EUR', amountCents, source: 'MANUAL_IMPORT' as const, createdAt: nowIso() };
       state.royalties.push(rec); await writeState(tx, workspaceId, state); reply.code(201);
       return { ok: true, royalty: rec };
     });

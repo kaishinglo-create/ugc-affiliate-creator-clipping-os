@@ -9,7 +9,11 @@ import { describe, expect, it } from 'vitest';
  * needs no server and fails when either side drifts.
  */
 const frontendSource = readFileSync(fileURLToPath(new URL('../public/app.js', import.meta.url)), 'utf8');
-const backendSource = readFileSync(fileURLToPath(new URL('../src/index.ts', import.meta.url)), 'utf8');
+const backendSources = [
+  readFileSync(fileURLToPath(new URL('../src/index.ts', import.meta.url)), 'utf8'),
+  readFileSync(fileURLToPath(new URL('../src/kdp/routes.ts', import.meta.url)), 'utf8'),
+];
+const backendSource = backendSources.join('\n');
 
 type ApiCall = { path: string; prefix: boolean; method: string };
 type Route = { method: string; path: string };
