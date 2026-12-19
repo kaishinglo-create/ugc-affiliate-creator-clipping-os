@@ -77,10 +77,12 @@ describe('browser gateway STOP interlock', () => {
       gateway.wait('ws-stop', session.id, 'human', 'user-1', '#ok', 10),
       gateway.download('ws-stop', session.id, 'human', 'user-1', 'https://example.com/file.bin'),
       gateway.activateTab('ws-stop', session.id, session.activeTabId),
-    ];
+    ].map((p) => Promise.resolve(p).catch((e) => e));
 
-    for (const p of cases) {
-      await expect(p).rejects.toThrow('STOP_ACTIVE');
+    for (let i=0;i<cases.length;i++) {
+      const err = await cases[i];
+      expect(err, 'case index '+i).toBeInstanceOf(Error);
+      expect((err as Error).message).toContain('STOP_ACTIVE');
     }
 
     for (const [name, spy] of Object.entries(spies)) {

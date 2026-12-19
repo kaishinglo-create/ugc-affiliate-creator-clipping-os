@@ -544,6 +544,7 @@ export class BrowserGateway {
   }
 
   async createSession(workspaceId: string, ownerUserId: string, initialUrl?: string): Promise<BrowserSession> {
+    if (stopGateActive()) throw new StopGateError('browser.createSession');
     const now = nowIso();
     const session: BrowserSession = {
       id: crypto.randomUUID(),
@@ -659,6 +660,7 @@ export class BrowserGateway {
   }
 
   async requestControl(workspaceId: string, sessionId: string, agentId: string): Promise<BrowserSession> {
+    if (stopGateActive()) throw new StopGateError('browser.control.request');
     const session = this.getSession(workspaceId, sessionId);
     if (!session) throw new Error('SESSION_NOT_FOUND');
     const agent: any = await withWorkspaceTransaction(workspaceId, (tx: any) => tx.agentDefinition.findUnique({ where: { id: agentId } }));
@@ -673,6 +675,7 @@ export class BrowserGateway {
   }
 
   async approveControl(workspaceId: string, sessionId: string, humanUserId: string, agentId: string, durationMs = 30000): Promise<BrowserSession> {
+    if (stopGateActive()) throw new StopGateError('browser.control.approve');
     const session = this.getSession(workspaceId, sessionId);
     if (!session) throw new Error('SESSION_NOT_FOUND');
     if (session.pendingControlAgentId !== agentId || session.controllerState !== 'AGENT_REQUESTED') throw new Error('NO_PENDING_CONTROL_REQUEST');
@@ -719,6 +722,7 @@ export class BrowserGateway {
   }
 
   async navigate(workspaceId: string, sessionId: string, actorType: 'human' | 'agent', actorId: string, url: string): Promise<BrowserSession & { result: { url: string; title: string } }> {
+    if (stopGateActive()) throw new StopGateError('browser.navigate');
     const session = this.getSession(workspaceId, sessionId);
     if (!session) throw new Error('SESSION_NOT_FOUND');
     const normalized = await validateBrowserUrl(url);
@@ -737,6 +741,7 @@ export class BrowserGateway {
   }
 
   async back(workspaceId: string, sessionId: string, actorType: 'human' | 'agent', actorId: string) {
+    if (stopGateActive()) throw new StopGateError('browser.back');
     const session = this.getRequired(workspaceId, sessionId);
     this.assertController(session, actorType, actorId);
     const runtimeSessionId = await this.withRuntime(session);
@@ -746,6 +751,7 @@ export class BrowserGateway {
   }
 
   async forward(workspaceId: string, sessionId: string, actorType: 'human' | 'agent', actorId: string) {
+    if (stopGateActive()) throw new StopGateError('browser.forward');
     const session = this.getRequired(workspaceId, sessionId);
     this.assertController(session, actorType, actorId);
     const runtimeSessionId = await this.withRuntime(session);
@@ -755,6 +761,7 @@ export class BrowserGateway {
   }
 
   async reload(workspaceId: string, sessionId: string, actorType: 'human' | 'agent', actorId: string) {
+    if (stopGateActive()) throw new StopGateError('browser.reload');
     const session = this.getRequired(workspaceId, sessionId);
     this.assertController(session, actorType, actorId);
     const runtimeSessionId = await this.withRuntime(session);
@@ -764,6 +771,7 @@ export class BrowserGateway {
   }
 
   async tabs(workspaceId: string, sessionId: string) {
+    if (stopGateActive()) throw new StopGateError('browser.tabs');
     const session = this.getRequired(workspaceId, sessionId);
     const runtimeSessionId = session.runtimeSessionId;
     if (runtimeSessionId) {
@@ -778,6 +786,7 @@ export class BrowserGateway {
   }
 
   async activateTab(workspaceId: string, sessionId: string, tabId: string): Promise<BrowserSession> {
+    if (stopGateActive()) throw new StopGateError('browser.activateTab');
     const session = this.getRequired(workspaceId, sessionId);
     if (!session.tabs.some((tab) => tab.id === tabId)) throw new Error('TAB_NOT_FOUND');
     session.activeTabId = tabId;
@@ -788,6 +797,7 @@ export class BrowserGateway {
   }
 
   async newTab(workspaceId: string, sessionId: string, actorType: 'human' | 'agent', actorId: string, url?: string) {
+    if (stopGateActive()) throw new StopGateError('browser.newTab');
     const session = this.getRequired(workspaceId, sessionId);
     this.assertController(session, actorType, actorId);
     const runtimeSessionId = await this.withRuntime(session);
@@ -804,6 +814,7 @@ export class BrowserGateway {
   }
 
   async closeTab(workspaceId: string, sessionId: string, actorType: 'human' | 'agent', actorId: string, tabId: string) {
+    if (stopGateActive()) throw new StopGateError('browser.closeTab');
     const session = this.getRequired(workspaceId, sessionId);
     this.assertController(session, actorType, actorId);
     const runtimeSessionId = await this.withRuntime(session);
@@ -817,6 +828,7 @@ export class BrowserGateway {
   }
 
   async read(workspaceId: string, sessionId: string) {
+    if (stopGateActive()) throw new StopGateError('browser.read');
     const session = this.getRequired(workspaceId, sessionId);
     const runtimeSessionId = await this.withRuntime(session);
     const result = await this.runtime.read({ runtimeSessionId, tabId: session.activeTabId });
@@ -825,6 +837,7 @@ export class BrowserGateway {
   }
 
   async click(workspaceId: string, sessionId: string, actorType: 'human' | 'agent', actorId: string, selector: string) {
+    if (stopGateActive()) throw new StopGateError('browser.click');
     const session = this.getRequired(workspaceId, sessionId);
     this.assertController(session, actorType, actorId);
     const runtimeSessionId = await this.withRuntime(session);
@@ -834,6 +847,7 @@ export class BrowserGateway {
   }
 
   async type(workspaceId: string, sessionId: string, actorType: 'human' | 'agent', actorId: string, selector: string, text: string) {
+    if (stopGateActive()) throw new StopGateError('browser.type');
     const session = this.getRequired(workspaceId, sessionId);
     this.assertController(session, actorType, actorId);
     const runtimeSessionId = await this.withRuntime(session);
@@ -843,12 +857,14 @@ export class BrowserGateway {
   }
 
   async screenshot(workspaceId: string, sessionId: string) {
+    if (stopGateActive()) throw new StopGateError('browser.screenshot');
     const session = this.getRequired(workspaceId, sessionId);
     const runtimeSessionId = await this.withRuntime(session);
     return this.runtime.screenshot({ runtimeSessionId, tabId: session.activeTabId });
   }
 
   async wait(workspaceId: string, sessionId: string, actorType: 'human' | 'agent', actorId: string, selector?: string, ms?: number) {
+    if (stopGateActive()) throw new StopGateError('browser.wait');
     const session = this.getRequired(workspaceId, sessionId);
     this.assertController(session, actorType, actorId);
     const runtimeSessionId = await this.withRuntime(session);
@@ -856,6 +872,7 @@ export class BrowserGateway {
   }
 
   async download(workspaceId: string, sessionId: string, actorType: 'human' | 'agent', actorId: string, url: string) {
+    if (stopGateActive()) throw new StopGateError('browser.download');
     const session = this.getRequired(workspaceId, sessionId);
     this.assertController(session, actorType, actorId);
     const runtimeSessionId = await this.withRuntime(session);
