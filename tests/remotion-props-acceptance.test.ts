@@ -52,7 +52,7 @@ describe('REMOTION inputProps semantic acceptance', () => {
         const found = claimed.find((candidate: any) => candidate.id === job.id);
         expect(found?.leaseId).toBeTruthy();
         const outcome = await executeRemotionRenderJob(workspaceId, { id: found!.id, leaseId: found!.leaseId!, payload: found!.payload }, worker, leaseTtlMs);
-        expect(outcome.outcome).toBe('succeeded');
+        expect(outcome.outcome, outcome.error ?? 'render did not succeed').toBe('succeeded');
         const completed: any = await withWorkspaceTransaction(workspaceId, (tx: any) => tx.job.findFirst({ where: { id: job.id, workspaceId } }));
         const outputPath = completed?.payload?.result?.outputPath;
         expect(outputPath).toBeTruthy();

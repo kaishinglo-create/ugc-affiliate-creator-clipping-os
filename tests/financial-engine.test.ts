@@ -56,15 +56,32 @@ describe('financial engine (isolated local DB)', () => {
       await tx.workLog.create({ data: { workspaceId: ws, agentId: 'video-agent', minutesWorked: 60, hourlyRateCents: 5000, externalId: `work-${id}` } });
     });
     const report = await getFinancialReport(ws);
-    // Gross 9200 (GBP unknown), refund 2000 => net 7200; costs 1000+2000+5000=8000.
+    // Gross 9200 (USD CONFIRMED, GBP unknown removed), refund 2000 => net recognized 7200; costs 1000+2000+5000=8000.
+    // Cashflow is PAID/COMPLETED cash movement only (engine contract): CONFIRMED!=PAID => paid cashflow 0.
+    // Realized profit remains net recognized minus actual costs = -800.
     expect(report.revenue.refunds).toBe(2000);
     expect(report.revenue.net.amountCents).toBe(7200);
     expect(report.costs.totalCents).toBe(8000);
-    expect(report.cashflowCents).toBe(-800);
+    expect(report.revenue.paidCents).toBe(0);
+    expect(report.costs.paidExpenseCents).toBe(0);
+    expect(report.cashflowCents).toBe(0);
+    expect(report.realizedProfitCents).toBe(-800);
     expect(report.contributionMarginCents).toBe(6200);
     expect(report.costByAgent['video-agent']).toBe(5000);
     expect(report.roiPercent).toBeLessThan(0);
     expect(report.breakEvenCents).toBeGreaterThan(0);
+
+    // Recognized income/expense are not cash until explicitly settled.
+    await withWorkspaceTransaction(ws, async (tx: any) => {
+      await tx.revenueEvent.updateMany({ where: { workspaceId: ws, externalId: `usd-${id}` }, data: { status: 'PAID' } });
+      await tx.revenueAdjustment.updateMany({ where: { workspaceId: ws, externalId: `refund-${id}` }, data: { status: 'PAID' } });
+      await tx.costBucket.updateMany({ where: { workspaceId: ws, externalId: `cost-${id}` }, data: { status: 'PAID' } });
+    });
+    const settled = await getFinancialReport(ws);
+    expect(settled.revenue.paidCents).toBe(7200);
+    expect(settled.costs.paidExpenseCents).toBe(1000);
+    expect(settled.cashflowCents).toBe(6200);
+    expect(settled.realizedProfitCents).toBe(-800);
   });
 
   it('rejects duplicate adjustments via unique externalId', async () => {
