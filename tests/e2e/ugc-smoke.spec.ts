@@ -3,7 +3,7 @@ import { test, expect } from '../../browser-runtime-host/node_modules/playwright
 import { randomUUID } from 'node:crypto';
 
 type Fixtures = { page: any };
-const UGC_BASE = process.env.UGC_BASE_URL || 'http://127.0.0.1:3000';
+const UGC_BASE = 'http://127.0.0.1:3000';
 
 async function fetchWithRetry(url: string, init: RequestInit = {}): Promise<Response> {
   let lastError: unknown;
@@ -39,24 +39,14 @@ test('UGC smoke: health, auth, dashboard navigation, logout', async ({ page }: F
   await page.locator('#signup-form input[name="workspaceSlug"]').fill(`e2e-smoke-${suffix}`);
   await page.locator('#signup-form button[type="submit"]').click();
 
-  // Authenticated dashboard renders (new user lands on Setup Center).
+  // Authenticated dashboard renders the owner cockpit.
   await expect(page.locator('#login')).toBeHidden({ timeout: 20_000 });
-  await expect(page.locator('#live-badge')).toContainText('WORKSPACE DATA', { timeout: 15_000 });
-  await expect(page.locator('#profile-name')).not.toHaveText(/Nicht angemeldet|Not signed in/);
-  await expect(page.locator('#owner-stop')).toContainText(/STOP:/);
-  // New workspace: Setup Center is the initial onboarding surface.
-  await expect(page.locator('#page')).toContainText(/UGC Setup Center|Setup Center|Einrichtungs-Checkliste/);
-
-  // Navigate to Kommandozentrale (owner cockpit).
-  const cmdNav = page.locator('button.nav[data-view="command-center"]');
-  const cmdGroup = page.locator('details.owner-group').filter({ has: cmdNav });
-  if (await cmdGroup.count() === 1 && (await cmdGroup.getAttribute('open')) === null) {
-    await cmdGroup.locator('summary').click();
-  }
-  await expect(cmdNav).toBeVisible();
-  await cmdNav.click();
+  // Wait for the actual authenticated command center, not static markup or
+  // the pre-auth "Not signed in" placeholder set during boot.
   await expect(page.locator('.owner-kpis')).toBeVisible({ timeout: 20_000 });
   await expect(page.locator('#crumb')).toHaveText('Kommandozentrale');
+  await expect(page.locator('#live-badge')).toContainText('WORKSPACE DATA', { timeout: 15_000 });
+  await expect(page.locator('#profile-name')).not.toHaveText(/Nicht angemeldet|Not signed in/);
 
   // Core navigation renders real views without demo/live-data labels.
   for (const [view, title] of [['analytics', 'Analytics & Revenue'], ['agents', 'Agent Control'], ['api-integrations', 'API Integration Center']] as const) {

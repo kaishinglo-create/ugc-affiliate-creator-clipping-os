@@ -151,7 +151,7 @@ describe('Phase L.3 skill evaluation and activation gate', () => {
     const ctx = await workspace();
     const good = await makeSkill(ctx.workspaceId, 'bulk-good');
     const bad = await makeSkill(ctx.workspaceId, 'bulk-bad');
-    const unversioned = await makeSkill(ctx.workspaceId, 'bulk-unversioned');
+    await makeSkill(ctx.workspaceId, 'bulk-unversioned');
     await makeVersion(ctx.headers, good.id, 1);
     await makeVersion(ctx.headers, bad.id, 1, { steps: ['fetch'], endpoint: 'https://example.invalid' });
 

@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="de"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UGC OS — Remotion Studio</title>
+<style>
+:root{--bg:#060813;--card:#15182A;--primary:#9164FA;--accent:#A855F7;--light:#C084FC;--success:#34D399;--text:#FFFFFF;--muted:#b7b7c9}
+*{box-sizing:border-box} body{margin:0;font-family:Inter,Arial,sans-serif;background:var(--bg);color:var(--text)}
+.wrap{max-width:1400px;margin:0 auto;padding:24px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:24px}
+h1{margin:0;font-size:32px} .sub{color:var(--light);margin-top:6px}
+.grid{display:grid;grid-template-columns:1.2fr .8fr;gap:20px}
+.card{background:var(--card);border:1px solid #2a2d45;border-radius:16px;padding:18px}
+label{display:block;font-size:13px;color:var(--muted);margin:10px 0 6px}
+input,select,textarea{width:100%;background:#0d1020;color:var(--text);border:1px solid #333852;border-radius:10px;padding:10px}
+button{background:var(--primary);color:white;border:0;border-radius:10px;padding:10px 14px;font-weight:700;cursor:pointer}
+button.secondary{background:#2a2d45}
+.list{display:grid;gap:10px;max-height:60vh;overflow:auto}
+.tpl{padding:12px;border:1px solid #2f3352;border-radius:12px;cursor:pointer}
+.tpl.active{border-color:var(--primary);box-shadow:0 0 0 1px var(--primary)}
+.badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;background:#2a2d45;margin-left:8px}
+.badge.ok{background:#163b2f;color:var(--success)}
+pre{white-space:pre-wrap;word-break:break-word;background:#0d1020;padding:12px;border-radius:10px;min-height:80px}
+a{color:var(--light)}
+</style></head>
+<body><div class="wrap">
+  <div class="top">
+    <div><h1>Remotion Studio <span class="badge ok">Local</span></h1><div class="sub">Template-Auswahl, Props-Konfiguration, Render-Job-Anbindung (evidence-first).</div></div>
+    <div><a href="/">← Zurück zum Cockpit</a></div>
+  </div>
+  <div class="grid">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><strong>Templates</strong><button class="secondary" id="reload">Neu laden</button></div>
+      <div id="templates" class="list">Lade Templates...</div>
+    </div>
+    <div class="card">
+      <strong>Render Job</strong>
+      <label>Template / Composition</label>
+      <input id="compositionId" placeholder="UgcOsTrailer">
+      <label>Output Name</label>
+      <input id="outputName" placeholder="my-render" value="remotion-render">
+      <label>Profile</label>
+      <select id="profile"><option value="DRAFT">DRAFT</option><option value="PREVIEW">PREVIEW</option><option value="PRODUCTION">PRODUCTION</option></select>
+      <label>Input Props (JSON)</label>
+      <textarea id="props" rows="8">{}</textarea>
+      <div style="display:flex;gap:10px;margin-top:14px"><button id="enqueue">Render-Job anlegen</button><button class="secondary" id="refresh">Status aktualisieren</button></div>
+      <label>Status / Antwort</label>
+      <pre id="status">Noch kein Job.</pre>
+      <div class="sub">Hinweis: Enqueue ist durch STOP/Role/Auth geschützt. Kein Fake-Render-Status.</div>
+    </div>
+  </div>
+</div>
+<script>
+const $ = (id)=>document.getElementById(id);
+let selected = null; let lastJobId = null;
+async function api(path, opts){ const r = await fetch(path, {headers:{'Content-Type':'application/json'}, credentials:'include', ...opts}); const t = await r.text(); let j; try{j=JSON.parse(t)}catch{j={raw:t}}; return {ok:r.ok,status:r.status,body:j}; }
+function renderTemplates(items){ const el=$('templates'); el.innerHTML=''; items.forEach(t=>{ const d=document.createElement('div'); d.className='tpl'+(selected&&selected.id===t.id?' active':''); d.innerHTML=`<div><strong>${t.name}</strong><span class="badge ${t.status==='AVAILABLE'?'ok':''}">${t.status}</span></div><div class="sub">${t.id} · ${t.compositionId} · ${t.supportedFormats.join(', ')} · ${t.durationFrames}f@${t.fps}</div>`; d.onclick=()=>{ selected=t; $('compositionId').value=t.compositionId; $('props').value=JSON.stringify(t.defaultProps||{},null,2); renderTemplates(items); }; el.appendChild(d); }); }
+async function loadTemplates(){ const r = await api('/api/remotion/templates'); if(!r.ok){ $('templates').textContent='Fehler beim Laden: '+JSON.stringify(r.body); return; } renderTemplates(r.body.templates||[]); }
+async function enqueue(){ const body={ compositionId:$('compositionId').value.trim(), outputName:$('outputName').value.trim(), project:'my-video', profile:$('profile').value, inputProps: JSON.parse($('props').value||'{}') }; const r = await api('/api/remotion/render',{method:'POST', body: JSON.stringify(body)}); $('status').textContent=JSON.stringify(r,null,2); if(r.body && r.body.job && r.body.job.id) lastJobId=r.body.job.id; }
+async function refresh(){ if(!lastJobId){ $('status').textContent='Keine Job-ID vorhanden.'; return; } const r = await api('/api/remotion/render/'+encodeURIComponent(lastJobId)); $('status').textContent=JSON.stringify(r,null,2); }
+$('reload').onclick=loadTemplates; $('enqueue').onclick=()=>enqueue().catch(e=>$('status').textContent=String(e)); $('refresh').onclick=()=>refresh().catch(e=>$('status').textContent=String(e));
+loadTemplates().catch(e=>$('templates').textContent=String(e));
+</script></body></html>
