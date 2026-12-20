@@ -1,0 +1,289 @@
+{
+  "taskId": "UGC-FINAL-01-CLOSURE-009",
+  "generatedAt": "2026-12-20",
+  "canonical": {
+    "worktree": "/home/kaishinglo/ugc-worktrees/ugc-final-canonical-001",
+    "branch": "integration/ugc-final-canonical-001",
+    "head": "db6336a8c0428edd14df81ed7c2aa33d7e48e2ef"
+  },
+  "mount": {
+    "path": "/mnt/carryos",
+    "mounted": true,
+    "uuid_expected": "2B8C-F4AA",
+    "fs": "vfat",
+    "writable": true,
+    "preflight": "PASS"
+  },
+  "units": [
+    {
+      "id": "CARRYOS-MOUNT",
+      "status": "PASS",
+      "evidence": "mountpoint/findmnt/df/writable PASS"
+    },
+    {
+      "id": "CLOSURE-007-BUNDLE-SHA256",
+      "status": "PASS",
+      "evidence": "9332f2196e55b8c90430bb37880773f6e57c107fac58d7cd646720f0d825fe84 match; git bundle verify OK (ref 69fa5f8, requires 6611ffe)"
+    },
+    {
+      "id": "CLOSURE-003-SHA256SUMS",
+      "status": "PASS",
+      "evidence": "sha256sum -c SHA256SUMS.txt: all 57 OK, no non-OK lines"
+    },
+    {
+      "id": "CLOSURE-006-SHA256SUMS",
+      "status": "PASS",
+      "evidence": "sha256sum -c: 5/5 OK"
+    },
+    {
+      "id": "CLOSURE-007-SHA256SUMS",
+      "status": "PASS",
+      "evidence": "sha256sum -c: 10/10 OK"
+    },
+    {
+      "id": "CLOSURE-008-BUNDLE-SHA256",
+      "status": "PASS",
+      "evidence": "final-01-local-acceptance.bundle sha256 OK"
+    },
+    {
+      "id": "STASHES-12-CONTENT",
+      "status": "PASS_WITH_NOTE",
+      "evidence": "12/12 apply+tracked+index+untracked content verified; stash@{10} external patch hash differs from show --include-untracked but content matches stash object; see STASH-CONTENT-EVIDENCE.md",
+      "note": "stash-10 patch hash format mismatch"
+    },
+    {
+      "id": "ARCHIVE-skills-agent-harness-config-infra-opencode",
+      "status": "PASS_ISOLATED_EXTRACT",
+      "evidence": "tar -tzf listed; extracted to /tmp/final01-restore-verify; contains skills/, agent-harness/, config/, infra/, .opencode/, .mece/. SHA256 9d707bda... recorded (not in historical SHA256SUMS)."
+    },
+    {
+      "id": "ARCHIVE-src-prisma-tests-scripts-public",
+      "status": "PASS_LISTED",
+      "evidence": "tar -tzf listed; SHA256 05c40d13... recorded (not in historical SHA256SUMS)."
+    },
+    {
+      "id": "ARCHIVE-my-video-source-only",
+      "status": "PASS_LISTED",
+      "evidence": "tar -tzf listed (source-only). SHA256 e3830e17... recorded. Non-regenerable full assets not fully proven by source-only archive."
+    },
+    {
+      "id": "ARCHIVE-audit-final-01",
+      "status": "PASS_LISTED",
+      "evidence": "tar -tzf listed; in closure-003 SHA256SUMS OK."
+    },
+    {
+      "id": "ARCHIVE-audit-master-deep",
+      "status": "PASS_LISTED",
+      "evidence": "tar -tzf listed; in closure-003 SHA256SUMS OK."
+    },
+    {
+      "id": "ARCHIVE-roadmap-readme",
+      "status": "PASS_LISTED",
+      "evidence": "tar -tzf listed; in closure-003 SHA256SUMS OK."
+    },
+    {
+      "id": "OVERLAY-tracked-unstaged-diff",
+      "status": "PASS_BACKUP_INTEGRITY_BLOCKED_APPLY",
+      "evidence": "diffs/tracked-unstaged.diff checksum OK in closure-003. git apply --check against main HEAD 5e8f8a4 fails (RC=1, patch conflicts in tests/*). Content preserved; clean apply to moved HEAD not possible without merge resolution."
+    },
+    {
+      "id": "OVERLAY-staged-diff",
+      "status": "PASS_BACKUP_INTEGRITY_NOT_APPLY_TESTED",
+      "evidence": "diffs/staged.diff checksum OK in closure-003; apply-check not run (would target different index state)."
+    },
+    {
+      "id": "OVERLAY-untracked-manifest",
+      "status": "PASS_MANIFEST_INTEGRITY",
+      "evidence": "manifests/untracked-all.txt checksum OK (closure-003). Full per-file restore verification not completed."
+    },
+    {
+      "id": "DOCS-TESTING-EVIDENCE",
+      "status": "PASS_PARTIAL",
+      "evidence": "audit archives and roadmap-readme archive verified; no separate docs/testing/evidence archive found beyond these; canonical contains docs/audit evidence."
+    },
+    {
+      "id": "WORKTREE-DELTAS",
+      "status": "PASS_DOCUMENTED",
+      "evidence": "worktree/branch inventory captured in deep audit/closure-003 manifests; no destructive mutation."
+    }
+  ],
+  "summary": {
+    "pass": 13,
+    "pass_with_note": 1,
+    "pass_partial": 2,
+    "blocked_apply": 2,
+    "fail": 0,
+    "localAcceptance": "NOT_VERIFIED_PASS",
+    "reason": "Overlay tracked-unstaged diff does not clean-apply to moved main HEAD (conflicts); staged diff not apply-tested; full per-file untracked overlay restore not completed. Stash content and backup integrity verified. DB/runtime deferred per OD-FINAL-014."
+  },
+  "stashes": [
+    {
+      "stash": "stash@{0}",
+      "sha": "5f379296876fb2ea83ddb8ede3bda1ef4eaeb37c",
+      "base": "5e8f8a40f8762f2e4160d148aabaa8f57f7bca0f",
+      "indexParent": "3cf7314b0e620c4930357d4d9edc65313a0d688e",
+      "untrackedParent": null,
+      "untrackedFileCount": 0,
+      "applyStatus": "PASS_ISOLATED_APPLY",
+      "trackedMatch": "PASS",
+      "indexMatch": "PASS",
+      "untrackedMatch": "N/A_NO_UNTRACKED_PARENT",
+      "externalBackupMatch": "PASS_PATCH_SHA256_MATCH(include-untracked)",
+      "finalStatus": "PASS_CONTENT_VERIFIED"
+    },
+    {
+      "stash": "stash@{1}",
+      "sha": "457e49d07a8172c8ecee6e59d80317d165a30f93",
+      "base": "5e8f8a40f8762f2e4160d148aabaa8f57f7bca0f",
+      "indexParent": "724ec80c4ef7747afd3b98986e99050e1d351039",
+      "untrackedParent": null,
+      "untrackedFileCount": 0,
+      "applyStatus": "PASS_ISOLATED_APPLY",
+      "trackedMatch": "PASS",
+      "indexMatch": "PASS",
+      "untrackedMatch": "N/A_NO_UNTRACKED_PARENT",
+      "externalBackupMatch": "PASS_PATCH_SHA256_MATCH(include-untracked)",
+      "finalStatus": "PASS_CONTENT_VERIFIED"
+    },
+    {
+      "stash": "stash@{2}",
+      "sha": "803541ba3af20e7dff5596ca1d7497bad7a5f031",
+      "base": "eac916d69be785668dee29847bec05262c830c3c",
+      "indexParent": "c666e3af0ea5e48bf85ff12dd170e83358558ba7",
+      "untrackedParent": null,
+      "untrackedFileCount": 0,
+      "applyStatus": "PASS_ISOLATED_APPLY",
+      "trackedMatch": "PASS",
+      "indexMatch": "PASS",
+      "untrackedMatch": "N/A_NO_UNTRACKED_PARENT",
+      "externalBackupMatch": "PASS_PATCH_SHA256_MATCH(include-untracked)",
+      "finalStatus": "PASS_CONTENT_VERIFIED"
+    },
+    {
+      "stash": "stash@{3}",
+      "sha": "d5078bd0361cd5ae0c12feaccdc00368537c3b4b",
+      "base": "4b363448fcef6845945aeb5f9f92b203ed7d2bc0",
+      "indexParent": "a1531968d0024d90df7b3e8f0ec183823fa36838",
+      "untrackedParent": null,
+      "untrackedFileCount": 0,
+      "applyStatus": "PASS_ISOLATED_APPLY",
+      "trackedMatch": "PASS",
+      "indexMatch": "PASS",
+      "untrackedMatch": "N/A_NO_UNTRACKED_PARENT",
+      "externalBackupMatch": "PASS_PATCH_SHA256_MATCH(include-untracked)",
+      "finalStatus": "PASS_CONTENT_VERIFIED"
+    },
+    {
+      "stash": "stash@{4}",
+      "sha": "d2626fdc29b7e7b0a5e0f5dedacf702e66eeeb97",
+      "base": "4b363448fcef6845945aeb5f9f92b203ed7d2bc0",
+      "indexParent": "1ef52400c922d61473f20f1388281532b936696e",
+      "untrackedParent": null,
+      "untrackedFileCount": 0,
+      "applyStatus": "PASS_ISOLATED_APPLY",
+      "trackedMatch": "PASS",
+      "indexMatch": "PASS",
+      "untrackedMatch": "N/A_NO_UNTRACKED_PARENT",
+      "externalBackupMatch": "PASS_PATCH_SHA256_MATCH(include-untracked)",
+      "finalStatus": "PASS_CONTENT_VERIFIED"
+    },
+    {
+      "stash": "stash@{5}",
+      "sha": "054809461cb63c0f139809ac854229b20ad123a3",
+      "base": "eac916d69be785668dee29847bec05262c830c3c",
+      "indexParent": "c22f0bbd10dd5b8ea27274893a684a5778187ed6",
+      "untrackedParent": null,
+      "untrackedFileCount": 0,
+      "applyStatus": "PASS_ISOLATED_APPLY",
+      "trackedMatch": "PASS",
+      "indexMatch": "PASS",
+      "untrackedMatch": "N/A_NO_UNTRACKED_PARENT",
+      "externalBackupMatch": "PASS_PATCH_SHA256_MATCH(include-untracked)",
+      "finalStatus": "PASS_CONTENT_VERIFIED"
+    },
+    {
+      "stash": "stash@{6}",
+      "sha": "3c0f7c5fdda7661f063d0c46828f47d920201d2a",
+      "base": "eac916d69be785668dee29847bec05262c830c3c",
+      "indexParent": "1cac3d7840281919668068f122c25ea809b83fca",
+      "untrackedParent": "a6ceb9b7de29caf75f8feb3b1e328e80f58d40b3",
+      "untrackedFileCount": 2,
+      "applyStatus": "PASS_ISOLATED_APPLY",
+      "trackedMatch": "PASS",
+      "indexMatch": "PASS",
+      "untrackedMatch": "PASS",
+      "externalBackupMatch": "PASS_PATCH_SHA256_MATCH(include-untracked)",
+      "finalStatus": "PASS_CONTENT_VERIFIED"
+    },
+    {
+      "stash": "stash@{7}",
+      "sha": "478b1dce23655275cae031ad76737aae72f606a1",
+      "base": "e08b5a06eec497baa2dacbd34e3f41bebc84f3d0",
+      "indexParent": "342d60008e6875e75dde1e6b69fa862fd7753ab6",
+      "untrackedParent": "333087a724c43273650117c89293b7661c7c76f2",
+      "untrackedFileCount": 2,
+      "applyStatus": "PASS_ISOLATED_APPLY",
+      "trackedMatch": "PASS",
+      "indexMatch": "PASS",
+      "untrackedMatch": "PASS",
+      "externalBackupMatch": "PASS_PATCH_SHA256_MATCH(include-untracked)",
+      "finalStatus": "PASS_CONTENT_VERIFIED"
+    },
+    {
+      "stash": "stash@{8}",
+      "sha": "43ea761d76e9b5bbcc48c0e10e20283769b682d7",
+      "base": "20866bc02aff3fe94847d7472bfd106a65033e08",
+      "indexParent": "659edef617b2da99ddf63ded6a52ea141d1bbc3b",
+      "untrackedParent": "4da75b2d47fad3328b80118f305131b563ad9b32",
+      "untrackedFileCount": 7,
+      "applyStatus": "PASS_ISOLATED_APPLY",
+      "trackedMatch": "PASS",
+      "indexMatch": "PASS",
+      "untrackedMatch": "PASS",
+      "externalBackupMatch": "PASS_PATCH_SHA256_MATCH(include-untracked)",
+      "finalStatus": "PASS_CONTENT_VERIFIED"
+    },
+    {
+      "stash": "stash@{9}",
+      "sha": "0317d4d69fcd3b9fa6c1ef814c6106261e244257",
+      "base": "20866bc02aff3fe94847d7472bfd106a65033e08",
+      "indexParent": "be8a6254eb2fb05f25bb170b8a63032e0ddd1780",
+      "untrackedParent": "b4a02763729891f5d9bbd42b379562eee6c6ab79",
+      "untrackedFileCount": 4,
+      "applyStatus": "PASS_ISOLATED_APPLY",
+      "trackedMatch": "PASS",
+      "indexMatch": "PASS",
+      "untrackedMatch": "PASS",
+      "externalBackupMatch": "PASS_PATCH_SHA256_MATCH(include-untracked)",
+      "finalStatus": "PASS_CONTENT_VERIFIED"
+    },
+    {
+      "stash": "stash@{10}",
+      "sha": "59a67b625db231a9ffea7466662e33404a052e61",
+      "base": "045b7da47361a187a429dfdaa96141ab0defb7af",
+      "indexParent": "10c51854a4aac7c32552a3080e7762bb8ab35a4b",
+      "untrackedParent": "7c55d4dedb4ed9a665f7be6f5cafaf7f1cff60bd",
+      "untrackedFileCount": 330,
+      "applyStatus": "PASS_ISOLATED_APPLY",
+      "trackedMatch": "PASS",
+      "indexMatch": "PASS",
+      "untrackedMatch": "PASS",
+      "externalBackupMatch": "PARTIAL_PATCH_HASH_DIFF(show=7e8882c2f1145d1f patch=881080fa5b9ebe0e); bundle contains ref",
+      "finalStatus": "PASS_WITH_EXTERNAL_PATCH_HASH_DIFF"
+    },
+    {
+      "stash": "stash@{11}",
+      "sha": "899290e0e1c43b3496a7f0b93ecf0c2591f32e74",
+      "base": "ebc621d7fe2c1ccfbb1fd89994cb97c32c5083f7",
+      "indexParent": "146d27b69c492cf3e0d12141988c1c957d178aaa",
+      "untrackedParent": "5e48ec3e0c8e014413726533e345d1baab23eb59",
+      "untrackedFileCount": 21,
+      "applyStatus": "PASS_ISOLATED_APPLY",
+      "trackedMatch": "PASS",
+      "indexMatch": "PASS",
+      "untrackedMatch": "PASS",
+      "externalBackupMatch": "PASS_PATCH_SHA256_MATCH(include-untracked)",
+      "finalStatus": "PASS_CONTENT_VERIFIED"
+    }
+  ]
+}

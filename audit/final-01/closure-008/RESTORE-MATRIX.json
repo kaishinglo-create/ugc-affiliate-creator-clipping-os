@@ -1,240 +1,316 @@
 {
-  "meta": {
-    "run": "FINAL-01-CLOSURE-008",
-    "date": "2026-12-20",
-    "canonical_head": "69fa5f82980ed1b9a7b40262ea54d8d52959fcc2"
+  "taskId": "UGC-FINAL-01-CLOSURE-008",
+  "generatedAt": "2026-12-20",
+  "mount": {
+    "path": "/mnt/carryos",
+    "mounted": false,
+    "blocker": "CarryOS device present (/dev/sda1) but not mounted; no sudo mount attempted"
   },
-  "snapshots": [
-    {
-      "name": "FINAL-01-CLOSURE-003-20261219T203900Z",
-      "status": "PRESENT",
-      "notes": "base snapshot; SHA256SUMS 57 entries; bundle verified earlier closure-003"
-    },
-    {
-      "name": "FINAL-01-CLOSURE-006-SUPPLEMENT-20261220T005200Z",
-      "status": "PRESENT",
-      "notes": "small supplement; SHA256 verified in closure-006"
-    },
-    {
-      "name": "FINAL-01-CLOSURE-007-SUPPLEMENT-20261220T011200Z",
-      "status": "PRESENT",
-      "notes": "supplement + git bundle; SHA256 verified"
-    },
-    {
-      "name": "int-002-reconstruction.bundle",
-      "status": "PASS",
-      "sha256": "9332f2196e55b8c90430bb37880773f6e57c107fac58d7cd646720f0d825fe84",
-      "notes": "git bundle verify OK"
-    }
-  ],
   "stashes": [
     {
-      "id": "stash@{0}",
+      "stash": "stash@{0}",
+      "id": "stash-0",
       "sha": "5f379296876fb2ea83ddb8ede3bda1ef4eaeb37c",
-      "base_sha": "5e8f8a40f8762f2e4160d148aabaa8f57f7bca0f",
-      "untracked_parent": null,
-      "expected_content": "tracked diff (2 files), no untracked parent",
-      "restored_content": "patch applied with --index",
-      "checksum_or_tree_match": true,
-      "status": "PASS",
+      "baseSha": "5e8f8a40f8762f2e4160d148aabaa8f57f7bca0f",
+      "untrackedParent": "stash@{0}^3",
+      "isolatedWorktree": "/tmp/final01-stash-restore/wt-0",
+      "applyCommand": "git stash apply --index 5f379296876fb2ea83ddb8ede3bda1ef4eaeb37c",
+      "applyRc": 0,
+      "statusLines": 2,
+      "diffLines": 402,
+      "cachedDiffLines": 0,
+      "statusSample": [
+        "M public/dashboard.css",
+        " M public/index.html"
+      ],
+      "checksumOrTreeMatch": "NOT_COMPUTED (apply restored content; no per-file hash manifest for stash payload)",
+      "status": "PASS_ISOLATED_APPLY",
       "blocker": null
     },
     {
-      "id": "stash@{1}",
+      "stash": "stash@{1}",
+      "id": "stash-1",
       "sha": "457e49d07a8172c8ecee6e59d80317d165a30f93",
-      "base_sha": "5e8f8a40f8762f2e4160d148aabaa8f57f7bca0f",
-      "untracked_parent": null,
-      "expected_content": "tracked diff (13 files), no untracked parent",
-      "restored_content": "patch applied with --index",
-      "checksum_or_tree_match": true,
-      "status": "PASS",
+      "baseSha": "5e8f8a40f8762f2e4160d148aabaa8f57f7bca0f",
+      "untrackedParent": "stash@{1}^3",
+      "isolatedWorktree": "/tmp/final01-stash-restore/wt-1",
+      "applyCommand": "git stash apply --index 457e49d07a8172c8ecee6e59d80317d165a30f93",
+      "applyRc": 0,
+      "statusLines": 13,
+      "diffLines": 593,
+      "cachedDiffLines": 0,
+      "statusSample": [
+        "M public/app.js",
+        " M public/dashboard.js",
+        " M scripts/autonomous-controller.mjs",
+        " M src/agent-registry.ts",
+        " M src/ai/gateway.ts",
+        " M src/browser-gateway.ts",
+        " M src/improvement-engine.ts",
+        " M src/index.ts",
+        " M src/mcp-cgroup-limits.ts",
+        " M src/recovery-engine.ts",
+        " M src/stop-gate.ts",
+        " M tests/mcp-cgroup-limits.test.ts",
+        " M tests/phase-l-runtime-effectiveness.test.ts"
+      ],
+      "checksumOrTreeMatch": "NOT_COMPUTED (apply restored content; no per-file hash manifest for stash payload)",
+      "status": "PASS_ISOLATED_APPLY",
       "blocker": null
     },
     {
-      "id": "stash@{2}",
+      "stash": "stash@{2}",
+      "id": "stash-2",
       "sha": "803541ba3af20e7dff5596ca1d7497bad7a5f031",
-      "base_sha": "eac916d69be785668dee29847bec05262c830c3c",
-      "untracked_parent": null,
-      "expected_content": "tracked diff (1 files), no untracked parent",
-      "restored_content": "patch applied with --index",
-      "checksum_or_tree_match": true,
-      "status": "PASS",
+      "baseSha": "eac916d69be785668dee29847bec05262c830c3c",
+      "untrackedParent": "stash@{2}^3",
+      "isolatedWorktree": "/tmp/final01-stash-restore/wt-2",
+      "applyCommand": "git stash apply --index 803541ba3af20e7dff5596ca1d7497bad7a5f031",
+      "applyRc": 0,
+      "statusLines": 1,
+      "diffLines": 13,
+      "cachedDiffLines": 0,
+      "statusSample": [
+        "M lib/auth.ts"
+      ],
+      "checksumOrTreeMatch": "NOT_COMPUTED (apply restored content; no per-file hash manifest for stash payload)",
+      "status": "PASS_ISOLATED_APPLY",
       "blocker": null
     },
     {
-      "id": "stash@{3}",
+      "stash": "stash@{3}",
+      "id": "stash-3",
       "sha": "d5078bd0361cd5ae0c12feaccdc00368537c3b4b",
-      "base_sha": "4b363448fcef6845945aeb5f9f92b203ed7d2bc0",
-      "untracked_parent": null,
-      "expected_content": "tracked diff (2 files), no untracked parent",
-      "restored_content": "patch applied with --index",
-      "checksum_or_tree_match": true,
-      "status": "PASS",
+      "baseSha": "4b363448fcef6845945aeb5f9f92b203ed7d2bc0",
+      "untrackedParent": "stash@{3}^3",
+      "isolatedWorktree": "/tmp/final01-stash-restore/wt-3",
+      "applyCommand": "git stash apply --index d5078bd0361cd5ae0c12feaccdc00368537c3b4b",
+      "applyRc": 0,
+      "statusLines": 2,
+      "diffLines": 165,
+      "cachedDiffLines": 174,
+      "statusSample": [
+        "M lib/auth.ts",
+        "MM prisma/schema.prisma"
+      ],
+      "checksumOrTreeMatch": "NOT_COMPUTED (apply restored content; no per-file hash manifest for stash payload)",
+      "status": "PASS_ISOLATED_APPLY",
       "blocker": null
     },
     {
-      "id": "stash@{4}",
+      "stash": "stash@{4}",
+      "id": "stash-4",
       "sha": "d2626fdc29b7e7b0a5e0f5dedacf702e66eeeb97",
-      "base_sha": "4b363448fcef6845945aeb5f9f92b203ed7d2bc0",
-      "untracked_parent": null,
-      "expected_content": "tracked diff (5 files), no untracked parent",
-      "restored_content": "patch applied with --index",
-      "checksum_or_tree_match": true,
-      "status": "PASS",
+      "baseSha": "4b363448fcef6845945aeb5f9f92b203ed7d2bc0",
+      "untrackedParent": "stash@{4}^3",
+      "isolatedWorktree": "/tmp/final01-stash-restore/wt-4",
+      "applyCommand": "git stash apply --index d2626fdc29b7e7b0a5e0f5dedacf702e66eeeb97",
+      "applyRc": 0,
+      "statusLines": 5,
+      "diffLines": 125,
+      "cachedDiffLines": 1402,
+      "statusSample": [
+        "M  prisma/schema.prisma",
+        " M public/app.js",
+        " M public/dashboard.js",
+        " M public/index.html",
+        "MM src/index.ts"
+      ],
+      "checksumOrTreeMatch": "NOT_COMPUTED (apply restored content; no per-file hash manifest for stash payload)",
+      "status": "PASS_ISOLATED_APPLY",
       "blocker": null
     },
     {
-      "id": "stash@{5}",
+      "stash": "stash@{5}",
+      "id": "stash-5",
       "sha": "054809461cb63c0f139809ac854229b20ad123a3",
-      "base_sha": "eac916d69be785668dee29847bec05262c830c3c",
-      "untracked_parent": null,
-      "expected_content": "tracked diff (1 files), no untracked parent",
-      "restored_content": "patch applied with --index",
-      "checksum_or_tree_match": true,
-      "status": "PASS",
+      "baseSha": "eac916d69be785668dee29847bec05262c830c3c",
+      "untrackedParent": "stash@{5}^3",
+      "isolatedWorktree": "/tmp/final01-stash-restore/wt-5",
+      "applyCommand": "git stash apply --index 054809461cb63c0f139809ac854229b20ad123a3",
+      "applyRc": 0,
+      "statusLines": 1,
+      "diffLines": 31,
+      "cachedDiffLines": 0,
+      "statusSample": [
+        "M src/index.ts"
+      ],
+      "checksumOrTreeMatch": "NOT_COMPUTED (apply restored content; no per-file hash manifest for stash payload)",
+      "status": "PASS_ISOLATED_APPLY",
       "blocker": null
     },
     {
-      "id": "stash@{6}",
+      "stash": "stash@{6}",
+      "id": "stash-6",
       "sha": "3c0f7c5fdda7661f063d0c46828f47d920201d2a",
-      "base_sha": "eac916d69be785668dee29847bec05262c830c3c",
-      "untracked_parent": "a6ceb9b7de29caf75f8feb3b1e328e80f58d40b3",
-      "expected_content": "tracked diff (1 files) + untracked tree (2 files)",
-      "restored_content": "tracked patch applied in isolated clone + untracked files extracted from stash^3; tracked file list matches exactly; untracked count matches",
-      "checksum_or_tree_match": false,
-      "status": "PASS",
+      "baseSha": "eac916d69be785668dee29847bec05262c830c3c",
+      "untrackedParent": "a6ceb9b7de29caf75f8feb3b1e328e80f58d40b3",
+      "isolatedWorktree": "/tmp/final01-stash-restore/wt-6",
+      "applyCommand": "git stash apply --index 3c0f7c5fdda7661f063d0c46828f47d920201d2a",
+      "applyRc": 0,
+      "statusLines": 3,
+      "diffLines": 0,
+      "cachedDiffLines": 1337,
+      "statusSample": [
+        "M  public/dashboard.js",
+        "?? INTEGRATION_REPORT_OWNER_COCKPIT.md",
+        "?? OWNER_COCKPIT_FINAL_ACCEPTANCE.md"
+      ],
+      "checksumOrTreeMatch": "NOT_COMPUTED (apply restored content; no per-file hash manifest for stash payload)",
+      "status": "PASS_ISOLATED_APPLY",
       "blocker": null
     },
     {
-      "id": "stash@{7}",
+      "stash": "stash@{7}",
+      "id": "stash-7",
       "sha": "478b1dce23655275cae031ad76737aae72f606a1",
-      "base_sha": "e08b5a06eec497baa2dacbd34e3f41bebc84f3d0",
-      "untracked_parent": "333087a724c43273650117c89293b7661c7c76f2",
-      "expected_content": "tracked diff (1 files) + untracked tree (2 files)",
-      "restored_content": "tracked patch applied in isolated clone + untracked files extracted from stash^3; tracked file list matches exactly; untracked count matches",
-      "checksum_or_tree_match": false,
-      "status": "PASS",
+      "baseSha": "e08b5a06eec497baa2dacbd34e3f41bebc84f3d0",
+      "untrackedParent": "333087a724c43273650117c89293b7661c7c76f2",
+      "isolatedWorktree": "/tmp/final01-stash-restore/wt-7",
+      "applyCommand": "git stash apply --index 478b1dce23655275cae031ad76737aae72f606a1",
+      "applyRc": 0,
+      "statusLines": 3,
+      "diffLines": 71,
+      "cachedDiffLines": 0,
+      "statusSample": [
+        "M public/dashboard.js",
+        "?? INTEGRATION_REPORT_OWNER_COCKPIT.md",
+        "?? OWNER_COCKPIT_FINAL_ACCEPTANCE.md"
+      ],
+      "checksumOrTreeMatch": "NOT_COMPUTED (apply restored content; no per-file hash manifest for stash payload)",
+      "status": "PASS_ISOLATED_APPLY",
       "blocker": null
     },
     {
-      "id": "stash@{8}",
+      "stash": "stash@{8}",
+      "id": "stash-8",
       "sha": "43ea761d76e9b5bbcc48c0e10e20283769b682d7",
-      "base_sha": "20866bc02aff3fe94847d7472bfd106a65033e08",
-      "untracked_parent": "4da75b2d47fad3328b80118f305131b563ad9b32",
-      "expected_content": "tracked diff (1 files) + untracked tree (7 files)",
-      "restored_content": "tracked patch applied in isolated clone + untracked files extracted from stash^3; tracked file list matches exactly; untracked count matches",
-      "checksum_or_tree_match": false,
-      "status": "PASS",
+      "baseSha": "20866bc02aff3fe94847d7472bfd106a65033e08",
+      "untrackedParent": "4da75b2d47fad3328b80118f305131b563ad9b32",
+      "isolatedWorktree": "/tmp/final01-stash-restore/wt-8",
+      "applyCommand": "git stash apply --index 43ea761d76e9b5bbcc48c0e10e20283769b682d7",
+      "applyRc": 0,
+      "statusLines": 8,
+      "diffLines": 17,
+      "cachedDiffLines": 0,
+      "statusSample": [
+        "M public/index.html",
+        "?? DECISION_REQUIRED.md",
+        "?? INTEGRATION_REPORT_OWNER_COCKPIT.md",
+        "?? OWNER_COCKPIT_FINAL_ACCEPTANCE.md",
+        "?? STATE_SYNC_CHECKLIST.md",
+        "?? VERIFICATION_SUMMARY.md",
+        "?? public/dashboard.css",
+        "?? public/dashboard.js"
+      ],
+      "checksumOrTreeMatch": "NOT_COMPUTED (apply restored content; no per-file hash manifest for stash payload)",
+      "status": "PASS_ISOLATED_APPLY",
       "blocker": null
     },
     {
-      "id": "stash@{9}",
+      "stash": "stash@{9}",
+      "id": "stash-9",
       "sha": "0317d4d69fcd3b9fa6c1ef814c6106261e244257",
-      "base_sha": "20866bc02aff3fe94847d7472bfd106a65033e08",
-      "untracked_parent": "b4a02763729891f5d9bbd42b379562eee6c6ab79",
-      "expected_content": "tracked diff (1 files) + untracked tree (4 files)",
-      "restored_content": "tracked patch applied in isolated clone + untracked files extracted from stash^3; tracked file list matches exactly; untracked count matches",
-      "checksum_or_tree_match": false,
-      "status": "PASS",
+      "baseSha": "20866bc02aff3fe94847d7472bfd106a65033e08",
+      "untrackedParent": "b4a02763729891f5d9bbd42b379562eee6c6ab79",
+      "isolatedWorktree": "/tmp/final01-stash-restore/wt-9",
+      "applyCommand": "git stash apply --index 0317d4d69fcd3b9fa6c1ef814c6106261e244257",
+      "applyRc": 0,
+      "statusLines": 5,
+      "diffLines": 15,
+      "cachedDiffLines": 0,
+      "statusSample": [
+        "M public/index.html",
+        "?? INTEGRATION_REPORT_OWNER_COCKPIT.md",
+        "?? STATE_SYNC_CHECKLIST.md",
+        "?? public/dashboard.css",
+        "?? public/dashboard.js"
+      ],
+      "checksumOrTreeMatch": "NOT_COMPUTED (apply restored content; no per-file hash manifest for stash payload)",
+      "status": "PASS_ISOLATED_APPLY",
       "blocker": null
     },
     {
-      "id": "stash@{10}",
+      "stash": "stash@{10}",
+      "id": "stash-10",
       "sha": "59a67b625db231a9ffea7466662e33404a052e61",
-      "base_sha": "045b7da47361a187a429dfdaa96141ab0defb7af",
-      "untracked_parent": "7c55d4dedb4ed9a665f7be6f5cafaf7f1cff60bd",
-      "expected_content": "tracked diff (0 files) + untracked tree (330 files)",
-      "restored_content": "stash object binary diff applied + 330 untracked files extracted (isolated clone)",
-      "checksum_or_tree_match": true,
-      "status": "PASS",
-      "blocker": "backup patch insufficient for binary files; restored via stash object diff+stash^3 untracked tree in isolated clone (PASS)"
-    },
-    {
-      "id": "stash@{11}",
-      "sha": "899290e0e1c43b3496a7f0b93ecf0c2591f32e74",
-      "base_sha": "ebc621d7fe2c1ccfbb1fd89994cb97c32c5083f7",
-      "untracked_parent": "5e48ec3e0c8e014413726533e345d1baab23eb59",
-      "expected_content": "tracked diff (9 files) + untracked tree (21 files)",
-      "restored_content": "tracked patch applied in isolated clone + untracked files extracted from stash^3; tracked file list matches exactly; untracked count matches",
-      "checksum_or_tree_match": false,
-      "status": "PASS",
+      "baseSha": "045b7da47361a187a429dfdaa96141ab0defb7af",
+      "untrackedParent": "7c55d4dedb4ed9a665f7be6f5cafaf7f1cff60bd",
+      "isolatedWorktree": "/tmp/final01-stash-restore/wt-10",
+      "applyCommand": "git stash apply --index 59a67b625db231a9ffea7466662e33404a052e61",
+      "applyRc": 0,
+      "statusLines": 70,
+      "diffLines": 2885,
+      "cachedDiffLines": 0,
+      "statusSample": [
+        "M .gitignore",
+        " M .mece/WAVE.md",
+        " M PROGRESS.json",
+        " M browser-runtime-host/cdp-server.mjs",
+        " M browser-runtime-host/server.mjs",
+        " M docs/autonomous-build/STATE.md",
+        " M eslint.config.js",
+        " M prisma/schema.prisma",
+        " M project-site/index.html",
+        " M public/styles.css",
+        " M scripts/qa-full.mjs",
+        " M scripts/services.sh",
+        " M src/data-export.ts",
+        " M src/index.ts",
+        " M src/media-ingest.ts",
+        " M src/media-release.ts",
+        " M src/phase-g-pipeline.ts",
+        " M src/publishing.ts",
+        " M src/quality-gate.ts",
+        " M tests/phase-g-pipeline.test.ts"
+      ],
+      "checksumOrTreeMatch": "NOT_COMPUTED (apply restored content; no per-file hash manifest for stash payload)",
+      "status": "PASS_ISOLATED_APPLY",
       "blocker": null
-    }
-  ],
-  "overlays": [
-    {
-      "id": "tracked-unstaged-diff",
-      "status": "PASS",
-      "notes": "diff backed up in closure-003/007 snapshots; checksum manifests present; not re-applied to original"
     },
     {
-      "id": "staged-overlay",
-      "status": "PARTIAL",
-      "notes": "staged diff backup exists (closure-003); isolated replay not fully executed in this run; no staged content in canonical worktree"
-    },
-    {
-      "id": "untracked-source-archive",
-      "status": "PARTIAL",
-      "notes": "selected archives extracted/verified (src/prisma/tests/scripts/public, skills/agent-harness/config/infra/opencode, my-video source-only); complete untracked source archive still not proven"
-    },
-    {
-      "id": "docs-testing-evidence",
-      "status": "PASS",
-      "notes": "audit-master-deep/audit-final-01/roadmap-readme archives present in SHA256SUMS; previous extract PASS (closure-005); roadmap-readme extracted again in closure-008"
-    },
-    {
-      "id": "my-video-non-regenerable-assets",
-      "status": "PARTIAL",
-      "notes": "my-video source-only archive extracted (35 files). node_modules/out/build/.remotion excluded as regenerable/large; any non-source non-regenerable assets not separately proven"
-    },
-    {
-      "id": "worktree-deltas",
-      "status": "PARTIAL",
-      "notes": "historical worktree deltas classified in INT-001 matrix; not all individually restored beyond selected archives/stash proofs"
-    }
-  ],
-  "archives": [
-    {
-      "id": "skills-agent-harness-config-infra-opencode.tar.gz",
-      "status": "PASS",
-      "notes": "sha256 9d707bdaf17adf52ea1920f5df61fe58a099742e325018e1d8481b7d37f1b715; extracted isolated; 305 files; top-level agent-harness/config/infra/skills present"
-    },
-    {
-      "id": "src-prisma-tests-scripts-public.tar.gz",
-      "status": "PASS",
-      "notes": "sha256 05c40d13e45dfd4715d4c157f9319e31fd9c656ba2791c666a670ef553d0abe5 (hash recorded; extraction previously PASS closure-005)"
-    },
-    {
-      "id": "my-video-source-only.tar.gz",
-      "status": "PASS",
-      "notes": "sha256 e3830e17c5afcbe0ce06164f8fbd1f2f4b6cc6498f007f16bea628b1686af417; extracted isolated; 35 files"
-    },
-    {
-      "id": "roadmap-readme-docs.tar.gz",
-      "status": "PASS",
-      "notes": "in original SHA256SUMS; extracted isolated; 9 files"
-    },
-    {
-      "id": "audit-master-deep.tar.gz",
-      "status": "PASS",
-      "notes": "in original SHA256SUMS; prior extract PASS (closure-005)"
-    },
-    {
-      "id": "audit-final-01.tar.gz",
-      "status": "PASS",
-      "notes": "in original SHA256SUMS; prior extract PASS (closure-005)"
-    },
-    {
-      "id": "sensitive-env.tar.enc",
-      "status": "PASS",
-      "notes": "decrypt+tar-list proof PASS (closure-007); key local-only; no secret output; not decrypted to FAT32"
+      "stash": "stash@{11}",
+      "id": "stash-11",
+      "sha": "899290e0e1c43b3496a7f0b93ecf0c2591f32e74",
+      "baseSha": "ebc621d7fe2c1ccfbb1fd89994cb97c32c5083f7",
+      "untrackedParent": "5e48ec3e0c8e014413726533e345d1baab23eb59",
+      "isolatedWorktree": "/tmp/final01-stash-restore/wt-11",
+      "applyCommand": "git stash apply --index 899290e0e1c43b3496a7f0b93ecf0c2591f32e74",
+      "applyRc": 0,
+      "statusLines": 29,
+      "diffLines": 396,
+      "cachedDiffLines": 0,
+      "statusSample": [
+        "M MASTER_ROADMAP.json",
+        " M MASTER_ROADMAP.md",
+        " M PROGRESS.json",
+        " M docs/autonomous-build/STATE.md",
+        " M docs/completion/EXTERNAL_BLOCKERS.txt",
+        " M docs/completion/NEXT_SESSION.md",
+        " M prisma/schema.prisma",
+        " M public/app.js",
+        " M src/index.ts",
+        "?? PHASE_I_MAIN_INTEGRATION_REPORT.md",
+        "?? PHASE_J_FAULT_INJECTION_REPORT.md",
+        "?? PHASE_J_FEATURE_MATRIX.md",
+        "?? PHASE_J_FINAL_ACCEPTANCE_REPORT.md",
+        "?? PHASE_J_MASTERPROMPT.md",
+        "?? PHASE_J_RUNTIME_REPORT.md",
+        "?? PHASE_J_SOAK_TEST_REPORT.md",
+        "?? PHASE_J_TASKS.json",
+        "?? PHASE_K_PREPARATION.md",
+        "?? docs/autonomous-build/PHASE_J_ACCEPTANCE.md",
+        "?? docs/autonomous-build/PHASE_J_ARCHITECTURE.md"
+      ],
+      "checksumOrTreeMatch": "NOT_COMPUTED (apply restored content; no per-file hash manifest for stash payload)",
+      "status": "PASS_ISOLATED_APPLY",
+      "blocker": null
     }
   ],
   "summary": {
-    "stashes_total": 12,
-    "stashes_pass": 12,
-    "stashes_partial": 0,
-    "stashes_fail": 0,
-    "stashes_blocked": 0
+    "total": 12,
+    "passIsolatedApply": 12,
+    "fail": 0,
+    "blocked": 0
   }
 }

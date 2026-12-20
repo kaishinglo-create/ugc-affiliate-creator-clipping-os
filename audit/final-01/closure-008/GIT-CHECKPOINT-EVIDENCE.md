@@ -1,12 +1,22 @@
-# GIT CHECKPOINT EVIDENCE (CLOSURE-008)
+# GIT-CHECKPOINT-EVIDENCE (CLOSURE-008)
 
-- Canonical HEAD: 69fa5f82980ed1b9a7b40262ea54d8d52959fcc2
+## Canonical worktree state
+- Path: /home/kaishinglo/ugc-worktrees/ugc-final-canonical-001
 - Branch: integration/ugc-final-canonical-001
-- Implementation commit: 69fa5f8 `fix(media): reconstruct reservation lifecycle contracts` (already created/verified)
-- Bundle: /mnt/carryos/UGC-OS-BACKUP/FINAL-01-CLOSURE-007-SUPPLEMENT-20261220T011200Z/git/int-002-reconstruction.bundle
-- Bundle SHA256: 9332f2196e55b8c90430bb37880773f6e57c107fac58d7cd646720f0d825fe84 (verified)
-- Bundle verify: OK
+- HEAD: db6336a8c0428edd14df81ed7c2aa33d7e48e2ef
+- Dirty: 0 (before creating closure-008 evidence files)
 
-## Docs/Evidence checkpoint (authorized by closure-008 prompt)
-- A local docs-only acceptance commit is authorized but must be created only after staged diff/secret scan and only with allowed files.
-- This run prepares evidence files; commit may be created as a separate explicit action if staged diff is clean. (No push.)
+## Existing commits (not modified)
+- db6336a docs(handoff): prepare canonical frontend-only Emergent integration
+- 1d08ed0 docs(audit): finalize local recovery and canonical acceptance
+- 69fa5f8 fix(media): reconstruct reservation lifecycle contracts
+- fb2ce92 docs(roadmap): establish final UGC OS execution roadmap v4
+
+## This run
+- No code changes.
+- No stash mutations.
+- Temp restore worktrees created under /tmp/final01-stash-restore (left in place; no worktree deletion).
+- Closure-008 evidence files created (uncommitted at time of writing).
+
+## Authorized docs acceptance commit
+- NOT CREATED in this run because local acceptance is not VERIFIED_PASS (mount blocked external restore-matrix verification). Committing would falsely imply final local acceptance.

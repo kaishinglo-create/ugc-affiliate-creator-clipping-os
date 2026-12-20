@@ -1,27 +1,19 @@
-# OWNER DECISION — LOCAL CONTINUATION (FINAL-01-CLOSURE-008)
+# OWNER-DECISION — LOCAL FINAL-02 CONTINUATION (CLOSURE-010)
 
-Date: 2026-12-20
-Status: REQUESTED (no automatic approval)
+## Status
+- LOCAL_ACCEPTANCE (FINAL-01, OD-FINAL-014 scope): **VERIFIED_PASS**
+- REMOTE_SYNC_ACCEPTANCE: **BLOCKED** (deployment/preview gate uncertainty; no push)
+- FINAL_ACCEPTANCE: **PARTIAL**
 
-## Context
-- LOCAL_ACCEPTANCE (OD-FINAL-014 scope): VERIFIED_PASS.
-- REMOTE_SYNC_ACCEPTANCE: BLOCKED (OD-FINAL-012; deployment gate uncertainty remains).
-- FINAL_ACCEPTANCE: PARTIAL.
+## Request (Owner approval required; not auto-approved)
+Approve separated local FINAL-02 continuation (DB-001 / migration drift / persistence / release-migration prep) in isolated local scope only.
 
-## Decision requested
-Owner may decide to continue locally with **FINAL-02 (DB-001)** while remote sync remains blocked, under existing constraints:
+## Guardrails (if approved)
+- No prod DB mutations. No live providers. No paid actions.
+- No push/merge/deploy. No destructive git.
+- STOP/Kill-Switch active; fail-closed.
+- FINAL-03 (isolated test migration, non-superuser RLS, roles/grants, STOP/race matrix, runtime reservation acceptance) remains separate.
 
-- STOP ACTIVE / FREE ONLY / FAIL CLOSED.
-- No production DB. No live providers. No paid actions. No deployments. No push. No main merge.
-- FINAL-02 scope only: isolated DB migration drift review, Prisma schema alignment, persistence contracts, release-migration candidate preparation/verification in isolated authorized test DB.
-- No DB migration apply without explicit isolated-DB authorization and evidence path.
-- FINAL-03 (SEC-001/SEC-002 RLS/runtime/STOP race matrix) remains separate and blocked on FINAL-02 prerequisites.
-
-## Why now
-Local FINAL-01 mandatory criteria are satisfied; remaining blockers are FINAL-02/03 runtime acceptance and remote sync gate.
-
-## Not requested
-- No push.
-- No deploy.
-- No production changes.
-- No gate weakening.
+## Evidence
+- `audit/final-01/closure-010/LOCAL-ACCEPTANCE.md`
+- `audit/final-01/closure-010/RESTORE-MATRIX.json`

@@ -1,0 +1,172 @@
+{
+  "taskId": "UGC-FINAL-01-CLOSURE-010",
+  "generatedAt": "2026-12-20",
+  "canonical": {
+    "worktree": "/home/kaishinglo/ugc-worktrees/ugc-final-canonical-001",
+    "branch": "integration/ugc-final-canonical-001",
+    "head": "953360bda3f044731c97b13bc5a69800b777ce45"
+  },
+  "preflight": {
+    "carryosMounted": true,
+    "uuidExpected": "2B8C-F4AA",
+    "freeTmp": "~3.1G",
+    "freeRoot": "~12G",
+    "stashWorktreesPreserved": true
+  },
+  "units": [
+    {
+      "id": "OVERLAY-TRACKED-UNSTAGED",
+      "required": true,
+      "available": true,
+      "backupVerified": true,
+      "restoreVerified": true,
+      "contentMatch": "EXACT_BYTE_IDENTICAL",
+      "disposition": "EXACT_RESTORE",
+      "finalStatus": "PASS",
+      "evidence": "closure-010/OVERLAY-RESTORE-EVIDENCE.md"
+    },
+    {
+      "id": "OVERLAY-STAGED",
+      "required": true,
+      "available": true,
+      "backupVerified": true,
+      "restoreVerified": true,
+      "contentMatch": "EMPTY_DIFF_EXACT",
+      "disposition": "EXACT_RESTORE",
+      "finalStatus": "PASS",
+      "evidence": "staged.diff 0 bytes; no staged overlay"
+    },
+    {
+      "id": "OVERLAY-5-CONFLICT-FILES",
+      "required": true,
+      "available": true,
+      "backupVerified": true,
+      "restoreVerified": true,
+      "contentMatch": "EXACT",
+      "disposition": "FALSE_DIAGNOSIS_PREVIOUS_RUN_DIRTY_TARGET",
+      "finalStatus": "PASS",
+      "detail": "k4-governance, media-release, owner-cockpit-p0, publishing, skill-evaluation all apply cleanly on clean 5e8f8a4"
+    },
+    {
+      "id": "STASH-10-RECONCILIATION",
+      "required": true,
+      "available": true,
+      "backupVerified": true,
+      "restoreVerified": true,
+      "contentMatch": "CONTENT_VERIFIED_FORMAT_DIFF",
+      "disposition": "CONTENT_EQUIVALENT_FORMAT_DIFFERENCE_BINARY_ENCODING",
+      "finalStatus": "PASS_WITH_NOTE",
+      "evidence": "closure-010/STASH-10-RECONCILIATION.md"
+    },
+    {
+      "id": "STASHES-1-9-11-12",
+      "required": true,
+      "available": true,
+      "backupVerified": true,
+      "restoreVerified": true,
+      "contentMatch": "VERIFIED",
+      "disposition": "PASS",
+      "finalStatus": "PASS",
+      "evidence": "closure-009/STASH-CONTENT-EVIDENCE.md"
+    },
+    {
+      "id": "UNTRACKED-MANIFEST",
+      "required": true,
+      "available": true,
+      "backupVerified": true,
+      "restoreVerified": true,
+      "contentMatch": "NEW_BASELINE_EVIDENCE",
+      "disposition": "CLASSIFIED",
+      "finalStatus": "PASS",
+      "detail": "5328 entries: 4779 present main, 333 present main+backup archive, 216 generated excluded, 0 missing non-generated; 10 non-regenerable my-video assets backed up in closure-010 supplement"
+    },
+    {
+      "id": "ARCHIVE-skills-agent-harness-config-infra-opencode",
+      "required": true,
+      "available": true,
+      "backupVerified": true,
+      "restoreVerified": true,
+      "contentMatch": "EXTRACT_OK",
+      "disposition": "PASS",
+      "finalStatus": "PASS"
+    },
+    {
+      "id": "ARCHIVE-src-prisma-tests-scripts-public",
+      "required": true,
+      "available": true,
+      "backupVerified": true,
+      "restoreVerified": true,
+      "contentMatch": "EXTRACT_OK_478_FILES",
+      "disposition": "PASS",
+      "finalStatus": "PASS"
+    },
+    {
+      "id": "ARCHIVE-my-video-source-only",
+      "required": true,
+      "available": true,
+      "backupVerified": true,
+      "restoreVerified": true,
+      "contentMatch": "EXTRACT_OK_39_FILES",
+      "disposition": "PASS_SOURCE_ONLY",
+      "finalStatus": "PASS_WITH_NOTE",
+      "note": "source-only; 10 non-regenerable assets separately backed up"
+    },
+    {
+      "id": "ARCHIVE-audit-final-01",
+      "required": true,
+      "available": true,
+      "backupVerified": true,
+      "restoreVerified": true,
+      "contentMatch": "EXTRACT_OK_18_FILES",
+      "disposition": "PASS",
+      "finalStatus": "PASS"
+    },
+    {
+      "id": "ARCHIVE-audit-master-deep",
+      "required": true,
+      "available": true,
+      "backupVerified": true,
+      "restoreVerified": true,
+      "contentMatch": "EXTRACT_OK_34_FILES",
+      "disposition": "PASS",
+      "finalStatus": "PASS"
+    },
+    {
+      "id": "ARCHIVE-roadmap-readme",
+      "required": true,
+      "available": true,
+      "backupVerified": true,
+      "restoreVerified": true,
+      "contentMatch": "EXTRACT_OK_13_FILES",
+      "disposition": "PASS",
+      "finalStatus": "PASS"
+    },
+    {
+      "id": "CLOSURE-007-BUNDLE",
+      "required": true,
+      "available": true,
+      "backupVerified": true,
+      "restoreVerified": true,
+      "contentMatch": "SHA256+VERIFY_PASS",
+      "disposition": "PASS",
+      "finalStatus": "PASS"
+    },
+    {
+      "id": "CLOSURE-010-SUPPLEMENT",
+      "required": true,
+      "available": true,
+      "backupVerified": true,
+      "restoreVerified": true,
+      "contentMatch": "SHA256SUMS_WRITTEN",
+      "disposition": "NEW_BASELINE_EVIDENCE",
+      "finalStatus": "PASS",
+      "detail": "35M, 379 files incl 10 non-regenerable assets + 365 small untracked source/test/config/docs"
+    }
+  ],
+  "summary": {
+    "pass": 12,
+    "passWithNote": 2,
+    "blocked": 0,
+    "fail": 0
+  }
+}

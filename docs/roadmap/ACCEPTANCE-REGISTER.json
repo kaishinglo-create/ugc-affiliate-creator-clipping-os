@@ -4,7 +4,7 @@
   "items": [
     {
       "id": "FINAL-01",
-      "status": "PASS",
+      "status": "VERIFIED_PASS_LOCAL",
       "criteria": [
         "Recovery/backup complete and restored relevant content is provably present (OD-FINAL-014 scope)",
         "Canonical worktree established as only development worktree",
@@ -20,9 +20,13 @@
         "audit/final-01/closure-008/STASH-RESTORE-EVIDENCE.md",
         "audit/final-01/closure-008/ACCEPTANCE-DEPENDENCY-CHECK.md",
         "audit/final-01/closure-008/OWNER-DECISION-LOCAL-CONTINUATION.md",
-        "audit/final-01/closure-007/FINAL-ACCEPTANCE.md"
+        "audit/final-01/closure-007/FINAL-ACCEPTANCE.md",
+        "audit/final-01/closure-008/LOCAL-ACCEPTANCE.md",
+        "audit/final-01/closure-009/LOCAL-ACCEPTANCE.md",
+        "audit/final-01/closure-010/LOCAL-ACCEPTANCE.md",
+        "audit/final-01/closure-010/RESTORE-MATRIX.json"
       ],
-      "blocker": "Remote sync blocked (OD-FINAL-012). DB/RLS runtime acceptance pending FINAL-02/03 by design (OD-FINAL-014).",
+      "blocker": "REMOTE_SYNC blocked (deployment/preview gate uncertainty). DB/RLS runtime deferred to FINAL-02/03 per OD-FINAL-014.",
       "notes": "LOCAL_ACCEPTANCE=VERIFIED_PASS (OD-FINAL-014). REMOTE_SYNC_ACCEPTANCE=BLOCKED. FINAL_ACCEPTANCE=PARTIAL. INT-002 reconstruction committed 69fa5f8 (not original recovery). 12/12 stashes restore-verified isolated."
     },
     {
