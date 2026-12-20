@@ -3553,7 +3553,17 @@ app.post('/api/media/extract-audio', async (req, reply) => {
 
 app.post('/api/media/export', async (req, reply) => {
   const ctx = await requireAuthWorkspace(req, reply);
-  if (!ctx) return;
+  if (!ctx || !requireOperatorRole(ctx, reply)) return;
+  const { stopGateActive } = await import('./stop-gate.js');
+  if (stopGateActive()) return reply.code(409).send({ error: { code: 'STOP_ACTIVE', message: 'STOP active; media export blocked.' }, code: 'STOP_ACTIVE' });
+  // O3 fail-closed: reservation runtime must be available before render/export.
+  // Uses availability preflight (no quota leak); actual reserve/release wiring is FINAL-02/03.
+  try {
+    const { assertMediaReservationRuntimeAvailable } = await import('./video/media-buffer-reservations.js');
+    await assertMediaReservationRuntimeAvailable(ctx.workspaceId);
+  } catch (error: any) {
+    return reply.code(409).send({ error: { code: String(error?.code ?? 'MEDIA_RESERVATION_DENIED'), message: String(error?.message ?? 'Media reservation denied') }, code: String(error?.code ?? 'MEDIA_RESERVATION_DENIED') });
+  }
   const body = (req.body ?? {}) as any;
   try {
     const { exportVideo } = await import('./video/clipping.js');
@@ -3688,7 +3698,17 @@ function parseMediaClipSpecs(
 
 app.post('/api/media/export/batch', async (req, reply) => {
   const ctx = await requireAuthWorkspace(req, reply);
-  if (!ctx) return;
+  if (!ctx || !requireOperatorRole(ctx, reply)) return;
+  const { stopGateActive } = await import('./stop-gate.js');
+  if (stopGateActive()) return reply.code(409).send({ error: { code: 'STOP_ACTIVE', message: 'STOP active; media export blocked.' }, code: 'STOP_ACTIVE' });
+  // O3 fail-closed: reservation runtime must be available before render/export.
+  // Uses availability preflight (no quota leak); actual reserve/release wiring is FINAL-02/03.
+  try {
+    const { assertMediaReservationRuntimeAvailable } = await import('./video/media-buffer-reservations.js');
+    await assertMediaReservationRuntimeAvailable(ctx.workspaceId);
+  } catch (error: any) {
+    return reply.code(409).send({ error: { code: String(error?.code ?? 'MEDIA_RESERVATION_DENIED'), message: String(error?.message ?? 'Media reservation denied') }, code: String(error?.code ?? 'MEDIA_RESERVATION_DENIED') });
+  }
   const body = (req.body ?? {}) as any;
   let clips: MediaClipSpec[];
   let input: string;
