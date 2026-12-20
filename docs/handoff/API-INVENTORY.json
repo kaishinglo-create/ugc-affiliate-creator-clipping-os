@@ -1,0 +1,2578 @@
+{
+  "meta": {
+    "date": "2026-12-20",
+    "source": "src/index.ts",
+    "total": 321,
+    "note": "Static extraction from route registrations; runtime verification not fully re-run in this session."
+  },
+  "routes": [
+    {
+      "line": 164,
+      "method": "GET",
+      "path": "/health",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 166,
+      "method": "GET",
+      "path": "/ready",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 184,
+      "method": "POST",
+      "path": "/api/auth/signup",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 219,
+      "method": "POST",
+      "path": "/api/auth/login",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 231,
+      "method": "POST",
+      "path": "/api/auth/logout",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 247,
+      "method": "POST",
+      "path": "/api/auth/forgot",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 296,
+      "method": "POST",
+      "path": "/api/auth/reset",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 305,
+      "method": "GET",
+      "path": "/api/auth/me",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 372,
+      "method": "POST",
+      "path": "/api/items",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 383,
+      "method": "GET",
+      "path": "/api/items",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 399,
+      "method": "GET",
+      "path": "/api/niches",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 406,
+      "method": "POST",
+      "path": "/api/niches",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 418,
+      "method": "GET",
+      "path": "/api/products",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 425,
+      "method": "POST",
+      "path": "/api/products",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 437,
+      "method": "GET",
+      "path": "/api/ideas",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 444,
+      "method": "POST",
+      "path": "/api/ideas",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 460,
+      "method": "GET",
+      "path": "/api/integrations",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 474,
+      "method": "POST",
+      "path": "/api/integrations/:provider",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 499,
+      "method": "GET",
+      "path": "/api/workflows",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 507,
+      "method": "POST",
+      "path": "/api/workflows",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 520,
+      "method": "POST",
+      "path": "/api/workflows/:id/run",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 531,
+      "method": "GET",
+      "path": "/api/workflow-runs/:id",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 543,
+      "method": "POST",
+      "path": "/api/analytics/snapshots",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 556,
+      "method": "GET",
+      "path": "/api/analytics/summary",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 568,
+      "method": "GET",
+      "path": "/api/analytics/sources",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 627,
+      "method": "POST",
+      "path": "/api/analytics/clicks",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 713,
+      "method": "POST",
+      "path": "/api/affiliate/conversions",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 821,
+      "method": "GET",
+      "path": "/api/affiliate/conversions",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 841,
+      "method": "GET",
+      "path": "/api/affiliate/attribution",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 851,
+      "method": "POST",
+      "path": "/api/affiliate/attribution/evaluate",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 954,
+      "method": "GET",
+      "path": "/api/affiliate/payouts",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 974,
+      "method": "GET",
+      "path": "/api/affiliate/payouts/reconciliation",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 985,
+      "method": "GET",
+      "path": "/api/affiliate/conversions/:id/evidence",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 1037,
+      "method": "POST",
+      "path": "/api/affiliate/conversions/:id/payout",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 1087,
+      "method": "POST",
+      "path": "/api/affiliate/webhooks/:provider",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 1139,
+      "method": "POST",
+      "path": "/api/publishing/provider-analytics",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 1166,
+      "method": "GET",
+      "path": "/api/publishing/provider-capabilities",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 1174,
+      "method": "POST",
+      "path": "/api/privacy/consent",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 1189,
+      "method": "GET",
+      "path": "/api/privacy/retention",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 1196,
+      "method": "POST",
+      "path": "/api/privacy/purge",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 1212,
+      "method": "POST",
+      "path": "/api/privacy/workspace-erasure",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 1232,
+      "method": "POST",
+      "path": "/api/affiliate/links",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 1287,
+      "method": "GET",
+      "path": "/api/affiliate/links",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 1297,
+      "method": "GET",
+      "path": "/api/affiliate/links/:token/click",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 1330,
+      "method": "GET",
+      "path": "/api/affiliate/revenue",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 1355,
+      "method": "GET",
+      "path": "/api/autonomous/status",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 1366,
+      "method": "POST",
+      "path": "/api/autonomous/:action",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 1391,
+      "method": "GET",
+      "path": "/api/revenue/read-model",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 1399,
+      "method": "GET",
+      "path": "/api/financial/report",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 1405,
+      "method": "POST",
+      "path": "/api/financial/adjustment",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 1420,
+      "method": "POST",
+      "path": "/api/financial/worklog",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 1438,
+      "method": "GET",
+      "path": "/api/revenue/margin",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 1446,
+      "method": "GET",
+      "path": "/api/creators",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 1452,
+      "method": "POST",
+      "path": "/api/creators",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 1462,
+      "method": "GET",
+      "path": "/api/brands",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 1468,
+      "method": "POST",
+      "path": "/api/brands",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 1478,
+      "method": "GET",
+      "path": "/api/campaigns",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 1484,
+      "method": "POST",
+      "path": "/api/campaigns",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 1494,
+      "method": "GET",
+      "path": "/api/tasks",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 1500,
+      "method": "POST",
+      "path": "/api/tasks",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 1510,
+      "method": "GET",
+      "path": "/api/assets",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 1519,
+      "method": "GET",
+      "path": "/api/experiments",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 1525,
+      "method": "POST",
+      "path": "/api/experiments",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 1535,
+      "method": "GET",
+      "path": "/api/insights",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 1541,
+      "method": "POST",
+      "path": "/api/insights",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 1553,
+      "method": "GET",
+      "path": "/api/system/status",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 1564,
+      "method": "GET",
+      "path": "/api/control/status",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 1593,
+      "method": "GET",
+      "path": "/api/approvals",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 1599,
+      "method": "POST",
+      "path": "/api/approvals",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 1609,
+      "method": "POST",
+      "path": "/api/approvals/:id/decide",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 1663,
+      "method": "POST",
+      "path": "/api/approvals/:id/revoke",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 1710,
+      "method": "GET",
+      "path": "/api/orchestrator/summary",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 1725,
+      "method": "GET",
+      "path": "/api/security/kill-switch",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 1733,
+      "method": "POST",
+      "path": "/api/security/kill-switch/activate",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 1744,
+      "method": "POST",
+      "path": "/api/security/kill-switch/deactivate",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 1753,
+      "method": "GET",
+      "path": "/api/security/events",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 1762,
+      "method": "GET",
+      "path": "/api/incidents",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 1768,
+      "method": "POST",
+      "path": "/api/incidents",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 1777,
+      "method": "POST",
+      "path": "/api/incidents/:id/resolve",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 1798,
+      "method": "POST",
+      "path": "/api/ai/agent-setup",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 1833,
+      "method": "POST",
+      "path": "/api/ai/autofill",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 1877,
+      "method": "GET",
+      "path": "/api/agents/readiness",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 1911,
+      "method": "GET",
+      "path": "/api/agents",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 1918,
+      "method": "PATCH",
+      "path": "/api/agents/:id/configuration",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 1984,
+      "method": "POST",
+      "path": "/api/agents/configuration-drafts",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 2017,
+      "method": "POST",
+      "path": "/api/agents/:id/diagnostic",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 2045,
+      "method": "GET",
+      "path": "/api/agents/:id/preflight",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 2082,
+      "method": "POST",
+      "path": "/api/agents/:id/configuration-approval",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 2110,
+      "method": "PATCH",
+      "path": "/api/agents/:id/configuration-draft",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 2148,
+      "method": "GET",
+      "path": "/api/agents/:id/configuration-draft",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 2161,
+      "method": "POST",
+      "path": "/api/agents",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 2172,
+      "method": "GET",
+      "path": "/api/agent-tasks",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 2191,
+      "method": "POST",
+      "path": "/api/agent-tasks",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 2209,
+      "method": "GET",
+      "path": "/api/agent-tasks/:id/execution",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 2227,
+      "method": "POST",
+      "path": "/api/agent-tasks/:id/run",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 2253,
+      "method": "GET",
+      "path": "/api/skills/evaluation-overview",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 2265,
+      "method": "POST",
+      "path": "/api/skills/evaluate-bulk",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 2284,
+      "method": "POST",
+      "path": "/api/skills/activate-bulk",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 2302,
+      "method": "POST",
+      "path": "/api/agent-tasks/:id/run-manual",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 2318,
+      "method": "GET",
+      "path": "/api/skills",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 2323,
+      "method": "POST",
+      "path": "/api/skills",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 2333,
+      "method": "GET",
+      "path": "/api/skills/:id",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 2340,
+      "method": "PATCH",
+      "path": "/api/skills/:id",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 2353,
+      "method": "GET",
+      "path": "/api/skills/:id/versions",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 2358,
+      "method": "POST",
+      "path": "/api/skills/:id/versions",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 2368,
+      "method": "POST",
+      "path": "/api/skills/:id/versions/:version/activate",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 2380,
+      "method": "GET",
+      "path": "/api/skills/:id/versions/:version",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 2389,
+      "method": "POST",
+      "path": "/api/skills/:id/versions/:version/evaluate",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 2401,
+      "method": "GET",
+      "path": "/api/skills/:id/versions/:version/evaluation",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 2410,
+      "method": "GET",
+      "path": "/api/skills/:id/dependencies",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 2424,
+      "method": "GET",
+      "path": "/api/memory",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 2439,
+      "method": "POST",
+      "path": "/api/memory",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 2449,
+      "method": "GET",
+      "path": "/api/memory/retention",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 2454,
+      "method": "POST",
+      "path": "/api/memory/purge",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 2460,
+      "method": "GET",
+      "path": "/api/memory/:id",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 2468,
+      "method": "POST",
+      "path": "/api/memory/:id/supersede",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 2482,
+      "method": "GET",
+      "path": "/api/knowledge-transfers",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 2493,
+      "method": "POST",
+      "path": "/api/knowledge-transfers",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 2503,
+      "method": "GET",
+      "path": "/api/knowledge-transfers/:id",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 2510,
+      "method": "POST",
+      "path": "/api/knowledge-transfers/:id/decide",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 2524,
+      "method": "GET",
+      "path": "/api/replays",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 2529,
+      "method": "POST",
+      "path": "/api/replays/simulate",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 2539,
+      "method": "POST",
+      "path": "/api/replays/orchestration/:runId",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 2550,
+      "method": "GET",
+      "path": "/api/replays/:id",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 2559,
+      "method": "GET",
+      "path": "/api/content-posts",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 2565,
+      "method": "POST",
+      "path": "/api/content-posts",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 2575,
+      "method": "POST",
+      "path": "/api/content-posts/:id/snapshots",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 2588,
+      "method": "GET",
+      "path": "/api/operations/summary",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 2601,
+      "method": "POST",
+      "path": "/api/policies",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 2615,
+      "method": "POST",
+      "path": "/api/lifecycle-events",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 2629,
+      "method": "GET",
+      "path": "/api/release-checks",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 2635,
+      "method": "POST",
+      "path": "/api/release-checks",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 2645,
+      "method": "GET",
+      "path": "/api/release-decision",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 2659,
+      "method": "GET",
+      "path": "/api/install-checks",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 2665,
+      "method": "POST",
+      "path": "/api/install-checks",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 2676,
+      "method": "GET",
+      "path": "/api/jobs",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 2685,
+      "method": "POST",
+      "path": "/api/jobs",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 2698,
+      "method": "GET",
+      "path": "/api/jobs/:id",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 2707,
+      "method": "POST",
+      "path": "/api/jobs/:id/claim",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 2718,
+      "method": "POST",
+      "path": "/api/jobs/claim",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 2728,
+      "method": "POST",
+      "path": "/api/jobs/:id/heartbeat",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 2764,
+      "method": "POST",
+      "path": "/api/jobs/:id/complete",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 2784,
+      "method": "POST",
+      "path": "/api/jobs/:id/fail",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 2797,
+      "method": "POST",
+      "path": "/api/jobs/:id/cancel",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 2812,
+      "method": "POST",
+      "path": "/api/jobs/:id/requeue",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 2825,
+      "method": "POST",
+      "path": "/api/jobs/:id/retry",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 2844,
+      "method": "POST",
+      "path": "/api/jobs/:id/resume",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 2862,
+      "method": "GET",
+      "path": "/api/publishing/adapters",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 2869,
+      "method": "POST",
+      "path": "/api/publishing/jobs",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 2893,
+      "method": "GET",
+      "path": "/api/publishing/jobs",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 2901,
+      "method": "GET",
+      "path": "/api/publishing/jobs/:id",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 2910,
+      "method": "POST",
+      "path": "/api/publishing/jobs/:id/process",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 2924,
+      "method": "POST",
+      "path": "/api/publishing/approvals",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 2998,
+      "method": "GET",
+      "path": "/api/publishing/accounts",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 3005,
+      "method": "POST",
+      "path": "/api/publishing/accounts",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 3017,
+      "method": "PATCH",
+      "path": "/api/publishing/accounts/:id/status",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 3028,
+      "method": "POST",
+      "path": "/api/publishing/accounts/:id/refresh",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 3039,
+      "method": "POST",
+      "path": "/api/publishing/accounts/:id/revoke",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 3049,
+      "method": "DELETE",
+      "path": "/api/publishing/accounts/:id/credential",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 3059,
+      "method": "POST",
+      "path": "/api/publishing/schedules",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 3074,
+      "method": "GET",
+      "path": "/api/publishing/schedules",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 3081,
+      "method": "PATCH",
+      "path": "/api/publishing/schedules/:id/status",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 3092,
+      "method": "POST",
+      "path": "/api/publishing/jobs/:id/retry",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 3102,
+      "method": "GET",
+      "path": "/api/publishing/overview",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 3150,
+      "method": "GET",
+      "path": "/api/self-healing/proposals",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 3194,
+      "method": "GET",
+      "path": "/api/jobs/status",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 3200,
+      "method": "GET",
+      "path": "/api/runtime/status",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 3206,
+      "method": "GET",
+      "path": "/api/runtime/jobs",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 3212,
+      "method": "GET",
+      "path": "/api/queue/status",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 3234,
+      "method": "POST",
+      "path": "/api/discovery/searches",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 3245,
+      "method": "GET",
+      "path": "/api/discovery/candidates",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 3252,
+      "method": "POST",
+      "path": "/api/discovery/schedules",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 3263,
+      "method": "GET",
+      "path": "/api/mcp/connectors",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 3270,
+      "method": "PATCH",
+      "path": "/api/mcp/connectors/:id/enabled",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 3281,
+      "method": "GET",
+      "path": "/api/discovery/schedules",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 3288,
+      "method": "DELETE",
+      "path": "/api/discovery/schedules/:id",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 3299,
+      "method": "PATCH",
+      "path": "/api/discovery/schedules/:id/enabled",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 3317,
+      "method": "GET",
+      "path": "/api/discovery/youtube/search",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 3331,
+      "method": "GET",
+      "path": "/api/discovery/youtube/trending",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 3344,
+      "method": "GET",
+      "path": "/api/discovery/youtube/creators",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 3357,
+      "method": "GET",
+      "path": "/api/discovery/youtube/keywords",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 3370,
+      "method": "POST",
+      "path": "/api/discovery/score",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 3396,
+      "method": "GET",
+      "path": "/api/discovery/scores",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 3403,
+      "method": "GET",
+      "path": "/api/discovery/scores/:id",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 3434,
+      "method": "GET",
+      "path": "/api/engine/status",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 3442,
+      "method": "POST",
+      "path": "/api/engine/tick",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 3450,
+      "method": "GET",
+      "path": "/api/departments",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 3459,
+      "method": "POST",
+      "path": "/api/departments/seed",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 3470,
+      "method": "GET",
+      "path": "/api/company/agents",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 3500,
+      "method": "GET",
+      "path": "/api/self-improving",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 3517,
+      "method": "POST",
+      "path": "/api/media/subtitles",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 3533,
+      "method": "POST",
+      "path": "/api/media/extract-audio",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 3554,
+      "method": "POST",
+      "path": "/api/media/export",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 3597,
+      "method": "POST",
+      "path": "/api/media/transcription/highlights",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 3605,
+      "method": "POST",
+      "path": "/api/media/transcription/audio",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 3699,
+      "method": "POST",
+      "path": "/api/media/export/batch",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 3787,
+      "method": "POST",
+      "path": "/api/media/planner/clips",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 3808,
+      "method": "POST",
+      "path": "/api/media/jobs",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 3852,
+      "method": "GET",
+      "path": "/api/media/jobs",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 3861,
+      "method": "GET",
+      "path": "/api/media/jobs/:id",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 3871,
+      "method": "POST",
+      "path": "/api/media/jobs/:id/process",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 4035,
+      "method": "GET",
+      "path": "/api/media/files/:name",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 4144,
+      "method": "POST",
+      "path": "/api/media/sources/upload",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 4168,
+      "method": "POST",
+      "path": "/api/media/sources/url",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 4185,
+      "method": "GET",
+      "path": "/api/media/sources",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 4192,
+      "method": "PATCH",
+      "path": "/api/media/sources/:id/rights",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 4202,
+      "method": "POST",
+      "path": "/api/media/sources/:id/probe",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 4216,
+      "method": "POST",
+      "path": "/api/media/clip-candidates",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 4233,
+      "method": "GET",
+      "path": "/api/production/profiles",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 4240,
+      "method": "POST",
+      "path": "/api/production/suggestions",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 4248,
+      "method": "POST",
+      "path": "/api/quality/evaluate",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 4270,
+      "method": "GET",
+      "path": "/api/quality/reports",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 4279,
+      "method": "POST",
+      "path": "/api/media/sources/:id/download",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 4295,
+      "method": "POST",
+      "path": "/api/media/thumbnail",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 4316,
+      "method": "POST",
+      "path": "/api/media/subtitles/vtt",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 4331,
+      "method": "POST",
+      "path": "/api/media/clip-candidates/auto",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 4353,
+      "method": "POST",
+      "path": "/api/media/releases/request",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 4374,
+      "method": "GET",
+      "path": "/api/media/releases",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 4381,
+      "method": "POST",
+      "path": "/api/media/releases/:id/export",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 4427,
+      "method": "POST",
+      "path": "/api/phase-g/pipeline",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 4444,
+      "method": "GET",
+      "path": "/api/phase-g/pipeline/:id",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 4454,
+      "method": "GET",
+      "path": "/api/remotion/templates",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 4461,
+      "method": "POST",
+      "path": "/api/remotion/render",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 4478,
+      "method": "GET",
+      "path": "/api/remotion/render/:id",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 4489,
+      "method": "GET",
+      "path": "/api/system/health",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 4501,
+      "method": "GET",
+      "path": "/api/system/operations/history",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 4510,
+      "method": "GET",
+      "path": "/api/system/operations",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 4518,
+      "method": "GET",
+      "path": "/api/system/incidents",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 4525,
+      "method": "POST",
+      "path": "/api/system/incidents",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 4544,
+      "method": "GET",
+      "path": "/api/recoveries",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 4552,
+      "method": "POST",
+      "path": "/api/recoveries/:id/plan",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 4563,
+      "method": "POST",
+      "path": "/api/recoveries/:id/approve",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 4578,
+      "method": "POST",
+      "path": "/api/recoveries/:id/rollback",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 4585,
+      "method": "GET",
+      "path": "/api/improvements",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 4592,
+      "method": "POST",
+      "path": "/api/improvements/refresh",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 4599,
+      "method": "POST",
+      "path": "/api/improvements/:id/review",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 4611,
+      "method": "GET",
+      "path": "/api/improvements/:id/review",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 4622,
+      "method": "GET",
+      "path": "/api/system/sandbox",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 4629,
+      "method": "GET",
+      "path": "/api/sandboxes",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 4638,
+      "method": "GET",
+      "path": "/api/k4/governance",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 4644,
+      "method": "POST",
+      "path": "/api/k4/governance/check",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 4661,
+      "method": "GET",
+      "path": "/api/k3/experiments",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 4667,
+      "method": "POST",
+      "path": "/api/k3/experiments",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 4681,
+      "method": "POST",
+      "path": "/api/k3/experiments/:id/approve",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 4691,
+      "method": "POST",
+      "path": "/api/k3/experiments/:id/measure",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 4707,
+      "method": "GET",
+      "path": "/api/k3/opportunities",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 4713,
+      "method": "GET",
+      "path": "/api/k3/research",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 4719,
+      "method": "GET",
+      "path": "/api/k3/competitors",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 4725,
+      "method": "GET",
+      "path": "/api/k3/revenue-feedback",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 4732,
+      "method": "GET",
+      "path": "/api/orchestrations",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 4739,
+      "method": "POST",
+      "path": "/api/orchestrations",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 4752,
+      "method": "GET",
+      "path": "/api/orchestrations/:id",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 4760,
+      "method": "GET",
+      "path": "/api/orchestrations/:id/company-agents",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 4770,
+      "method": "POST",
+      "path": "/api/orchestrations/:id/resume",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 4778,
+      "method": "POST",
+      "path": "/api/orchestrations/:id/cancel",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 4785,
+      "method": "POST",
+      "path": "/api/orchestrations/:id/tasks/:taskId/approve",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 4838,
+      "method": "GET",
+      "path": "/api/browser/status",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 4845,
+      "method": "GET",
+      "path": "/api/browser/sessions",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 4851,
+      "method": "POST",
+      "path": "/api/browser/sessions",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 4863,
+      "method": "GET",
+      "path": "/api/browser/sessions/:id",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 4871,
+      "method": "POST",
+      "path": "/api/browser/sessions/:id/close",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 4879,
+      "method": "POST",
+      "path": "/api/browser/sessions/:id/navigate",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 4893,
+      "method": "POST",
+      "path": "/api/browser/sessions/:id/back",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 4905,
+      "method": "POST",
+      "path": "/api/browser/sessions/:id/forward",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 4917,
+      "method": "POST",
+      "path": "/api/browser/sessions/:id/reload",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 4929,
+      "method": "GET",
+      "path": "/api/browser/sessions/:id/tabs",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 4938,
+      "method": "POST",
+      "path": "/api/browser/sessions/:id/tabs",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 4950,
+      "method": "POST",
+      "path": "/api/browser/sessions/:id/tabs/:tabId/close",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 4962,
+      "method": "POST",
+      "path": "/api/browser/sessions/:id/tabs/:tabId/activate",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 4971,
+      "method": "GET",
+      "path": "/api/browser/sessions/:id/read",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 4980,
+      "method": "POST",
+      "path": "/api/browser/sessions/:id/click",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 4992,
+      "method": "POST",
+      "path": "/api/browser/sessions/:id/type",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 5004,
+      "method": "GET",
+      "path": "/api/browser/sessions/:id/screenshot",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 5013,
+      "method": "POST",
+      "path": "/api/browser/sessions/:id/wait",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 5025,
+      "method": "POST",
+      "path": "/api/browser/sessions/:id/download",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 5037,
+      "method": "POST",
+      "path": "/api/browser/sessions/:id/control/request",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 5053,
+      "method": "POST",
+      "path": "/api/browser/sessions/:id/control/approve",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 5067,
+      "method": "POST",
+      "path": "/api/browser/sessions/:id/control/release",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 5078,
+      "method": "POST",
+      "path": "/api/browser/sessions/:id/control/takeover",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 5093,
+      "method": "GET",
+      "path": "/api/browser/mcp/tools",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 5099,
+      "method": "POST",
+      "path": "/api/browser/mcp",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 5281,
+      "method": "GET",
+      "path": "/assets/*",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 5285,
+      "method": "GET",
+      "path": "/studio/clipforge",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 5290,
+      "method": "GET",
+      "path": "/:file*",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 5300,
+      "method": "GET",
+      "path": "/api/ai/status",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 5320,
+      "method": "POST",
+      "path": "/api/ollama/chat",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 5454,
+      "method": "GET",
+      "path": "/api/chat/providers",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 5461,
+      "method": "POST",
+      "path": "/api/chat/messages",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 5480,
+      "method": "GET",
+      "path": "/api/api-integrations",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 5486,
+      "method": "GET",
+      "path": "/api/api-integrations/health",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 5492,
+      "method": "GET",
+      "path": "/api/api-integrations/departments",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 5498,
+      "method": "POST",
+      "path": "/api/api-integrations/departments/seed",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 5505,
+      "method": "GET",
+      "path": "/api/api-integrations/oauth/:provider/start",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 5519,
+      "method": "GET",
+      "path": "/api/api-integrations/oauth/:provider/callback",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 5559,
+      "method": "GET",
+      "path": "/api/api-integrations/:provider",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 5567,
+      "method": "GET",
+      "path": "/api/api-integrations/:provider/history",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 5576,
+      "method": "POST",
+      "path": "/api/api-integrations/:provider/credentials",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 5588,
+      "method": "POST",
+      "path": "/api/api-integrations/:provider/test",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 5601,
+      "method": "POST",
+      "path": "/api/api-integrations/:provider/refresh",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 5613,
+      "method": "PATCH",
+      "path": "/api/api-integrations/:provider",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 5623,
+      "method": "DELETE",
+      "path": "/api/api-integrations/:provider",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 5634,
+      "method": "GET",
+      "path": "/api/studio/agnes/status",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 5640,
+      "method": "GET",
+      "path": "/api/studio/agnes/tasks",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 5652,
+      "method": "GET",
+      "path": "/api/studio/agnes/tasks/:id",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 5664,
+      "method": "POST",
+      "path": "/api/studio/agnes/tasks",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 5694,
+      "method": "GET",
+      "path": "/api/studio/agnes/projects",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 5703,
+      "method": "POST",
+      "path": "/api/studio/agnes/projects",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 5716,
+      "method": "GET",
+      "path": "/api/studio/agnes/projects/:id",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 5727,
+      "method": "PUT",
+      "path": "/api/studio/agnes/projects/:id",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 5747,
+      "method": "POST",
+      "path": "/api/studio/agnes/tasks/:id/import",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 5863,
+      "method": "GET",
+      "path": "/api/studio/clipforge/status",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 5870,
+      "method": "GET",
+      "path": "/api/studio/video/providers",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 5876,
+      "method": "POST",
+      "path": "/api/studio/video/select",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 5892,
+      "method": "GET",
+      "path": "/api/studio/clipforge/projects",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 5905,
+      "method": "POST",
+      "path": "/api/studio/clipforge/projects",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 5920,
+      "method": "GET",
+      "path": "/api/studio/clipforge/projects/:id",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 5934,
+      "method": "GET",
+      "path": "/api/studio/clipforge/voices",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 5941,
+      "method": "GET",
+      "path": "/api/studio/clipforge/overlay-presets",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 5947,
+      "method": "POST",
+      "path": "/api/studio/clipforge/projects/:id/variant-matrix/preview",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 5964,
+      "method": "GET",
+      "path": "/api/studio/clipforge/proxy",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    },
+    {
+      "line": 5980,
+      "method": "POST",
+      "path": "/api/studio/clipforge/proxy",
+      "source": "src/index.ts",
+      "classification": "STATICALLY_REGISTERED",
+      "duplicate": false
+    }
+  ]
+}
