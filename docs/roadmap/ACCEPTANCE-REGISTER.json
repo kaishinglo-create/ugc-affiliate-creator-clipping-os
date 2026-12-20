@@ -1,10 +1,10 @@
 {
   "version": "4.0",
-  "generatedAt": "2026-12-19T19:15:00Z",
+  "generatedAt": "2026-12-20T00:00:00Z",
   "items": [
     {
       "id": "FINAL-01",
-      "status": "VERIFIED_PASS_LOCAL",
+      "status": "PARTIAL",
       "criteria": [
         "Recovery/backup complete and restored relevant content is provably present (OD-FINAL-014 scope)",
         "Canonical worktree established as only development worktree",
@@ -15,19 +15,19 @@
         "Local docs/evidence commit done; GitHub sync only under existing deployment gates (separately provable)"
       ],
       "evidence": [
+        "docs/roadmap/MASTER-ROADMAP-FINAL.md",
+        "docs/roadmap/ACCEPTANCE-REGISTER.json",
+        "docs/roadmap/PROGRESS.md",
         "audit/final-01/closure-008/LOCAL-ACCEPTANCE.md",
         "audit/final-01/closure-008/RESTORE-MATRIX.json",
         "audit/final-01/closure-008/STASH-RESTORE-EVIDENCE.md",
         "audit/final-01/closure-008/ACCEPTANCE-DEPENDENCY-CHECK.md",
-        "audit/final-01/closure-008/OWNER-DECISION-LOCAL-CONTINUATION.md",
-        "audit/final-01/closure-007/FINAL-ACCEPTANCE.md",
-        "audit/final-01/closure-008/LOCAL-ACCEPTANCE.md",
-        "audit/final-01/closure-009/LOCAL-ACCEPTANCE.md",
         "audit/final-01/closure-010/LOCAL-ACCEPTANCE.md",
-        "audit/final-01/closure-010/RESTORE-MATRIX.json"
+        "audit/final-01/closure-010/RESTORE-MATRIX.json",
+        "audit/final-01/closure-007/FINAL-ACCEPTANCE.md"
       ],
-      "blocker": "REMOTE_SYNC blocked (deployment/preview gate uncertainty). DB/RLS runtime deferred to FINAL-02/03 per OD-FINAL-014.",
-      "notes": "LOCAL_ACCEPTANCE=VERIFIED_PASS (OD-FINAL-014). REMOTE_SYNC_ACCEPTANCE=BLOCKED. FINAL_ACCEPTANCE=PARTIAL. INT-002 reconstruction committed 69fa5f8 (not original recovery). 12/12 stashes restore-verified isolated."
+      "blocker": "Remote sync blocked (OD-FINAL-012). External cloud/transfer gates remain partially unconfirmed (G09/G10/G11/G12/G13/G18/G19/G20). DB/RLS runtime acceptance pending FINAL-02/03 by design (OD-FINAL-014).",
+      "notes": "LOCAL_ACCEPTANCE=VERIFIED_PASS (OD-FINAL-014 scope). REMOTE_SYNC_ACCEPTANCE=BLOCKED. FINAL_ACCEPTANCE=PARTIAL. Current committed basis 41745b2 (includes closure-010 correction: overlay apply-check RC=0 on clean 5e8f8a4). Merge-#179 clarified (dd69268 ancestor of 6611ffe). HANDOFF-002 CarryOS checkpoint freshly verified (SHA256SUMS+bundle OK, db6336a). 953360b recovery checkpoint verified locally (EMERGENT-HANDOFF-006). Working-state backup WORKING-STATE-HANDOFF-007B-20261220T042832Z preserves unstaged/untracked (incl. audit/final-02). Cloud evidence updated (Vercel ignored build step exit 0 visually confirmed; Render auto-deploy/PR previews OFF; 5 GitHub apps; 14 OAuth apps; Emergent/Vercel app scopes noted; Vercel data-preferences active). No settings/permissions changed; full third-party trigger/permission assessment remains open. INT-002 reconstruction committed 69fa5f8 (not original recovery)."
     },
     {
       "id": "FINAL-02",
